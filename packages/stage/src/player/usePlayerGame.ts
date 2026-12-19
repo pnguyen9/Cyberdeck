@@ -166,13 +166,14 @@ export function usePlayerGame(
         showNotice,
     })
     const { autosave, resume } = saves
+    const readyPicture = (url: string) => void pictures.preparePicture(url)
     const { prepareAhead } = usePicturesAhead({
         runtime,
         story: () => props.story,
         catalog,
         scheduler,
         clock,
-        readyPicture: url => void pictures.preparePicture(url),
+        readyPicture,
         readyFeet: url => void feet.measure(url),
     })
     /** A grid of picture buttons, with what its list holds at each place. */
@@ -214,7 +215,7 @@ export function usePlayerGame(
             }
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
-        readyPicture: url => void pictures.preparePicture(url),
+        readyPicture,
         // Read once called, as the place is built from the walk.
         placeNews: () => walkPlace.news.value,
         messages: () => messages.value.player,

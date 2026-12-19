@@ -47,6 +47,8 @@ export function usePlayerControls(
     const isPartyOffered = computed(() => isWalking.value && snapshot.value.stage.party.length > 0)
     /** A walk under way, at the walk itself or in a scene it plays: its buttons keep their places, those it alone offers dimmed. */
     const isWalkUnderWay = computed(() => game.walk.underWay.value !== null)
+    /** A street of buildings shows, walked along with the movement keys and swipes. */
+    const isOnStreet = () => game.street.building.value !== null
     /** The Map and Party buttons shown, offered or dimmed while a scene the walk plays goes on. */
     const shownWalkButtons = computed(() => ({
         map: isMapOffered.value || isWalkUnderWay.value,
@@ -134,7 +136,7 @@ export function usePlayerControls(
             isPartyOffered: () => isPartyOffered.value,
             isAtEnd: () => snapshot.value.step.type === 'end',
             canCancel: () => playback.choice.value?.options.some(option => option.cancel === true) === true,
-            keepsPlayerIn: () => isWalkUnderWay.value || game.street.building.value !== null || snapshot.value.stage.foes.length > 0,
+            keepsPlayerIn: () => isWalkUnderWay.value || isOnStreet() || snapshot.value.stage.foes.length > 0,
         },
         commands: {
             advance: playback.advance,
@@ -157,16 +159,16 @@ export function usePlayerControls(
         },
         // The movement keys and swipes walk a dungeon, or along a street of buildings.
         walk: {
-            isWalking: () => game.walk.walking.value !== null || game.street.building.value !== null,
-            hold: command => (game.street.building.value === null ? game.walk : game.street).hold(command),
+            isWalking: () => game.walk.walking.value !== null || isOnStreet(),
+            hold: command => (isOnStreet() ? game.street : game.walk).hold(command),
             release: command => {
                 game.walk.release(command)
                 game.street.release(command)
             },
-            press: command => (game.street.building.value === null ? game.walk : game.street).press(command),
+            press: command => (isOnStreet() ? game.street : game.walk).press(command),
             hasMenu: () => game.walk.hasMenu.value,
             openMenu: game.walk.openMenu,
-            isOnStreet: () => game.street.building.value !== null,
+            isOnStreet,
             goIn: game.street.goIn,
         },
         targets: {

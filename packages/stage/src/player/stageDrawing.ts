@@ -64,9 +64,18 @@ export function growthHeight(isInUpperBody: boolean, depth: Depth, feet: number)
     return depth === 'near' ? UPPER_BODY_FACE : (UPPER_BODY.height - UPPER_BODY.below) / UPPER_BODY.height
 }
 
-/** The point a sprite grows and shrinks around, in its own box: its middle, at the height given as a share. */
-export function growthOrigin(height: number): string {
-    return `50% ${String(Number((height * 100).toFixed(2)))}%`
+/**
+ * The point a sprite grows and shrinks around, in its own box: its middle, at the height given as a share, moved down
+ * `shift` pixels (up when negative) for a picture drawn inside its box.
+ */
+export function growthOrigin(height: number, shift = 0): string {
+    const share = `${String(Number((height * 100).toFixed(2)))}%`
+
+    if (shift === 0) {
+        return `50% ${share}`
+    }
+
+    return `50% calc(${share} ${shift < 0 ? '-' : '+'} ${String(Math.abs(shift))}px)`
 }
 
 /** How each tint colours the background and the characters, until changed. */

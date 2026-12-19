@@ -248,10 +248,11 @@ export class StageRegistry {
                 return { type: 'removeFoes', foes: instruction.foes.map(name => this.card(name)) }
             case 'illustration':
                 return this.illustrationCommand(instruction.illustration)
-            case 'music':
-                return instruction.track !== null && instruction.once === true
-                    ? { type: 'music', musicId: this.musicTrack(instruction.track).id, once: true }
-                    : { type: 'music', musicId: instruction.track === null ? null : this.musicTrack(instruction.track).id }
+            case 'music': {
+                const musicId = instruction.track === null ? null : this.musicTrack(instruction.track).id
+
+                return { type: 'music', musicId, ...(musicId !== null && instruction.once === true ? { once: true as const } : {}) }
+            }
             case 'sound':
             case 'voice':
                 return { type: instruction.type, soundId: this.soundEffect(instruction.sound).id }
