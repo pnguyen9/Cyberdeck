@@ -9,6 +9,7 @@ import type {
     StoredPage,
     StoredWalk,
 } from '../format/storyFormat'
+import { nodeIdOfPage } from './observedPages'
 import type { DungeonStates } from './dungeonWalk'
 import type { StageState } from './stageState'
 
@@ -82,7 +83,7 @@ export interface PlayerSnapshot {
 /** The node a player stops at: a page, a choice or a question. Null at the end or before the start. */
 export function nodeIdOf(step: PlayerStep): string | null {
     return step.type === 'page'
-        ? step.page.id
+        ? nodeIdOfPage(step.page.id)
         : step.type === 'choice'
             ? step.choice.id
             : step.type === 'ask' || step.type === 'askNumber' || step.type === 'askCode'

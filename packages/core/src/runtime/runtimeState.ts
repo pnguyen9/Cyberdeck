@@ -1,6 +1,7 @@
 import type { ChapterDocument, StoredDungeon } from '../format/storyFormat'
 import type { DungeonStates } from './dungeonWalk'
 import { framesAlong, type Frame } from './frames'
+import { nodeIdOfPage } from './observedPages'
 import {
     nodeIdOf,
     type ChoiceRecord,
@@ -97,14 +98,16 @@ export function resumePointOf(
 
 /** The snapshot a playthrough resumes from, before playing on to its first stop. */
 export function resumedSnapshot(state: RuntimeState, point: ResumePoint): PlayerSnapshot {
-    // A page of full-screen text joins its screen as it is shown: played again here, it must not be there twice. The page
-    // an `[observe]` says its line on has the observation's identifier.
+    // A page of full-screen text joins its screen as it is shown: played again here, it must not be there twice.
     const resumed = point.frames.at(-1)?.nodes[point.frames.at(-1)?.index ?? 0]
     const stage = point.outcome === 'storyStart' ? EMPTY_STAGE : state.stage
+    const lastPageId = stage.screenfulPageIds.at(-1)
+    const isResumedPageLast = (resumed?.type === 'page' || resumed?.type === 'observe') && lastPageId !== undefined
+        && nodeIdOfPage(lastPageId) === resumed.id
 
     return {
         step: { type: 'end', endingId: null },
-        stage: point.outcome === 'exact' && (resumed?.type === 'page' || resumed?.type === 'observe') && stage.screenfulPageIds.at(-1) === resumed.id
+        stage: point.outcome === 'exact' && isResumedPageLast
             ? { ...stage, screenfulPageIds: stage.screenfulPageIds.slice(0, -1) }
             : stage,
         decisions: state.decisions,

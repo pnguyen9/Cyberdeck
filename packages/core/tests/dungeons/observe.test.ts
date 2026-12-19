@@ -137,6 +137,28 @@ describe('marks played only when observed', () => {
         expect(shown(runtime)).toBe('You rest a moment.')
     })
 
+    it('says each square\'s line on a page of its own, so that reading one leaves the other unread', () => {
+        const runtime = walking()
+        const pageId = () => runtime.snapshot.step.type === 'page' ? runtime.snapshot.step.page.id : null
+        const observedId = () => {
+            runtime.openWalkMenu()
+            const id = pageId()
+
+            camp(runtime)
+            return id
+        }
+        const atStart = observedId()
+
+        runtime.walk('forward')
+        runtime.walk('forward')
+        const atWax = observedId()
+
+        expect(atStart).not.toBeNull()
+        expect(atWax).not.toBeNull()
+        expect(atWax).not.toBe(atStart)
+        expect(observedId()).toBe(atWax)
+    })
+
     it('says a once line again when a save made on its page resumes, then nothing more there', () => {
         const story = storyFromText(CORRIDOR.map(line => line.endsWith('when observed]') ? line.replace(']', ', once]') : line))
         const runtime = walking(story)
