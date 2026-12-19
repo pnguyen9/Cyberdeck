@@ -73,6 +73,7 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
         },
         hear: outcome => heard.push(outcome),
         pictures: { background: backgroundId => `picture:${backgroundId}`, picture: () => null, characterName: () => '' },
+        holds: condition => runtime.holds(condition),
         readyPicture: url => readied.push(url),
         placeNews: () => '',
         messages: () => messagesIn('en').player,
@@ -281,8 +282,10 @@ describe('the views readied around the party', () => {
         }
 
         // Turning left and right only: stepping back into the wall or at the locked door leaves the party where it stands.
-        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures)).toHaveLength(2)
+        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures, () => false)).toHaveLength(2)
         expect(asked).toHaveLength(2)
+        // With the key found, the door opens, and the view through it is readied too.
+        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures, () => true)).toHaveLength(3)
     })
 })
 

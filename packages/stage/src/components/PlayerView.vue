@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
@@ -116,6 +116,16 @@ const {
     gauges, party, checkedParty, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid,
     askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = shown
+/** What the choice menu shows, in either of its two places: null when no choice is shown. */
+const choiceMenu = computed(() => choice.value === null ? null : {
+    choice: choice.value,
+    time: choiceTime.value,
+    scheduler,
+    selectedIndex: selectedOptionIndex.value,
+    isHeld: isChoiceHeld.value,
+    bindings: bindings.value,
+    showsKeys: settings.value.showKeys,
+})
 </script>
 
 <template>
@@ -225,15 +235,9 @@ const {
                 :heading="placeHeading"
             />
             <ChoiceMenu
-                v-if="choice !== null && choice.onCards === undefined"
-                :key="choice.id"
-                :choice="choice"
-                :time="choiceTime"
-                :scheduler="scheduler"
-                :selected-index="selectedOptionIndex"
-                :is-held="isChoiceHeld"
-                :bindings="bindings"
-                :shows-keys="settings.showKeys"
+                v-if="choiceMenu !== null && choiceMenu.choice.onCards === undefined"
+                :key="choiceMenu.choice.id"
+                v-bind="choiceMenu"
                 @choose="controls.chooseOption"
             />
             <GridMenu
@@ -281,15 +285,9 @@ const {
             />
             <!-- A choice picked on cards comes after them, so that Tab goes from the cards to its button backing out, Shift+Tab back. -->
             <ChoiceMenu
-                v-if="choice !== null && choice.onCards !== undefined"
-                :key="choice.id"
-                :choice="choice"
-                :time="choiceTime"
-                :scheduler="scheduler"
-                :selected-index="selectedOptionIndex"
-                :is-held="isChoiceHeld"
-                :bindings="bindings"
-                :shows-keys="settings.showKeys"
+                v-if="choiceMenu !== null && choiceMenu.choice.onCards !== undefined"
+                :key="choiceMenu.choice.id"
+                v-bind="choiceMenu"
                 @choose="controls.chooseOption"
             />
             <StreetView

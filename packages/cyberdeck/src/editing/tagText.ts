@@ -255,12 +255,14 @@ function choiceCompletion(argument: TagArgument): Completion | null {
     return completingWord(argument, layouts)
 }
 
+const musicName = closingName(vocabulary => [...vocabulary.music, 'stop'], 'music')
+
 /** A track, which closes the tag, or `stop`; after a track and a comma, `once`, which closes it too: `[music: victory, once]`. */
 function musicCompletion(argument: TagArgument): Completion | null {
     const afterComma = /^(?<track>.*?)\s*,\s*(?<typed>\S*)$/.exec(argument.whole)?.groups
 
     if (afterComma === undefined) {
-        return closingName(vocabulary => [...vocabulary.music, 'stop'], 'music')(argument)
+        return musicName(argument)
     }
 
     const { track = '', typed = '' } = afterComma

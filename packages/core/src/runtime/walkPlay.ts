@@ -1,4 +1,4 @@
-import { dungeonSquare, dungeonsOf, type SquarePlace } from '../format/dungeons'
+import { dungeonSquare, dungeonsOf, squarePlaceText, type SquarePlace } from '../format/dungeons'
 import { dungeonSight } from '../format/wallSets'
 import { normalizeName } from '../format/names'
 import { wordsIn } from '../format/wordsByLanguage'
@@ -13,6 +13,7 @@ import type {
     StoredWalk,
     WalkFacing,
 } from '../format/storyFormat'
+import { observedPageId } from './observedPages'
 import type { PlaythroughValues } from './playthroughValues'
 import { playValueNodes } from './valueNodes'
 import { omit } from '../shared/omit'
@@ -182,7 +183,7 @@ export class WalkPlay {
 
         // Resuming on the line's page: a once mark was played as its line was said, so the line kept with the party is said again.
         if (this.host.resumes() && party.said !== undefined) {
-            this.host.showPage(observedPage(node, party.said))
+            this.host.showPage(observedPage(node, dungeon, party.square, party.said))
             return true
         }
         const played = observedAt(dungeon, party, condition => this.holds(condition))
@@ -196,7 +197,7 @@ export class WalkPlay {
         }
 
         if (line !== undefined) {
-            this.host.showPage(observedPage(node, line))
+            this.host.showPage(observedPage(node, dungeon, party.square, line))
         }
         return line !== undefined
     }
@@ -364,7 +365,12 @@ export class WalkPlay {
     }
 }
 
-/** The page an `[observe]` says its line on: narration, under the observation's own identifier. */
-function observedPage(node: StoredObserve, line: string): StoredPage {
-    return { type: 'page', id: node.id, kind: 'narration', speakerId: null, text: line, commandsBefore: [], inlineCommands: [] }
+/**
+ * The page an `[observe]` says its line on: narration, under an identifier of the observation, the dungeon and the
+ * square observed, so that the line of each square is read, and kept on a screen, on its own.
+ */
+function observedPage(node: StoredObserve, dungeon: StoredDungeon, square: SquarePlace, line: string): StoredPage {
+    const id = observedPageId(node.id, `${dungeon.id}:${squarePlaceText(square)}`)
+
+    return { type: 'page', id, kind: 'narration', speakerId: null, text: line, commandsBefore: [], inlineCommands: [] }
 }

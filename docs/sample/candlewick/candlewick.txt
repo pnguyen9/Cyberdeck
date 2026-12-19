@@ -50,6 +50,7 @@
 [counter: Foe HP = 0]
 [counter: Foe max = 0]
 [counter: Foe speed = 0]
+[counter: Bryn speed = 3]
 [counter: Damage = 0]
 [counter: Round = 0]
 [counter: Storm = 0]
@@ -90,7 +91,7 @@
 
 [shown: Level, XP as Experience, Pennies as Wax pennies, Salve as Salve jars, Wren wields as Wren's weapon, Wren wears as Wren's armour, Bryn wields as Bryn's weapon, Bryn wears as Bryn's armour, Garran wields as Garran's weapon, Garran wears as Garran's armour, Corin wields as Corin's weapon, Corin wears as Corin's armour, Gear as Gear bought]
 
-[list: Speed = 7 | 3 | 1 | 0 | 2 | 0]
+[list: Speed = 7 | 0 | 1 | 0 | 2 | 0]
 [list: Turns]
 
 [dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right, named The undercroft]
@@ -678,7 +679,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [if: Bryn action is Guard]
 [set: Speed 2 = 99]
 [else]
-[set: Speed 2 = 3]
+[set: Speed 2 = {Bryn speed}]
 [end]
 [sort: Turns = places of Speed, highest first]
 [loop]

@@ -74,9 +74,8 @@ export function usePlayerControls(
     const isJournalOffered = computed(() => hasJournal(props.story.project, session.remembered.value.endingIds))
     /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */
     const settingsScope = computed(() => props.settingsOf === undefined ? null : { gameName: props.story.project.name, isOwn: props.settingsOf === 'game' })
-    /** Under the language menu of the Settings panel: the story keeps its language until a new game, or a save loaded. */
-    const storyLanguageLine = computed(() =>
-        storyLanguageNote(props.story.project, snapshot.value.stage.gameMode !== null, locale.value, game.messages.value.settings))
+    /** Under the language menu of the Settings panel: the story keeps its language until a new game. */
+    const storyLanguageLine = computed(() => storyLanguageNote(props.story.project, locale.value, game.messages.value.settings))
     const menuFolding = useMenuFolding({
         settings,
         step: () => snapshot.value.step,

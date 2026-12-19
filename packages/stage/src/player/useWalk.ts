@@ -5,6 +5,7 @@ import {
     type Counter,
     type DungeonWalkState,
     type PlayerSnapshot,
+    type StoredCondition,
     type StoredDungeon,
     type WalkCommand,
     type WalkOutcome,
@@ -38,6 +39,8 @@ export interface WalkDependencies {
     hear: (outcome: WalkOutcome, dungeon: StoredDungeon) => void
     /** The files the views are drawn from. */
     pictures: WalkPictures
+    /** Whether a condition holds where the story stands: a door locked until it opens once it does. */
+    holds: (condition: StoredCondition) => boolean
     /** Decodes a picture, so that it is drawn the moment it is needed. */
     readyPicture: (url: string) => void
     /** The place's name, told after the move that brought the party there (`useWalkPlace`); else empty. */
@@ -200,7 +203,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         const around = walking.value
 
         if (key != null && around !== null) {
-            filesAround(around, dependencies.pictures).forEach(dependencies.readyPicture)
+            filesAround(around, dependencies.pictures, dependencies.holds).forEach(dependencies.readyPicture)
         }
     }, { immediate: true })
 

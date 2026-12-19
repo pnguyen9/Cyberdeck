@@ -1,11 +1,13 @@
 import {
     BACKDROP_PIECE,
+    isLockedDoor,
     mirroredPieceName,
     moveParty,
     squarePlaceText,
     viewOf,
     wallPieceName,
     type DungeonWalkState,
+    type StoredCondition,
     type StoredDungeon,
     type WalkCommand,
 } from '@cyberdeck/core'
@@ -119,15 +121,17 @@ function sceneFiles(scene: WalkScene): string[] {
 
 /**
  * The files of the views one move away from where the party stands, ahead, behind and on either side: readied while
- * the view shows, each is drawn the moment the party moves there. A door ahead is taken as opening, but for one locked
- * until a condition, whose view is readied once it opens; a move that leaves the party where it stands needs nothing.
+ * the view shows, each is drawn the moment the party moves there. A door ahead opens as the walk would open it, a door
+ * locked until a condition opening once `holds` says the condition does; a move that leaves the party where it stands
+ * needs nothing.
  */
 export function filesAround(
     { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
     pictures: WalkPictures,
+    holds: (condition: StoredCondition) => boolean,
 ): string[] {
     const files = MOVES.flatMap(command => {
-        const move = moveParty(dungeon, party, command, mark => mark.door?.lockedUntil !== undefined, sight)
+        const move = moveParty(dungeon, party, command, mark => isLockedDoor(mark, holds), sight)
 
         if (move.outcome === 'bumped' || move.outcome === 'locked') {
             return []

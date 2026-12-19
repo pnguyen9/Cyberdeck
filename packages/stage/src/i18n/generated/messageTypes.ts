@@ -844,10 +844,8 @@ export interface Messages {
         readonly defaultAccessibility: string
         /** The label of the interface's language, when the application offers it here. */
         readonly language: string
-        /** Under the language menu, in the settings of a game playing in game mode, when the game has several languages: the menu changes the interface, not the story playing; {language} is the story's language, named in the interface's. */
+        /** Under the language menu of a game's settings, when the game has several languages: the menu changes the interface, not the story playing; {language} is the story's language, named in the interface's. */
         readonly storyLanguageUntilNewGame: (parameters: { readonly language: string | number }) => string
-        /** Under the language menu, in the settings of a game playing outside game mode, when the game has several languages: the menu changes the interface, not the story playing; {language} is the story's language, named in the interface's. */
-        readonly storyLanguageUntilNewGameOrSave: (parameters: { readonly language: string | number }) => string
         /** The accessible name of the controls' tab, for a screen reader entering it. */
         readonly keys: string
         /** The accessible name of the button removing an input from an action; {input} is its name. */
