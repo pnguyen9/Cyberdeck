@@ -13,8 +13,10 @@ export interface ShownGauge {
     numbers: { held: string; maximum: string } | null
     place: GaugePlace
     color: GaugeColor | null
-    /** The character on whose party card the bar stands, null for one in a corner. */
+    /** The character on whose party or foe card the bar stands, null for one in a corner. */
     characterId: string | null
+    /** The letter of the foe's card it stands on, `on Rat A`: null for a card without one. */
+    letter: string | null
 }
 
 /** What the gauges show besides the stage: the counters' values, their names and the values in their labels. */
@@ -47,6 +49,7 @@ export function gaugesShown(stage: StageState, { values, held, counterNames, val
             place: look.place,
             color: look.color,
             characterId: look.characterId ?? null,
+            letter: look.letter ?? null,
         }
     })
 }

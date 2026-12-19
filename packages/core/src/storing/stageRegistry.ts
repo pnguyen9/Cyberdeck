@@ -1,3 +1,4 @@
+import { letteredName } from '../format/cardNames'
 import { normalizeName } from '../format/names'
 import { valueNamedIn } from '../format/valueTags'
 import type { PictureWords, PositionWord, StageInstruction } from '../importer/stageInstruction'
@@ -5,6 +6,7 @@ import type {
     Decision,
     Background,
     Character,
+    CardRef,
     CharacterPicture,
     Environment,
     Expression,
@@ -217,14 +219,18 @@ export class StageRegistry {
                     ...(instruction.atTop ? { atTop: true as const } : {}),
                 }
             case 'frame':
-                return { type: 'frame', characterId: this.character(instruction.character).id, picture: this.pictureOrNone(instruction.picture) }
+                return { type: 'frame', ...this.card(instruction.character), picture: this.pictureOrNone(instruction.picture) }
             case 'overlay':
                 return {
                     type: 'overlay',
-                    characterId: this.character(instruction.character).id,
+                    ...this.card(instruction.character),
                     picture: this.pictureOrNone(instruction.picture),
                     ...(instruction.behind ? { behind: true as const } : {}),
                 }
+            case 'foes':
+                return { type: 'foes', members: instruction.members.map(member => this.picture(member)) }
+            case 'removeFoes':
+                return { type: 'removeFoes', foes: instruction.foes.map(name => this.card(name)) }
             case 'fade':
             case 'tint':
             case 'continued':
@@ -257,7 +263,17 @@ export class StageRegistry {
 
     /** An effect on the whole stage, or aimed at the character named. */
     private aimedCommand(command: Extract<StageCommand, { type: 'shake' | 'flash' }>, character: string | null): StageCommand {
-        return character === null ? command : { ...command, characterId: this.character(character).id }
+        return character === null ? command : { ...command, ...this.card(character) }
+    }
+
+    /**
+     * The card a name names: a character named so whole, else, for `Rat A`, the foe lettered A of the character Rat,
+     * created when the story has neither.
+     */
+    card(name: string): CardRef {
+        const lettered = findNamed(this.characters, name) === undefined ? letteredName(name) : null
+
+        return lettered === null ? { characterId: this.character(name).id } : { characterId: this.character(lettered.name).id, letter: lettered.letter }
     }
 
     /** A character's picture, its `normal` one unless another is named. */

@@ -38,6 +38,7 @@ export { type AnimationWords, type PositionWord, type StageInstruction, type Sta
 export { ANIMATIONS_BY_DIRECTIVE } from './importer/stageWords'
 export { flattenNodes } from './importer/storyNodes'
 export { nameOf, normalizeName } from './format/names'
+export { cardName, cardNamed, letteredName } from './format/cardNames'
 export { checkChapterDocument, checkProjectDocument, isPlainIdentifier, MAXIMUM_CSS_LENGTH } from './format/checkDocuments'
 export { DocumentError } from './format/documentChecks'
 export { ArchiveError, type ArchiveProblem, type ArchiveProblemCode } from './archive/archiveError'
@@ -97,6 +98,7 @@ export {
 export type { RestoreOutcome, RuntimeState } from './runtime/runtimeState'
 export type { ShownGauge } from './runtime/shownGauges'
 export type { CharacterLayers, LayersByCharacter, OverlayOnCharacter } from './runtime/characterLayers'
+export { isCard, type FoeOnStage } from './runtime/foeCards'
 export type { BacklogEntry, WalkEvent } from './runtime/runtimeHistory'
 export {
     isSquareSeen,

@@ -53,9 +53,9 @@ function showsNewerValues({ project, nodes }: GameParts): boolean {
     return project.characters.some(character => isNewer(character.name)) || nodes.some(node => textsShownBy(node).some(isNewer))
 }
 
-/** A party, a frame or an overlay on a character, or a shake or a flash aimed at one: 3.13's. */
+/** A party, foes, a frame or an overlay on a character, or a shake or a flash aimed at one: 3.13's. */
 function needsFightPieces(command: StageCommand): boolean {
-    return command.type === 'party' || command.type === 'frame' || command.type === 'overlay'
+    return command.type === 'party' || command.type === 'foes' || command.type === 'removeFoes' || command.type === 'frame' || command.type === 'overlay'
         || ((command.type === 'shake' || command.type === 'flash') && command.characterId !== undefined)
 }
 
@@ -69,12 +69,14 @@ const FORMAT_RULES: readonly FormatRule[] = [
     // choice meant to stay as pressable at once, the staging after a pick played all together, and show a street's
     // buildings as a column of options. It does not know a sort, a party, a frame or an overlay on a character, which it would
     // refuse, and would shake or flash the whole stage for an effect aimed at one character, and show a gauge meant
-    // for a party card in a corner. It would refuse a scene stopping a walk or moving the party.
+    // for a party card in a corner. It would refuse a scene stopping a walk or moving the party, and foes' cards; it would show
+    // a choice on cards as a column of options and its Back option as any other.
     {
         format: '3.13',
         needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true)
             || node.type === 'askCode' || node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty'
-            || (node.type === 'choice' && (node.buttonsStay === true || node.streetCharacterId !== undefined))
+            || (node.type === 'choice' && (node.buttonsStay === true || node.streetCharacterId !== undefined || node.onCards !== undefined
+                || node.options.some(option => option.cancel === true)))
             || (node.type === 'list' && node.change.type === 'places')
             || (node.type === 'gauge' && node.shown?.characterId !== undefined)
             || commandsOf(node).some(needsFightPieces)),

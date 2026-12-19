@@ -32,7 +32,7 @@ export interface WalkHost {
     readonly values: PlaythroughValues
     /** Stops at a step, recorded with what the log tells of it. */
     stopAt(step: PlayerStep, walkEvent?: WalkEvent): void
-    /** Plays a scene a mark plays, the walk played again once it is over. */
+    /** Plays a scene a mark or the Menu button plays, the walk played again once it is over. */
     playMarkScene(sceneId: string, walkId: string): void
     /** A text with the values it shows, `{Candle}`, as they stand. */
     withValues(text: string): string
@@ -98,6 +98,25 @@ export class WalkPlay {
             this.arrive(arrival ?? (isStep ? everyStepArrival(walking.dungeon, moved.target, holds) : null))
         }
         return moved.outcome
+    }
+
+    /**
+     * Plays the scene of the Menu button of the walk shown, the walk resuming where the party stands once it is over: a
+     * stop the log does not tell, which going back returns to. False, and nothing done, without a walk or its menu.
+     */
+    openMenu(): boolean {
+        const walking = this.walking()
+        const sceneId = walking?.walk.menuSceneId
+
+        if (walking === null || sceneId === undefined) {
+            return false
+        }
+        this.host.moveOn()
+        this.say(undefined)
+        this.host.stopAt(this.host.snapshot().step)
+        this.host.playMarkScene(sceneId, walking.walk.id)
+        this.host.playUntilStop()
+        return true
     }
 
     /**

@@ -1,4 +1,4 @@
-import type { AnimationSpec, CharacterPicture, Placement, StageCommand } from './storyFormat'
+import type { AnimationSpec, CardRef, CharacterPicture, Placement, StageCommand } from './storyFormat'
 import {
     array,
     boolean,
@@ -22,10 +22,13 @@ function withValueFrom<Shape extends object>(check: Check<Shape>): Check<Shape &
 }
 
 
-/** An effect aimed at one character, `[shake: Bryn]`: the character, kept only when there is one. */
-function aimed<Shape extends object>(check: Check<Shape>): Check<Shape & { characterId?: string }> {
-    return withOptional('characterId', string, check)
+/** An effect aimed at one character, `[shake: Bryn]`, or a foe's card, `[shake: Rat A]`: the character and the letter, each kept only when there is one. */
+function aimed<Shape extends object>(check: Check<Shape>): Check<Shape & { characterId?: string; letter?: string }> {
+    return withOptional('letter', string, withOptional('characterId', string, check))
 }
+
+/** A card named, `Rat A`: its character, and its letter when it has one. */
+const cardRef: Check<CardRef> = withOptional('letter', string, object({ characterId: string }))
 
 const characterPicture: Check<CharacterPicture> = object({ characterId: string, expressionId: string })
 
@@ -108,8 +111,10 @@ const STAGE_COMMANDS: { [Type in StageCommand['type']]: Check<Extract<StageComma
             finiteNumber(value, path) >= 0 && (value as number) <= 600 ? (value as number) : fail(path, 'at most ten minutes, in seconds'),
     }),
     party: withFlag('atTop', object({ type: oneOf('party'), members: array(characterPicture) })),
-    frame: object({ type: oneOf('frame'), characterId: string, picture: nullable(characterPicture) }),
-    overlay: withFlag('behind', object({ type: oneOf('overlay'), characterId: string, picture: nullable(characterPicture) })),
+    frame: withOptional('letter', string, object({ type: oneOf('frame'), characterId: string, picture: nullable(characterPicture) })),
+    overlay: withOptional('letter', string, withFlag('behind', object({ type: oneOf('overlay'), characterId: string, picture: nullable(characterPicture) }))),
+    foes: object({ type: oneOf('foes'), members: array(characterPicture) }),
+    removeFoes: object({ type: oneOf('removeFoes'), foes: array(cardRef) }),
 }
 
 export const stageCommand: Check<StageCommand> = (value, path) => {

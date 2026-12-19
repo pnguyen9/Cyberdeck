@@ -6,10 +6,22 @@ import { checkCondition, isCounter, report, type ReferenceContext } from './refe
 
 /**
  * The names dungeons use: the counter a sight is read from, and for their marks and every step, the scenes they play,
- * among the project's and the import's, and the decisions and counters their conditions test.
+ * among the project's and the import's, and the decisions and counters their conditions test; and the scene each walk's
+ * Menu button plays.
  */
-export function checkDungeonReferences(result: ImportResult, context: ReferenceContext, knownScenes: readonly { name: string }[]): void {
+export function checkDungeonReferences(
+    result: ImportResult,
+    context: ReferenceContext,
+    knownScenes: readonly { name: string }[],
+    allNodes: readonly StoryNode[],
+): void {
     const scenes = new Set([...knownScenes.map(scene => scene.name), ...result.scenes.map(scene => scene.title ?? '')].map(normalizeName))
+
+    for (const walk of allNodes.filter((node): node is WalkNode => node.type === 'walk')) {
+        if (walk.menu !== undefined && !scenes.has(normalizeName(walk.menu))) {
+            report(context, 'unknownScene', walk.sourceLine, walk.menu)
+        }
+    }
 
     for (const dungeon of result.dungeons ?? []) {
         if (typeof dungeon.sight === 'string' && !isCounter(context, dungeon.sight)) {

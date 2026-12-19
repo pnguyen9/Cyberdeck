@@ -131,6 +131,24 @@ function placePartyCompletion(argument: TagArgument): Completion | null {
     return dungeons.some(dungeon => startsWith(whole, `${dungeon} `)) ? null : completingArgument(argument, words(dungeons, details.dungeon))
 }
 
+/**
+ * `[walk: Undercroft from S facing north, menu Camp]`: a dungeon, which closes the tag; after a comma, `menu`, then one of
+ * the scenes, which closes it.
+ */
+function walkCompletion(argument: TagArgument): Completion | null {
+    const phrase = phraseTyped(argument)
+    const menuScene = afterWords(phrase, /^\s*menu\s+(.*)$/i)
+
+    if (menuScene !== null) {
+        return completingArgument(menuScene, closing(argument.vocabulary.scenes, argument.details.scene))
+    }
+
+    if (argument.text.includes(',')) {
+        return completingArgument(phrase, words(['menu'], argument.details.walkMenu))
+    }
+    return completingArgument(argument, closing(argument.vocabulary.dungeons ?? [], argument.details.dungeon))
+}
+
 /** `[stop walking: Fled]`: the values the dungeons' decisions already take, any of which closes the tag. */
 function stopWalkingCompletion(argument: TagArgument): Completion | null {
     const dungeons = argument.vocabulary.dungeons ?? []
@@ -161,5 +179,6 @@ export const DUNGEON_COMPLETERS: readonly (readonly [string, ArgumentCompleter])
     ['door sound', soundCompletion],
     ['stop walking', stopWalkingCompletion],
     ['place party', placePartyCompletion],
+    ['walk', walkCompletion],
 ]
 

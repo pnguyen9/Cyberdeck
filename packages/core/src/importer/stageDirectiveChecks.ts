@@ -1,3 +1,4 @@
+import { letteredName } from '../format/cardNames'
 import { normalizeName } from '../format/names'
 import type { Directive, ImportProblem } from './importTypes'
 import { closestStageKeyword, interpretStageDirective } from './stageDirectives'
@@ -6,7 +7,7 @@ import { aimedCharacterOf, type StageInstruction, type StageVocabulary } from '.
 /**
  * What is wrong with the stage directives of an import, in reading order: those that cannot be read, a character tag
  * that looks like a misspelt directive, and an effect, a frame or an overlay aimed at a character the story never
- * brings on stage, changes the picture of, nor brings into the party.
+ * brings on stage, changes the picture of, nor brings into the party or the foes (`Rat A` names Rat's card lettered A).
  */
 export function stageDirectiveProblems(directives: readonly { directive: Directive; line: number }[], vocabulary: StageVocabulary): ImportProblem[] {
     const instructions = directives.map(({ directive, line }) => ({ directive, line, instruction: interpretStageDirective(directive, vocabulary) }))
@@ -24,7 +25,8 @@ export function stageDirectiveProblems(directives: readonly { directive: Directi
             ? closestStageKeyword(instruction.character)
             : null
         const aimedAt = aimedCharacterOf(instruction)
-        const isAimedAtNewCharacter = aimedAt !== null && !shownCharacters.has(normalizeName(aimedAt))
+        const isShown = (name: string) => shownCharacters.has(normalizeName(name)) || shownCharacters.has(normalizeName(letteredName(name)?.name ?? ''))
+        const isAimedAtNewCharacter = aimedAt !== null && !isShown(aimedAt)
 
         return [
             ...(suggestion === null ? [] : [{ severity: 'warning', code: 'looksLikeStageKeyword', line, subject: directive.name, suggestion } as const]),
@@ -33,13 +35,14 @@ export function stageDirectiveProblems(directives: readonly { directive: Directi
     })
 }
 
-/** The characters an entrance, a change of picture or a party names. */
+/** The characters an entrance, a change of picture, a party or the foes name. */
 function charactersNamedBy(instruction: StageInstruction): string[] {
     switch (instruction.type) {
         case 'enter':
         case 'expression':
             return [instruction.character]
         case 'party':
+        case 'foes':
             return instruction.members.map(member => member.character)
         default:
             return []

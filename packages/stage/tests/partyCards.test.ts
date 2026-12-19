@@ -15,7 +15,7 @@ const MESSAGES = {
 }
 
 function gauge(counterId: string, characterId: string | null): ShownGauge {
-    return { counterId, label: counterId, share: 0.5, numbers: { held: '15', maximum: '30' }, place: 'top left', color: null, characterId }
+    return { counterId, label: counterId, share: 0.5, numbers: { held: '15', maximum: '30' }, place: 'top left', color: null, characterId, letter: null }
 }
 
 describe('the party\'s cards', () => {

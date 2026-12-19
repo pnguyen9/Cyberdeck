@@ -22,6 +22,7 @@ export const TAG_TEMPLATES: { id: keyof Messages['tagText']['templates']; text: 
     { id: 'exit', text: '[exit: ', group: 'characters' },
     { id: 'move', text: '[move: ', group: 'characters' },
     { id: 'party', text: '[party: ', group: 'characters' },
+    { id: 'foes', text: '[foes: ', group: 'characters' },
     { id: 'frame', text: '[frame: | on ]', group: 'characters' },
     { id: 'overlay', text: '[overlay: | on ]', group: 'characters' },
     { id: 'expression', text: '[', group: 'characters' },

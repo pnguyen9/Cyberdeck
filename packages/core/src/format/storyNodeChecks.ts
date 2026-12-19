@@ -144,7 +144,7 @@ const choiceNode: NodeCheck<'choice'> = (fields, path) => {
         id: string,
         decisionId: string,
         options: array(
-            withFlag(
+            withFlag('cancel', withFlag(
                 'timeout',
                 object({
                     id: string,
@@ -152,7 +152,7 @@ const choiceNode: NodeCheck<'choice'> = (fields, path) => {
                     valueId: string,
                     condition: (option, optionPath) => (option === null ? null : condition(option, optionPath, 0)),
                 }),
-            ),
+            )),
         ),
     })(fields, path)
 
@@ -170,6 +170,10 @@ const choiceNode: NodeCheck<'choice'> = (fields, path) => {
 
     if (fields.streetCharacterId !== undefined) {
         choice.streetCharacterId = string(fields.streetCharacterId, `${path}.streetCharacterId`)
+    }
+
+    if (fields.onCards !== undefined) {
+        choice.onCards = oneOf('party', 'foes')(fields.onCards, `${path}.onCards`)
     }
     return choice
 }
@@ -327,13 +331,13 @@ const STORY_NODES: { [Type in StoredNode['type']]: NodeCheck<Type> } = {
         type: oneOf('gauge'),
         id: string,
         counterId: nullable(string),
-        shown: nullable(withOptional('characterId', string, object({
+        shown: nullable(withOptional('letter', string, withOptional('characterId', string, object({
             maximum: askBound,
             place: oneOf(...GAUGE_PLACES),
             color: nullable(oneOf(...GAUGE_COLORS)),
             numbers: boolean,
             label: nullable(string),
-        }))),
+        })))),
     }),
     askNumber: object({
         type: oneOf('askNumber'),
@@ -351,7 +355,11 @@ const STORY_NODES: { [Type in StoredNode['type']]: NodeCheck<Type> } = {
         wrongValueId: string,
         answers: array(string),
     })),
-    walk: withOptional('from', object({ letter: string, facing: oneOf(...WALK_FACINGS) }), object({ type: oneOf('walk'), id: string, dungeonId: string })),
+    walk: withOptional('menuSceneId', string, withOptional(
+        'from',
+        object({ letter: string, facing: oneOf(...WALK_FACINGS) }),
+        object({ type: oneOf('walk'), id: string, dungeonId: string }),
+    )),
     stopWalking: object({ type: oneOf('stopWalking'), id: string, value: string }),
     placeParty: withOptional('facing', oneOf(...WALK_FACINGS), object({ type: oneOf('placeParty'), id: string, dungeonId: string, square: string })),
     set: object({ type: oneOf('set'), id: string, decisionId: string, valueId: string }),

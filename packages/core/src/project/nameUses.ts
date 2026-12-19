@@ -327,7 +327,13 @@ const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
     play: (node, recorder) => { recorder.use('scene', node.sceneId, 'played') },
     page: pageUses,
     stage: NOTHING_USED,
-    walk: (node, recorder) => { recorder.walked(node.dungeonId) },
+    walk: (node, recorder) => {
+        recorder.walked(node.dungeonId)
+
+        if (node.menuSceneId !== undefined) {
+            recorder.use('scene', node.menuSceneId, 'played')
+        }
+    },
     stopWalking: (node, recorder) => { recorder.stoppedWalking(node.value) },
     placeParty: (node, recorder) => { recorder.use('dungeon', node.dungeonId, 'used') },
     ask: NOTHING_USED,

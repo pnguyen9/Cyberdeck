@@ -36,6 +36,7 @@ export const STAGE_KEYWORDS: readonly string[] = [
     'party',
     'frame',
     'overlay',
+    'foes',
 ]
 
 /**

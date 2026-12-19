@@ -247,10 +247,12 @@ function choiceCompletion(argument: TagArgument): Completion | null {
         return completion(argument.caret - picture.length, characters.filter(item => startsWith(item.label, picture)))
     }
 
-    if (lowerCaseWords.includes('below') || lowerCaseWords.includes('street') || ['as', 'a'].includes(lowerCaseWords.at(-1) ?? '')) {
+    if (['below', 'street', 'on'].some(word => lowerCaseWords.includes(word)) || ['as', 'a'].includes(lowerCaseWords.at(-1) ?? '')) {
         return null
     }
-    return completingWord(argument, [...words(['below'], details.below), ...words([AS_A_STREET], details.street)])
+    const layouts = [...words(['below'], details.below), ...words([AS_A_STREET], details.street), ...words(['on foes', 'on party'], details.onCards)]
+
+    return completingWord(argument, layouts)
 }
 
 /** The counter comes first. After its maximum come where the bar stands and how it looks. There is nothing to suggest in the label. */
@@ -391,6 +393,14 @@ function partyCompletion(argument: TagArgument): Completion | null {
     return completingWord(argument, argument.text.trim() === '' ? [...names, ...closing(['none'], argument.details.character)] : names)
 }
 
+/** The foes, one after another: each a character, or first `none` alone or `remove` and the cards taken away. */
+function foesCompletion(argument: TagArgument): Completion | null {
+    const names = words(characterNames(argument), argument.details.character)
+    const first = [...closing(['none'], argument.details.character), ...words(['remove'], argument.details.removeFoes)]
+
+    return completingWord(argument, argument.text.trim() === '' ? [...names, ...first] : names)
+}
+
 /** A frame's or an overlay's picture, or `none`, then `on` (or `behind`), then the character, which closes the tag. */
 function layeredCompletion(places: readonly string[]): ArgumentCompleter {
     return argument => {
@@ -429,6 +439,7 @@ const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['shake', aimedEffectCompletion(['strong'], 'shake')],
     ['flash', aimedEffectCompletion(['white', 'red', 'black'], 'colour')],
     ['party', partyCompletion],
+    ['foes', foesCompletion],
     ['frame', layeredCompletion(['on'])],
     ['overlay', layeredCompletion(['on', 'behind'])],
     ['sort', sortCompletion],
@@ -440,7 +451,6 @@ const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['tint', closingName(() => ['sepia', 'night', 'grey', 'none'], 'tint')],
     ['ending', closingName(vocabulary => vocabulary.endings, 'ending')],
     ['play', closingName(vocabulary => vocabulary.scenes, 'scene')],
-    ['walk', closingName(vocabulary => vocabulary.dungeons ?? [], 'dungeon')],
     ['remember', closingName(vocabulary => vocabulary.memories, 'memory')],
     ['forget', closingName(vocabulary => vocabulary.memories, 'memory')],
     ['choice', choiceCompletion],

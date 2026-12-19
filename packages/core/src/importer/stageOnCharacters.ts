@@ -1,3 +1,4 @@
+import { FOE_LETTERS } from '../format/storyFormat'
 import type { PictureWords, StageHandler, StageVocabulary } from './stageInstruction'
 import { leadingCharacterWordCount, readEffectWords } from './stageWords'
 
@@ -72,6 +73,37 @@ const readParty: StageHandler = ({ directive, text }, vocabulary) => {
     return members.some(member => member === null) ? null : { type: 'party', members: members.filter(member => member !== null), atTop }
 }
 
+/** The words that take foes' cards out of the row: `[foes: remove Rat A, Bat]`. */
+const REMOVE = /^remove(?:\s+(.*))?$/i
+
+/** `[foes: Rat, Rat, Bat]`, `[foes: none]`, `[foes: remove Rat A, Bat]`. At most 26 cards of one character, lettered A to Z. */
+const readFoes: StageHandler = ({ directive, text }, vocabulary) => {
+    const written = (directive.written ?? text).trim()
+    const removing = REMOVE.exec(written)
+    const parts = written.split(',').map(part => part.trim().split(/\s+/).filter(word => word !== ''))
+
+    if (removing !== null) {
+        const foes = (removing[1] ?? '').split(',').map(name => name.trim().replace(/\s+/g, ' '))
+
+        return foes.includes('') ? null : { type: 'removeFoes', foes }
+    }
+
+    if (parts.length === 1 && isNone(parts[0] ?? [])) {
+        return { type: 'foes', members: [] }
+    }
+    const members = parts.map(words => readPicture(words, vocabulary))
+    const counts = new Map<string, number>()
+
+    members.forEach(member => {
+        const name = member?.character.toLowerCase() ?? ''
+
+        counts.set(name, (counts.get(name) ?? 0) + 1)
+    })
+    return members.some(member => member === null) || [...counts.values()].some(count => count > FOE_LETTERS.length)
+        ? null
+        : { type: 'foes', members: members.filter(member => member !== null) }
+}
+
 /**
  * The words of a frame or an overlay, `Sparkles on Wisp`, `Haze behind Wisp`, `none on Wisp`: the picture,
  * where it goes, and the character. Null without a picture or a character.
@@ -102,9 +134,10 @@ const readOverlay: StageHandler = ({ directive }, vocabulary) => {
     return read === null ? null : { type: 'overlay', ...read }
 }
 
-/** What stands on a character or beside the stage's characters: the party's cards, frames and overlays. */
+/** What stands on a character or beside the stage's characters: the party's and the foes' cards, frames and overlays. */
 export const ON_CHARACTER_HANDLERS: Readonly<Record<string, StageHandler>> = {
     party: readParty,
     frame: readFrame,
     overlay: readOverlay,
+    foes: readFoes,
 }

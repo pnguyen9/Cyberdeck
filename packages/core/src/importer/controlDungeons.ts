@@ -230,11 +230,23 @@ function describeMark({ directive, line }: WrittenControl, context: ControlConte
     dungeon.marks.push({ sourceLine: line, letter: directive.mark, ...parts })
 }
 
+/** `, menu Camp` at the end of a walk: the scene its Menu button plays. */
+const WALK_MENU = /,\s*menu\s+(\S.*)$/i
+
 /**
- * `[walk: Undercroft from S facing north]` as written: the dungeon's name, then, when given, the letter the
- * party starts on and the way it faces. Null when it does not read.
+ * `[walk: Undercroft from S facing north, menu Camp]` as written: the dungeon's name, then, when given, the letter the
+ * party starts on and the way it faces, and the scene its Menu button plays. Null when it does not read.
  */
-export function readWalk(written: string): { dungeon: string; from?: { letter: string; facing?: string } } | null {
+export function readWalk(written: string): { dungeon: string; from?: { letter: string; facing?: string }; menu?: string } | null {
+    const menuAt = WALK_MENU.exec(written)
+    const walk = readWalkStart(menuAt === null ? written : written.slice(0, menuAt.index))
+    const menu = menuAt?.[1]?.trim()
+
+    return walk === null || menu === undefined ? walk : { ...walk, menu }
+}
+
+/** `Undercroft from S facing north` as written: the dungeon's name, then the letter the party starts on and the way it faces. */
+function readWalkStart(written: string): { dungeon: string; from?: { letter: string; facing?: string } } | null {
     const fromAt = /^(.*\S)\s+from\s+(.*)$/i.exec(written.trim())
 
     if (fromAt === null) {
@@ -253,9 +265,9 @@ export function readWalk(written: string): { dungeon: string; from?: { letter: s
     return { dungeon, from: { letter, ...(facing === undefined ? {} : { facing }) } }
 }
 
-/** `[walk: Undercroft from S facing north]`: the party walks the dungeon. Facing north unless it says otherwise. */
-function readWalkDirective({ text, line }: WrittenControl, context: ControlContext) {
-    const walk = readWalk(text)
+/** `[walk: Undercroft from S facing north, menu Camp]`: the party walks the dungeon. Facing north unless it says otherwise. */
+function readWalkDirective({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const walk = readWalk(directive.written ?? text)
 
     if (walk === null) {
         context.addProblem('error', 'invalidWalk', line, subjectOf(text))
@@ -269,7 +281,7 @@ function readWalkDirective({ text, line }: WrittenControl, context: ControlConte
     }
     const from = walk.from === undefined ? {} : { from: { letter: walk.from.letter, facing } }
 
-    context.addNodeAfterStage({ type: 'walk', sourceLine: line, dungeon: walk.dungeon, ...from })
+    context.addNodeAfterStage({ type: 'walk', sourceLine: line, dungeon: walk.dungeon, ...from, ...(walk.menu === undefined ? {} : { menu: walk.menu }) })
 }
 
 /** `Undercroft 4,2 facing north = cellar-door` as written: the dungeon, the square, the facing and the picture. Null when it does not read. */

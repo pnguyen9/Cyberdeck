@@ -86,6 +86,13 @@ function readChoice({ text, line }: WrittenControl, context: ControlContext) {
     if (street !== undefined && !isStreet) {
         context.addProblem('error', 'invalidStreet', line, text)
     }
+    // Options picked on cards are the cards themselves: no time runs out on them, nor are they a row, a street or a grid.
+    const { onCards } = heading
+    const isOnCards = onCards !== undefined && street === undefined && !heading.below && heading.timeLimitMs === null
+
+    if (onCards !== undefined && !isOnCards) {
+        context.addProblem('error', 'invalidCardChoice', line, text)
+    }
     context.openChoice({
         type: 'choice',
         sourceLine: line,
@@ -95,6 +102,7 @@ function readChoice({ text, line }: WrittenControl, context: ControlContext) {
         ...(heading.below ? { below: true as const } : {}),
         ...(heading.buttonsStay === true ? { buttonsStay: true as const } : {}),
         ...(isStreet ? { street } : {}),
+        ...(isOnCards ? { onCards } : {}),
     })
 }
 

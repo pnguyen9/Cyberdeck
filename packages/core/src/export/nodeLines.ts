@@ -61,15 +61,17 @@ const writeChoice: NodeLines<'choice'> = (node, { project, line }) => {
 
     const buttonsStay = node.buttonsStay === true ? ', buttons stay' : ''
     const street = node.streetCharacterId === undefined ? '' : ` as a street of ${nameOf(project.characters, node.streetCharacterId)}`
+    const onCards = node.onCards === undefined ? '' : ` on ${node.onCards}`
 
-    line(`[choice: ${decision?.name ?? '?'}${timeLimit}${node.below === true ? ' below' : ''}${street}${buttonsStay}]`)
+    line(`[choice: ${decision?.name ?? '?'}${timeLimit}${node.below === true ? ' below' : ''}${street}${onCards}${buttonsStay}]`)
 
     for (const option of node.options) {
         const condition = option.condition === null ? '' : ` [if: ${conditionText(option.condition, project)}]`
         const timeout = option.timeout === true ? ' [timeout]' : ''
+        const cancel = option.cancel === true ? ' [cancel]' : ''
         const value = decision?.values.find(candidate => candidate.id === option.valueId)
 
-        line(`> ${option.text} = ${value?.name ?? '?'}${condition}${timeout}`)
+        line(`> ${option.text} = ${value?.name ?? '?'}${condition}${timeout}${cancel}`)
     }
 }
 
@@ -155,7 +157,7 @@ const NODE_LINES: { [Type in StoredNode['type']]: NodeLines<Type> } = {
     choice: writeChoice,
     askNumber: (node, { project, line }) => { line(`[${describeAskNumber(node, project)}]`) },
     askCode: (node, { project, line }) => { line(`[${describeAskCode(node, project)}]`) },
-    walk: (node, { project, line }) => { line(`[${describeWalk(node, project)}]`) },
+    walk: (node, { project, scenes, line }) => { line(`[${describeWalk(node, project, scenes)}]`) },
     stopWalking: (node, { line }) => { line(`[${describeStopWalking(node)}]`) },
     placeParty: (node, { project, line }) => { line(`[${describePlaceParty(node, project)}]`) },
     gauge: (node, { project, line }) => { line(`[${describeGauge(node, project)}]`) },

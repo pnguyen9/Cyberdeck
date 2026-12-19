@@ -212,11 +212,11 @@ export type StageCommand =
     | { type: 'video'; videoId: string }
     /**
      * Played once, like a sound: the stage trembles, or a colour flashes over it. With `characterId`, only
-     * that character does, on the stage and on its party card: `[shake: Bryn]`, `[flash: red on Bryn]`.
-     * Aimed since 3.13.
+     * that character does, on the stage and on its party card: `[shake: Bryn]`, `[flash: red on Bryn]`;
+     * with `letter` too, only that foe's card: `[shake: Rat A]`. Aimed since 3.13.
      */
-    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null; characterId?: string }
-    | { type: 'flash'; color: FlashColor; durationMs: number | null; characterId?: string }
+    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null; characterId?: string; letter?: string }
+    | { type: 'flash'; color: FlashColor; durationMs: number | null; characterId?: string; letter?: string }
     /**
      * The screen covered with a colour (`out`) or uncovered (`in`). The text waits for the fade.
      * Since 1.1.
@@ -273,14 +273,45 @@ export type StageCommand =
     | { type: 'party'; members: CharacterPicture[]; atTop?: true }
     /**
      * `[frame: Gilded on Wisp]`: a picture around a character, stretched by its edges with its corners
-     * whole, on the stage and on its party card, until taken away (`none`). Since 3.13.
+     * whole, on the stage and on its party card, until taken away (`none`). With `letter`, on that foe's
+     * card: `[frame: Gilded on Rat A]`. Since 3.13.
      */
-    | { type: 'frame'; characterId: string; picture: CharacterPicture | null }
+    | { type: 'frame'; characterId: string; letter?: string; picture: CharacterPicture | null }
     /**
      * `[overlay: Sparkles on Wisp]`, `behind Wisp`: a picture over a character or behind it, scaled to its
-     * box, until taken away (`none`). One per character. Since 3.13.
+     * box, until taken away (`none`). One per character, or per foe's card with `letter`. Since 3.13.
      */
-    | { type: 'overlay'; characterId: string; picture: CharacterPicture | null; behind?: true }
+    | { type: 'overlay'; characterId: string; letter?: string; picture: CharacterPicture | null; behind?: true }
+    /**
+     * `[foes: Rat, Rat, Bat]`: the foes' cards along the top of the stage or of a framed view, in this order, each
+     * with its character's picture and the gauges shown on it; a character there more than once is lettered on
+     * each of its cards, `Rat A`, `Rat B`. `[foes: none]` takes the row away. Since 3.13.
+     */
+    | { type: 'foes'; members: CharacterPicture[] }
+    /** `[foes: remove Rat A, Bat]`: those foes' cards leave the row, the others keeping their letters. Since 3.13. */
+    | { type: 'removeFoes'; foes: CardRef[] }
+
+/**
+ * A card of the party's or the foes' row, as an effect, a frame, an overlay, a gauge or a choice names it: a character,
+ * and for a foe lettered among others of its character, its letter (`Rat A`). Since 3.13.
+ */
+export interface CardRef {
+    characterId: string
+    letter?: string
+}
+
+/** The letters a character's foe cards take, in order, when it is in the foes' row more than once: at most 26 cards of one character. */
+export const FOE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+
+/** The key of a card among the layers of the stage: the character's identifier, a lettered foe's followed by its letter. */
+export function cardKey(card: CardRef): string {
+    return card.letter === undefined ? card.characterId : `${card.characterId}/${card.letter}`
+}
+
+/** The card a command is aimed at or lays a picture on, `Rat A` or `Bryn`: its character, and its letter when it has one. */
+export function cardOf(command: { characterId: string; letter?: string }): CardRef {
+    return command.letter === undefined ? { characterId: command.characterId } : { characterId: command.characterId, letter: command.letter }
+}
 
 /**
  * A picture laid on a character, a frame or an overlay: the expression of the character whose pictures it
@@ -291,10 +322,11 @@ export interface CharacterPicture {
     expressionId: string
 }
 
-/** The pictures a party's cards, a frame or an overlay show. None for other commands, or for one taking a picture away. */
+/** The pictures a party's or the foes' cards, a frame or an overlay show. None for other commands, or for one taking a picture away. */
 export function picturesLaidBy(command: StageCommand): CharacterPicture[] {
     switch (command.type) {
         case 'party':
+        case 'foes':
             return command.members
         case 'frame':
         case 'overlay':

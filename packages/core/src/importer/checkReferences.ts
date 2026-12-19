@@ -67,7 +67,7 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     for (const node of allNodes) {
         checkNodeReferences(context, node)
     }
-    checkDungeonReferences(result, context, knownNames.scenes ?? [])
+    checkDungeonReferences(result, context, knownNames.scenes ?? [], allNodes)
     problems.push(...walkProblems(result, allNodes, knownNames.dungeons ?? []))
     problems.push(...checkShown(result, context))
     problems.push(

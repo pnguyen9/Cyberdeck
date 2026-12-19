@@ -1,6 +1,7 @@
 import { savedAmount, unitsFromSaved } from '../format/counterNumbers'
 import { listsOf } from '../format/lists'
 import { normalizeName } from '../format/names'
+import { cardName, cardNamed } from '../format/cardNames'
 import { givenName, withValues } from '../format/textValues'
 import { valuesReader } from '../runtime/storyValues'
 import type { Facing, FadeColor, GaugeColor, GaugePlace, StoredAskBound, TintName } from '../format/storyFormat'
@@ -95,7 +96,7 @@ export interface SavedGauge {
     color?: GaugeColor
     numbers?: true
     label?: string
-    /** The character on whose party card the bar stands, by name. Since 3.13. */
+    /** The card the bar stands on, by name: a party member's, `Bryn`, or a foe's, `Rat A`. Since 3.13. */
     on?: string
 }
 
@@ -197,7 +198,8 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
                     : maximum.type === 'amount' ? savedAmount(maximum.amount, counter)
                         : maximumCounter === undefined ? undefined : { counter: maximumCounter.name }
 
-                const onCharacter = look.characterId === undefined ? undefined : charactersById.get(look.characterId)
+                const onCharacter = look.characterId === undefined ? undefined
+                    : cardName(project.characters, { characterId: look.characterId, ...(look.letter === undefined ? {} : { letter: look.letter }) })
 
                 if (counter === undefined || of === undefined || (look.characterId !== undefined && onCharacter === undefined)) {
                     return []
@@ -209,7 +211,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
                     ...(look.color === null ? {} : { color: look.color }),
                     ...(look.numbers ? { numbers: true as const } : {}),
                     ...(look.label === null ? {} : { label: look.label }),
-                    ...(onCharacter === undefined ? {} : { on: onCharacter.name }),
+                    ...(onCharacter === undefined ? {} : { on: onCharacter }),
                 }]
             }) }),
         },
@@ -352,7 +354,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
                 const maximum: StoredAskBound = typeof saved.of === 'number'
                     ? { type: 'amount', amount: unitsFromSaved(saved.of, counter) }
                     : { type: 'counter', counterId: required(maximumCounter).id }
-                const onCharacter = saved.on === undefined ? undefined : findNamed(project.characters, saved.on)
+                const onCharacter = saved.on === undefined ? undefined : cardNamed(project.characters, saved.on)
 
                 if (saved.on !== undefined && onCharacter === undefined) {
                     return []
@@ -363,7 +365,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
                     color: saved.color ?? null,
                     numbers: saved.numbers === true,
                     label: saved.label ?? null,
-                    ...(onCharacter === undefined ? {} : { characterId: onCharacter.id }),
+                    ...onCharacter,
                 }
 
                 return [{ counterId: counter.id, look }]

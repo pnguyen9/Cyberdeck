@@ -244,6 +244,8 @@ export interface StoredWalk {
     dungeonId: string
     /** `from S facing north`: the letter the party starts on (its first square, reading the map row by row) and the way it faces. */
     from?: { letter: string; facing: WalkFacing }
+    /** `, menu Camp`: the scene a Menu button and its key play during the walk, which resumes once it is over. */
+    menuSceneId?: string
 }
 
 /**
@@ -564,7 +566,16 @@ export interface StoredChoice {
      * this character named like the option's value, the option's text as its sign. Since 3.13.
      */
     streetCharacterId?: string
+    /**
+     * `[choice: Target on foes]`: the options are the cards of that row, each named by an option's text (`Rat A`),
+     * picked on the cards themselves; an option naming no card there is not offered, but for the one that cancels.
+     * Since 3.13.
+     */
+    onCards?: CardRow
 }
+
+/** The rows of cards a choice may be picked on: the party's or the foes'. */
+export type CardRow = 'party' | 'foes'
 
 export interface StoredChoiceOption {
     id: string
@@ -574,6 +585,11 @@ export interface StoredChoiceOption {
     condition: StoredCondition | null
     /** Never shown: taken when the time of a timed choice runs out. Since 1.4. */
     timeout?: true
+    /**
+     * `[cancel]`: pressed by Escape, the right button or a two-finger tap too, and shown as a small Back button. One per
+     * choice. Since 3.13.
+     */
+    cancel?: true
 }
 
 export type CounterOperator = '=' | '!=' | '<' | '<=' | '>' | '>='
@@ -747,10 +763,11 @@ export interface GaugeLook {
     numbers: boolean
     label: string | null
     /**
-     * `on Bryn`: the bar stands on that character's party card, `[party]`, not in a corner of the stage.
-     * Since 3.13.
+     * `on Bryn`: the bar stands on that character's party card, `[party]`, not in a corner of the stage; with
+     * `letter`, on that foe's card, `on Rat A` (`[foes]`). Since 3.13.
      */
     characterId?: string
+    letter?: string
 }
 
 /**

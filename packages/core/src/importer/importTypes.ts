@@ -1,4 +1,4 @@
-import type { DungeonSounds, GaugeColor, GaugePlace, ShownWhen, SortOrder, WalkFacing } from '../format/storyFormat'
+import type { CardRow, DungeonSounds, GaugeColor, GaugePlace, ShownWhen, SortOrder, WalkFacing } from '../format/storyFormat'
 
 /**
  * Result of importing a text (pasted or from a Word document) into chapters.
@@ -75,6 +75,8 @@ export interface ChoiceOption {
     condition?: Condition
     /** `[timeout]` on the option's line: offered as the others, and taken when the time of the choice runs out. */
     timeout?: true
+    /** `[cancel]` on the option's line: pressed by Escape, the right button or a two-finger tap too, shown as a small Back button. */
+    cancel?: true
 }
 
 /** Offers options to the player. The one picked becomes the value of `decision`. */
@@ -91,6 +93,8 @@ export interface ChoiceNode {
     buttonsStay?: true
     /** `[choice: Visit as a street of shopfront]`: the options shown one at a time as buildings, each the picture of `shopfront` named like its value. */
     street?: string
+    /** `[choice: Target on foes]`: the options picked on the cards of that row, each named by an option's text. */
+    onCards?: CardRow
 }
 
 /**
@@ -184,13 +188,15 @@ export interface AskCodeNode {
 
 /**
  * `[walk: Undercroft from S facing north]`: the party walks the dungeon, from the first square drawn with
- * the letter, facing that way; `[walk: Undercroft]` resumes where it left.
+ * the letter, facing that way; `[walk: Undercroft]` resumes where it left. `, menu Camp` names the scene its Menu
+ * button plays.
  */
 export interface WalkNode {
     type: 'walk'
     sourceLine: number
     dungeon: string
     from?: { letter: string; facing: WalkFacing }
+    menu?: string
 }
 
 /** `[stop walking: Fled]`, in a scene a walk plays: the walk ends once the scene does, its dungeon's decision holding the value. */
@@ -464,6 +470,8 @@ export type ImportProblemCode =
     | 'invalidSort'
     | 'invalidGrid'
     | 'invalidStreet'
+    | 'invalidCardChoice'
+    | 'severalCancels'
     | 'tagValueNeedsDecision'
     | 'duplicateCounter'
     | 'counterNamedLikeDecision'

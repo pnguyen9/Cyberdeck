@@ -247,7 +247,7 @@ describe('suggestions in each kind of tag', () => {
         ['[forget: |', { from: 9, inserts: ['The ghost\'s name]'] }],
         ['[choice: |', { from: 9, inserts: ['Answer]'] }],
         ['[choice: A|', { from: 9, inserts: ['Answer]'] }],
-        ['[choice: Answer |', { from: 16, inserts: ['below ', 'as a street of '] }],
+        ['[choice: Answer |', { from: 16, inserts: ['below ', 'as a street of ', 'on foes ', 'on party '] }],
         ['[choice: Answer below |', null],
         ['[choice: Answer a|', { from: 16, inserts: ['as a street of '] }],
         ['[choice: Answer as a street of |', { from: 31, inserts: ['Marie]', 'Jules]'] }],

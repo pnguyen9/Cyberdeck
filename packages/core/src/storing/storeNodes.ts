@@ -57,6 +57,7 @@ function storeNode(node: StoryNode, storing: NodeStoring): StoredNode {
                 id,
                 dungeonId: required(storing.dungeonIds.get(normalizeName(node.dungeon)), `dungeon ${node.dungeon}`),
                 ...(node.from === undefined ? {} : { from: node.from }),
+                ...(node.menu === undefined ? {} : { menuSceneId: required(storing.sceneIds.get(normalizeName(node.menu)), `scene ${node.menu}`) }),
             }
         case 'stopWalking':
             return { type: 'stopWalking', id, value: node.value }
@@ -119,11 +120,13 @@ function storeChoiceNode(node: ChoiceNode, id: string, storing: NodeStoring): St
             valueId: decisions.findValue(decision, option.value).id,
             condition: option.condition === undefined ? null : storeCondition(option.condition, storing),
             ...(option.timeout === true ? { timeout: true as const } : {}),
+            ...(option.cancel === true ? { cancel: true as const } : {}),
         })),
         ...(node.timeLimitMs === undefined ? {} : { timeLimitMs: node.timeLimitMs }),
         ...(node.below === true ? { below: true as const } : {}),
         ...(node.buttonsStay === true ? { buttonsStay: true as const } : {}),
         ...(node.street === undefined ? {} : { streetCharacterId: storing.stage.character(node.street).id }),
+        ...(node.onCards === undefined ? {} : { onCards: node.onCards }),
     }
 }
 

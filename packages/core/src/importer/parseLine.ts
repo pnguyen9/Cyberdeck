@@ -130,6 +130,8 @@ const AS_WRITTEN_DIRECTIVES: ReadonlySet<string> = new Set([
     'dungeon',
     'view',
     'party',
+    'foes',
+    'walk',
     MARK_DIRECTIVE,
     'every step',
     'place party',

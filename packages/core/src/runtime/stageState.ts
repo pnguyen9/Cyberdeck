@@ -15,6 +15,7 @@ import type {
 } from '../format/storyFormat'
 import { omit } from '../shared/omit'
 import { withLayer, withMemberPicture, type LayersByCharacter } from './characterLayers'
+import { letteredFoes, withFoePicture, withoutFoes, type FoeOnStage } from './foeCards'
 
 /** An animation with the project defaults filled in. */
 export interface ResolvedAnimation {
@@ -119,8 +120,10 @@ export interface StageState {
     party: readonly CharacterPicture[]
     /** The party's row runs along the top edge of the stage, `[party: … at the top]`, not along the bottom. Since 3.13. */
     partyAtTop: boolean
-    /** Frames and overlays laid on characters, `[frame]` and `[overlay]`, until taken away. Since 3.13. */
+    /** Frames and overlays laid on characters and foes' cards, `[frame]` and `[overlay]`, until taken away, by `cardKey`. Since 3.13. */
     layers: LayersByCharacter
+    /** The foes' cards, `[foes]`, in order: each foe, its letter among others of its character, and the picture its card shows. Since 3.13. */
+    foes: readonly FoeOnStage[]
 }
 
 /** A counter shown as a bar, and how. */
@@ -167,6 +170,7 @@ export const EMPTY_STAGE: StageState = {
     party: [],
     partyAtTop: false,
     layers: {},
+    foes: [],
 }
 
 /** What applying commands needs from the project. */
@@ -284,9 +288,21 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
         case 'wait':
             return stage
         default:
-            return command.type === 'party'
-                ? { ...stage, party: command.members, partyAtTop: command.atTop === true }
-                : { ...stage, layers: withLayer(stage.layers, command) }
+            return withCards(stage, command)
+    }
+}
+
+/** The party's and the foes' cards, and the frames and overlays laid on characters and cards, as a command changes them. */
+function withCards(stage: StageState, command: Extract<StageCommand, { type: 'party' | 'foes' | 'removeFoes' | 'frame' | 'overlay' }>): StageState {
+    switch (command.type) {
+        case 'party':
+            return { ...stage, party: command.members, partyAtTop: command.atTop === true }
+        case 'foes':
+            return { ...stage, foes: letteredFoes(command.members) }
+        case 'removeFoes':
+            return { ...stage, foes: withoutFoes(stage.foes, command.foes) }
+        default:
+            return { ...stage, layers: withLayer(stage.layers, command) }
     }
 }
 
@@ -365,11 +381,13 @@ function placementX(placement: Placement, others: CharacterOnStage[], context: S
     }
 }
 
-/** A party member's card shows the picture its character changes to, on the stage or not. */
+/** A party member's card, and a foe's, shows the picture its character changes to, on the stage or not. */
 function withPartyPicture(stage: StageState, command: Extract<StageCommand, { type: 'expression' }>): StageState {
-    const party = withMemberPicture(stage.party, { characterId: command.characterId, expressionId: command.expressionId })
+    const picture = { characterId: command.characterId, expressionId: command.expressionId }
+    const party = withMemberPicture(stage.party, picture)
+    const foes = withFoePicture(stage.foes, picture)
 
-    return party === stage.party ? stage : { ...stage, party }
+    return party === stage.party && foes === stage.foes ? stage : { ...stage, party, foes }
 }
 
 function updateCharacter(stage: StageState, characterId: string, update: (character: CharacterOnStage) => CharacterOnStage): StageState {

@@ -1,4 +1,4 @@
-import type { ChapterDocument, ProjectDocument, StageCommand, StoredCondition, StoredNode, StoredPage } from '../format/storyFormat'
+import type { CardRow, ChapterDocument, ProjectDocument, StageCommand, StoredCondition, StoredNode, StoredPage } from '../format/storyFormat'
 import { dungeonsOf } from '../format/dungeons'
 import { flattenStoredNodes } from '../format/storyNodes'
 import { pageWithValues, withValues, type ValueOf } from '../format/textValues'
@@ -20,8 +20,8 @@ import {
 import { CUE_TYPES, splitAtFirstWait, type Cue } from './cues'
 import { withHeldChange, type HeldChange } from './heldChanges'
 import { StagingRecorder, type StagingPart } from './heldStaging'
-import { required } from '../shared/required'
-import { passWalkPlaying, type Frame } from './frames'
+import { passWalkPlaying, playWalkScene, type Frame } from './frames'
+import { cardNamesOf } from './foeCards'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
 import { RuntimeHistory, type BacklogEntry, type WalkEvent } from './runtimeHistory'
 import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
@@ -125,7 +125,7 @@ export class StoryRuntime {
             setSnapshot: snapshot => { this.currentSnapshot = snapshot },
             values: this.values,
             stopAt: (step, walkEvent) => { this.setStep(step, walkEvent) },
-            playMarkScene: (sceneId, walkId) => { this.playMarkScene(sceneId, walkId) },
+            playMarkScene: (sceneId, walkId) => { playWalkScene(this.frames, this.scenes.get(sceneId), walkId) },
             withValues: text => this.withValues(text),
             passWalkPlaying: () => passWalkPlaying(this.frames, this.currentSnapshot.dungeons),
             moveOn: () => { this.isReplaying = false },
@@ -541,6 +541,14 @@ export class StoryRuntime {
         this.walks.reachMark(letter)
     }
 
+    /**
+     * Plays the scene the Menu button of the walk shown plays, `[walk: … , menu Camp]`, the walk resuming where it was
+     * once it is over. Whether there was one to play.
+     */
+    openWalkMenu(): boolean {
+        return this.walks.openMenu()
+    }
+
     private playUntilStop() {
         this.readClock()
         this.heldStaging = []
@@ -615,7 +623,8 @@ export class StoryRuntime {
         }
 
         if (isQuestionNode(node)) {
-            const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node)
+            const cardNames = (row: CardRow) => cardNamesOf(this.currentSnapshot.stage, row, this.project.characters)
+            const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node, cardNames)
 
             if (step !== null) {
                 this.setStep(step)
@@ -665,16 +674,6 @@ export class StoryRuntime {
         this.appliedInlineCommandCount = 0
         this.pendingCommandsBefore = afterWait
         this.setStep({ type: 'page', page: pageWithValues(node, this.valueOf()) })
-    }
-
-    /** A scene a walk's mark plays: the walk, just passed, is played again once the scene is over. */
-    private playMarkScene(sceneId: string, walkId: string) {
-        const scene = this.scenes.get(sceneId)
-
-        if (scene !== undefined) {
-            required(this.frames.at(-1)).index--
-            this.frames.push({ nodes: scene.nodes, index: 0, playId: walkId })
-        }
     }
 
     /** What `{…}` shows, from the values held now. */

@@ -1,7 +1,8 @@
 import { nameOf } from '../format/names'
 import { valueWritten } from '../format/valueTags'
 import { pictureTurnWords } from '../format/pictureTurnWords'
-import type { AnimationSpec, CharacterPicture, Placement, ProjectDocument, StageCommand } from '../format/storyFormat'
+import { cardOf, type AnimationSpec, type CardRef, type CharacterPicture, type Placement, type ProjectDocument, type StageCommand } from '../format/storyFormat'
+import { cardName } from '../format/cardNames'
 
 /** A lock as its tag is written, brackets aside: `game mode`, `no going back: until an ending`, `game mode: off`. */
 function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'noGoingBack' }>): string {
@@ -128,7 +129,7 @@ function aimedText(command: CommandOf<'shake' | 'flash'>, project: ProjectDocume
     if (command.characterId === undefined) {
         return text
     }
-    const name = characterName(command.characterId, project)
+    const name = cardText(cardOf({ ...command, characterId: command.characterId }), project)
 
     return text.includes(':') ? `${text} on ${name}` : `${text}: ${name}`
 }
@@ -145,8 +146,16 @@ function layeredText(command: CommandOf<'frame' | 'overlay'>, project: ProjectDo
     const picture = command.picture === null ? 'none' : pictureWords(command.picture, project)
     const where = command.type === 'overlay' && command.behind === true ? 'behind' : 'on'
 
-    return `${command.type}: ${picture} ${where} ${characterName(command.characterId, project)}`
+    return `${command.type}: ${picture} ${where} ${cardText(cardOf(command), project)}`
 }
+
+/** A card as written, `Rat A`, `Bryn`: `?` for a character missing from the story. */
+function cardText(card: CardRef, project: ProjectDocument): string {
+    return cardName(project.characters, card) ?? '?'
+}
+
+const foesText: CommandText<'foes'> = (command, project) =>
+    `foes: ${command.members.length === 0 ? 'none' : command.members.map(member => pictureWords(member, project)).join(', ')}`
 
 const partyText: CommandText<'party'> = (command, project) => {
     const members = command.members.length === 0 ? 'none' : command.members.map(member => pictureWords(member, project)).join(', ')
@@ -181,6 +190,8 @@ const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     party: partyText,
     frame: layeredText,
     overlay: layeredText,
+    foes: foesText,
+    removeFoes: (command, project) => `foes: remove ${command.foes.map(foe => cardText(foe, project)).join(', ')}`,
 }
 
 /** A stage command as the storyboard shows it, in the words of its tag: `bg: Rooftop`, `enter: Marie left happy`. */

@@ -88,7 +88,7 @@ function sceneFramesLeadingTo(
     const sceneIds = node.type === 'play'
         ? [node.sceneId]
         : node.type === 'walk'
-            ? walkSceneIds(dungeons.find(dungeon => dungeon.id === node.dungeonId))
+            ? walkSceneIds(dungeons.find(dungeon => dungeon.id === node.dungeonId), node.menuSceneId)
             : []
 
     for (const sceneId of sceneIds) {
@@ -118,7 +118,20 @@ export function passWalkPlaying(frames: readonly Frame[], parties: DungeonStates
     return frames[sceneIndex]?.playId ?? null
 }
 
-/** The scenes a walk of a dungeon may play: its marks', then its every step's. */
-function walkSceneIds(dungeon: StoredDungeon | undefined): string[] {
-    return [...dungeon?.marks ?? [], ...dungeon?.everyStep === undefined ? [] : [dungeon.everyStep]].flatMap(played => played.sceneId ?? [])
+/** The scenes a walk of a dungeon may play: its marks', then its every step's, then its Menu button's. */
+function walkSceneIds(dungeon: StoredDungeon | undefined, menuSceneId: string | undefined): string[] {
+    const played = [...dungeon?.marks ?? [], ...dungeon?.everyStep === undefined ? [] : [dungeon.everyStep]].flatMap(playing => playing.sceneId ?? [])
+
+    return menuSceneId === undefined ? played : [...played, menuSceneId]
+}
+
+/**
+ * Plays a scene a walk plays, a mark's or its Menu button's: the walk, just passed, is played again once the scene is
+ * over. Nothing happens for a scene missing from the story.
+ */
+export function playWalkScene(frames: Frame[], scene: ChapterDocument | undefined, walkId: string) {
+    if (scene !== undefined) {
+        required(frames.at(-1)).index--
+        frames.push({ nodes: scene.nodes, index: 0, playId: walkId })
+    }
 }

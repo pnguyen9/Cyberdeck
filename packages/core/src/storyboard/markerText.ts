@@ -91,7 +91,7 @@ const MARKER_TEXTS: { [Type in MarkerNode['type']]: MarkerText<Type> } = {
     count: (node, { project }) => describeCount(node, project),
     askNumber: (node, { project }) => describeAskNumber(node, project),
     askCode: (node, { project }) => describeAskCode(node, project),
-    walk: (node, { project }) => describeWalk(node, project),
+    walk: (node, { project, sceneNames }) => describeWalk(node, project, [...sceneNames ?? []].map(([id, title]) => ({ id, title }))),
     stopWalking: node => describeStopWalking(node),
     placeParty: (node, { project }) => describePlaceParty(node, project),
     gauge: (node, { project }) => describeGauge(node, project),

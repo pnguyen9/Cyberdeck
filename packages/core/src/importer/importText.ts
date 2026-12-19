@@ -25,10 +25,11 @@ import { stageDirectiveProblems } from './stageDirectiveChecks'
 import { normalizeName } from '../format/names'
 import { flattenNodes } from './storyNodes'
 import { measuringValues } from '../pagination/measuringValues'
-import { argumentText, asInTags, isControlDirective, readAssignment, readCondition } from './readControl'
+import { argumentText, isControlDirective, readAssignment } from './readControl'
+import { choiceOptionProblems, readOptionLine } from './choiceOptions'
 import type { ControlContext, OpenBlock } from './controlContext'
 import { readControlDirective } from './controlDirectives'
-import { OPTION_WITH_VALUE, valuesDeclaredIn } from './declaredValues'
+import { valuesDeclaredIn } from './declaredValues'
 import { required } from '../shared/required'
 import { dungeonProblems, readMapLine } from './dungeonMaps'
 import { isOneOf } from '../shared/isOneOf'
@@ -57,13 +58,8 @@ const PLAIN_STYLE = 'plain'
 /** `# Scene: Caught` opens a scene rather than a chapter. */
 const SCENE_TITLE = /^scene\s*:(.*)$/i
 
-/** `[if: …]` on an option's line, before or after its text. */
-const OPTION_CONDITION = /\[\s*if\s*:([^\]]*)\]/i
 /** More options than this fit on the screen only in a list that scrolls. */
 const MANY_OPTIONS = 8
-
-/** `[timeout]` on an option's line: the option taken when the time of the choice runs out. */
-const OPTION_TIMEOUT = /\[\s*timeout\s*\]/i
 
 /**
  * Turns a text into chapters of story nodes.
@@ -398,25 +394,12 @@ class TextImporter {
             return
         }
 
-        const timeoutTag = OPTION_TIMEOUT.exec(optionLine)
-        const withoutTimeout = timeoutTag === null ? optionLine : optionLine.replace(timeoutTag[0], ' ')
-        const conditionTag = OPTION_CONDITION.exec(withoutTimeout)
-        const condition = conditionTag === null ? undefined : readCondition(asInTags(required(conditionTag[1])))
+        const { option, problem } = readOptionLine(optionLine, lineNumber, String.fromCharCode('A'.charCodeAt(0) + this.openChoice.options.length))
 
-        if (condition?.type === 'invalid') {
-            this.addProblem('error', 'invalidCondition', lineNumber, condition.text)
+        if (problem !== null) {
+            this.result.problems.push(problem)
         }
-        const optionText = (conditionTag === null ? withoutTimeout : withoutTimeout.replace(conditionTag[0], ' ')).replace(/\s+/g, ' ').trim()
-        const optionWithValue = OPTION_WITH_VALUE.exec(optionText)
-        const optionLetter = String.fromCharCode('A'.charCodeAt(0) + this.openChoice.options.length)
-
-        this.openChoice.options.push({
-            sourceLine: lineNumber,
-            text: optionWithValue?.[1] ?? optionText,
-            value: optionWithValue?.[2] === undefined ? optionLetter : asInTags(optionWithValue[2]),
-            ...(condition === undefined ? {} : { condition }),
-            ...(timeoutTag === null ? {} : { timeout: true as const }),
-        })
+        this.openChoice.options.push(option)
     }
 
     private addPages(parsedLine: ParsedLine, lineNumber: number, styleSpans: readonly StyleSpan[] = []) {
@@ -472,15 +455,7 @@ class TextImporter {
             this.addProblem('error', 'emptyChoice', choice.sourceLine, choice.decision)
             return
         }
-        const [firstTimeout, secondTimeout] = choice.options.filter(option => option.timeout === true)
-
-        if (choice.timeLimitMs !== undefined && firstTimeout === undefined) {
-            this.addProblem('error', 'timedChoiceWithoutTimeout', choice.sourceLine, choice.decision)
-        } else if (choice.timeLimitMs === undefined && firstTimeout !== undefined) {
-            this.addProblem('error', 'timeoutWithoutTime', firstTimeout.sourceLine, choice.decision)
-        } else if (secondTimeout !== undefined) {
-            this.addProblem('error', 'severalTimeouts', secondTimeout.sourceLine, choice.decision)
-        }
+        this.result.problems.push(...choiceOptionProblems(choice))
 
         // Players read a long list in a list that scrolls: past this many, they are told it is long.
         if (choice.options.length > MANY_OPTIONS) {

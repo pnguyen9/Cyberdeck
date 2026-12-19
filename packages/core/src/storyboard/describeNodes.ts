@@ -1,5 +1,6 @@
 import { writtenAmount } from '../format/counterNumbers'
 import { listName, listPlaceText, listValueText } from '../format/lists'
+import { cardName } from '../format/cardNames'
 import { nameOf } from '../format/names'
 import {
     DEFAULT_GAUGE_PLACE,
@@ -149,11 +150,15 @@ export function describeAskCode(node: StoredAskCode, project: ProjectDocument): 
     return `ask code: ${nameOf(project.decisions, node.decisionId)} = ${node.answers.join(' | ')}${node.exact === true ? ', exact' : ''}`
 }
 
-/** `walk: Undercroft from S facing north`, or `walk: Undercroft` resuming, as the tag is written. */
-export function describeWalk(node: StoredWalk, project: ProjectDocument): string {
+/**
+ * `walk: Undercroft from S facing north, menu Camp`, or `walk: Undercroft` resuming, as the tag is written. `scenes` name
+ * the menu's scene.
+ */
+export function describeWalk(node: StoredWalk, project: ProjectDocument, scenes: readonly { id: string; title: string | null }[] = []): string {
     const from = node.from === undefined ? '' : ` from ${node.from.letter} facing ${node.from.facing}`
+    const menu = node.menuSceneId === undefined ? '' : `, menu ${scenes.find(scene => scene.id === node.menuSceneId)?.title ?? '?'}`
 
-    return `walk: ${nameOf(project.dungeons, node.dungeonId)}${from}`
+    return `walk: ${nameOf(project.dungeons, node.dungeonId)}${from}${menu}`
 }
 
 /** `stop walking: Fled`, as the tag is written. */
@@ -182,8 +187,9 @@ export function describeGauge(node: StoredGauge, project: ProjectDocument): stri
     if (node.shown === null) {
         return `gauge: ${counter?.name ?? '?'} none`
     }
-    const { maximum, place, color, numbers, label, characterId } = node.shown
-    const onCharacter = characterId === undefined ? '' : `on ${nameOf(project.characters, characterId)}`
+    const { maximum, place, color, numbers, label, characterId, letter } = node.shown
+    const card = characterId === undefined ? undefined : cardName(project.characters, { characterId, ...(letter === undefined ? {} : { letter }) })
+    const onCharacter = characterId === undefined ? '' : `on ${card ?? '?'}`
     const corner = place === DEFAULT_GAUGE_PLACE || characterId !== undefined ? '' : place
     const words = [corner, color ?? '', numbers ? 'numbers' : '', onCharacter].filter(word => word !== '')
     const labelled = label === null ? '' : ` = ${label}`

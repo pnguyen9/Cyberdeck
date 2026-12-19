@@ -1,5 +1,5 @@
 import type { AskBound, Condition, CounterValue, Directive, GaugeNode } from './importTypes'
-import { DEFAULT_GAUGE_PLACE, GAUGE_COLORS, type GaugeColor, type GaugePlace, type ShownWhen } from '../format/storyFormat'
+import { DEFAULT_GAUGE_PLACE, GAUGE_COLORS, type CardRow, type GaugeColor, type GaugePlace, type ShownWhen } from '../format/storyFormat'
 import { MAXIMUM_COUNTER_DECIMALS } from '../format/counterNumbers'
 import { required } from '../shared/required'
 import { isOneOf } from '../shared/isOneOf'
@@ -343,6 +343,9 @@ const BUTTONS_STAY = /(?:,\s*|\s+)buttons\s+stay\s*$/i
  */
 const AS_A_STREET = /\s+as\s+a\s+street(?:\s+of\s+(.*\S))?\s*$/i
 
+/** `on foes` or `on party` after a choice's decision: the options picked on the cards of that row. */
+const ON_CARDS = /\s+on\s+(foes|party)\s*$/i
+
 /** A choice's heading as written: its decision, time, layout and how its buttons show. */
 export interface ChoiceHeading {
     decision: string
@@ -351,13 +354,15 @@ export interface ChoiceHeading {
     buttonsStay?: true
     /** `as a street of shopfront`: the name of the buildings' pictures, empty when the heading gives none. */
     street?: string
+    /** `on foes`, `on party`: the row of cards the options are picked on. */
+    onCards?: CardRow
 }
 
 /**
  * `Answer 10s below` → the decision, the time to pick in milliseconds, and whether the options sit
  * side by side along the bottom of the stage. Without `below`, they sit in a column over its middle.
  * The time and `below` may come in either order, and each may be left out. A decision whose own name
- * ends in `below`, as `isDecision` knows it, keeps that word in its name. `as a street of shopfront` follows
+ * ends in `below`, as `isDecision` knows it, keeps that word in its name. `as a street of shopfront` or `on foes` follows
  * them, and `, buttons stay` comes last.
  */
 export function readChoiceHeading(
@@ -366,12 +371,15 @@ export function readChoiceHeading(
 ): ChoiceHeading {
     const buttonsStay = BUTTONS_STAY.exec(written)
     const withoutButtons = buttonsStay === null ? written : written.slice(0, buttonsStay.index)
-    const street = AS_A_STREET.exec(withoutButtons)
+    const onCards = ON_CARDS.exec(withoutButtons)
+    const withoutCards = onCards === null ? withoutButtons : withoutButtons.slice(0, onCards.index)
+    const street = AS_A_STREET.exec(withoutCards)
 
     return {
-        ...readDecisionAndLayout(street === null ? withoutButtons : withoutButtons.slice(0, street.index), isDecision),
+        ...readDecisionAndLayout(street === null ? withoutCards : withoutCards.slice(0, street.index), isDecision),
         ...(buttonsStay === null ? {} : { buttonsStay: true as const }),
         ...(street === null ? {} : { street: street[1]?.trim() ?? '' }),
+        ...(onCards === null ? {} : { onCards: (onCards[1] ?? '').toLowerCase() === 'party' ? 'party' as const : 'foes' as const }),
     }
 }
 

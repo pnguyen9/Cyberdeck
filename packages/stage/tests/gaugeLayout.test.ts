@@ -4,7 +4,7 @@ import { messagesIn } from '../src/i18n/messages'
 import { gaugeColor, gaugeCorners, gaugePercent } from '../src/player/gaugeLayout'
 
 function gauge(counterId: string, fields: Partial<ShownGauge> = {}): ShownGauge {
-    return { counterId, label: counterId, share: 1, numbers: null, place: 'top left', color: null, characterId: null, ...fields }
+    return { counterId, label: counterId, share: 1, numbers: null, place: 'top left', color: null, characterId: null, letter: null, ...fields }
 }
 
 describe('the gauges', () => {

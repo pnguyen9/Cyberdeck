@@ -37,6 +37,9 @@ export type StageInstruction =
     | { type: 'party'; members: PictureWords[]; atTop: boolean }
     | { type: 'frame'; character: string; picture: PictureWords | null }
     | { type: 'overlay'; character: string; picture: PictureWords | null; behind: boolean }
+    | { type: 'foes'; members: PictureWords[] }
+    /** `[foes: remove Rat A, Bat]`: the cards as named, a lettered foe's with its letter. */
+    | { type: 'removeFoes'; foes: string[] }
 
 /** A character's picture as named, `Ash hurt`: the expression null for the `normal` one. */
 export interface PictureWords {
@@ -73,8 +76,8 @@ export interface WrittenStage {
 export type StageHandler = (written: WrittenStage, vocabulary: StageVocabulary) => StageInstruction | null
 
 /**
- * The character a shake or a flash is aimed at, or a frame or an overlay laid on: one the story never brings on
- * stage nor into the party is likely misspelt. Null for other directives.
+ * The character a shake or a flash is aimed at, or a frame or an overlay laid on, or a foe's card, `Rat A`: one the
+ * story never brings on stage nor into the party or the foes is likely misspelt. Null for other directives.
  */
 export function aimedCharacterOf(instruction: StageInstruction): string | null {
     return instruction.type === 'shake' || instruction.type === 'flash' ? instruction.character

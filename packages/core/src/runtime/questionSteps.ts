@@ -1,5 +1,7 @@
+import { normalizeName } from '../format/names'
 import {
     MAXIMUM_GRID,
+    type CardRow,
     type StoredAsk,
     type StoredAskCode,
     type StoredAskNumber,
@@ -23,16 +25,18 @@ export function isQuestionNode(node: StoredNode): node is QuestionNode {
 /**
  * The step a question stops at, as the player sees it now: its values in its text, its bounds and
  * sizes read from the counters. Null for a choice none of whose options holds, which is skipped.
+ * `cardNames` are the names of the cards a row shows now, which a choice on cards offers.
  */
 export function questionStep(
     values: PlaythroughValues,
     held: PlaythroughHeld,
     valueOf: () => ValueOf,
     node: QuestionNode,
+    cardNames: (row: CardRow) => readonly string[] = () => [],
 ): PlayerStep | null {
     switch (node.type) {
         case 'choice':
-            return choiceStep(values, held, valueOf, node)
+            return choiceStep(values, held, valueOf, node, cardNames)
         case 'ask':
             return { type: 'ask', ask: node }
         case 'askCode':
@@ -48,16 +52,27 @@ export function questionStep(
     }
 }
 
-/** The choice as offered: options whose condition does not hold are left out. */
-function choiceStep(values: PlaythroughValues, held: PlaythroughHeld, valueOf: () => ValueOf, node: StoredChoice): PlayerStep | null {
-    const options = node.options.filter(option => option.condition === null || values.holds(held, option.condition))
+/**
+ * The choice as offered: options whose condition does not hold are left out, and in a choice on cards, those whose
+ * text names no card of its row, but for the one that cancels.
+ */
+function choiceStep(
+    values: PlaythroughValues,
+    held: PlaythroughHeld,
+    valueOf: () => ValueOf,
+    node: StoredChoice,
+    cardNames: (row: CardRow) => readonly string[],
+): PlayerStep | null {
+    const shownValueOf = valueOf()
+    const cards = node.onCards === undefined ? null : new Set(cardNames(node.onCards).map(normalizeName))
+    const shown = node.options
+        .filter(option => option.condition === null || values.holds(held, option.condition))
+        .map(option => option.text.includes('{') ? { ...option, text: withValues(option.text, shownValueOf) } : option)
+        .filter(option => cards === null || option.cancel === true || cards.has(normalizeName(option.text)))
 
-    if (options.length === 0) {
+    if (shown.length === 0) {
         return null
     }
-
-    const shownValueOf = valueOf()
-    const shown = options.map(option => option.text.includes('{') ? { ...option, text: withValues(option.text, shownValueOf) } : option)
     const isUnchanged = shown.length === node.options.length && shown.every((option, index) => option === node.options[index])
 
     return { type: 'choice', choice: isUnchanged ? node : { ...node, options: shown } }

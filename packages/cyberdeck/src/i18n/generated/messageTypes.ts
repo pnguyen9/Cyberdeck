@@ -950,6 +950,8 @@ export interface Messages {
             readonly "no-going-back": string
             /** What [party: …] does, beside it in the suggestions. */
             readonly party: string
+            /** What [foes: …] does, beside it in the suggestions. */
+            readonly foes: string
             /** What [frame: …] does, beside it in the suggestions. */
             readonly frame: string
             /** What [overlay: …] does, beside it in the suggestions. */
@@ -1120,6 +1122,12 @@ export interface Messages {
             readonly buttonsStay: string
             /** Beside the suggestion as a street of, in a choice. */
             readonly street: string
+            /** Beside the suggestions on foes and on party, in a choice. */
+            readonly onCards: string
+            /** Beside the suggestion remove, in a foes tag. */
+            readonly removeFoes: string
+            /** Beside the suggestion menu, in a walk. */
+            readonly walkMenu: string
             /** Beside a suggestion that is the picture of a frame or an overlay. */
             readonly picture: string
             /** Beside the suggestions on and behind, in a frame or an overlay. */
@@ -1212,6 +1220,8 @@ export interface Messages {
             readonly move: string
             /** A tag of the menu: the party's cards. */
             readonly party: string
+            /** A tag of the menu: the foes' cards. */
+            readonly foes: string
             /** A tag of the menu: a frame around a character. */
             readonly frame: string
             /** A tag of the menu: an overlay on a character. */
@@ -1981,6 +1991,8 @@ export interface Messages {
         readonly invalidGrid: (parameters: { readonly subject: string | number }) => string
         /** A choice shown as a street that cannot be read; {subject} is what the writer wrote. */
         readonly invalidStreet: (parameters: { readonly subject: string | number }) => string
+        /** A choice picked on cards that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidCardChoice: (parameters: { readonly subject: string | number }) => string
         /** A counter declared a second time; {subject} is its name. */
         readonly duplicateCounter: {
             /** Both declarations in the same text. */
@@ -2015,6 +2027,8 @@ export interface Messages {
         readonly timeoutWithoutTime: (parameters: { readonly subject: string | number }) => string
         /** Several [timeout] options in one choice; {subject} is its decision. */
         readonly severalTimeouts: (parameters: { readonly subject: string | number }) => string
+        /** Several [cancel] options in one choice; {subject} is its decision. */
+        readonly severalCancels: (parameters: { readonly subject: string | number }) => string
         /** [timeout] anywhere but on an option. */
         readonly timeoutOutsideOption: string
         /** A value removed from a decision in Definitions while the story uses it; {decision} is the decision, {value} the value. */
