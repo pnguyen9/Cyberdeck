@@ -4442,3 +4442,10 @@ One line per task, added in the task's own commit.
   while it holds, the next Strike or special does ×1.5 (after the element, before the foe's guard), guard and potion
   keep it; Cheer not offered while it holds; reset per battle. Battle no longer shows held buttons (the Candlewick's
   check covers them).
+- Translation and logic gaps and Observe done (2026-12-20, e7e357e … ca36d8b): dungeon lines kept per language;
+  value words `[decision: Foe = Rat as le rat | …]` for `{Foe}` and the Journal; Journal names `[shown: MikaBond as
+  Complicité avec Mika]`; the game's name and description per language (Cyberdeck's Details for other languages,
+  Datajack's library card); joined picture names `[enter: attack-{Foe}-left]`; buttons stay when a pick leads
+  straight to another choice; seen squares after every-step; U+00A0 width. Observe: `when observed` on a mark,
+  `[observe: otherwise "…"]`; the Cellar's camp "Look around". Format 3.13 covers all. Note: a project saved earlier
+  in this unreleased version with string dungeon lines fails the document check.
