@@ -175,6 +175,12 @@ export interface StoredDungeon {
 /** The moments a dungeon may give a sound of its own: a step, a bump into rock or a locked door, a door opening. */
 export const DUNGEON_SOUND_KINDS = ['step', 'bump', 'door'] as const
 export type DungeonSoundKind = typeof DUNGEON_SOUND_KINDS[number]
+/** The directive giving a dungeon's sound for each moment: `step sound`, `bump sound`, `door sound`. */
+export const DUNGEON_SOUND_DIRECTIVES: Readonly<Record<DungeonSoundKind, string>> = {
+    step: 'step sound',
+    bump: 'bump sound',
+    door: 'door sound',
+}
 /** The sound a dungeon gives a moment, by the moment: a sound of the project. */
 export type DungeonSounds = Partial<Record<DungeonSoundKind, string>>
 

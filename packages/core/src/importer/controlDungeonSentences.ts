@@ -1,4 +1,4 @@
-import { DUNGEON_SOUND_KINDS, WALK_FACINGS, type DungeonSoundKind } from '../format/storyFormat'
+import { DUNGEON_SOUND_DIRECTIVES, DUNGEON_SOUND_KINDS, WALK_FACINGS, type DungeonSoundKind } from '../format/storyFormat'
 import { isOneOf } from '../shared/isOneOf'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import { playedPhrases, playsTogether, quotedLineIn, readPhrases, type SentencePhrase } from './controlDungeons'
@@ -144,13 +144,6 @@ function readPlaceParty({ directive, text, line }: WrittenControl, context: Cont
     const square = `${String(Number(column))},${String(Number(row))}`
 
     context.addNodeAfterStage({ type: 'placeParty', sourceLine: line, dungeon, square, ...(facingRead === undefined ? {} : { facing: facingRead }) })
-}
-
-/** The directive giving a dungeon's sound for each moment: `step sound`, `bump sound`, `door sound`. */
-export const DUNGEON_SOUND_DIRECTIVES: Readonly<Record<DungeonSoundKind, string>> = {
-    step: 'step sound',
-    bump: 'bump sound',
-    door: 'door sound',
 }
 
 /** Directives saying what a dungeon does on every step and sounds like, and those a scene moves the party with. */

@@ -78,6 +78,11 @@ export function wallPieceKey(name: string): string {
     return name.trim().toLowerCase().replace(/[\s_-]+/g, ' ')
 }
 
+/** How far the party sees, as a dungeon's `seeing …` phrase writes it: `1 square`, `3 squares`, `{Candle} squares`. */
+export function sightPhrase(sight: number | string): string {
+    return `${String(sight)} ${sight === 1 ? 'square' : 'squares'}`
+}
+
 /**
  * How far the party sees in a dungeon: a counter's count, `seeing {Candle} squares`, kept from 0 (too dark to see
  * past its own square) to `MAXIMUM_SIGHT`; else the number written, or `DEFAULT_SIGHT`.

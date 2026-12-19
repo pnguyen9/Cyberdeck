@@ -1,6 +1,6 @@
-import { dungeonsOf, mapRowText } from '../format/dungeons'
+import { dungeonSounds, dungeonsOf, mapRowText } from '../format/dungeons'
 import {
-    DUNGEON_SOUND_KINDS,
+    DUNGEON_SOUND_DIRECTIVES,
     type ChapterDocument,
     type DungeonEveryStep,
     type DungeonMark,
@@ -11,6 +11,7 @@ import { TAG_KEYWORDS, tagText } from '../format/tags'
 import { countTagText, describeAssignment, describeCopy, describeDraw, quotedLine } from '../storyboard/describeNodes'
 import { conditionText } from './conditionText'
 import { firstLanguageOf } from '../format/languages'
+import { sightPhrase } from '../format/wallSets'
 
 /**
  * Every dungeon as drawn: `[dungeon: Name]` (`[dungeon: Name, map top right]` with a corner map), its rows with a space between squares, `[end]`, then an
@@ -24,10 +25,10 @@ export function dungeonLines(project: ProjectDocument, documents: readonly Chapt
         tagText(TAG_KEYWORDS.end),
         ...dungeon.marks.map(mark => `[at ${mark.letter}: ${markPhrases(mark, dungeon, project, documents, language).join(', ')}]`),
         ...(dungeon.everyStep === undefined ? [] : [tagText('every step', everyStepPhrases(dungeon.everyStep, project, documents, language).join(', '))]),
-        ...DUNGEON_SOUND_KINDS.flatMap(kind => {
-            const sound = project.sounds.find(candidate => candidate.id === dungeon.sounds?.[kind])
+        ...dungeonSounds(dungeon).flatMap(({ kind, soundId }) => {
+            const sound = project.sounds.find(candidate => candidate.id === soundId)
 
-            return sound === undefined ? [] : [tagText(`${kind} sound`, sound.name)]
+            return sound === undefined ? [] : [tagText(DUNGEON_SOUND_DIRECTIVES[kind], sound.name)]
         }),
         ...(dungeon.views ?? []).map(view => {
             const picture = project.backgrounds.find(background => background.id === view.backgroundId)?.name ?? ''
@@ -45,7 +46,7 @@ function dungeonPhrases(dungeon: StoredDungeon, project: ProjectDocument, langua
 
     return [
         ...(wallSet === undefined ? [] : [`walls of ${wallSet.name}`]),
-        ...(sight === undefined ? [] : [`seeing ${String(sight)} ${sight === 1 ? 'square' : 'squares'}`]),
+        ...(sight === undefined ? [] : [`seeing ${sightPhrase(sight)}`]),
         ...(dungeon.mapCorner === undefined ? [] : [`map ${dungeon.mapCorner}`]),
         ...namedPhrase(dungeon.named, language),
     ]
@@ -100,7 +101,6 @@ function playedPhrases(
 
     return scene !== undefined ? [`play ${scene.title ?? ''}`] : line === undefined ? [] : [quotedLine(line)]
 }
-
 
 /** What each step does, in the order it plays: its changes, as the tags making them read, then what it plays, and when. */
 function everyStepPhrases(everyStep: DungeonEveryStep, project: ProjectDocument, documents: readonly ChapterDocument[], language: string): string[] {

@@ -31,7 +31,8 @@ export interface GraphEdge {
     kind: 'flow' | 'back' | 'play'
 }
 
-export const BOX_WIDTH = 240
+const BOX_WIDTH = 240
+
 export const LINE_HEIGHT = 18
 export const GAP = 26
 export const COLUMN_GAP = 34
