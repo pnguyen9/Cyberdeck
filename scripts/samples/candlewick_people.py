@@ -87,19 +87,39 @@ def bryn(pose):
     return braid + shoulders('#4a4f5a') + steel + face(pose == 'down') + hair + shield + sword
 
 
-def ilse(pose):
-    """Ilse the herbalist: silver hair in a bun, a violet shawl, a sprig of rosemary, her hands warm with a ward."""
-    bun = '<circle cx="200" cy="116" r="40" fill="#d8d0c0" stroke="#8a8270" stroke-width="4"/>'
-    hair = '<path d="M126 212 Q124 136 200 130 Q276 136 274 212 Q256 162 200 160 Q144 162 126 212 Z" fill="#d8d0c0"/>'
-    shawl = '<path d="M40 480 Q60 340 200 340 Q340 340 360 480 Z" fill="#6a4a8a" stroke="{0}" stroke-width="5"/>'.format(INK)
-    sprig = ''.join('<ellipse cx="{0}" cy="{1}" rx="6" ry="14" fill="#5a8a4a" transform="rotate(30 {0} {1})"/>'.format(250 + step * 10, 400 - step * 18)
-                    for step in range(4))
-    glow = ''
+def war_axe(pose):
+    """Garran's war-axe: over his shoulder at rest, swung down in a strike."""
+    axe = ('<path d="M330 480 L330 90" stroke="#5a3a20" stroke-width="16" stroke-linecap="round"/>'
+           '<path d="M330 100 Q392 84 404 150 Q370 140 330 160 Z" fill="#a8b0b8" stroke="{0}" stroke-width="5"/>'
+           '<path d="M330 112 Q290 112 284 140 Q300 136 330 146 Z" fill="#a8b0b8" stroke="{0}" stroke-width="5"/>').format(INK)
     if pose == 'attack':
-        glow = ('<circle cx="320" cy="250" r="70" fill="#9fd8ff" opacity="0.35"/><circle cx="320" cy="250" r="34" fill="#e6f6ff" opacity="0.8"/>'
-                '<path d="M300 480 L320 280" stroke="{0}" stroke-width="38" stroke-linecap="round"/>'
-                '<circle cx="320" cy="270" r="26" fill="{1}"/>').format('#6a4a8a', SKIN)
-    return bun + shoulders('#4a3a5a') + shawl + face(pose == 'down') + hair + sprig + glow
+        return '<g transform="rotate(-50 330 480) translate(-40 0)">{0}</g>'.format(axe) + slash(40, 40)
+    return axe
+
+
+def dressing_kit():
+    """A leather satchel of field dressings, its strap across his chest, a rolled bandage tucked under the flap."""
+    return ('<path d="M96 330 L300 470" stroke="#6a4424" stroke-width="18"/>'
+            '<rect x="40" y="400" width="96" height="74" rx="10" fill="#7a5030" stroke="{0}" stroke-width="5"/>'
+            '<path d="M40 412 Q88 440 136 412" fill="#6a4424" stroke="{0}" stroke-width="4"/>'
+            '<rect x="64" y="436" width="40" height="22" rx="8" fill="#efe8da" stroke="{0}" stroke-width="3"/>'
+            '<path d="M76 436 L76 458 M92 436 L92 458" stroke="#c8bca4" stroke-width="3"/>').format(INK)
+
+
+def garran(pose):
+    """Garran, once sergeant of the lane watch and Bryn's trainer: a grey beard, cropped grey hair, a scar through one
+    brow, a quilted gambeson in the watch's red and gold under a dented gorget, a war-axe and a kit of field dressings."""
+    gambeson = ''.join('<path d="M{0} 360 L{0} 480" stroke="#5a1e18" stroke-width="4"/>'.format(across) for across in (110, 150, 250, 290))
+    gorget = ('<path d="M136 330 Q200 370 264 330 L270 360 Q200 404 130 360 Z" fill="#9aa4ae" stroke="{0}" stroke-width="5"/>'
+              '<path d="M226 356 q8 6 16 -2" stroke="{0}" stroke-width="3" fill="none"/>'
+              '<circle cx="200" cy="420" r="16" fill="#c8a460" stroke="{0}" stroke-width="4"/>').format(INK)
+    hair = ('<path d="M124 214 Q118 134 200 130 Q282 134 276 214 L266 176 Q240 150 200 150 Q160 150 134 176 Z" '
+            'fill="#a8a8a4" stroke="{0}" stroke-width="3"/>').format(INK)
+    beard = ('<path d="M128 238 Q128 336 200 348 Q272 336 272 238 Q262 300 200 300 Q138 300 128 238 Z" fill="#b8b8b2" stroke="{0}" stroke-width="3"/>'
+             '<path d="M164 270 Q200 252 236 270 Q218 284 200 276 Q182 284 164 270 Z" fill="#c8c8c2" stroke="{0}" stroke-width="3"/>').format(INK)
+    scar = '<path d="M164 186 L180 236" stroke="#b05a48" stroke-width="4"/>'
+    features = face(pose == 'down', SQUARE_JAW, '') + brows('#7a7a74', (154, 200, 190, 206), (246, 200, 210, 206)) + scar + beard
+    return shoulders('#7a2a22') + gambeson + gorget + features + hair + dressing_kit() + war_axe(pose)
 
 
 def kettle():
@@ -174,7 +194,7 @@ def portrait(person, pose):
 def party():
     """Each member's card: a portrait, `attack` and `down`, and Corin caught in the moths' silk, `corin-silk.svg`."""
     cards = {'{0}{1}.svg'.format(name, '' if pose == 'normal' else '-' + pose): portrait(person, pose)
-             for name, person in (('wren', wren), ('bryn', bryn), ('ilse', ilse), ('corin', corin)) for pose in ('normal', 'attack', 'down')}
+             for name, person in (('wren', wren), ('bryn', bryn), ('garran', garran), ('corin', corin)) for pose in ('normal', 'attack', 'down')}
     return {**cards, 'corin-silk.svg': portrait(corin, 'silk')}
 
 

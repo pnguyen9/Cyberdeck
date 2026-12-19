@@ -7,13 +7,13 @@ backdrop `brick-backdrop.svg`) and `vault` for the older stone of the deep, as f
 squares); the carved door that asks the riddle is a view drawn whole (`carved-door.svg`). A fight plays in the view
 of the floor it happens on.
 
-The party are four cards: Wren, Bryn, Ilse and Corin the lamplighter, each a portrait (`wren.svg`), striking
+The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
 The foes breathe, flap and hover in a loop, SVG animations a browser plays in any picture (`rat.svg`, `moth.svg`,
 `mother.svg`), and lunge in their `attack` pose. A bronze card frame goes around a foe (`border.svg`), a gold one
 around the member picking a move (`chosen.svg`); a ward shimmers over the party (`ward.svg`) and a haze of moth dust
-over the poisoned (`haze.svg`). The sounds: a strike, the candle's flare, the shield raised and the chime of Ilse's
-remedies; the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
+over the poisoned (`haze.svg`). The sounds: a strike, the candle's flare, the shield raised and the chime of a
+remedy; the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
 """
 import sys
 import zipfile
