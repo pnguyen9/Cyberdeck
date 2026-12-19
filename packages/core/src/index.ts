@@ -259,7 +259,7 @@ export {
     type LevelOptions,
     type StoryboardLevel,
 } from './storyboard/storyboardLevel'
-export { readTypedNumber, shownAmount, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
+export { readTypedNumber, shownAmount, wholeCountIn, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
 export { projectFromGame } from './project/projectFromGame'
 export { required } from './shared/required'
 export { isOneOf } from './shared/isOneOf'

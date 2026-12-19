@@ -72,7 +72,7 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
 }
 
 /** Which of the player's parts show over the stage, from the game, the panels and the layout. */
-function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlayerLayout>, places: RowPlaces) {
+function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: ReturnType<typeof usePlayerLayout>, places: RowPlaces) {
     /** The movement buttons show beside the menu's row, which leaves them their room: during a walk's moves, or along a street. */
     const isPadShown = () => places.isViewFramed() && (game.walk.walking.value !== null || game.street.building.value !== null)
 
@@ -83,6 +83,7 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
 
     return useShownParts({
         snapshot: () => playback.snapshot.value,
+        counters: () => options.props.story.project.counters,
         isHudShown: () => playback.isHudShown.value,
         openPanel: () => panels.openPanel.value,
         page: () => playback.page.value,
@@ -123,7 +124,7 @@ export function usePlayer(options: PlayerOptions) {
     const shownFoesPlace = computed(() => game.playback.isHudShown.value ? foesPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
     const places: RowPlaces = { party: () => shownPartyPlace.value, foes: () => shownFoesPlace.value, isViewFramed: () => isViewFramed.value }
     const { layout, scale } = usePlayerFrame(options, game, controls, places)
-    const shown = usePlayerShownParts(game, layout, places)
+    const shown = usePlayerShownParts(options, game, layout, places)
     const framing = {
         /** The framed view's window, which the stage's scene is drawn in during a walk or a street; null for the whole stage. */
         viewWindow: computed(() => isViewFramed.value ? layout.framed.value.window : null),

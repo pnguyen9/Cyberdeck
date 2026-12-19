@@ -193,6 +193,7 @@ export function usePlayerGame(
     const walk = useWalk({
         snapshot: () => snapshot.value,
         dungeons: () => dungeonsOf(props.story.project),
+        counters: () => props.story.project.counters,
         scheduler,
         lessMotion,
         move: command => {
