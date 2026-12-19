@@ -4449,3 +4449,8 @@ One line per task, added in the task's own commit.
   straight to another choice; seen squares after every-step; U+00A0 width. Observe: `when observed` on a mark,
   `[observe: otherwise "…"]`; the Cellar's camp "Look around". Format 3.13 covers all. Note: a project saved earlier
   in this unreleased version with string dungeon lines fails the document check.
+- Sound of the crawler done (2026-12-20, 29c815c … 49084dd): checks start browsers muted (`checks/harness.mjs`);
+  walks silent unless the dungeon names its own sounds (the engine keeps only the street's door); original music
+  by code (`scripts/samples/sample_music.py`, scores in `candlewick_music.py`): lane, undercroft, deep, battle, boss
+  as loops, victory, inn, fallen as one-off sounds, and the Cellar's loop. Copies for listening in
+  `~/Desktop/vscode-workspace/cyberdeck-review/music/`. Left: the Candlewick's own `[step sound: footstep]`.
