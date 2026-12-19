@@ -81,7 +81,7 @@
   beside the framed view, two per side, empty places showing a card's back, or stay out of sight
   with `[party: Bryn, Ash, hidden while walking]`; the gauges of the top corners and the corner
   map stay clear of the frame. The Party button beside Map (P unless rebound) and `[check party]`,
-  from a camp menu say, show the party full screen, larger, with every gauge, until closed. A scene
+  from a camp menu say, show the party full screen, larger, with every gauge, until closed, four members side by side. A scene
   played from the walk, a fight say, plays inside the frame: the characters it brings in and the
   foes' cards stand over the view, its choices under it. `[bg]` waits for the walk or the street to
   end, the view standing on a plain surround. A frame laid on a character hugs what its picture

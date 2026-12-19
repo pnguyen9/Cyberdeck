@@ -4483,3 +4483,7 @@ One line per task, added in the task's own commit.
   male warrior (retired lane-watch sergeant who trained Bryn; heavy Strike, Bind wounds); Bryn the competent rookie;
   Corin, a lamplighter (temperament loosely after OneShot's Lamplighter, look our own), an optional fourth member freed
   from moth silk down a side passage (Throw oil hits every foe). Art and story agents running.
+- Party check fits four (2026-12-20, cherry-picked from 4cfae6f): `[check party]` / the Party button lays up to four
+  cards on one line, each a quarter of the width and shrunk to the height left under the header (the picture gives
+  way first, never the name or gauges); two lines of two only in a room too narrow or tall; scrolling only as a last
+  resort. `party-row` walks with four members and checks the cards fit at 1280×633, 1920×1080, 800×1000 and 150 %.
