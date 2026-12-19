@@ -12,6 +12,7 @@
 // the west corridor to its dead end, where Corin the lamplighter hangs in a silk cocoon: freed from the moth guarding
 // it, he joins as a fourth card, filling the right column, and in the room's fight he strikes or throws lamp oil.
 import { addSample, createProfile, isEnded, newProfile, openGame, pause, shownStep, switchProfile } from './harness.mjs'
+import { isWalking, withPinnedRandom } from './walking.mjs'
 
 export const app = 'datajack'
 
@@ -30,8 +31,6 @@ const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Arro
     'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 
 const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
-/** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 const isAsked = page => page.evaluate(`!!document.querySelector('.viewport #asked-code')`)
 const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
 /** The party's cards, the left column's then the right's: name, HP numbers, whether a frame is laid on it. */
@@ -80,21 +79,17 @@ const sign = page => page.evaluate(`document.querySelector('.viewport .street .w
 const foeCards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .card .plate')].map(plate => plate.textContent.trim())`)
 
 /** Clicks Play, the game started from it taking the seed of `Math.random` pinned to 0.5. */
-async function startPinned(page) {
-    await page.evaluate(`window.__random = Math.random; Math.random = () => 0.5`)
-    await page.evaluate(`document.querySelector('.game .button.primary').click()`)
-    await pause(300)
-    await page.evaluate(`Math.random = window.__random`)
+function startPinned(page) {
+    return withPinnedRandom(page, () => page.evaluate(`document.querySelector('.game .button.primary').click()`))
 }
 
 /** Starts a new game from the end screen, New game asked twice as it asks first, with the same pinned seed. */
-async function newGamePinned(page) {
-    await page.evaluate(`window.__random = Math.random; Math.random = () => 0.5`)
-    await page.clickButton('New game', '.end-button')
-    await pause(300)
-    await page.clickButton('New game', '.end-button')
-    await pause(300)
-    await page.evaluate(`Math.random = window.__random`)
+function newGamePinned(page) {
+    return withPinnedRandom(page, async () => {
+        await page.clickButton('New game', '.end-button')
+        await pause(300)
+        await page.clickButton('New game', '.end-button')
+    })
 }
 
 /**

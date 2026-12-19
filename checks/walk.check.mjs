@@ -15,6 +15,7 @@
 // the dungeon's for players, told to screen readers as the walk shows, and a compass whose needle points the way faced;
 // the room's entrance names it from there on.
 import { addSample, createProfile, isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
+import { isWalking, placeParty, untilWalking, withPinnedRandom } from './walking.mjs'
 
 export const app = 'datajack'
 
@@ -23,11 +24,8 @@ const GNAWED = 'Something has been gnawing the candle stubs here.'
 const CELLAR_NAME = 'The cellar under the lane'
 
 /** Clicks the button, the game started from it taking the seed of `Math.random` pinned to 0.5. */
-async function startPinned(page, label) {
-    await page.evaluate(`window.__random = Math.random; Math.random = () => 0.5`)
-    await page.clickButton(label, '.button')
-    await pause(300)
-    await page.evaluate(`Math.random = window.__random`)
+function startPinned(page, label) {
+    return withPinnedRandom(page, () => page.clickButton(label, '.button'))
 }
 
 const notice = page => page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`)
@@ -36,8 +34,6 @@ const arrowOf = (page, selector) => page.evaluate(`(() => {
   const arrow = document.querySelector(${JSON.stringify(`${selector} .party`)})
   return arrow === null ? null : arrow.dataset.square + ' ' + arrow.dataset.facing
 })()`)
-/** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
 const caption = page => page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim() ?? ''`)
 /** The place panel over the message box: the name, the compass letter faced and the needle's turn. */
@@ -75,14 +71,6 @@ async function walk(page, ...keys) {
     for (const key of keys) {
         await page.press(key)
         await pause(250)
-    }
-}
-
-/** Presses Space through the pages until the walk shows. */
-async function untilWalking(page) {
-    for (let press = 0; press < 10 && !await isWalking(page); press++) {
-        await page.press(' ')
-        await pause(400)
     }
 }
 
@@ -247,19 +235,6 @@ async function continueAndLeave(page) {
         await pause(600)
     }
     page.check('to its ending', await isEnded(page), true)
-}
-
-/** Moves the party from the preview's State panel to a square, facing a way. */
-async function placeParty(page, square, facing) {
-    await page.evaluate(`(() => {
-  const square = document.querySelector('.state-panel .party-square')
-  square.value = ${JSON.stringify(square)}
-  square.dispatchEvent(new Event('change'))
-  const facing = document.querySelector('.state-panel .party-facing')
-  facing.value = ${JSON.stringify(facing)}
-  facing.dispatchEvent(new Event('change'))
-})()`)
-    await pause(400)
 }
 
 /** Cyberdeck's preview: going back from the walk returns the party to where the walk began; the State panel moves the party, into the room too. */

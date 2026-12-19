@@ -13,12 +13,15 @@ import sys
 import zipfile
 from pathlib import Path
 
-from dungeon_views import HEIGHT, WIDTH, door_inside, full_stage, polygon, section, wall_set
+from dungeon_views import HEIGHT, WIDTH, candle_glow, door_inside, full_stage, glow_layer, polygon, section, shaded, wall_set
 from sample_music import Tune, tune_bytes
 
 STONE = '#3b3128'
 MORTAR = '#21190f'
 CANDLE = '#ffcf7a'
+# How the stone darkens with distance: by a fifth a square, down to a quarter of its colour.
+FADE_FLOOR = 0.25
+FADE_STEP = 0.2
 
 
 def walls(depth):
@@ -40,16 +43,11 @@ def walls(depth):
     return ''.join(shapes)
 
 
-def candle_glow():
-    return ('<defs><radialGradient id="glow" cx="50%" cy="85%" r="75%">'
-            '<stop offset="0" stop-color="{0}" stop-opacity="0.35"/><stop offset="1" stop-color="#000" stop-opacity="0"/>'
-            '</radialGradient></defs>').format(CANDLE)
-
-
 def picture(body):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">{2}'
-            '<rect width="{0}" height="{3}" fill="#120d09"/><rect y="{3}" width="{0}" height="{3}" fill="{4}"/>'
-            '{5}<rect width="{0}" height="{1}" fill="url(#glow)"/></svg>').format(WIDTH, HEIGHT, candle_glow(), HEIGHT / 2, STONE, body)
+    """A view drawn whole: its dark ceiling and stone floor, `body` over them, lit by the candle."""
+    return full_stage(candle_glow(CANDLE, 85, 75, 0.35)
+                      + '<rect width="{0}" height="{1}" fill="#120d09"/><rect y="{1}" width="{0}" height="{1}" fill="{2}"/>'.format(WIDTH, HEIGHT / 2, STONE)
+                      + body + glow_layer())
 
 
 def wooden_door(depth):
@@ -82,9 +80,7 @@ def iron_door():
 
 def street(body):
     """A building of Candlewick Lane at dusk, on its cobbles."""
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">'
-            '<rect width="{0}" height="{1}" fill="#1b2340"/><rect y="760" width="{0}" height="140" fill="#3a3632"/>'
-            '{2}</svg>').format(WIDTH, HEIGHT, body)
+    return full_stage('<rect width="{0}" height="{1}" fill="#1b2340"/><rect y="760" width="{0}" height="140" fill="#3a3632"/>{2}'.format(WIDTH, HEIGHT, body))
 
 
 def chandler():
@@ -115,12 +111,6 @@ def cover():
     return picture(walls(3) + wooden_door(3)).replace('</svg>', title + '</svg>')
 
 
-def shaded(colour, depth):
-    """A colour darkened with distance, as candlelight fades."""
-    shade = max(0.25, 1 - depth * 0.2)
-    return '#{0:02x}{1:02x}{2:02x}'.format(*(int(int(colour[index:index + 2], 16) * shade) for index in (1, 3, 5)))
-
-
 def courses(corners, depth):
     """Rows of stones across a wall seen in perspective, `corners` its top left, top right, bottom right, bottom left."""
     (top_left, top_right, bottom_right, bottom_left) = corners
@@ -136,9 +126,9 @@ def courses(corners, depth):
 
 def wall_piece(corners, depth, is_door):
     """A piece of stone wall, with a door in it for a door piece."""
-    body = polygon(corners, shaded('#6b5744', depth), 'stroke="{0}" stroke-width="4"'.format(MORTAR)) + courses(corners, depth)
+    body = polygon(corners, shaded('#6b5744', depth, FADE_FLOOR, FADE_STEP), 'stroke="{0}" stroke-width="4"'.format(MORTAR)) + courses(corners, depth)
     if is_door:
-        body += polygon(door_inside(corners), shaded('#7a4a24', depth), 'stroke="#2a1708" stroke-width="5"')
+        body += polygon(door_inside(corners), shaded('#7a4a24', depth, FADE_FLOOR, FADE_STEP), 'stroke="#2a1708" stroke-width="5"')
     return full_stage(body)
 
 
@@ -148,9 +138,8 @@ def backdrop():
         HEIGHT / 2 * (1 + 1 / (1 + depth * 0.85)), WIDTH, MORTAR) for depth in (0.5, 1.5, 2.5))
     gloom = ('<defs><radialGradient id="gloom" cx="50%" cy="50%" r="30%">'
              '<stop offset="0.4" stop-color="#050302"/><stop offset="1" stop-color="#050302" stop-opacity="0"/></radialGradient></defs>')
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">{2}'
-            '<rect width="{0}" height="{3}" fill="#120d09"/><rect y="{3}" width="{0}" height="{3}" fill="{4}"/>{5}'
-            '<rect width="{0}" height="{1}" fill="url(#gloom)"/></svg>').format(WIDTH, HEIGHT, gloom, HEIGHT / 2, STONE, flags)
+    return full_stage(gloom + '<rect width="{0}" height="{1}" fill="#120d09"/><rect y="{1}" width="{0}" height="{1}" fill="{2}"/>{3}'
+                      '<rect width="{0}" height="{4}" fill="url(#gloom)"/>'.format(WIDTH, HEIGHT / 2, STONE, flags, HEIGHT))
 
 
 def barrel():

@@ -4,12 +4,11 @@
 // picks its option, and Enter does too. Played as a game: no going back. With "Remember the option I picked", the
 // street opens on the building picked last. The cellar door leads down to the walk.
 import { addSample, createProfile, openGame, pause, shownStep } from './harness.mjs'
+import { isWalking, untilWalking } from './walking.mjs'
 
 export const app = 'datajack'
 
 const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
-/** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
 const building = page => page.evaluate(`(() => {
   const scene = document.querySelector('.viewport .street .walk-scene:first-child')
@@ -97,9 +96,6 @@ export default async function check(page, { url }) {
     await page.evaluate(`document.querySelector('.viewport .street .walk-button.forward').click()`)
     await pause(300)
 
-    for (let press = 0; press < 6 && !await isWalking(page); press++) {
-        await page.press(' ')
-        await pause(400)
-    }
+    await untilWalking(page)
     page.check('the cellar door leads down to the walk', [await isOnStreet(page), await isWalking(page)], [false, true])
 }
