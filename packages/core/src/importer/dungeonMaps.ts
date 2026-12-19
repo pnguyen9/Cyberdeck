@@ -136,7 +136,7 @@ class MapLayout {
     }
 }
 
-/** Doors with no open square on both sides, and ways out no marked square leads to. */
+/** Doors with no open square on both sides, ways out no marked square leads to, and views from no floor. */
 function layoutProblems(dungeon: DungeonDeclaration): ImportProblem[] {
     const layout = new MapLayout(dungeon)
     const problems: ImportProblem[] = []
@@ -153,7 +153,17 @@ function layoutProblems(dungeon: DungeonDeclaration): ImportProblem[] {
             }
         }
     }
-    return [...problems, ...unreachableWaysOut(layout, dungeon)]
+    return [...problems, ...unreachableWaysOut(layout, dungeon), ...viewsOffFloor(layout, dungeon)]
+}
+
+/** Views from a square the party never stands on: rock, a door, or beyond the map. */
+function viewsOffFloor(layout: MapLayout, dungeon: DungeonDeclaration): ImportProblem[] {
+    return dungeon.views.filter(view => {
+        const [column = 0, row = 0] = view.square.split(',').map(Number)
+
+        return !layout.isOpen(column - 1, row - 1) || layout.isDoor(column - 1, row - 1)
+    })
+        .map((view): ImportProblem => ({ severity: 'warning', code: 'viewNotOnFloor', line: view.sourceLine, subject: view.square }))
 }
 
 /**

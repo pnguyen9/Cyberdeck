@@ -526,6 +526,7 @@ export const messages: Messages = {
             dungeon: "dessine un donjon case par case, jusqu’à [end] : # roche, . sol, + porte, une majuscule pour un repère",
             at: "dit ce que contient un repère du donjon au-dessus : [at R: play Rats, once], door, locked until …, way out = Égout",
             walk: "fait entrer le groupe dans un donjon jusqu’à ce qu’il en sorte par une sortie : Souterrain from S facing north, ou Souterrain seul pour reprendre",
+            view: "une image dessinée pour ce que le groupe voit depuis une case d’un donjon, tourné d’un côté : Souterrain 4,2 facing north = porte-cave",
             shuffle: "mélange les valeurs d’une liste",
             take: "retire la première ou la dernière valeur d’une liste, pour un compteur ou une décision : Carte = first of Paquet",
         },
@@ -1048,5 +1049,10 @@ export const messages: Messages = {
         unknownDungeon: (parameters) => "Aucun donjon ne s’appelle « " + String(parameters.subject) + " » : dessinez-le avec [dungeon: " + String(parameters.subject) + "] … [end], ou vérifiez le nom.",
         unknownWalkStart: (parameters) => "La carte de ce donjon n’a aucune case dessinée avec « " + String(parameters.subject) + " » : faites partir l’exploration d’une majuscule dessinée sur la carte.",
         invalidFacing: (parameters) => "« " + String(parameters.subject) + " » n’est pas une direction : écrivez facing north, east, south ou west.",
+        invalidView: {
+            blank: "[view] attend un donjon, une case, une direction et une image : [view: Souterrain 4,2 facing north = porte-cave].",
+            written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Souterrain 4,2 facing north = porte-cave, soit le nom d’un donjon, puis la colonne et la rangée d’une case, puis facing et north, east, south ou west, puis = et le nom de l’image.",
+        },
+        viewNotOnFloor: (parameters) => "Le groupe ne se tient jamais en " + String(parameters.subject) + ", qui est de la roche, une porte ou hors de la carte : donnez à la vue une case de sol, en comptant colonnes et rangées à partir de 1 en haut à gauche.",
     },
 }

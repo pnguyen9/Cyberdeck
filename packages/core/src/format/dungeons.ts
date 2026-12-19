@@ -1,4 +1,4 @@
-import type { DungeonMark, ProjectDocument, StoredDungeon } from './storyFormat'
+import type { DungeonMark, ProjectDocument, StoredDungeon, WalkFacing } from './storyFormat'
 
 /**
  * Dungeons as drawn, `[dungeon: Undercroft]` … `[end]`: one character per square, spaces between them
@@ -99,4 +99,11 @@ export function squaresMarked(dungeon: StoredDungeon, letter: string): SquarePla
 /** The place as authors write it: `4,2`. */
 export function squarePlaceText(place: SquarePlace): string {
     return `${String(place.column)},${String(place.row)}`
+}
+
+/** The background drawn for what the party sees from a square, facing one way: `[view: …]`. Null when the author drew none. */
+export function viewOf(dungeon: StoredDungeon, place: SquarePlace, facing: WalkFacing): string | null {
+    const square = squarePlaceText(place)
+
+    return dungeon.views?.find(view => view.square === square && view.facing === facing)?.backgroundId ?? null
 }

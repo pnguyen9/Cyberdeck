@@ -526,6 +526,7 @@ export const messages: Messages = {
             dungeon: "draws a dungeon square by square, up to [end]: # rock, . floor, + door, a capital letter for a mark",
             at: "says what a mark of the dungeon above holds: [at R: play Rats, once], door, locked until …, way out = Drain",
             walk: "sends the party into a dungeon until it leaves by a way out: Undercroft from S facing north, or Undercroft alone to resume",
+            view: "a picture drawn for what the party sees from a square of a dungeon, facing one way: Undercroft 4,2 facing north = cellar-door",
             shuffle: "shuffles the values of a list",
             take: "takes the first or last value out of a list, for a counter or a decision: Card = first of Deck",
         },
@@ -1048,5 +1049,10 @@ export const messages: Messages = {
         unknownDungeon: (parameters) => "No dungeon is called “" + String(parameters.subject) + "”: draw it with [dungeon: " + String(parameters.subject) + "] … [end], or check the name.",
         unknownWalkStart: (parameters) => "The map of this dungeon has no square drawn with “" + String(parameters.subject) + "”: start the walk on a capital letter drawn on the map.",
         invalidFacing: (parameters) => "“" + String(parameters.subject) + "” is not a way to face: write facing north, east, south or west.",
+        invalidView: {
+            blank: "[view] needs a dungeon, a square, a facing and a picture: [view: Undercroft 4,2 facing north = cellar-door].",
+            written: (parameters) => "“" + String(parameters.subject) + "” should look like: Undercroft 4,2 facing north = cellar-door, a dungeon’s name, then the column and row of a square, then facing and north, east, south or west, then = and the picture’s name.",
+        },
+        viewNotOnFloor: (parameters) => "The party never stands on " + String(parameters.subject) + ", which is rock, a door or off the map: give the view a floor square, counting columns and rows from 1 at the top left.",
     },
 }

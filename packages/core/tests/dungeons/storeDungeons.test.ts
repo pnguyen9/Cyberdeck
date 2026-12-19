@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     applyDefinitions,
     applyImport,
+    assetsUsedBy,
     checkProjectDocument,
     createProject,
     definitionsText,
@@ -12,6 +13,8 @@ import {
     previewDefinitions,
     previewImport,
     squaresMarked,
+    unusedNames,
+    viewOf,
     type StoredDungeon,
 } from '../../src/index'
 import { englishStoryWords } from '../englishStoryWords'
@@ -36,6 +39,8 @@ const STORY = [
     '[at L: door, locked until Brass key is Found, play Old crate]',
     '[at D: way out = Drain]',
     '[at T: way out = Trapdoor, only if Brass key is Found]',
+    '[view: Undercroft 2,2 facing east = cellar-door]',
+    '[view: Undercroft 5,2 facing west = shop-stairs]',
     '# Chapter',
     '[if: Undercroft is Trapdoor]',
     'Up into the shop.',
@@ -85,6 +90,21 @@ describe('storing a dungeon', () => {
             { letter: 'D', wayOutValueId: required(decision.values[0]).id },
             { letter: 'T', wayOutValueId: required(decision.values[1]).id, condition: found },
         ])
+    })
+
+    it('keeps the views drawn, each picture a background of the project, which an archive carries and nothing leaves unused', () => {
+        const background = (name: string) => required(project.backgrounds.find(candidate => candidate.name === name))
+
+        expect(dungeon.views).toEqual([
+            { square: '2,2', facing: 'east', backgroundId: background('cellar-door').id },
+            { square: '5,2', facing: 'west', backgroundId: background('shop-stairs').id },
+        ])
+        expect(viewOf(dungeon, { column: 2, row: 2 }, 'east')).toBe(background('cellar-door').id)
+        expect(viewOf(dungeon, { column: 2, row: 2 }, 'north')).toBeNull()
+        expect(unusedNames(project, [...chapters, ...scenes]).map(unused => unused.name)).not.toContain('cellar-door')
+        const withFile = { ...project, backgrounds: project.backgrounds.map(entry => ({ ...entry, assetId: `file-${entry.name}` })) }
+
+        expect(assetsUsedBy(withFile, chapters)).toContain('file-shop-stairs')
     })
 
     it('lets a walk read squares by column and row from 1, rock beyond the map', () => {

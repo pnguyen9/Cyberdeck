@@ -1,6 +1,6 @@
 import { normalizeName } from '../format/names'
-import type { DungeonMark, StoredDungeon } from '../format/storyFormat'
-import type { DungeonDeclaration, MarkSentence } from '../importer/importTypes'
+import type { DungeonMark, DungeonView, StoredDungeon } from '../format/storyFormat'
+import type { DungeonDeclaration, MarkSentence, ViewSentence } from '../importer/importTypes'
 import { required } from '../shared/required'
 import type { NodeStoring } from './importRegistries'
 import { storeCondition } from './storeCondition'
@@ -25,6 +25,7 @@ export function storeDungeons(
             decisionId: decision.id,
             rows: declaration.rows.map(row => row.squares),
             marks: declaration.marks.map(mark => storeMark(mark, storing, wayOut => storing.decisions.findValue(decision, wayOut).id)),
+            ...(declaration.views.length === 0 ? {} : { views: storeViews(declaration.views, storing) }),
         }
 
         if (index === -1) {
@@ -34,6 +35,13 @@ export function storeDungeons(
         }
     }
     return dungeons
+}
+
+/** Views, each square and facing once: a later sentence for the same replaces the earlier. Each picture is a background. */
+function storeViews(views: readonly ViewSentence[], storing: NodeStoring): DungeonView[] {
+    const byPlace = new Map(views.map(view => [`${view.square} ${view.facing}`, view]))
+
+    return [...byPlace.values()].map(view => ({ square: view.square, facing: view.facing, backgroundId: storing.stage.background(view.picture).id }))
 }
 
 function storeMark(mark: MarkSentence, storing: NodeStoring, wayOutValueId: (wayOut: string) => string): DungeonMark {

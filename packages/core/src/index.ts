@@ -175,6 +175,7 @@ export {
     marksByLetter,
     squarePlaceText,
     squaresMarked,
+    viewOf,
     type DungeonSquare,
     type SquareKind,
     type SquarePlace,

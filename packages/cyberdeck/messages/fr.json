@@ -476,6 +476,7 @@
     "tagText.controlDirectives.dungeon": "dessine un donjon case par case, jusqu’à [end]\u00a0: # roche, . sol, + porte, une majuscule pour un repère",
     "tagText.controlDirectives.at": "dit ce que contient un repère du donjon au-dessus\u00a0: [at R: play Rats, once], door, locked until …, way out = Égout",
     "tagText.controlDirectives.walk": "fait entrer le groupe dans un donjon jusqu’à ce qu’il en sorte par une sortie\u00a0: Souterrain from S facing north, ou Souterrain seul pour reprendre",
+    "tagText.controlDirectives.view": "une image dessinée pour ce que le groupe voit depuis une case d’un donjon, tourné d’un côté\u00a0: Souterrain 4,2 facing north = porte-cave",
     "tagText.controlDirectives.shuffle": "mélange les valeurs d’une liste",
     "tagText.controlDirectives.take": "retire la première ou la dernière valeur d’une liste, pour un compteur ou une décision\u00a0: Carte = first of Paquet",
     "tagText.details.characterExpression": "expression du personnage",
@@ -936,5 +937,8 @@
     "problem.invalidWalk.written": "«\u00a0{subject}\u00a0» doit s’écrire ainsi\u00a0: Souterrain from S facing north, soit le nom d’un donjon, puis from et une lettre de sa carte, puis facing et north, east, south ou west\u00a0; ou le nom seul, pour reprendre là où le groupe en est sorti.",
     "problem.unknownDungeon": "Aucun donjon ne s’appelle «\u00a0{subject}\u00a0»\u00a0: dessinez-le avec [dungeon: {subject}] … [end], ou vérifiez le nom.",
     "problem.unknownWalkStart": "La carte de ce donjon n’a aucune case dessinée avec «\u00a0{subject}\u00a0»\u00a0: faites partir l’exploration d’une majuscule dessinée sur la carte.",
-    "problem.invalidFacing": "«\u00a0{subject}\u00a0» n’est pas une direction\u00a0: écrivez facing north, east, south ou west."
+    "problem.invalidFacing": "«\u00a0{subject}\u00a0» n’est pas une direction\u00a0: écrivez facing north, east, south ou west.",
+    "problem.invalidView.blank": "[view] attend un donjon, une case, une direction et une image\u00a0: [view: Souterrain 4,2 facing north = porte-cave].",
+    "problem.invalidView.written": "«\u00a0{subject}\u00a0» doit s’écrire ainsi\u00a0: Souterrain 4,2 facing north = porte-cave, soit le nom d’un donjon, puis la colonne et la rangée d’une case, puis facing et north, east, south ou west, puis = et le nom de l’image.",
+    "problem.viewNotOnFloor": "Le groupe ne se tient jamais en {subject}, qui est de la roche, une porte ou hors de la carte\u00a0: donnez à la vue une case de sol, en comptant colonnes et rangées à partir de 1 en haut à gauche."
 }

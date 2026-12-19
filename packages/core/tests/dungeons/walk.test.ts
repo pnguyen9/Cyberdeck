@@ -266,6 +266,14 @@ describe('a walk in saves and searches', () => {
         expect(walkPoints.length).toBeGreaterThan(0)
         expect(walkPoints.flatMap(point => point.taken.map(taken => taken.optionId))).toContain('D')
     })
+
+    it('draws no point for a walk played as a game, as for a choice', () => {
+        const story = storyFromText(CELLAR.map(line => line === '[walk: Cellar from S facing east]' ? '[game mode]\n[walk: Cellar from S facing east]' : line))
+        const explored = exploreStory(story, () => 0, MEMORY)
+
+        expect(explored.progress.points.filter(point => point.chapterId === story.project.chapterOrder[0])).toEqual([])
+        expect(findPathTo(story, pageId(story, 'Out by the drain.'))).not.toBeNull()
+    })
 })
 
 describe('writing a walk', () => {

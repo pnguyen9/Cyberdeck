@@ -1,3 +1,4 @@
+import { dungeonsOf } from '../format/dungeons'
 import { entriesNamedByValue } from '../format/valueTags'
 import { expressionAssetId, type ChapterDocument, type ProjectDocument, type StageCommand } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, gridPicturesOf } from '../format/storyNodes'
@@ -59,6 +60,11 @@ export function assetsUsedBy(project: ProjectDocument, chapters: readonly Chapte
                 add(project.illustrations.find(illustration => illustration.id === command.illustrationId)?.assetId)
                 break
         }
+    }
+
+    // A dungeon may be walked from any chapter: the game carries the pictures of every dungeon's views.
+    for (const view of dungeonsOf(project).flatMap(dungeon => dungeon.views ?? [])) {
+        add(project.backgrounds.find(background => background.id === view.backgroundId)?.assetId)
     }
 
     for (const node of chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))) {

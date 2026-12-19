@@ -134,6 +134,16 @@ export interface StoredDungeon {
     rows: string[]
     /** What the letters drawn on the map stand for, one mark per letter. */
     marks: DungeonMark[]
+    /** `[view: Undercroft 4,2 facing north = cellar-door]`: the pictures drawn for a square and facing. Absent when none. */
+    views?: DungeonView[]
+}
+
+/** A picture drawn by the author for what the party sees from a square, facing one way: a background of the project. */
+export interface DungeonView {
+    /** The square as authors write it, `4,2`. */
+    square: string
+    facing: WalkFacing
+    backgroundId: string
 }
 
 /**

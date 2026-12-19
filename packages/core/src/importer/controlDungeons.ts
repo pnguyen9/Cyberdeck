@@ -1,5 +1,6 @@
 import { isMarkLetter } from '../format/dungeons'
 import { WALK_FACINGS } from '../format/storyFormat'
+import { normalizeName } from '../format/names'
 import { isOneOf } from '../shared/isOneOf'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import type { MarkSentence } from './importTypes'
@@ -13,7 +14,7 @@ function declareDungeon({ text, line }: WrittenControl, context: ControlContext)
         context.addProblem('error', 'invalidDungeon', line)
         return
     }
-    const dungeon = { sourceLine: line, name, rows: [], marks: [] }
+    const dungeon = { sourceLine: line, name, rows: [], marks: [], views: [] }
 
     context.result.dungeons = [...context.result.dungeons ?? [], dungeon]
     context.openDungeon(dungeon)
@@ -125,9 +126,45 @@ function readWalkDirective({ text, line }: WrittenControl, context: ControlConte
     context.addNodeAfterStage({ type: 'walk', sourceLine: line, dungeon: walk.dungeon, ...from })
 }
 
-/** Directives drawing a dungeon, saying what its squares hold, and walking it. */
+/** `Undercroft 4,2 facing north = cellar-door` as written: the dungeon, the square, the facing and the picture. Null when it does not read. */
+function readView(written: string): { dungeon: string; square: string; facing: string; picture: string } | null {
+    const parts = /^(.*\S)\s+(\d+)\s*,\s*(\d+)\s+facing\s+(\S+)\s*=\s*(\S.*)$/i.exec(written.trim())
+
+    if (parts === null) {
+        return null
+    }
+    const [, dungeon = '', column = '', row = '', facing = '', picture = ''] = parts
+
+    return { dungeon, square: `${String(Number(column))},${String(Number(row))}`, facing, picture: picture.trim() }
+}
+
+/** `[view: Undercroft 4,2 facing north = cellar-door]`: the picture shown from a square of a dungeon drawn above, facing one way. */
+function readViewDirective({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const view = readView(directive.written ?? text)
+
+    if (view === null) {
+        context.addProblem('error', 'invalidView', line, subjectOf(text))
+        return
+    }
+    const dungeon = context.result.dungeons?.find(candidate => normalizeName(candidate.name) === normalizeName(view.dungeon))
+    const facing = view.facing.toLowerCase()
+
+    if (dungeon === undefined) {
+        context.addProblem('error', 'unknownDungeon', line, view.dungeon)
+        return
+    }
+
+    if (!isOneOf(WALK_FACINGS, facing)) {
+        context.addProblem('error', 'invalidFacing', line, view.facing)
+        return
+    }
+    dungeon.views.push({ sourceLine: line, square: view.square, facing, picture: view.picture })
+}
+
+/** Directives drawing a dungeon, saying what its squares hold and show, and walking it. */
 export const DUNGEON_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     dungeon: declareDungeon,
     [MARK_DIRECTIVE]: describeMark,
     walk: readWalkDirective,
+    view: readViewDirective,
 }

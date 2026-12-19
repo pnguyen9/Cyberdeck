@@ -135,6 +135,15 @@ describe('reporting a dungeon drawn wrong', () => {
         expect(problemsOf(['[dungeon: Cell]', '#D#', '[end]', sentence, '# Scene: Wake', 'Awake.'])).toContain(problem)
     })
 
+    it.each([
+        ['a square the party never stands on', '[view: Cell 1,1 facing east = wall]', '4 viewNotOnFloor 1,1'],
+        ['a dungeon not drawn above', '[view: Vault 2,1 facing east = wall]', '4 unknownDungeon Vault'],
+        ['no compass point', '[view: Cell 2,1 facing up = wall]', '4 invalidFacing up'],
+        ['no square', '[view: Cell facing east = wall]', '4 invalidView Cell facing east = wall'],
+    ])('reports a view from %s', (_name, sentence, problem) => {
+        expect(problemsOf(['[dungeon: Cell]', '#D#', '[end]', sentence, '[at D: way out = Out]'])).toContain(problem)
+    })
+
     it('reports a mark before any dungeon', () => {
         expect(problemsOf(['[at D: way out = Out]'])).toEqual(['1 markWithoutDungeon D: way out = Out'])
     })

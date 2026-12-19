@@ -969,6 +969,8 @@
     "tagText.controlDirectives.at": "says what a mark of the dungeon above holds: [at R: play Rats, once], door, locked until …, way out = Drain",
     "@tagText.controlDirectives.walk": "What [walk] does, beside it in the suggestions.",
     "tagText.controlDirectives.walk": "sends the party into a dungeon until it leaves by a way out: Undercroft from S facing north, or Undercroft alone to resume",
+    "@tagText.controlDirectives.view": "What [view] does, beside it in the suggestions.",
+    "tagText.controlDirectives.view": "a picture drawn for what the party sees from a square of a dungeon, facing one way: Undercroft 4,2 facing north = cellar-door",
     "@tagText.controlDirectives.shuffle": "What [shuffle] does, beside it in the suggestions.",
     "tagText.controlDirectives.shuffle": "shuffles the values of a list",
     "@tagText.controlDirectives.take": "What [take] does, beside it in the suggestions.",
@@ -1912,10 +1914,17 @@
     "problem.invalidWalk.blank": "[walk] needs a dungeon: [walk: Undercroft from S facing north], or [walk: Undercroft] to resume where the party left.",
     "@problem.invalidWalk.written": "{subject} is what the writer wrote.",
     "problem.invalidWalk.written": "“{subject}” should look like: Undercroft from S facing north, a dungeon’s name, then from and a letter of its map, then facing and north, east, south or west; or the name alone, to resume where the party left.",
-    "@problem.unknownDungeon": "A walk into a dungeon the story does not draw; {subject} is the name.",
+    "@problem.unknownDungeon": "A walk into a dungeon the story does not draw, or a view of one; {subject} is the name.",
     "problem.unknownDungeon": "No dungeon is called “{subject}”: draw it with [dungeon: {subject}] … [end], or check the name.",
     "@problem.unknownWalkStart": "A walk starting on a letter its dungeon’s map does not show; {subject} is the letter.",
     "problem.unknownWalkStart": "The map of this dungeon has no square drawn with “{subject}”: start the walk on a capital letter drawn on the map.",
     "@problem.invalidFacing": "A walk facing a way that is no compass point; {subject} is what was written.",
-    "problem.invalidFacing": "“{subject}” is not a way to face: write facing north, east, south or west."
+    "problem.invalidFacing": "“{subject}” is not a way to face: write facing north, east, south or west.",
+    "@problem.invalidView": "[view …] that cannot be read.",
+    "@problem.invalidView.blank": "Nothing written after view.",
+    "problem.invalidView.blank": "[view] needs a dungeon, a square, a facing and a picture: [view: Undercroft 4,2 facing north = cellar-door].",
+    "@problem.invalidView.written": "{subject} is what the writer wrote.",
+    "problem.invalidView.written": "“{subject}” should look like: Undercroft 4,2 facing north = cellar-door, a dungeon’s name, then the column and row of a square, then facing and north, east, south or west, then = and the picture’s name.",
+    "@problem.viewNotOnFloor": "A warning: a view drawn for a square the party never stands on; {subject} is its column and row, such as 4,2.",
+    "problem.viewNotOnFloor": "The party never stands on {subject}, which is rock, a door or off the map: give the view a floor square, counting columns and rows from 1 at the top left."
 }

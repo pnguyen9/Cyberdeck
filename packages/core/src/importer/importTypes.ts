@@ -468,6 +468,8 @@ export type ImportProblemCode =
     | 'unknownDungeon'
     | 'unknownWalkStart'
     | 'invalidFacing'
+    | 'invalidView'
+    | 'viewNotOnFloor'
 
 /**
  * The message shown to the writer is built by the interface from `code`, so that it can be
@@ -532,6 +534,18 @@ export interface DungeonDeclaration {
     /** The rows as drawn, their spaces left out, each with its line. */
     rows: { sourceLine: number; squares: string }[]
     marks: MarkSentence[]
+    /** `[view: Undercroft 4,2 facing north = cellar-door]`, written anywhere after the map. */
+    views: ViewSentence[]
+}
+
+/** `[view: Undercroft 4,2 facing north = cellar-door]`: the picture shown from a square, facing one way. */
+export interface ViewSentence {
+    sourceLine: number
+    /** The square as authors write it, `4,2`. */
+    square: string
+    facing: WalkFacing
+    /** The background's name. */
+    picture: string
 }
 
 /**

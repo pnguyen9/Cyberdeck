@@ -22,6 +22,7 @@ const BLANK_OR_WRITTEN = [
     'invalidTake',
     'invalidMark',
     'invalidWalk',
+    'invalidView',
 ] as const
 
 /** The declarations worded one way when made twice in one text and another when the first is elsewhere. */

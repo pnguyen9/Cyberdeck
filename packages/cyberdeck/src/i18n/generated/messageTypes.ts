@@ -1015,6 +1015,8 @@ export interface Messages {
             readonly at: string
             /** What [walk] does, beside it in the suggestions. */
             readonly walk: string
+            /** What [view] does, beside it in the suggestions. */
+            readonly view: string
             /** What [shuffle] does, beside it in the suggestions. */
             readonly shuffle: string
             /** What [take] does, beside it in the suggestions. */
@@ -2019,11 +2021,20 @@ export interface Messages {
             /** {subject} is what the writer wrote. */
             readonly written: (parameters: { readonly subject: string | number }) => string
         }
-        /** A walk into a dungeon the story does not draw; {subject} is the name. */
+        /** A walk into a dungeon the story does not draw, or a view of one; {subject} is the name. */
         readonly unknownDungeon: (parameters: { readonly subject: string | number }) => string
         /** A walk starting on a letter its dungeon’s map does not show; {subject} is the letter. */
         readonly unknownWalkStart: (parameters: { readonly subject: string | number }) => string
         /** A walk facing a way that is no compass point; {subject} is what was written. */
         readonly invalidFacing: (parameters: { readonly subject: string | number }) => string
+        /** [view …] that cannot be read. */
+        readonly invalidView: {
+            /** Nothing written after view. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A warning: a view drawn for a square the party never stands on; {subject} is its column and row, such as 4,2. */
+        readonly viewNotOnFloor: (parameters: { readonly subject: string | number }) => string
     }
 }
