@@ -1730,6 +1730,10 @@ maintainer's answers:
   Later, after the game is done: several overlays stacked on one character, and one played once then gone, so an
   attack or a spell effect is an overlay too.
 
+- **The guide gives ideas, not a tutorial** (decided 2026-12-19): task 13's crawler page shows what a dungeon,
+  a walk, a lock or a fight can be, each idea short and on its own, like the rest of the guide; no step-by-step
+  course building up a game. The Candlewick Undercroft sample is the worked example authors can open and copy.
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
