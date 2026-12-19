@@ -1769,6 +1769,21 @@ maintainer's answers:
   - **Place name and compass:** a panel under the view showing the dungeon's name (or a name per floor/area) and a
     compass for the facing, replaced by menus and messages as the panel does.
 
+- **Crawler polish, after the RPG menus** (found 2026-12-20 in the Candlewick screenshots and its agent's report):
+  - a fight during a walk plays inside the framed view: foes drawn in the view, the moves in the panel under it
+    (as the reference game does), not over the stage and the menu;
+  - outside the framed view, a plain surround (the frame's own border and a dark field) by default, so the stage's
+    background does not repeat the view around it;
+  - HUD gauges and the corner map never under the frame (the candle gauge and the map are half hidden);
+  - a frame on a foe hugs its picture, not the whole character box;
+  - translations: lines in a dungeon block (`[at X: "…"]`, `[every step: "…"]`) and decision values shown in prose
+    (`{Foe}`) translated like other story text;
+  - a picture name joined from a value (`[rat: attack-{Foe}]`-like) so poses need no branch per foe, if it fits the
+    existing value-picture rule;
+  - buttons stay across a move choice followed by a target choice;
+  - seen squares use the sight after the step's every-step changes; the page-cut width table knows `\u00a0`.
+  The Candlewick then switches to the RPG menus (its agent listed where).
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
@@ -4379,3 +4394,10 @@ One line per task, added in the task's own commit.
   `[party: Bryn, Ash, Wren at the top]` along the top edge (`partyAtTop`, kept by saves); smaller cards (picture
   beside name and gauges). Check `party-row` at 100 %, 150 % and 390×844. Left: at 150 % in a walk "HP" squeezes to
   "H"; no completion for `at the top`; in a walk the framed view overlaps the top-right gauge's first letter.
+- Crawler task 12, the Candlewick Undercroft, done (2026-12-20, 4646484 … ddb66cb): Wren, Bryn and Ilse; Candlewick
+  Lane (chandlery, Lantern inn, the door); floor 1 brick with a 3 × 3 room, wax moth fight, salve crate, the carved
+  riddle door (candle / bougie); Camp on the stairs; floor 2 vaults, a rotten floor dropping the party by the Moth
+  Mother; rats and moths at random; turns by Speed, foes by simple rules; ward and poison overlays; ending "The wax
+  runs true", a lost fight wakes the party at the inn. English and French (samples may now ship `<id>.fr.txt`,
+  `translations: ['fr']`); `scripts/samples/dungeon_views.py` shared with the Cellar; every-step changes narrow sight
+  on that step. Check `sample-candlewick`, core test `candlewickSample.test.ts`.
