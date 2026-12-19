@@ -106,6 +106,8 @@ const targetMarkInsideView = page => page.evaluate(`(() => {
 /** The place heading over the walk's message box. */
 const placeName = page => page.evaluate(`document.querySelector('.viewport .walk-place .walk-place-name')?.textContent.trim() ?? null`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
+/** Whether the building faced is drawn from its picture: one without a file is sketched by the player instead. */
+const drawnFromFile = page => page.evaluate(`!!document.querySelector('.viewport .street .walk-scene:first-child img.street-picture')`)
 
 /**
  * The pages photographed as they are read, by their first words: the stairs' own picture, the riddle's quotation marks,
@@ -115,7 +117,7 @@ const PAGE_SHOTS = [
     ['The stairs wind down', 'stairs'], ['“I am tall', 'riddle'], ['The Moth Mother beats her great wings', 'poisoned'], ['Level 2!', 'level-up', 2500],
 ]
 
-/** The options that leave a shop's or the camp's loop, picked whenever offered while playing on. */
+/** The options that leave a shop's or the camp's loop, picked whenever offered while playing on, by their first words. */
 const LEAVING = ['Thank Hesper and go', 'Back to the lane', 'Remercier Hesper et partir', 'Retour à la ruelle']
 
 /** The names on the foes' cards. */
@@ -129,6 +131,13 @@ const hasTargets = async page => (await targets(page)).length > 0
 /** Clicks the option of that text. */
 async function clickOption(page, text) {
     await page.clickButton(text, '.viewport .option')
+    await pause(400)
+}
+
+/** Clicks the option starting with those words, whatever spaces its values bring. */
+async function clickOptionStarting(page, words) {
+    await page.evaluate(`[...document.querySelectorAll('.viewport .option')]
+  .find(option => option.textContent.trim().startsWith(${JSON.stringify(words)}))?.click()`)
     await pause(400)
 }
 
@@ -251,7 +260,7 @@ async function playOn(page, seen, isReached = isWalking) {
  * does, the first picks and the held buttons recorded.
  */
 async function answerOptions(page, seen, offered) {
-    const leaving = offered.find(option => LEAVING.includes(option))
+    const leaving = offered.find(option => LEAVING.some(words => option.startsWith(words)))
 
     if (leaving !== undefined) {
         await clickOption(page, leaving)
@@ -344,6 +353,16 @@ export default async function check(page, { url }) {
     await playOn(page, seen, isOnStreet)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
     await page.screenshot('street')
+    const buildings = []
+
+    for (let turn = 0; turn < 4; turn++) {
+        buildings.push([await sign(page), await drawnFromFile(page)])
+        await page.press('ArrowRight')
+        await pause(400)
+    }
+    page.check('every building of the lane is drawn from its picture, round to the chandlery again', [buildings, await sign(page)], [[
+        ['Hesper\'s chandlery', true], ['Maud\'s smithy', true], ['The Lantern inn', true], ['The undercroft door', true],
+    ], 'Hesper\'s chandlery'])
     await page.press('ArrowUp')
     await pause(800)
     await playOn(page, seen, isOnStreet)
@@ -361,6 +380,7 @@ export default async function check(page, { url }) {
     await buySabre(page, seen)
     await face(page, 'The undercroft door')
     page.check('the lane turns round to the undercroft door', await sign(page), 'The undercroft door')
+    await page.screenshot('street-door')
     await page.press('ArrowUp')
     await pause(400)
     await playOn(page, seen)
@@ -397,7 +417,7 @@ export default async function check(page, { url }) {
         'the moth in the room is a fight: each member picks a move, then its target on the foes\' cards, a gold frame around the one picking',
         seen.picks.map(pick => ({ options: pick.options, targets: pick.targets ?? [], framed: pick.framed })),
         [
-            { options: ['Wren strikes', 'Wren flares the candle'], targets: [], framed: ['Wren'] },
+            { options: ['Wren strikes', 'Wren flares the candle (burns some light)'], targets: [], framed: ['Wren'] },
             { options: ['Other move'], targets: ['Moth ◻'], framed: ['Wren'] },
             { options: ['Bryn strikes', 'Bryn shields the others'], targets: [], framed: ['Bryn'] },
         ],
@@ -434,9 +454,12 @@ export default async function check(page, { url }) {
         await pause(500)
     }
     page.check('the Moth Mother\'s card, a target picked on, is named in full', seen.targetsMet.has('Moth Mother ◻'), true)
-    page.check('the moths beaten leave wax pennies and experience, and bring the party to level 2, shown on Wren\'s card', [
+    page.check('the moths beaten leave wax pennies and experience, and bring the party to level 2, its gains told, shown on Wren\'s card', [
         seen.pages.some(text => /^Stuck in the wax it leaves behind: \d wax pennies, stamped with the chandlers' mark\. 9 experience\.$/.test(text)),
-        seen.pages.includes('Level 2! Everyone stands a little taller: more HP, and every blow lands harder.'),
+        // The line, long, may be read over two pages.
+        seen.pages.join(' ').includes(
+            'Level 2! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.',
+        ),
         seen.levelCard,
     ], [true, true, true])
     page.check('Bryn strikes with the sabre she bought', seen.pages.some(text => text.startsWith('Bryn swings her night-watch sabre: ')), true)
@@ -497,15 +520,15 @@ async function playInFrench(page, url) {
     await page.press('ArrowUp')
     await pause(800)
     await playOn(page, seen, hasOptions)
-    await clickOption(page, 'Pour Bryn')
+    await clickOptionStarting(page, 'Pour Bryn')
     // Spaces of every kind read alike, the non-breaking ones before colons included.
     page.check('in French, Maud sells Bryn her wares', (await options(page)).map(option => option.replace(/\s/gu, ' ')), [
         'Sabre de ronde, frappe +2 : 12 sous', 'Épée d’armes noircie, frappe +4 : 30 sous', 'Justaucorps clouté, armure 1 : 10 sous',
-        'Chemise de mailles, armure 2 : 25 sous', 'Quelqu’un d’autre',
+        'Chemise de mailles, armure 2 : 25 sous', 'Quelqu’un d’autre (bourse : 12)',
     ])
     await pause(600)
     await page.screenshot('smithy-fr')
-    await clickOption(page, 'Quelqu’un d’autre')
+    await clickOptionStarting(page, 'Quelqu’un d’autre')
     await playOn(page, seen, isOnStreet)
     await face(page, 'La porte des caves')
     await page.press('ArrowUp')
@@ -603,23 +626,42 @@ async function buySabre(page, seen) {
     await page.press('ArrowUp')
     await pause(800)
     await playOn(page, seen, hasOptions)
-    page.check('Maud greets the party and offers to fit out each member', [seen.pages.at(-1), await options(page)], [
+    page.check('Maud greets the party and offers to fit out each member, telling what each wears, the purse beside the way out', [
+        seen.pages.at(-1), await options(page),
+    ], [
         'Wax pennies in the purse: 12. What you buy is put on at camp: look the party over, then pick who wears it.',
-        ['Something for Wren', 'Something for Bryn', 'Something for Garran', 'Back to the lane'],
+        [
+            'Something for Wren (now: wick knife, canvas apron)', 'Something for Bryn (now: watch sword, watch tabard)',
+            'Something for Garran (now: old war-axe, old gambeson)', 'Back to the lane (purse: 12)',
+        ],
     ])
-    await clickOption(page, 'Something for Bryn')
-    page.check('Maud sells Bryn two weapons and two armours, each with its price', await options(page), [
+    await clickOption(page, 'Something for Bryn (now: watch sword, watch tabard)')
+    page.check('Maud sells Bryn two weapons and two armours, each with its price, the purse shown', await options(page), [
         'Night-watch sabre, strike +2: 12 pennies', 'Blackened arming sword, strike +4: 30 pennies', 'Studded jerkin, armour 1: 10 pennies',
-        'Mail shirt, armour 2: 25 pennies', 'Someone else',
+        'Mail shirt, armour 2: 25 pennies', 'Someone else (purse: 12)',
     ])
     await pause(600)
     await page.screenshot('smithy-buy')
     await clickOption(page, 'Night-watch sabre, strike +2: 12 pennies')
-    await playOn(page, seen, isOnStreet)
-    page.check('the sabre costs Hesper\'s twelve pennies', seen.pages.slice(-2), [
-        'The night-watch sabre, then. Wear it in before you trust it.', 'Wax pennies left: 0.',
+    await playOn(page, seen, hasOptions)
+    page.check('the sabre costs Hesper\'s twelve pennies, and Bryn\'s other wares are offered again, the purse emptied', [
+        seen.pages.slice(-2), await options(page),
+    ], [
+        ['The night-watch sabre, then. Wear it in before you trust it.', 'Wax pennies left: 0.'],
+        [
+            'Blackened arming sword, strike +4: 30 pennies', 'Studded jerkin, armour 1: 10 pennies', 'Mail shirt, armour 2: 25 pennies',
+            'Someone else (purse: 0)',
+        ],
     ])
+    await pause(600)
+    await page.screenshot('smithy-purse')
+    await clickOption(page, 'Someone else (purse: 0)')
+    await playOn(page, seen, isOnStreet)
 }
+
+/** What each member wears, told at camp before picking whose gear to change. */
+const GEAR_TOLD = 'What each wears: Wren, wick knife (strike +0) and canvas apron (armour 0); Bryn, watch sword (strike +0) and watch tabard (armour 0); '
+    + 'Garran, old war-axe (strike +0) and old gambeson (armour 0). Pick whose gear to change.'
 
 /** The first camp: the party looked over, then Bryn picked on the cards and the sabre she bought put on, then a look around. */
 async function putOnSabre(page, seen) {
@@ -629,7 +671,7 @@ async function putOnSabre(page, seen) {
     page.check(
         'the camp tells the level and the purse',
         seen.pages.slice(-2).join(' '),
-        'You set the lantern down and stop to catch your breath. Level 1; wax pennies in the purse: 0. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
+        'You set the lantern down and stop to catch your breath. Party level 1; wax pennies in the purse: 0. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
     )
     await clickOption(page, 'Look the party over, change gear')
     await pause(400)
@@ -642,20 +684,25 @@ async function putOnSabre(page, seen) {
     await pause(400)
     await playOn(page, seen, hasTargets)
     page.check(
-        'then each member\'s gear is changed, the member picked on the cards',
-        [seen.pages.at(-1), await targets(page)],
-        ['Pick whose gear to change.', ['Wren ◻', 'Garran', 'Bryn']],
+        'then each member\'s gear is told and changed, the member picked on the cards',
+        // The line, long, may be read over several pages.
+        [seen.pages.join(' ').includes(GEAR_TOLD), await targets(page)],
+        [true, ['Wren ◻', 'Garran', 'Bryn']],
     )
     await page.screenshot('camp-outfit')
     await page.evaluate(`document.querySelector('.viewport .party .card .target[aria-label="Bryn"]').click()`)
     await pause(400)
     await playOn(page, seen, hasOptions)
-    page.check('Bryn\'s gear is told, and the sabre bought offered', [seen.pages.at(-1), await options(page)], [
-        'Bryn\'s gear: watch sword, strike +0; watch tabard, armour 0.', ['Take up the night-watch sabre (strike +2)', 'Done'],
+    page.check('Bryn\'s gear is told, her card framed, and the sabre bought offered beside the sword she holds', [
+        seen.pages.at(-1), (await cards(page)).filter(card => card[2]).map(card => card[0]), await options(page),
+    ], [
+        'Bryn\'s gear: watch sword, strike +0; watch tabard, armour 0.',
+        ['Bryn'],
+        ['Take up the night-watch sabre (strike +2; now watch sword, strike +0)', 'Done'],
     ])
     await pause(600)
     await page.screenshot('camp-kit')
-    await clickOption(page, 'Take up the night-watch sabre (strike +2)')
+    await clickOption(page, 'Take up the night-watch sabre (strike +2; now watch sword, strike +0)')
     await playOn(page, seen, hasOptions)
     page.check('Bryn takes up the sabre', seen.pages.at(-1), 'Bryn is fitted out: night-watch sabre.')
     await clickOption(page, 'Done')

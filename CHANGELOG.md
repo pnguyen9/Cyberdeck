@@ -38,7 +38,12 @@
   quicker foes; stairs up right behind the deep vaults' arrival, as in the undercroft, and steps up or down
   standing in every way out; those stairs lead back to the undercroft, at the top of the stairs down, and a
   hatch in the deep vaults' far corner climbs out to the lane; the experience bar starts empty at each level and stays full at level 5.
-  Looking around at camp keeps the camp open, Go on leaving it.
+  Looking around at camp keeps the camp open, Go on leaving it. The undercroft door on the lane shows its
+  picture, where the player drew a stand-in house signed "Door". Maud's menus show the purse and what each member
+  wears, and offer the same member's wares again after a purchase; at camp, everyone's gear is told before picking
+  whose to change, the member being fitted is framed, and each offer names what it replaces; a level reached tells
+  the new maximum HP and the strike bonus; the salve is kept while no one standing is hurt; the flare says it burns
+  light, Garran's binding that it stops poison; the opening and the camp say the level is the party's; the smithy is next door.
 - **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, wax pennies they leave, salve
   sold by Hesper, Maud's smithy on the lane selling two better weapons and armours per member, put on at camp; a
   harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once, cut by the next music;
