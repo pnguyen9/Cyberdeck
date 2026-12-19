@@ -2,7 +2,7 @@
 // same each run (the sample's core test plays the same route from it). Candlewick Lane is a street of three buildings:
 // the chandlery gives the quest and a candle, the undercroft door leads down. The first floor is walked from the
 // stairs, its views composed of the brick wall set, the party shown as cards with their health; its 3 × 3 room holds
-// a wax moth, a fight in which each member of the party picks a move from buttons that stay, a gold frame around the
+// a wax moth, a fight in which each member of the party picks a move, then its target, from buttons that stay, a gold frame around the
 // one picking, the quickest acting first, the struck card shaking. The carved door asks its riddle, answered `candle`,
 // and opens; the stairs lead to the second floor, where the Moth Mother waits in her chamber; beaten, she ends the game.
 import { addSample, createProfile, isEnded, openGame, pause, shownStep } from './harness.mjs'
@@ -78,7 +78,7 @@ async function playOn(page, seen, isReached = isWalking) {
                 await page.evaluate(`document.querySelector('.viewport .option:not([aria-disabled=true])').click()`)
                 await pause(100)
 
-                if (seen.held === null) {
+                if (seen.held === null && seen.picks.length === 3) {
                     seen.held = await page.evaluate(`document.querySelector('.viewport .choice-menu')?.classList.contains('held') === true
   && [...document.querySelectorAll('.viewport .option')].every(option => option.getAttribute('aria-disabled') === 'true')`)
                 }
@@ -151,12 +151,12 @@ export default async function check(page, { url }) {
     await page.screenshot('room')
     await walk(page, UNDERCROFT_ROUTE.slice(6), seen)
     page.check(
-        'the moth in the room is a fight: each member picks a move in turn, a gold frame around the one picking',
+        'the moth in the room is a fight: each member picks a move, then its target, a gold frame around the one picking',
         seen.picks,
         [
             { options: ['Wren strikes', 'Wren flares the candle'], framed: ['Wren'] },
-            { options: ['Bryn strikes', 'Bryn shields the others'], framed: ['Bryn'] },
-            { options: ['Ilse strikes', 'Ilse casts a ward', 'Ilse mends wounds'], framed: ['Ilse'] },
+            { options: ['At the wax moth', 'Back'], framed: ['Wren'] },
+            { options: ['Bryn shields the others', 'Bryn strikes'], framed: ['Bryn'] },
         ],
     )
     page.check('the buttons stay between one member’s pick and the next', seen.held, true)
@@ -167,7 +167,7 @@ export default async function check(page, { url }) {
         'The moth batters Bryn with its wings: 4 damage.',
         'Wren darts in with her knife: 5 damage.',
         'Ilse cracks her staff across the foe: 3 damage.',
-        'Bryn swings her sword: 7 damage.',
+        'Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
     ], true])
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(
         '"Pass, then," says the door, "and keep your light close." Its lock turns with a heavy clunk.',

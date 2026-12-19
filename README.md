@@ -1434,13 +1434,14 @@ imports each sample the normal way and compares every page's end.
   `[ask code]`, a drawn `[view]`) before the stairs down (a way out); on the second, a rotten floor
   drops the party into the Moth Mother's chamber (`[place party]`), and beating her ends the walk
   and the game (`[stop walking: Won]`). The party are cards with their health (`[party]`,
-  `[gauge: … on Wren]`); in a fight, each standing member picks a move from one choice whose
-  buttons stay (`, buttons stay`), a gold frame around the one picking (`[frame: chosen on Wren]`),
-  then all act fastest first (`[sort: Turns = places of Speed, highest first]`, `[take]`), the foe
+  `[gauge: … on Wren]`); in a fight, each standing member picks a move, then its target, with *Back*
+  returning to the moves, from choices whose buttons stay (`, buttons stay`), a gold frame around
+  the one picking (`[frame: chosen on Wren]`), then all act fastest first (`[sort: Turns = places of Speed, highest first]`, `[take]`), the foe
   by simple rules: a rat bites, a moth batters or poisons with its dust, the Moth Mother sends a
   storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle the
   foe at the cost of some wax, Ilse wards (a shimmer over each card, `[overlay: ward on Wren]`) or
-  mends; the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
+  mends one of them; a crate holds jars of salve, shared at the foot of the stairs between the
+  floors, where the party stops to catch its breath (the Camp scene); the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a
   bronze frame (`[frame: border on rat]`), breathe and flap in a loop, SVG animations, and lunge in
   their `attack` pose; all of it drawn by `scripts/samples/candlewick_assets.py` (the party and

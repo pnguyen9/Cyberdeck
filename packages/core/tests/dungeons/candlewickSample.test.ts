@@ -106,6 +106,41 @@ describe('the Candlewick Undercroft sample', () => {
         expect([sights[0], sights.at(-1)]).toEqual([4, 2])
     })
 
+    it('asks each member for a move, then for its target, Back returning to the moves', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
+        const valueNames = new Map(story.project.decisions.flatMap(decision => decision.values.map(value => [value.id, value.name])))
+        const offered = () => runtime.snapshot.step.type === 'choice'
+            ? runtime.snapshot.step.choice.options.map(option => valueNames.get(option.valueId))
+            : []
+        const pick = (value: string) => {
+            const step = runtime.snapshot.step
+
+            runtime.choose(required(step.type === 'choice' ? step.choice.options.find(option => valueNames.get(option.valueId) === value) : undefined).id)
+        }
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+        UNDERCROFT_ROUTE.slice(0, 7).forEach(command => runtime.walk(command))
+
+        while (runtime.snapshot.step.type === 'page') {
+            runtime.next()
+        }
+        expect(offered()).toEqual(['Strike', 'Flare'])
+        pick('Strike')
+        expect(offered()).toEqual(['At foe', 'Back'])
+        pick('Back')
+        expect(offered()).toEqual(['Strike', 'Flare'])
+        pick('Strike')
+        pick('At foe')
+        expect(offered()).toEqual(['Guard', 'Strike'])
+        pick('Guard')
+        expect(offered()).toEqual(['Strike', 'Ward', 'Mend'])
+        pick('Mend')
+        expect(offered()).toEqual(['Wren', 'Bryn', 'Ilse', 'Back'])
+    })
+
     it('carries a party that falls back to the inn, healed, and out onto the lane again', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)

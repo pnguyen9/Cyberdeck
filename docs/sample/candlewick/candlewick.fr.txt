@@ -30,6 +30,7 @@ Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marc
 [if: Undercroft is Down]
 [set: Floor = Deep]
 [bg: deep]
+[play: Camp]
 L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
 [walk: Deep from S facing east]
 [end]
@@ -87,9 +88,8 @@ Vous vous réveillez à l’auberge de la Lanterne. L’allumeur de réverbères
 
 # Scene: Sealed crate
 Une caisse scellée à la cire rouge, la marque des chandeliers imprimée dessus. À l’intérieur, dans la paille, des pots d’onguent.
-[set: Damage = 8]
-[play: Heal]
-Ilse les distribue : chacune encore debout regagne 8 PV.
+[add: Salve 2]
+Ilse glisse deux pots dans sa besace, pour la prochaine fois que vous reprendrez votre souffle.
 
 # Scene: Old carving
 Des mots sont gravés dans le mur, en vieilles lettres carrées : « Ce que nous faisons donne la lumière, et raccourcit à la tâche. » La marque des chandeliers est taillée dessous.
@@ -202,13 +202,34 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 [play: Picker look]
 [if: Standing is 1]
+[set: Aiming = 0]
+[set: Picked = 0]
+[loop]
+[if: Aiming is 0]
 [choice: Action below, buttons stay]
+> Bryn protège les autres = Guard [if: Picker is 2]
 > {Picking} frappe = Strike
 > Wren ravive la bougie = Flare [if: Picker is 1 and Candle > 1]
-> Bryn protège les autres = Guard [if: Picker is 2]
 > Ilse trace une protection = Ward [if: Picker is 3]
-> Ilse soigne les blessures = Mend [if: Picker is 3]
+> Ilse soigne une blessure = Mend [if: Picker is 3]
+[else if: Aiming is 1]
+[choice: Action below, buttons stay]
+> Sur le rat de cire = At foe [if: Foe is Rat]
+> Sur la teigne de cire = At foe [if: Foe is Moth]
+> Sur la Mère-Teigne = At foe [if: Foe is Mother]
+> Retour = Back
+[else]
+[choice: Action below, buttons stay]
+> Wren = Wren [if: Wren HP > 0]
+> Bryn = Bryn [if: Bryn HP > 0]
+> Ilse = Ilse [if: Ilse HP > 0]
+> Retour = Back
+[end]
 [play: Keep action]
+[if: Picked is 1]
+[break]
+[end]
+[end]
 [end]
 [end]
 [frame: none on Wren]
@@ -244,6 +265,21 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 
 # Scene: Keep action
+[if: Action is Back]
+[set: Aiming = 0]
+[else if: Aiming is 1]
+[set: Picked = 1]
+[else if: Aiming is 2]
+[set: Mended = {Action}]
+[set: Picked = 1]
+[else]
+[if: Action is Strike]
+[set: Aiming = 1]
+[else if: Action is Mend]
+[set: Aiming = 2]
+[else]
+[set: Picked = 1]
+[end]
 [if: Picker is 1]
 [set: Wren action = {Action}]
 [else if: Picker is 2]
@@ -255,6 +291,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 [else]
 [set: Ilse action = {Action}]
+[end]
 [end]
 
 # Scene: Round
@@ -333,10 +370,10 @@ Bryn abat son épée : la bête perd {Damage} PV.
 [play: Party layers]
 Ilse trace une protection dans l’air. Un pâle miroitement se pose sur le groupe, et les coups porteront moins jusqu’à son prochain tour.
 [else if: Ilse action is Mend]
-[set: Damage = 6]
+[set: Damage = 10]
 [sound: chime]
-[play: Heal]
-Ilse fait passer son onguent et une potion amère. Chacune encore debout regagne 6 PV, et le poison s’en va.
+[play: Mend one]
+Ilse soigne {Mended} avec son onguent et une potion amère : 10 PV de plus, et plus de poison.
 [else]
 [set: Damage = random 2 4]
 [play: Party layers]
@@ -487,24 +524,56 @@ La poussière brûle dans la gorge des empoisonnées : 1 PV en moins chacune. 
 [play: Check fight]
 [end]
 
+# Scene: Camp
+Au pied de l’escalier, vous vous arrêtez pour reprendre votre souffle. Wren a {Wren HP} PV sur 18, Bryn {Bryn HP} sur 30, Ilse {Ilse HP} sur 22.
+[loop]
+[choice: Camp]
+> Partager un pot d’onguent (encore {Salve}) = Salve [if: Salve > 0]
+> Repartir = On
+[if: Camp is On]
+[break]
+[end]
+[add: Salve -1]
+[set: Damage = 8]
+[sound: chime]
+[play: Heal]
+L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}.
+[end]
+
+# Scene: Mend one
+[if: Mended is Wren and Wren HP > 0]
+[add: Wren HP {Damage}]
+[set: Wren poison = 0]
+[else if: Mended is Bryn and Bryn HP > 0]
+[add: Bryn HP {Damage}]
+[set: Bryn poison = 0]
+[else if: Mended is Ilse and Ilse HP > 0]
+[add: Ilse HP {Damage}]
+[set: Ilse poison = 0]
+[end]
+[play: Cap health]
+
 # Scene: Heal
 [if: Wren HP > 0]
 [add: Wren HP {Damage}]
 [set: Wren poison = 0]
 [end]
-[if: Wren HP > 18]
-[set: Wren HP = 18]
-[end]
 [if: Bryn HP > 0]
 [add: Bryn HP {Damage}]
 [set: Bryn poison = 0]
 [end]
-[if: Bryn HP > 30]
-[set: Bryn HP = 30]
-[end]
 [if: Ilse HP > 0]
 [add: Ilse HP {Damage}]
 [set: Ilse poison = 0]
+[end]
+[play: Cap health]
+
+# Scene: Cap health
+[if: Wren HP > 18]
+[set: Wren HP = 18]
+[end]
+[if: Bryn HP > 30]
+[set: Bryn HP = 30]
 [end]
 [if: Ilse HP > 22]
 [set: Ilse HP = 22]

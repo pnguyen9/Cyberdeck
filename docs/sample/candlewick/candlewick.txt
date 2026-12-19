@@ -10,7 +10,9 @@
 [decision: Moth = Beaten]
 [decision: Mother = Beaten]
 [decision: Picking = Wren | Bryn | Ilse]
-[decision: Action = Strike | Flare | Guard | Ward | Mend]
+[decision: Action = Strike | Flare | Guard | Ward | Mend | At foe | Wren | Bryn | Ilse | Back]
+[decision: Mended = Wren | Bryn | Ilse]
+[decision: Camp = Salve | On]
 [decision: Wren action = Strike | Flare]
 [decision: Bryn action = Strike | Guard]
 [decision: Ilse action = Strike | Ward | Mend]
@@ -30,6 +32,9 @@
 [counter: Round = 0]
 [counter: Storm = 0]
 [counter: Picker = 0]
+[counter: Aiming = 0]
+[counter: Picked = 0]
+[counter: Salve = 0]
 [counter: Who = 0]
 [counter: Target = 0]
 [counter: Standing = 0]
@@ -110,6 +115,7 @@ You lift the trapdoor behind the chandlery and go down the old steps, Wren's can
 [if: Undercroft is Down]
 [set: Floor = Deep]
 [bg: deep]
+[play: Camp]
 The stairs wind down a long way, into older stone. The air smells of smoke and dust, and somewhere ahead, something rustles.
 [walk: Deep from S facing east]
 [end]
@@ -167,9 +173,8 @@ You wake in the Lantern inn. The lamplighter found you at the foot of the cellar
 
 # Scene: Sealed crate
 A crate sealed with red wax, the chandlers' mark pressed into it. Inside, packed in straw, are jars of salve.
-[set: Damage = 8]
-[play: Heal]
-Ilse shares them out. Every standing member heals 8 HP.
+[add: Salve 2]
+Ilse tucks two jars into her satchel, for when you next stop to catch your breath.
 
 # Scene: Old carving
 Words are carved into the wall in old, square letters: "What we make gives light, and grows shorter for it." The chandlers' mark is cut beneath them.
@@ -282,13 +287,34 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 [play: Picker look]
 [if: Standing is 1]
+[set: Aiming = 0]
+[set: Picked = 0]
+[loop]
+[if: Aiming is 0]
 [choice: Action below, buttons stay]
+> Bryn shields the others = Guard [if: Picker is 2]
 > {Picking} strikes = Strike
 > Wren flares the candle = Flare [if: Picker is 1 and Candle > 1]
-> Bryn shields the others = Guard [if: Picker is 2]
 > Ilse casts a ward = Ward [if: Picker is 3]
-> Ilse mends wounds = Mend [if: Picker is 3]
+> Ilse mends a wound = Mend [if: Picker is 3]
+[else if: Aiming is 1]
+[choice: Action below, buttons stay]
+> At the wax rat = At foe [if: Foe is Rat]
+> At the wax moth = At foe [if: Foe is Moth]
+> At the Moth Mother = At foe [if: Foe is Mother]
+> Back = Back
+[else]
+[choice: Action below, buttons stay]
+> Wren = Wren [if: Wren HP > 0]
+> Bryn = Bryn [if: Bryn HP > 0]
+> Ilse = Ilse [if: Ilse HP > 0]
+> Back = Back
+[end]
 [play: Keep action]
+[if: Picked is 1]
+[break]
+[end]
+[end]
 [end]
 [end]
 [frame: none on Wren]
@@ -324,6 +350,21 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 
 # Scene: Keep action
+[if: Action is Back]
+[set: Aiming = 0]
+[else if: Aiming is 1]
+[set: Picked = 1]
+[else if: Aiming is 2]
+[set: Mended = {Action}]
+[set: Picked = 1]
+[else]
+[if: Action is Strike]
+[set: Aiming = 1]
+[else if: Action is Mend]
+[set: Aiming = 2]
+[else]
+[set: Picked = 1]
+[end]
 [if: Picker is 1]
 [set: Wren action = {Action}]
 [else if: Picker is 2]
@@ -335,6 +376,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 [else]
 [set: Ilse action = {Action}]
+[end]
 [end]
 
 # Scene: Round
@@ -413,10 +455,10 @@ Bryn swings her sword: {Damage} damage.
 [play: Party layers]
 Ilse traces a ward in the air. A pale shimmer settles over the party, and blows will land softer until her next turn.
 [else if: Ilse action is Mend]
-[set: Damage = 6]
+[set: Damage = 10]
 [sound: chime]
-[play: Heal]
-Ilse passes round her salve and a bitter draught. Every standing member heals 6 HP, and the poison is gone.
+[play: Mend one]
+Ilse tends to {Mended} with salve and a bitter draught: 10 HP back, and no more poison.
 [else]
 [set: Damage = random 2 4]
 [play: Party layers]
@@ -567,24 +609,56 @@ The dust burns in the lungs of the poisoned: 1 damage each. Ilse's remedies can 
 [play: Check fight]
 [end]
 
+# Scene: Mend one
+[if: Mended is Wren and Wren HP > 0]
+[add: Wren HP {Damage}]
+[set: Wren poison = 0]
+[else if: Mended is Bryn and Bryn HP > 0]
+[add: Bryn HP {Damage}]
+[set: Bryn poison = 0]
+[else if: Mended is Ilse and Ilse HP > 0]
+[add: Ilse HP {Damage}]
+[set: Ilse poison = 0]
+[end]
+[play: Cap health]
+
+# Scene: Camp
+At the foot of the stairs, you stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Ilse {Ilse HP} of 22.
+[loop]
+[choice: Camp]
+> Share a jar of salve ({Salve} left) = Salve [if: Salve > 0]
+> Go on = On
+[if: Camp is On]
+[break]
+[end]
+[add: Salve -1]
+[set: Damage = 8]
+[sound: chime]
+[play: Heal]
+The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}.
+[end]
+
 # Scene: Heal
 [if: Wren HP > 0]
 [add: Wren HP {Damage}]
 [set: Wren poison = 0]
 [end]
-[if: Wren HP > 18]
-[set: Wren HP = 18]
-[end]
 [if: Bryn HP > 0]
 [add: Bryn HP {Damage}]
 [set: Bryn poison = 0]
 [end]
-[if: Bryn HP > 30]
-[set: Bryn HP = 30]
-[end]
 [if: Ilse HP > 0]
 [add: Ilse HP {Damage}]
 [set: Ilse poison = 0]
+[end]
+[play: Cap health]
+
+# Scene: Cap health
+[if: Wren HP > 18]
+[set: Wren HP = 18]
+[end]
+[if: Bryn HP > 30]
+[set: Bryn HP = 30]
 [end]
 [if: Ilse HP > 22]
 [set: Ilse HP = 22]

@@ -195,10 +195,11 @@
   candles, an inn to rest, the door down); two floors below, walls of brick then old stone, each
   with corridors and a room, walked by the light of a candle that burns with every step and lights
   less and less far. Wandering rats and moths on the way, a moth in a room and the Moth Mother in
-  her chamber: fights in which each member picks a move from buttons that stay, the quickest acting
+  her chamber: fights in which each member picks a move, then its target, from buttons that stay, the quickest acting
   first (`[sort]`), the struck card shaking and flashing, a ward shimmering over the party and moth
   dust hazing the poisoned. A carved door asks a riddle, a rotten floor drops the party into a
-  chamber, and a party that falls wakes at the inn. Its pictures and sounds are made by
+  chamber, jars of salve found on the way are shared on the stairs between the floors, and a
+  party that falls wakes at the inn. Its pictures and sounds are made by
   `scripts/samples/candlewick_assets.py`, its foes breathing and flapping in a loop. Needs Datajack
   3.13.
 - Minesweeper's introduction names the long press that flags a cell on a touch screen.
