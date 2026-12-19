@@ -21,8 +21,8 @@ const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Arro
     'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 
 const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
-/** Whether the walk waits for a move: its buttons show, which a scene played from the walk hides. */
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk-pad')`)
+/** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
+const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 const isAsked = page => page.evaluate(`!!document.querySelector('.viewport #asked-code')`)
 const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
 /** The party's cards, the left column's then the right's: name, HP numbers, whether a frame is laid on it. */
@@ -216,7 +216,7 @@ export default async function check(page, { url }) {
     ), seen.struck], [[
         'The moth batters Bryn with its wings: 4 damage.',
         'Wren darts in with her knife: 5 damage.',
-        'Ilse cracks her staff across the foe: 3 damage.',
+        'Ilse cracks her staff across the wax moth: 3 damage.',
         'Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
     ], true])
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(

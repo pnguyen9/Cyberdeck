@@ -248,8 +248,8 @@
   quickest acting first (`[sort]`), the struck card shaking and flashing, a ward shimmering over the
   party and moth dust hazing the poisoned. A carved door asks a riddle, a rotten floor drops the
   party into a chamber, and a party that falls wakes at the inn. The party's cards stand beside the
-  view; Enter or the Menu button makes camp, where jars of salve found on the way are shared and
-  the party is looked over full screen. Its pictures and sounds are made by
+  view; Enter or the Menu button makes camp, where jars of salve found on the way are shared, the
+  party is looked over full screen and the square looked around. Its pictures and sounds are made by
   `scripts/samples/candlewick_assets.py`, its foes breathing and flapping in a loop. Needs Datajack
   3.13.
 - **The Candlewick's music**, original and in the manner of the 16-bit role-playing games: a cheerful

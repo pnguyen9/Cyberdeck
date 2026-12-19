@@ -8,7 +8,8 @@ import { addSample, createProfile, openGame, pause, shownStep } from './harness.
 export const app = 'datajack'
 
 const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk')`)
+/** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
+const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
 const building = page => page.evaluate(`(() => {
   const scene = document.querySelector('.viewport .street .walk-scene:first-child')

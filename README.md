@@ -1463,11 +1463,12 @@ imports each sample the normal way and compares every page's end.
   stay (`, buttons stay`), then its target on the cards (`[choice: Action on foes]`, Ilse's mending
   `on party`), with *Back* returning to the moves (`[cancel]`), a gold frame around
   the one picking (`[frame: chosen on Wren]`), then all act fastest first (`[sort: Turns = places of Speed, highest first]`, `[take]`), the foe
-  by simple rules: a rat bites, a moth batters or poisons with its dust, the Moth Mother sends a
+  by simple rules, named in the lines by its own words (`[decision: Foe = Rat as the wax rat | …]`, `{Foe}`): a rat bites, a moth batters or poisons with its dust, the Moth Mother sends a
   storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle the
   foe at the cost of some wax, Ilse wards (a shimmer over each card, `[overlay: ward on Wren]`) or
   mends one of them; a crate holds jars of salve, shared at camp, which Enter or the Menu button
-  makes during the walk (`menu Camp`), the party looked over full screen there (`[check party]`); the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
+  makes during the walk (`menu Camp`), the party looked over full screen there (`[check party]`), and the square
+  looked around (`[observe]`): in the first floor's room, a trail of wax drips (`when observed`); the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a
   bronze frame (`[frame: border on rat]`), breathe and flap in a loop, SVG animations, and lunge in
   their `attack` pose; all of it drawn by `scripts/samples/candlewick_assets.py` (the party and

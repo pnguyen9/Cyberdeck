@@ -4,7 +4,7 @@
 
 [decision: Quest = Given]
 [decision: Floor = Undercroft | Deep]
-[decision: Foe = Rat | Moth | Mother]
+[decision: Foe = Rat as the wax rat | Moth as the wax moth | Mother as the Moth Mother]
 [decision: Result = Going | Won | Lost]
 [decision: Fallen = Yes | No]
 [decision: Moth = Beaten]
@@ -12,7 +12,7 @@
 [decision: Picking = Wren | Bryn | Ilse]
 [decision: Action = Strike | Flare | Guard | Ward | Mend | At foe | Wren | Bryn | Ilse | Back]
 [decision: Mended = Wren | Bryn | Ilse]
-[decision: Camp = Party | Salve | On]
+[decision: Camp = Party | Salve | Look | On]
 [decision: Wren action = Strike | Flare]
 [decision: Bryn action = Strike | Guard]
 [decision: Ilse action = Strike | Ward | Mend]
@@ -52,7 +52,7 @@
 # U . . C . . . #
 # S # # # # # . #
 # . # . . . # . #
-# . + . M . + . #
+# . + W M . + . #
 # . # . . . # . #
 # . # # # # # R #
 # . . . . E # D #
@@ -62,6 +62,7 @@
 [at C: play Sealed crate, once]
 [at M: play Wax moth, only if Moth is not Beaten]
 [at E: play Old carving, once]
+[at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, shown on the map]
 [every step: add Candle -0.06, set Danger = random 1 12, play Wandering rat, only if Danger is 1]
@@ -184,6 +185,9 @@ Ilse tucks two jars into her satchel, for when you next stop to catch your breat
 
 # Scene: Old carving
 Words are carved into the wall in old, square letters: "What we make gives light, and grows shorter for it." The chandlers' mark is cut beneath them.
+
+# Scene: Wax trail
+Ilse kneels by a trail of wax drips, still soft. They lead out of the room to the east, toward the far passage.
 
 # Scene: Carved door
 A door of black oak bars the way, with a face carved into it. As the candle comes near, its wooden eyes open.
@@ -446,7 +450,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Dazzled = 1]
 [sound: flare]
 [flash: white]
-Wren lifts the lantern high and the flame flares white. Dazzled, the foe reels back.
+Wren lifts the lantern high and the flame flares white. Dazzled, {Foe} reels back.
 [else]
 [set: Damage = random 3 6]
 [play: Hit foe]
@@ -483,7 +487,7 @@ Ilse tends to {Mended} with salve and a bitter draught: 10 HP back, and no more 
 [set: Damage = random 2 4]
 [play: Party layers]
 [play: Hit foe]
-Ilse cracks her staff across the foe: {Damage} damage.
+Ilse cracks her staff across {Foe}: {Damage} damage.
 [end]
 [ilse: normal]
 
@@ -507,7 +511,7 @@ Ilse cracks her staff across the foe: {Damage} damage.
 # Scene: Foe acts
 [if: Dazzled is 1]
 [set: Dazzled = 0]
-The foe blinks at the light and stumbles, its turn lost.
+Blinded by the light, {Foe} stumbles, its turn lost.
 [else if: Foe is Rat]
 [play: Pick target]
 [set: Damage = random 2 4]
@@ -648,12 +652,16 @@ You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18
 [choice: Camp]
 > Look the party over = Party
 > Share a jar of salve ({Salve} left) = Salve [if: Salve > 0]
+> Look around = Look
 > Go on = On [cancel]
 [if: Camp is On]
 [break]
 [end]
 [if: Camp is Party]
 [check party]
+[else if: Camp is Look]
+[observe: otherwise "Nothing here but dust and old wax."]
+[break]
 [else]
 [add: Salve -1]
 [set: Damage = 8]

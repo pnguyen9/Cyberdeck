@@ -36,7 +36,8 @@ const arrowOf = (page, selector) => page.evaluate(`(() => {
   const arrow = document.querySelector(${JSON.stringify(`${selector} .party`)})
   return arrow === null ? null : arrow.dataset.square + ' ' + arrow.dataset.facing
 })()`)
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk')`)
+/** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
+const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
 const caption = page => page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim() ?? ''`)
 /** The place panel over the message box: the name, the compass letter faced and the needle's turn. */
@@ -133,7 +134,7 @@ async function walkToTheKey(page) {
     page.check('a quarter turn right swings the needle south', await placePanel(page), [CELLAR_NAME, 'S', 'rotate(180deg)'])
     await page.evaluate(`document.querySelector('.viewport .walk-button.forward').click()`)
     await pause(600)
-    page.check('the key’s mark plays its scene, the walk out of view', [await isWalking(page), await shownStep(page)], [
+    page.check('the key’s mark plays its scene, the walk’s buttons put away', [await isWalking(page), await shownStep(page)], [
         false,
         'An old iron key hangs on a nail, red with rust. You take it.',
     ])

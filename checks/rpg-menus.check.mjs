@@ -29,7 +29,8 @@ Picked: {Target}.
 /** The cards of the foes' row: each name, and whether the red rectangle surrounds it. */
 const foeCards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .card')]
   .map(card => card.querySelector('.plate').textContent.trim() + (card.classList.contains('targeted') ? ' ◻' : ''))`)
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk')`)
+/** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
+const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
 const focusedOption = page => page.evaluate(`document.activeElement?.classList.contains('option') ? document.activeElement.textContent.trim() : null`)
 

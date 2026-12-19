@@ -102,6 +102,9 @@ Ilse glisse deux pots dans sa besace, pour la prochaine fois que vous reprendrez
 # Scene: Old carving
 Des mots sont gravés dans le mur, en vieilles lettres carrées : « Ce que nous faisons donne la lumière, et raccourcit à la tâche. » La marque des chandeliers est taillée dessous.
 
+# Scene: Wax trail
+Ilse s’agenouille près d’une traînée de gouttes de cire, encore molles. Elles quittent la salle par l’est, vers le passage du fond.
+
 # Scene: Carved door
 Une porte de chêne noir barre le passage, un visage sculpté dans son bois. Quand la bougie approche, ses yeux s’ouvrent.
 « Je suis grande quand je suis jeune, et petite quand je suis vieille, dit la porte. Qui suis-je ? »
@@ -363,11 +366,11 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [set: Dazzled = 1]
 [sound: flare]
 [flash: white]
-Wren lève haut la lanterne, et la flamme jaillit, toute blanche. Éblouie, la bête recule.
+Wren lève haut la lanterne, et la flamme jaillit, toute blanche. La lumière éblouit {Foe}, qui recule.
 [else]
 [set: Damage = random 3 6]
 [play: Hit foe]
-Wren se fend avec son couteau : la bête perd {Damage} PV.
+Wren se fend avec son couteau : {Foe} perd {Damage} PV.
 [end]
 [wren: normal]
 
@@ -379,7 +382,7 @@ Bryn plante son bouclier devant les autres. Les coups qui les visent le rencontr
 [else]
 [set: Damage = random 4 8]
 [play: Hit foe]
-Bryn abat son épée : la bête perd {Damage} PV.
+Bryn abat son épée : {Foe} perd {Damage} PV.
 [end]
 [bryn: normal]
 
@@ -400,7 +403,7 @@ Ilse soigne {Mended} avec son onguent et une potion amère : 10 PV de plus, et
 [set: Damage = random 2 4]
 [play: Party layers]
 [play: Hit foe]
-Ilse frappe la bête de son bâton : elle perd {Damage} PV.
+Ilse abat son bâton sur {Foe}, qui perd {Damage} PV.
 [end]
 [ilse: normal]
 
@@ -424,7 +427,7 @@ Ilse frappe la bête de son bâton : elle perd {Damage} PV.
 # Scene: Foe acts
 [if: Dazzled is 1]
 [set: Dazzled = 0]
-La bête cligne des yeux dans la lumière et trébuche : elle perd son tour.
+La lumière aveugle encore {Foe}, qui trébuche et perd son tour.
 [else if: Foe is Rat]
 [play: Pick target]
 [set: Damage = random 2 4]
@@ -552,12 +555,16 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wr
 [choice: Camp]
 > Passer l’équipe en revue = Party
 > Partager un pot d’onguent (encore {Salve}) = Salve [if: Salve > 0]
+> Regarder autour de soi = Look
 > Repartir = On [cancel]
 [if: Camp is On]
 [break]
 [end]
 [if: Camp is Party]
 [check party]
+[else if: Camp is Look]
+[observe: otherwise "Rien ici, que de la poussière et de la vieille cire."]
+[break]
 [else]
 [add: Salve -1]
 [set: Damage = 8]
