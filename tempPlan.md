@@ -1719,6 +1719,10 @@ maintainer's answers:
   towns as streets, fight pieces only and no fight engine, the Candlewick Undercroft sample, shipped in 3.13), except
   question 5's going back, which game mode replaces, and question 9, built as one place for every choice.
 
+- **Random encounters** (asked 2026-12-19): task 8's `[every step: …]` takes the same phrases as `[at]` plus draws,
+  e.g. `[every step: set Danger = random 1 20, play Wandering foe, only if Danger is 1]`; a step is a move (forward
+  or back), never a turn or a bump; draws are kept by saves as everywhere. The sample uses it.
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
