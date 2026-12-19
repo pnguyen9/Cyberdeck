@@ -514,30 +514,10 @@ export interface Messages {
             readonly count: string
             /** An [ask] for a name. */
             readonly ask: string
-            /** An [ask number]. */
-            readonly askNumber: string
-            /** An [ask code]. */
-            readonly askCode: string
-            /** A [walk] into a dungeon. */
-            readonly walk: string
-            /** A [stop walking] ending a walk. */
-            readonly stopWalking: string
-            /** A [place party] moving the party in a dungeon. */
-            readonly placeParty: string
-            /** An [observe] playing what the party's square holds when observed. */
-            readonly observe: string
-            /** A [gauge]. */
-            readonly gauge: string
             /** A number drawn at random. */
             readonly draw: string
             /** A [set] copying a value. */
             readonly copy: string
-            /** A [list]. */
-            readonly list: string
-            /** A [take] out of a list. */
-            readonly take: string
-            /** A [grid]. */
-            readonly grid: string
             /** An [unset]. */
             readonly unset: string
             /** A declaration. */

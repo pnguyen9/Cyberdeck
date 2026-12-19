@@ -236,12 +236,12 @@ const text = useCyberdeckMessages('storyboard')
   overflow-wrap: anywhere;
 }
 
-/* A walk: a card holding its dungeon's small map, its line above. */
+/* A walk: a card holding its dungeon's map, large enough for the letters of its squares to be read, its line above. */
 .element.marker.walk {
   flex-direction: column;
   align-items: stretch;
-  width: 168px;
-  height: 112px;
+  width: 208px;
+  height: 208px;
   max-width: none;
   padding: 6px 10px;
   border-radius: 6px;
