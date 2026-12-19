@@ -16,6 +16,10 @@
 # R # X # . #
 # P # L # B #
 # . . . . . #
+# # . # # # #
+# . . . # # #
+# . . . # # #
+# . . . # # #
 # # # # # # #
 [end]
 [at C: "Something has been gnawing the candle stubs here. {Steps} steps from the stairs."]

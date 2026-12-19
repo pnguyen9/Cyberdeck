@@ -29,12 +29,14 @@
 - **Views composed from a wall set**: `[dungeon: Cellar, walls of stone]` composes every view not
   drawn from pieces of wall found by their file names (`stone-front-1.png`, `stone-left-0.png`,
   `stone-door-front-2.png`, `stone-backdrop.png`), a right-hand piece mirrored from the left one and
-  any missing piece sketched by the player in the colours of stone. `seeing 2 squares` or `seeing
+  any missing piece sketched by the player in the colours of stone. In a room wider than a corridor,
+  the side walls one lane further out are drawn too (`stone-far-left-2.png`), so the room's walls
+  stand where the backdrop showed. `seeing 2 squares` or `seeing
   {Candle} squares` sets how far the party sees (3 unless told), so a burning candle can narrow it;
   `[at B: show barrel]` stands a picture in a square, smaller with distance. Screen readers hear
   the pictures standing in the squares seen; Cast & files lists the pieces and pictures standing
   with the dungeon's views. During a walk, a notice shows under the view. The Cellar draws its
-  walls in stone and a barrel. Needs Datajack 3.13.
+  walls in stone and a barrel, and has a small 3 × 3 room. Needs Datajack 3.13.
 - **More for dungeons**: `[at R: "Something has been gnawing the candles."]` says a line as the
   party steps on a square, no scene played. `[every step: add Steps, set Danger = random 1 20,
   play Wandering foe, only if Danger is 1]` counts, draws and plays on each step forward or back,

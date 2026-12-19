@@ -3,7 +3,7 @@
 Two views drawn for the walk, a cellar corridor lit by a candle (`cellar-corridor.svg`) and the iron door
 in front of the stairs (`iron-door.svg`), and a cover. Every other view is composed by the engine from the
 wall set `stone`: a piece per place of a view (`stone-front-1.svg`, `stone-left-0.svg`, `stone-door-front-2.svg`…,
-the right-hand ones mirrored by the engine) and the backdrop (`stone-backdrop.svg`). The barrel standing in a
+`stone-far-left-2.svg` for the side walls of the room one lane further out, the right-hand ones mirrored by the engine) and the backdrop (`stone-backdrop.svg`). The barrel standing in a
 square is `barrel.svg`. Above the cellar, the street's buildings, one picture of `shopfront` per value
 (`shopfront-chandler.svg`, `shopfront-well.svg`); the cellar door has none, so the engine draws its own.
 The footstep the walk plays on every step, `footstep.ogg`, is the dungeon's own step sound.
@@ -175,9 +175,10 @@ def front_corners(depth, lane):
     return [(left, top), (right, top), (right, bottom), (left, bottom)]
 
 
-def left_side_corners(depth):
-    near_left, _, near_top, near_bottom = section(depth)
-    far_left, _, far_top, far_bottom = section(depth + 1)
+def left_side_corners(depth, lane=0):
+    """A wall along the left of a lane, the party's own (0) or the one beside it on the left (-1), seen aslant."""
+    near_left, _, near_top, near_bottom = section(depth, lane)
+    far_left, _, far_top, far_bottom = section(depth + 1, lane)
     return [(near_left, near_top), (far_left, far_top), (far_left, far_bottom), (near_left, near_bottom)]
 
 
@@ -192,6 +193,8 @@ def wall_set(sight):
                 pieces['{0}front-far-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -2), depth, is_door)
         for depth in range(sight):
             pieces['{0}left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth), depth + 0.5, is_door)
+            if depth >= 1:
+                pieces['{0}far-left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth, -1), depth + 0.5, is_door)
     return {'stone-{0}.svg'.format(name): content for name, content in pieces.items()}
 
 

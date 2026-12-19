@@ -5,7 +5,7 @@
 // the view; leaving and continuing finds the party where it stood, facing the same way, the door it opened still
 // open and the key's mark played. Leaving by the way out ends the game. Cyberdeck's preview, which lets the
 // author go back anyway, goes back to where the walk began; its State panel shows the party's square and facing
-// and moves the party.
+// and moves the party, into the 3 × 3 room too, whose view from its centre the wall set composes, side walls included.
 // The Map key opens the dungeon map over the walk: the squares seen only, the party's arrow on its square, the same in
 // words; the corner map follows the party. Reloading the page mid-walk and continuing finds the party where it stood.
 // A square's line, counting the steps the dungeon's every step adds, shows in the walk's caption; the way out's letter,
@@ -223,7 +223,20 @@ async function continueAndLeave(page) {
     page.check('to its ending', await isEnded(page), true)
 }
 
-/** Cyberdeck's preview: going back from the walk returns the party to where the walk began; the State panel moves the party. */
+/** Moves the party from the preview's State panel to a square, facing a way. */
+async function placeParty(page, square, facing) {
+    await page.evaluate(`(() => {
+  const square = document.querySelector('.state-panel .party-square')
+  square.value = ${JSON.stringify(square)}
+  square.dispatchEvent(new Event('change'))
+  const facing = document.querySelector('.state-panel .party-facing')
+  facing.value = ${JSON.stringify(facing)}
+  facing.dispatchEvent(new Event('change'))
+})()`)
+    await pause(400)
+}
+
+/** Cyberdeck's preview: going back from the walk returns the party to where the walk began; the State panel moves the party, into the room too. */
 async function previewGoesBack(page, cyberdeck) {
     await page.navigate(cyberdeck)
     await page.waitFor('.samples .sample')
@@ -249,21 +262,26 @@ async function previewGoesBack(page, cyberdeck) {
     await page.waitFor('.state-panel .party-square')
     const shownSquare = await page.evaluate(`document.querySelector('.state-panel .party-square').value`)
 
-    await page.evaluate(`(() => {
-  const square = document.querySelector('.state-panel .party-square')
-  square.value = '6,6'
-  square.dispatchEvent(new Event('change'))
-  const facing = document.querySelector('.state-panel .party-facing')
-  facing.value = 'south'
-  facing.dispatchEvent(new Event('change'))
-})()`)
-    await pause(400)
+    await placeParty(page, '6,6', 'south')
     page.check(
         'the State panel shows the party’s square, and moves it to the square and facing the author sets',
         [shownSquare, await arrowOf(page, '.corner-map'), await page.evaluate(`document.querySelector('.state-panel .party-square').value`)],
         ['2,2', '6,6 south', '6,6'],
     )
     await page.screenshot('preview-state-walk')
+    await placeParty(page, '3,9', 'north')
+    page.check(
+        'the room seen from its centre, its side walls one lane further out included, is composed of the wall set’s pieces alone',
+        [
+            await arrowOf(page, '.corner-map'),
+            await page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0`),
+            await page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child .walk-sketch').length`),
+        ],
+        ['3,9 north', true, 0],
+    )
+    await page.evaluate(`document.querySelector('.state-panel .close').click()`)
+    await pause(300)
+    await page.screenshot('walk-room-centre')
 }
 
 export default async function check(page, { url, serve }) {

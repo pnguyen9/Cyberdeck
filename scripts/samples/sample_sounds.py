@@ -56,7 +56,7 @@ def sequence(pieces, length=None):
 
 def write_sound(folder, name, samples, loudness=0.5, loop_length=None):
     """
-    Writes `name`.ogg in `folder`, its loudest sample at `loudness`. A sound ends on a short fade; a loop of
+    Writes `name`.ogg in `folder`, the same bytes on every run, its loudest sample at `loudness`. A sound ends on a short fade; a loop of
     `loop_length` seconds folds what rings past its end back onto its start, so that it joins without a gap.
     """
     if loop_length is not None:
@@ -75,5 +75,7 @@ def write_sound(folder, name, samples, loudness=0.5, loop_length=None):
         file.setsampwidth(2)
         file.setframerate(RATE)
         file.writeframes((samples * 32767).astype(numpy.int16).tobytes())
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', '4', str(folder / f'{name}.ogg')], check=True)
+    # Bit-exact output leaves out the random stream serial number and the encoder's version, so each run writes the same bytes.
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', '4',
+                    '-fflags', '+bitexact', '-flags:a', '+bitexact', str(folder / f'{name}.ogg')], check=True)
     path.unlink()
