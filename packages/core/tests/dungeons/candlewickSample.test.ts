@@ -130,7 +130,7 @@ describe('the Candlewick Undercroft sample', () => {
         const runtime = new StoryRuntime(story)
         const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, cocoon: ['Leave', 'Free'] }
         const counter = (name: string) => runtime.snapshot.counters[required(story.project.counters.find(each => each.name === name)).id]
-        const firstFloor = [
+        const firstFloor: WalkCommand[] = [
             ...COCOON_DETOUR, 'turnLeft', 'turnLeft', 'forward', 'turnLeft', 'turnLeft', 'forward',
             ...BACK_FROM_COCOON, ...UNDERCROFT_ROUTE.slice(3),
         ]
