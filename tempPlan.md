@@ -4474,3 +4474,12 @@ One line per task, added in the task's own commit.
   to them, so the view is wider; empty places drawn as card backs (gilt lattice); a targeted foe's red rectangle hugs
   its picture and its frame, inside the view (a frame on a character is kept inside its picture's box too). Left:
   French foe card names (running), Wren male + Corin (running).
+- French foe names done (2026-12-20, a905cfe): a character had one name for every language, so French cards, target
+  options and plates showed "Moth". `[character: Moth as Teigne]` names a character in the text's language (kept by
+  language like value words; plate, cards and choices on cards show it, tags and styles keep the written name; export
+  writes it back; Datajack 3.13). The Candlewick's French text names Teigne and Mère-Teigne, and its check plays the
+  moth fight in French. Open: the guide does not mention `[character: … as …]` yet (task 13).
+- User decisions (2026-12-20) for the Candlewick: Wren is a man (the protagonist); Ilse replaced by Garran, a veteran
+  male warrior (retired lane-watch sergeant who trained Bryn; heavy Strike, Bind wounds); Bryn the competent rookie;
+  Corin, a lamplighter (temperament loosely after OneShot's Lamplighter, look our own), an optional fourth member freed
+  from moth silk down a side passage (Throw oil hits every foe). Art and story agents running.

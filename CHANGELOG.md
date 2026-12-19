@@ -89,6 +89,10 @@
   there during fights, the corner map keeping its place when hidden; the columns are as wide as a
   card, so the view takes more of the width. A targeted foe's red rectangle hugs its picture,
   inside the view. The **Cellar**'s camp checks the party. Needs Datajack 3.13.
+- **Characters named in each language**: `[character: Moth as Teigne]` gives a character the name
+  players read in each language: on its name plate, its party or foe card, and the cards a choice on
+  cards offers; tags and styles keep the written name. A translation names its characters in its own
+  words; the **Candlewick**'s French text names « Teigne » and « Mère-Teigne ». Needs Datajack 3.13.
 - **Place heading**: `[place: School rooftop]` names where the scene happens over the text box's
   first line, until `[place: none]`; during a walk, the dungeon's place name heads it. Screen
   readers hear it when it changes, saves keep it, and a translation names places in its own words.
