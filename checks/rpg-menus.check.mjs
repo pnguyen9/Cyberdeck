@@ -8,6 +8,7 @@
 // a rat on its card: Escape backs out to the actions, Attack selected again, and Enter or a click on a card picks the
 // rat, which leaves the row.
 import { advanceUntil, createProjectWithStory, pause, pickOption, shownStep } from './harness.mjs'
+import { isWalking, placeParty, untilWalking } from './walking.mjs'
 
 const STORY = `[dungeon: Hall]
 # # # # # #
@@ -29,18 +30,8 @@ Picked: {Target}.
 /** The cards of the foes' row: each name, and whether the red rectangle surrounds it. */
 const foeCards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .card')]
   .map(card => card.querySelector('.plate').textContent.trim() + (card.classList.contains('targeted') ? ' ◻' : ''))`)
-/** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
 const focusedOption = page => page.evaluate(`document.activeElement?.classList.contains('option') ? document.activeElement.textContent.trim() : null`)
-
-/** Presses Space through the pages until the walk shows. */
-async function untilWalking(page) {
-    for (let press = 0; press < 10 && !await isWalking(page); press++) {
-        await page.press(' ')
-        await pause(400)
-    }
-}
 
 /** A story of its own: the foes' row on the stage, the target picked on it and on the picture, then over the walk's view. */
 async function foesInAWalk(page, url) {
@@ -86,23 +77,6 @@ async function foesInAWalk(page, url) {
         true,
         false,
     ])
-}
-
-/** Moves the party from the preview's State panel to a square, facing a way, and closes the panel. */
-async function placeParty(page, square, facing) {
-    await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim().startsWith('State')).click()`)
-    await page.waitFor('.state-panel .party-square')
-    await page.evaluate(`(() => {
-  const square = document.querySelector('.state-panel .party-square')
-  square.value = ${JSON.stringify(square)}
-  square.dispatchEvent(new Event('change'))
-  const facing = document.querySelector('.state-panel .party-facing')
-  facing.value = ${JSON.stringify(facing)}
-  facing.dispatchEvent(new Event('change'))
-})()`)
-    await pause(400)
-    await page.evaluate(`document.querySelector('.state-panel .close').click()`)
-    await pause(300)
 }
 
 /** Makes camp, looks around, and gives the line the walk says once it resumes. */
@@ -157,10 +131,10 @@ async function cellarCampAndRats(page, url) {
     page.check('Escape closes the camp, back to the walk where it stood', [await isWalking(page), await announced(page)], [true, where])
 
     page.check('nothing to observe at the stairs', await lookAround(page), 'Nothing here but dust and old wax drips.')
-    await placeParty(page, '3,8', 'south')
+    await placeParty(page, '3,8', 'south', { openPanel: true })
     page.check('the wax hoard observed', await lookAround(page), 'Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.')
 
-    await placeParty(page, '2,3', 'south')
+    await placeParty(page, '2,3', 'south', { openPanel: true })
     await page.press('ArrowUp')
     await pause(900)
     await advanceUntil(page, step => step === 'CHOICE')

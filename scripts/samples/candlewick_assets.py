@@ -21,21 +21,19 @@ from pathlib import Path
 import numpy
 
 from candlewick_people import foes, party
-from dungeon_views import HEIGHT, WIDTH, along, door_inside, front_corners, full_stage, left_side_corners, polygon, section, wall_set
+from dungeon_views import (HEIGHT, WIDTH, along, candle_glow, door_inside, front_corners, full_stage, glow_layer, left_side_corners, polygon, section,
+                           shaded, wall_set)
 from candlewick_music import PIECES
 from sample_music import tune_bytes
 from sample_sounds import glide, noise, ogg_bytes, sequence, tone
 
 CANDLE = '#ffcf7a'
+# How the walls darken with distance: by 22% a square, down to a fifth of their colour.
+FADE_FLOOR = 0.2
+FADE_STEP = 0.22
 
 BRICK = {'wall': '#7a3b2a', 'mortar': '#2a140c', 'floor': '#3a2a20', 'ceiling': '#140c08', 'door': '#6a4020', 'rows': 9, 'joints': 4}
 VAULT = {'wall': '#55606e', 'mortar': '#1b2028', 'floor': '#2c3038', 'ceiling': '#0b0d12', 'door': '#3d3226', 'rows': 4, 'joints': 2}
-
-
-def shaded(colour, depth):
-    """A colour darkened with distance, as candlelight fades."""
-    shade = max(0.2, 1 - depth * 0.22)
-    return '#{0:02x}{1:02x}{2:02x}'.format(*(int(int(colour[index:index + 2], 16) * shade) for index in (1, 3, 5)))
 
 
 def on_wall(corners, across, down):
@@ -75,13 +73,14 @@ def wooden_door(corners, depth, kind):
                      for share in (0.33, 0.66))
     bands = ''.join(line(along(inside[0], inside[3], share), along(inside[1], inside[2], share), '#1d1d1d', max(2, 7 - depth))
                     for share in (0.2, 0.8))
-    return polygon(inside, shaded(kind['door'], depth), 'stroke="#1a0e06" stroke-width="5"') + planks + bands
+    return polygon(inside, shaded(kind['door'], depth, FADE_FLOOR, FADE_STEP), 'stroke="#1a0e06" stroke-width="5"') + planks + bands
 
 
 def piece_of(kind):
     """How a piece of the wall set of `kind` is drawn: a wall of its masonry, with a door in it for a door piece."""
     def wall_piece(corners, depth, is_door):
-        body = polygon(corners, shaded(kind['wall'], depth), 'stroke="{0}" stroke-width="4"'.format(kind['mortar'])) + masonry(corners, depth, kind)
+        wall = polygon(corners, shaded(kind['wall'], depth, FADE_FLOOR, FADE_STEP), 'stroke="{0}" stroke-width="4"'.format(kind['mortar']))
+        body = wall + masonry(corners, depth, kind)
         if is_door:
             body += wooden_door(corners, depth, kind)
         return full_stage(body)
@@ -116,10 +115,9 @@ def corridor(kind, depth, end):
     return inner(backdrop(kind)) + sides + mirrored(sides) + end
 
 
-def candle_glow():
-    return ('<defs><radialGradient id="{0}" cx="50%" cy="90%" r="80%">'
-            '<stop offset="0" stop-color="{1}" stop-opacity="0.3"/><stop offset="1" stop-color="#000" stop-opacity="0"/>'
-            '</radialGradient></defs><rect width="{2}" height="{3}" fill="url(#{0})"/>').format('glow', CANDLE, WIDTH, HEIGHT)
+def candlelight():
+    """The party's candle, held low, lighting the view."""
+    return candle_glow(CANDLE, 90, 80, 0.3) + glow_layer()
 
 
 def carved_door():
@@ -144,7 +142,7 @@ def carved_door():
             '<path d="M{11:.1f} {12:.1f} q60 34 120 0" stroke="#120b06" stroke-width="12" fill="none"/>').format(
         middle, face_y, middle - 120, face_y - 70, middle + 20, middle - 60, face_y - 30, CANDLE, middle + 60, middle, face_y - 10, middle - 60, face_y + 90)
     ring = '<circle cx="{0:.1f}" cy="{1:.1f}" r="30" fill="none" stroke="#9a8a6a" stroke-width="9"/>'.format(door_right - 90, bottom - 260)
-    return full_stage(corridor(BRICK, 1, wall + door + planks + face + ring) + candle_glow())
+    return full_stage(corridor(BRICK, 1, wall + door + planks + face + ring) + candlelight())
 
 
 def lane_sky():
@@ -224,7 +222,7 @@ def undercroft_door():
 def cover():
     title = ('<text x="800" y="140" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="bold" fill="{0}">The Candlewick</text>'
              '<text x="800" y="250" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="bold" fill="{0}">Undercroft</text>').format(CANDLE)
-    return full_stage(corridor(BRICK, 3, inner(piece_of(BRICK)(front_corners(3, 0), 3, True))) + candle_glow() + title)
+    return full_stage(corridor(BRICK, 3, inner(piece_of(BRICK)(front_corners(3, 0), 3, True))) + candlelight() + title)
 
 
 def frame(colour, light, dark):

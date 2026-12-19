@@ -1,4 +1,4 @@
-"""The geometry the dungeon samples' generators share: where the engine places each piece of a wall set in a view.
+"""The geometry the dungeon samples' generators share, where the engine places each piece of a wall set in a view, and their candlelight.
 
 A generator imports it by name, its own folder being on the module path when it runs as a script. Every piece is a
 full-stage picture, `WIDTH` by `HEIGHT`, a wall drawn at its place; `wall_set` names them as the engine finds them.
@@ -50,6 +50,27 @@ def left_side_corners(depth, lane=0):
 def full_stage(body):
     """A full-stage picture holding `body`."""
     return '<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">{2}</svg>'.format(WIDTH, HEIGHT, body)
+
+
+def shaded(colour, depth, floor, step):
+    """A colour darkened with distance, as candlelight fades: by `step` of its brightness a square, down to `floor`."""
+    shade = max(floor, 1 - depth * step)
+    return '#{0:02x}{1:02x}{2:02x}'.format(*(int(int(colour[index:index + 2], 16) * shade) for index in (1, 3, 5)))
+
+
+def candle_glow(colour, centre_y, radius, opacity):
+    """
+    The gradient of a candle's light held low, `centre_y` and `radius` in percent of the stage, as the `glow` a picture
+    lays over itself with `glow_layer`.
+    """
+    return ('<defs><radialGradient id="glow" cx="50%" cy="{0}%" r="{1}%">'
+            '<stop offset="0" stop-color="{2}" stop-opacity="{3}"/><stop offset="1" stop-color="#000" stop-opacity="0"/>'
+            '</radialGradient></defs>').format(centre_y, radius, colour, opacity)
+
+
+def glow_layer():
+    """The full-stage layer laying a picture's `candle_glow` over what is drawn before it."""
+    return '<rect width="{0}" height="{1}" fill="url(#glow)"/>'.format(WIDTH, HEIGHT)
 
 
 def wall_set(name, sight, wall_piece):

@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createProject, pause, shownStep } from './harness.mjs'
+import { withPinnedRandom } from './walking.mjs'
 
 const sample = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample', 'knee-deep')
 
@@ -54,10 +55,7 @@ export default async function check(page, { url }) {
 
     // The game's draws all follow from the seed it takes when it starts: one fixed seed makes the wander
     // below the same each run, rather than a walk that some runs never take down the stairs.
-    await page.evaluate(`window.__random = Math.random; Math.random = () => 0.25`)
-    await page.clickButton('Preview ▶', '.button')
-    await pause(300)
-    await page.evaluate(`Math.random = window.__random`)
+    await withPinnedRandom(page, () => page.clickButton('Preview ▶', '.button'), 0.25)
     await untilOptions(page)
     page.check(
         'the game first asks how to play: the adventure or sightseeing',
