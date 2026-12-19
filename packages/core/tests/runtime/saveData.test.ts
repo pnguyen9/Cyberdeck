@@ -52,6 +52,21 @@ describe('toSave', () => {
     })
 })
 
+describe('saves of music', () => {
+    it('keep the music in a loop, and nothing of a track played once', () => {
+        const story = storyFromText(['[music: calm]', 'Quiet.', '[music: fanfare, once]', 'Won!'])
+        const runtime = new StoryRuntime(story)
+
+        runtime.start(0)
+        expect(toSave(story, runtime.exportState(), '2026-12-19T12:00:00.000Z').stage.music).toBe('calm')
+        runtime.next()
+        const save = toSave(story, runtime.exportState(), '2026-12-19T12:00:00.000Z')
+
+        expect(save.stage.music).toBeNull()
+        expect(stateFromSave(story, save, () => 0).stage.musicId).toBeNull()
+    })
+})
+
 describe('saves of screen effects and scenes', () => {
     it('keep the screen faded out, the tint and the illustration, through a save', () => {
         const story = storyFromText(['[tint: night] [illustration: Kiss]', 'Dark streets.', '[fade out: white]', 'Blinding.'])

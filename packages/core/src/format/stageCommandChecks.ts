@@ -81,7 +81,7 @@ const STAGE_COMMANDS: { [Type in StageCommand['type']]: Check<Extract<StageComma
     textMode: object({ type: oneOf('textMode'), mode: oneOf('box', 'full') }),
     clear: object({ type: oneOf('clear') }),
     illustration: withValueFrom(object({ type: oneOf('illustration'), illustrationId: nullable(string) })),
-    music: object({ type: oneOf('music'), musicId: nullable(string) }),
+    music: withFlag('once', object({ type: oneOf('music'), musicId: nullable(string) })),
     sound: object({ type: oneOf('sound'), soundId: string }),
     voice: object({ type: oneOf('voice'), soundId: string }),
     video: object({ type: oneOf('video'), videoId: string }),

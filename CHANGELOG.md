@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Both applications
+- **A track played once**: `[music: victory, once]` plays a track once, not in a loop, then the
+  music falls silent. It is still the music: the next `[music: …]` or `[music: stop]` cuts it, and a
+  save loaded later restores nothing of it.
+- On a street, Enter goes into the building faced as the up arrow does. It also moved on through
+  the first line inside, which sent the player back to the street at once.
+- A foe's picture with a frame laid on it fits inside the frame whatever its shape, and the red
+  rectangle around a targeted foe surrounds the frame whole, where it showed only along its top.
+- Walking a dungeon, the views one move away are readied while the party stands, so that a view
+  first met is drawn whole as the step or turn starts.
+
 ## 3.13.0 — 2026-12-19
 
 ### Both applications

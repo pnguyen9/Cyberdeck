@@ -31,6 +31,7 @@ const CASES: readonly [StageCommand, string][] = [
     [{ type: 'illustration', illustrationId: 'kiss', from: 'mood' }, 'illustration: {Mood}'],
     [{ type: 'music', musicId: 'theme' }, 'music: Theme'],
     [{ type: 'music', musicId: null }, 'music: stop'],
+    [{ type: 'music', musicId: 'theme', once: true }, 'music: Theme, once'],
     [{ type: 'sound', soundId: 'door' }, 'sound: Door'],
     [{ type: 'voice', soundId: 'door' }, 'voice: Door'],
     [{ type: 'video', videoId: 'intro' }, 'video: Intro'],

@@ -249,7 +249,9 @@ export class StageRegistry {
             case 'illustration':
                 return this.illustrationCommand(instruction.illustration)
             case 'music':
-                return { type: 'music', musicId: instruction.track === null ? null : this.musicTrack(instruction.track).id }
+                return instruction.track !== null && instruction.once === true
+                    ? { type: 'music', musicId: this.musicTrack(instruction.track).id, once: true }
+                    : { type: 'music', musicId: instruction.track === null ? null : this.musicTrack(instruction.track).id }
             case 'sound':
             case 'voice':
                 return { type: instruction.type, soundId: this.soundEffect(instruction.sound).id }

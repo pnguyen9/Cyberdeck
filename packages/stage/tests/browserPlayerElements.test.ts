@@ -55,13 +55,24 @@ describe('the browser\'s player elements', () => {
             pause: () => {
                 playing = false
             },
+            loop: false,
+            currentTime: 0,
         }
 
-        browserPlayerElements.playMusic(music, 'blob:theme')
-        browserPlayerElements.playMusic(music, 'blob:theme')
-        expect({ tracksSet, plays, playing }).toEqual({ tracksSet: ['blob:theme'], plays: 2, playing: true })
+        browserPlayerElements.playMusic(music, 'blob:theme', false)
+        music.currentTime = 30
+        browserPlayerElements.playMusic(music, 'blob:theme', false)
+        expect({ tracksSet, plays, playing, loop: music.loop, at: music.currentTime })
+            .toEqual({ tracksSet: ['blob:theme'], plays: 2, playing: true, loop: true, at: 30 })
 
-        browserPlayerElements.playMusic(music, null)
+        browserPlayerElements.playMusic(music, null, false)
         expect(playing).toBe(false)
+    })
+
+    it('plays a track once from its beginning, not in a loop, even when it is the track already set', () => {
+        const music = { src: 'blob:victory', loop: true, currentTime: 12, play: () => Promise.resolve(), pause: () => undefined }
+
+        browserPlayerElements.playMusic(music, 'blob:victory', true)
+        expect([music.loop, music.currentTime]).toEqual([false, 0])
     })
 })

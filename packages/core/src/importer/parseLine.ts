@@ -138,6 +138,7 @@ const AS_WRITTEN_DIRECTIVES: ReadonlySet<string> = new Set([
     'place party',
     'observe',
     'character',
+    'music',
 ])
 
 /** `enter: marie left smile` → name `enter`, arguments `marie`, `left`, `smile`. Null when the name is missing. */

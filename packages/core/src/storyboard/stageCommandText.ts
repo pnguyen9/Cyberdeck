@@ -180,7 +180,7 @@ const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     illustration: illustrationText,
     music: (command, project) => command.musicId === null
         ? 'music: stop'
-        : `music: ${nameOf(project.music, command.musicId)}`,
+        : `music: ${nameOf(project.music, command.musicId)}${command.once === true ? ', once' : ''}`,
     sound: soundText,
     voice: soundText,
     video: (command, project) => `video: ${nameOf(project.videos, command.videoId)}`,
