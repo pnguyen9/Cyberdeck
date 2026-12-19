@@ -162,7 +162,8 @@ async function buttonsForFingers(page, startsWith) {
         ),
         [
             'block On a touch screen, a tap is a left click and a long press a right click; swiping right goes back, swiping left moves on.'
-            + ' In a dungeon, swiping up steps forward, down steps back, and left or right turns that way.',
+            + ' In a dungeon, swiping up steps forward, down steps back, and left or right turns that way.'
+            + ' At a choice with an option that backs out, a two-finger tap picks it.',
         ],
     )
     const scroller = `[...document.querySelectorAll('.viewport *')].find(element => element.scrollHeight > element.clientHeight + 20
