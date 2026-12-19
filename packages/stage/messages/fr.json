@@ -227,6 +227,8 @@
     "player.walkFacing": "Face {facing, select, north {au nord} east {à l’est} south {au sud} west {à l’ouest} other {}}.",
     "player.walkAhead": "{kind, select, wall {{distance, plural, one {Un mur juste devant.} other {Un mur à # cases.}}} door {{distance, plural, one {Une porte juste devant.} other {Une porte à # cases.}}} open {Le passage continue à perte de vue.} other {}}",
     "player.walkSides": "{left, select, wall {Un mur} door {Une porte} open {Un passage} other {}} à gauche, {right, select, wall {un mur} door {une porte} open {un passage} other {}} à droite.",
+    "player.walkStanding": "{side, select, left {{distance, plural, one {Sur la gauche, juste devant} other {Sur la gauche, à # cases}}} right {{distance, plural, one {Sur la droite, juste devant} other {Sur la droite, à # cases}}} ahead {{distance, plural, one {Juste devant} other {À # cases devant}}} other {}}\u00a0: {name}.",
+    "player.walkDark": "Trop sombre pour voir quoi que ce soit devant.",
     "player.walkOutcome": "{outcome, select, forward {Vous avancez d’un pas.} back {Vous reculez d’un pas.} turnLeft {Vous tournez à gauche.} turnRight {Vous tournez à droite.} bumped {Vous butez contre le mur.} opened {La porte s’ouvre.} locked {La porte est verrouillée.} other {}}",
     "player.walkButtons": "Se déplacer",
     "player.walkCommands.forward": "Avancer",

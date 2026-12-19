@@ -1,0 +1,94 @@
+import type { ViewSlot } from '@cyberdeck/core'
+
+/**
+ * Where the pieces of a view stand on the stage, in a 1600 × 900 picture seen from the party's eyes: the engine's
+ * own sketch of a piece, for any piece a wall set lacks, and the box a picture standing in a square fills. Authors
+ * drawing a wall set draw their pieces at these places.
+ */
+
+export const SKETCH_WIDTH = 1600
+export const SKETCH_HEIGHT = 900
+
+type Point = readonly [number, number]
+
+/** A shape of the engine's sketch: a polygon's points, what it draws, and how far it stands, which darkens it. */
+export interface SketchShape {
+    id: string
+    points: string
+    /** `side` a wall along the party's lane, `front` one facing the party; with a door inside it when `isDoor`. */
+    kind: 'side' | 'front'
+    isDoor: boolean
+    depth: number
+}
+
+/** How much smaller a square's far edge is drawn than its near one: 1 at the party's eyes. */
+function scaleAt(depth: number): number {
+    return 1 / (1 + depth * 0.85)
+}
+
+/** The rectangle of the party's lane at a depth, its left, right, top and bottom; another lane is as wide, beside it. */
+function sectionAt(depth: number, lane = 0) {
+    const scale = scaleAt(depth)
+    const width = SKETCH_WIDTH * scale
+    const left = SKETCH_WIDTH / 2 - width / 2 + lane * width
+
+    return { left, right: left + width, top: SKETCH_HEIGHT / 2 * (1 - scale), bottom: SKETCH_HEIGHT / 2 * (1 + scale) }
+}
+
+const pointsText = (points: readonly Point[]) => points.map(([across, down]) => `${across.toFixed(1)},${down.toFixed(1)}`).join(' ')
+
+/** A door drawn inside a wall: a narrower opening standing on the wall's foot. */
+function doorInside(points: readonly Point[]): Point[] {
+    const [topLeft = [0, 0], topRight = [0, 0], bottomRight = [0, 0], bottomLeft = [0, 0]] = points
+    const along = (from: Point, to: Point, share: number): Point => [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
+    const footLeft = along(bottomLeft, bottomRight, 0.25)
+    const footRight = along(bottomLeft, bottomRight, 0.75)
+    const headLeft = along(along(topLeft, topRight, 0.25), footLeft, 0.25)
+    const headRight = along(along(topLeft, topRight, 0.75), footRight, 0.25)
+
+    return [headLeft, headRight, footRight, footLeft]
+}
+
+/** The outline of the wall a slot holds: a rectangle facing the party, or one along its lane seen aslant. */
+function wallOutline(slot: ViewSlot): Point[] {
+    if (slot.face === 'front') {
+        const { left, right, top, bottom } = sectionAt(slot.depth, slot.lane)
+
+        return [[left, top], [right, top], [right, bottom], [left, bottom]]
+    }
+    const near = sectionAt(slot.depth)
+    const far = sectionAt(slot.depth + 1)
+    const nearEdge = slot.lane < 0 ? near.left : near.right
+    const farEdge = slot.lane < 0 ? far.left : far.right
+
+    return [[nearEdge, near.top], [farEdge, far.top], [farEdge, far.bottom], [nearEdge, near.bottom]]
+}
+
+/** The engine's sketch of a slot's piece: its wall, and a door inside it for a door. */
+export function slotSketch(slot: ViewSlot, id: string): SketchShape[] {
+    const outline = wallOutline(slot)
+    const shown = { kind: slot.face, depth: slot.depth }
+    const wall: SketchShape = { id, points: pointsText(outline), isDoor: false, ...shown }
+
+    return slot.isDoor ? [wall, { id: `${id} door`, points: pointsText(doorInside(outline)), isDoor: true, ...shown }] : [wall]
+}
+
+/** A box on the view, in hundredths of its width and height. */
+export interface StandingBox {
+    left: number
+    top: number
+    width: number
+    height: number
+}
+
+/** The box a picture standing in a square fills: as tall and wide as the square's middle, `depth` squares on, in `lane`. */
+export function standingBox(depth: number, lane: number): StandingBox {
+    const { left, right, top, bottom } = sectionAt(depth + 0.5, lane)
+
+    return {
+        left: left / SKETCH_WIDTH * 100,
+        top: top / SKETCH_HEIGHT * 100,
+        width: (right - left) / SKETCH_WIDTH * 100,
+        height: (bottom - top) / SKETCH_HEIGHT * 100,
+    }
+}

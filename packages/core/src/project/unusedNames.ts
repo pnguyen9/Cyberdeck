@@ -191,12 +191,20 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
         flattenStoredNodes(document.nodes).forEach(useNode)
     }
 
-    // A dungeon belongs to the definitions, which keep it with its decision, what its marks test and its pictures.
+    // A dungeon belongs to the definitions, which keep it with its decision, what its marks test, its pictures, its
+    // wall set and the counter its sight is read from.
     for (const dungeon of dungeonsOf(project)) {
         used.add(dungeon.decisionId)
         dungeon.marks.flatMap(mark => mark.wayOutValueId ?? []).forEach(valueId => used.add(valueId))
         markConditions(dungeon).forEach(useCondition)
-        dungeonPictures(dungeon).forEach(picture => used.add(picture.backgroundId))
+        const pictureIds = dungeonPictures(dungeon, project.characters)
+            .flatMap(picture => picture.kind === 'view' ? [picture.backgroundId] : [picture.characterId, picture.expressionId])
+
+        for (const id of [...pictureIds, dungeon.wallSetId, dungeon.sightFrom]) {
+            if (id !== undefined) {
+                used.add(id)
+            }
+        }
     }
 
     const unused: UnusedName[] = []

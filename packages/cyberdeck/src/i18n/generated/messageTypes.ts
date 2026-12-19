@@ -1282,6 +1282,10 @@ export interface Messages {
         readonly dungeonsHelp: string
         /** A view drawn for a square of a dungeon, the way the party faces; {square} is the square as written, 4,2. */
         readonly viewPlace: (parameters: { readonly square: string | number; readonly facing: "north" | "east" | "south" | "west" }) => string
+        /** After a piece of a dungeon's wall set, such as front 1; {wallSet} is the wall set's name. */
+        readonly wallPiece: (parameters: { readonly wallSet: string | number }) => string
+        /** After a picture standing in the squares of a dungeon's mark; {letter} is the mark's letter. */
+        readonly standingPlace: (parameters: { readonly letter: string | number }) => string
         /** Under it. */
         readonly framesHelp: string
         /** What a file added went to: a frame. */
@@ -2017,6 +2021,8 @@ export interface Messages {
         readonly invalidDungeon: string
         /** A dungeon's small map placed in a corner that is none; {subject} is what was written after “map”. */
         readonly invalidMapCorner: (parameters: { readonly subject: string | number }) => string
+        /** A phrase after a dungeon’s name that cannot be read; {subject} is the phrase as written. */
+        readonly invalidDungeonPhrase: (parameters: { readonly subject: string | number }) => string
         /** A dungeon’s map with no [end]; {subject} is the dungeon. */
         readonly unclosedDungeon: (parameters: { readonly subject: string | number }) => string
         /** Two dungeons of one name in one text; {subject} is the name. */

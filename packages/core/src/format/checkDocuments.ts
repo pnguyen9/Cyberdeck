@@ -89,19 +89,31 @@ const dungeonMark: Check<DungeonMark> = withOptional(
         withOptional(
             'condition',
             storedCondition,
-            withOptional('door', withOptional('lockedUntil', storedCondition, object({})), withOptional('wayOutValueId', string, object({ letter: string }))),
+            withOptional(
+                'door',
+                withOptional('lockedUntil', storedCondition, object({})),
+                withOptional('wayOutValueId', string, withOptional('showCharacterId', string, object({ letter: string }))),
+            ),
         ),
     ),
 )
 
-/** A dungeon's map as drawn, row by row, its marks, the views drawn for it and the corner of its small map. */
+/** A dungeon's map as drawn, row by row, its marks, the views drawn for it, the corner of its small map, its wall set and how far the party sees. */
 const dungeon: Check<StoredDungeon> = withOptional(
     'mapCorner',
     oneOf(...GAUGE_PLACES),
     withOptional(
         'views',
         array(object({ square: string, facing: oneOf(...WALK_FACINGS), backgroundId: string })),
-        object({ id: string, name: string, decisionId: string, rows: array(string), marks: array(dungeonMark) }),
+        withOptional(
+            'wallSetId',
+            string,
+            withOptional(
+                'sight',
+                integer,
+                withOptional('sightFrom', string, object({ id: string, name: string, decisionId: string, rows: array(string), marks: array(dungeonMark) })),
+            ),
+        ),
     ),
 )
 

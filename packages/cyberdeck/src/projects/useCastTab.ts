@@ -157,15 +157,28 @@ export function useCastTab(dependencies: CastTabDependencies) {
         /** The CSS declaration that draws text in this font. */
         familyCss: `font-family: "${font.name}"`,
     })))
-    /** Each dungeon with the pictures it is drawn with, each where it is seen from; dungeons drawn with none left out. */
+    /** Each dungeon with the pictures it is drawn with, each where it is seen from or what it is; dungeons drawn with none left out. */
     const dungeons = computed(() => dungeonsOf(project.value).flatMap(dungeon => {
-        const pictures = dungeonPictures(dungeon).map(picture => {
-            const background = project.value.backgrounds.find(candidate => candidate.id === picture.backgroundId)
+        const pictures = dungeonPictures(dungeon, project.value.characters).map(picture => {
+            if (picture.kind === 'view') {
+                const background = project.value.backgrounds.find(candidate => candidate.id === picture.backgroundId)
+
+                return {
+                    ...entry(picture.backgroundId, background?.name ?? '?', background?.assetId ?? null),
+                    key: `${picture.square} ${picture.facing}`,
+                    placeText: messages().viewPlace({ square: picture.square, facing: picture.facing }),
+                    isWide: true,
+                }
+            }
+            const character = project.value.characters.find(candidate => candidate.id === picture.characterId)
+            const assetId = character?.expressions.find(expression => expression.id === picture.expressionId)?.assetId ?? null
+            const isPiece = picture.kind === 'piece'
 
             return {
-                ...entry(picture.backgroundId, background?.name ?? '?', background?.assetId ?? null),
-                key: `${picture.square} ${picture.facing}`,
-                placeText: messages().viewPlace({ square: picture.square, facing: picture.facing }),
+                ...entry(picture.expressionId, isPiece ? picture.piece : character?.name ?? '?', assetId),
+                key: picture.expressionId,
+                placeText: isPiece ? messages().wallPiece({ wallSet: picture.wallSet }) : messages().standingPlace({ letter: picture.letter }),
+                isWide: isPiece,
             }
         })
 

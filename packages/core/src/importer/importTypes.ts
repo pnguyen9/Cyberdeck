@@ -456,6 +456,7 @@ export type ImportProblemCode =
     | 'endlessLoop'
     | 'invalidDungeon'
     | 'invalidMapCorner'
+    | 'invalidDungeonPhrase'
     | 'unclosedDungeon'
     | 'duplicateDungeon'
     | 'emptyDungeon'
@@ -543,6 +544,10 @@ export interface DungeonDeclaration {
     views: ViewSentence[]
     /** `, map top right` after the name: where the corner map shows. */
     mapCorner?: GaugePlace
+    /** `, walls of stone`: the wall set's name, a character whose pictures are the pieces of the views. */
+    wallSet?: string
+    /** `, seeing 2 squares`: how far the party sees, a number, or a counter's name for `seeing {Candle} squares`. */
+    sight?: number | string
 }
 
 /** `[view: Undercroft 4,2 facing north = cellar-door]`: the picture shown from a square, facing one way. */
@@ -574,4 +579,6 @@ export interface MarkSentence {
     lockedUntil?: Condition
     /** `way out = Drain`: the value the dungeon's decision takes as the party leaves there. */
     wayOut?: string
+    /** `show barrel`: the name of the character whose picture stands in the square. */
+    show?: string
 }

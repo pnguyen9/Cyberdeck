@@ -4,7 +4,7 @@ import { StoryRuntime, type WalkCommand, type WalkOutcome } from '@cyberdeck/cor
 import { messagesIn } from '../src/i18n/messages'
 import { MOTION_MILLISECONDS, REPEAT_MILLISECONDS } from '../src/player/useSceneMotion'
 import { useWalk } from '../src/player/useWalk'
-import { sketchShapes, walkSight } from '../src/player/walkSight'
+import { walkSight } from '../src/player/walkSight'
 import { createFakeTimers } from './fakeTimers'
 import { storyFromText } from './storyFromText'
 
@@ -62,7 +62,7 @@ function walkTheCellar(options: { lessMotion?: boolean } = {}) {
             return outcome
         },
         hear: outcome => heard.push(outcome),
-        pictureUrl: backgroundId => `picture:${backgroundId}`,
+        pictures: { background: backgroundId => `picture:${backgroundId}`, picture: () => null, characterName: () => '' },
         messages: () => messagesIn('en').player,
     }))
 
@@ -160,7 +160,7 @@ describe('the walk presenter', () => {
         const corridor = runtime.snapshot.step.type === 'walk' ? runtime.snapshot.step.dungeon.views?.[0]?.backgroundId : undefined
 
         expect(walk.scene.value?.pictureUrl).toBeNull()
-        expect(walk.scene.value?.shapes.length).toBeGreaterThan(0)
+        expect(walk.scene.value?.layers.map(layer => layer.kind)).toEqual(['sketch'])
         walk.press('forward')
         expect(walk.scene.value?.pictureUrl).toBe(`picture:${String(corridor)}`)
     })
@@ -209,8 +209,8 @@ describe('the walk presenter', () => {
     })
 })
 
-describe('the engine’s sketch of a view', () => {
-    it('sees along the corridor to the wall or door ending it, with what stands on each side', () => {
+describe('what the party sees along its lane', () => {
+    it('sees to the wall or door ending it, as far as its sight, with what stands on each side', () => {
         const runtime = new StoryRuntime(storyFromText(CELLAR))
 
         runtime.start(0)
@@ -220,12 +220,13 @@ describe('the engine’s sketch of a view', () => {
         if (step.type !== 'walk' || party === undefined) {
             throw new Error('The cellar starts with a walk')
         }
-        const sight = walkSight(step.dungeon, party)
+        const sight = walkSight(step.dungeon, party, step.sight)
 
         expect(sight.end).toEqual({ distance: 3, kind: 'door' })
         expect(sight.squares.map(square => [square.left, square.right])).toEqual([['wall', 'wall'], ['wall', 'open'], ['wall', 'wall']])
-        expect(sketchShapes(sight).map(shape => shape.id)).toEqual(['front', 'front-door', 'left-2', 'right-2', 'left-1', 'right-1', 'left-0', 'right-0'])
-        // Past the open door, the wall stands four squares on, beyond sight.
-        expect(walkSight(step.dungeon, { ...party, opened: ['5,2'] }).end).toEqual({ distance: 4, kind: 'open' })
+        // Past the open door, the corridor goes on beyond sight.
+        expect(walkSight(step.dungeon, { ...party, opened: ['5,2'] }, step.sight).end).toEqual({ distance: 3, kind: 'open' })
+        expect(walkSight(step.dungeon, party, 1)).toEqual({ squares: [{ distance: 0, left: 'wall', right: 'wall' }], end: { distance: 1, kind: 'open' } })
+        expect(walkSight(step.dungeon, party, 0)).toEqual({ squares: [], end: { distance: 0, kind: 'open' } })
     })
 })

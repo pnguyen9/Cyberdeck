@@ -157,5 +157,23 @@ describe('cast tab', () => {
         expect(castTab.backgrounds.value.map(entry => entry.name)).toEqual(['cellar-corridor'])
         expect(castTab.unusedKept.value).toEqual([])
     })
+
+    it('lists the pieces of a dungeon’s wall set, a piece added by its file name, and what stands in its squares', async () => {
+        const { castTab } = await castTabOver([
+            '[dungeon: Cellar, walls of stone]',
+            '# # # # #',
+            '# S B . #',
+            '# # # # #',
+            '[end]',
+            '[at B: show barrel]',
+            '# One',
+            '[walk: Cellar from S facing east]',
+        ].join('\n'))
+
+        await castTab.addFiles([picked('stone-front-left-1.png', 'image/png'), picked('barrel.png', 'image/png')])
+        expect(castTab.dungeons.value.map(dungeon => [dungeon.name, dungeon.pictures.map(picture => [picture.name, picture.placeText, picture.fileStatus])]))
+            .toEqual([['Cellar', [['front left 1', 'Piece of the wall set stone', 'present'], ['barrel', 'Standing on the squares B', 'present']]]])
+        expect(castTab.unusedKept.value).toEqual([])
+    })
 })
 

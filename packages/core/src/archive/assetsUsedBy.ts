@@ -1,4 +1,4 @@
-import { dungeonsOf } from '../format/dungeons'
+import { dungeonPictures, dungeonsOf } from '../format/dungeons'
 import { entriesNamedByValue } from '../format/valueTags'
 import { expressionAssetId, type ChapterDocument, type ProjectDocument, type StageCommand } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, valuePicturesOf } from '../format/storyNodes'
@@ -62,9 +62,15 @@ export function assetsUsedBy(project: ProjectDocument, chapters: readonly Chapte
         }
     }
 
-    // A dungeon may be walked from any chapter: the game carries the pictures of every dungeon's views.
-    for (const view of dungeonsOf(project).flatMap(dungeon => dungeon.views ?? [])) {
-        add(project.backgrounds.find(background => background.id === view.backgroundId)?.assetId)
+    // A dungeon may be walked from any chapter: the game carries every picture of every dungeon.
+    for (const picture of dungeonsOf(project).flatMap(dungeon => dungeonPictures(dungeon, project.characters))) {
+        if (picture.kind === 'view') {
+            add(project.backgrounds.find(background => background.id === picture.backgroundId)?.assetId)
+        } else {
+            const character = project.characters.find(candidate => candidate.id === picture.characterId)
+
+            add(expressionAssetId(project.characters, character, character?.expressions.find(expression => expression.id === picture.expressionId)))
+        }
     }
 
     for (const node of chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))) {

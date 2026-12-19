@@ -138,6 +138,15 @@ export interface StoredDungeon {
     views?: DungeonView[]
     /** `[dungeon: Undercroft, map top right]`: the corner of the stage where a small map follows the party during a walk. Absent when none. */
     mapCorner?: GaugePlace
+    /**
+     * `, walls of stone`: the character whose pictures are the pieces the views are composed of (`format/wallSets.ts`).
+     * Absent, the engine's own sketch draws every piece.
+     */
+    wallSetId?: string
+    /** `, seeing 2 squares`: how far the party sees, its own square not counted. Absent, `DEFAULT_SIGHT`. */
+    sight?: number
+    /** `, seeing {Candle} squares`: the counter whose count is how far the party sees, in place of `sight`. */
+    sightFrom?: string
 }
 
 /** A picture drawn by the author for what the party sees from a square, facing one way: a background of the project. */
@@ -165,6 +174,8 @@ export interface DungeonMark {
     door?: { lockedUntil?: StoredCondition }
     /** `way out = Drain`: stepping onto it ends the walk, the dungeon's decision holding this value of it. */
     wayOutValueId?: string
+    /** `show barrel`: the character whose picture stands in the square, seen from afar and smaller with distance. */
+    showCharacterId?: string
 }
 
 /** The ways the party may face in a dungeon, north being the top of the map, in the order turning right goes. */

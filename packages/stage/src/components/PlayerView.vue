@@ -364,7 +364,10 @@ const {
                 @close="panels.close"
                 @pick="game.saves.pickSlot"
             />
-            <StageNotice :message="notice" />
+            <StageNotice
+                :message="notice"
+                :is-below-view="(walkScenes.length > 0 || streetScenes.length > 0) && isHudShown"
+            />
             <TitleCard
                 :card="titleCard"
                 :title-classes="chapterTitleClasses"

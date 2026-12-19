@@ -90,12 +90,12 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
   transform: translateX(-50%);
   overflow: hidden;
   box-sizing: border-box;
-  border: 10px solid #1b2233;
+  border: 10px solid #2a1f16;
   border-radius: 6px;
-  outline: 3px solid rgb(158 234 255 / 0.55);
+  outline: 3px solid rgb(214 170 110 / 0.55);
   outline-offset: -16px;
   box-shadow: 0 0 0 4px #0a0d14, 0 18px 40px rgb(0 0 0 / 0.6);
-  background: #05070b;
+  background: #050302;
 }
 
 .walk-scene {
@@ -188,7 +188,7 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
   transform: translateX(-50%);
   box-sizing: border-box;
   padding: 18px 32px;
-  border: 3px solid rgb(158 234 255 / 0.55);
+  border: 3px solid rgb(214 170 110 / 0.55);
   border-radius: 10px;
   background: rgb(8 10 16 / 0.9);
   font: calc(34px * var(--text-scale, 1))/1.3 Gelasio, Georgia, serif;

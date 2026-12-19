@@ -9,7 +9,7 @@ import { conditionText } from './conditionText'
  */
 export function dungeonLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
     return dungeonsOf(project).flatMap(dungeon => [
-        tagText('dungeon', dungeon.mapCorner === undefined ? dungeon.name : `${dungeon.name}, map ${dungeon.mapCorner}`),
+        tagText('dungeon', [dungeon.name, ...dungeonPhrases(dungeon, project)].join(', ')),
         ...dungeon.rows.map(mapRowText),
         tagText(TAG_KEYWORDS.end),
         ...dungeon.marks.map(mark => `[at ${mark.letter}: ${markPhrases(mark, dungeon, project, documents).join(', ')}]`),
@@ -21,15 +21,30 @@ export function dungeonLines(project: ProjectDocument, documents: readonly Chapt
     ])
 }
 
+/** What a dungeon's sentence says after its name: its wall set, how far the party sees, then the corner of its small map. */
+function dungeonPhrases(dungeon: StoredDungeon, project: ProjectDocument): string[] {
+    const wallSet = project.characters.find(character => character.id === dungeon.wallSetId)
+    const sightFrom = project.counters.find(counter => counter.id === dungeon.sightFrom)
+    const sight = sightFrom === undefined ? dungeon.sight : `{${sightFrom.name}}`
+
+    return [
+        ...(wallSet === undefined ? [] : [`walls of ${wallSet.name}`]),
+        ...(sight === undefined ? [] : [`seeing ${String(sight)} ${sight === 1 ? 'square' : 'squares'}`]),
+        ...(dungeon.mapCorner === undefined ? [] : [`map ${dungeon.mapCorner}`]),
+    ]
+}
+
 /** A mark's phrases in the order a sentence reads best: what the square is, then what it plays, then when. */
 export function markPhrases(mark: DungeonMark, dungeon: StoredDungeon, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
     const scene = documents.find(document => document.id === mark.sceneId)
+    const shown = project.characters.find(character => character.id === mark.showCharacterId)
     const wayOut = project.decisions.find(decision => decision.id === dungeon.decisionId)?.values.find(value => value.id === mark.wayOutValueId)
 
     return [
         ...(mark.door === undefined ? [] : ['door']),
         ...(mark.door?.lockedUntil === undefined ? [] : [`locked until ${conditionText(mark.door.lockedUntil, project)}`]),
         ...(wayOut === undefined ? [] : [`way out = ${wayOut.name}`]),
+        ...(shown === undefined ? [] : [`show ${shown.name}`]),
         ...(scene === undefined ? [] : [`play ${scene.title ?? ''}`]),
         ...(mark.once === undefined ? [] : ['once']),
         ...(mark.condition === undefined ? [] : [`only if ${conditionText(mark.condition, project)}`]),

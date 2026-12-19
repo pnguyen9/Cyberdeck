@@ -124,6 +124,7 @@ export class StoryRuntime {
             snapshot: () => this.currentSnapshot,
             setSnapshot: snapshot => { this.currentSnapshot = snapshot },
             holds: condition => this.holds(condition),
+            countOf: counterId => this.values.wholeCountOf(this.currentSnapshot, counterId),
             stopAt: (step, walkEvent) => { this.setStep(step, walkEvent) },
             decide: (snapshot, decisionId, valueId) => this.values.decide(snapshot, decisionId, valueId),
             playMarkScene: (sceneId, walkId) => { this.playMarkScene(sceneId, walkId) },

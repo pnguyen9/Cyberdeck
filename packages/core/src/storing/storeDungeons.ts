@@ -5,6 +5,9 @@ import { required } from '../shared/required'
 import type { NodeStoring } from './importRegistries'
 import { storeCondition } from './storeCondition'
 
+/** The picture of a character shown in a dungeon's square: the one a file named like the character alone goes to. */
+const SHOWN_PICTURE = 'normal'
+
 /**
  * The project's dungeons with those the import draws: a dungeon drawn again under its name replaces the
  * project's, keeping its identifier.
@@ -27,6 +30,9 @@ export function storeDungeons(
             marks: declaration.marks.map(mark => storeMark(mark, storing, wayOut => storing.decisions.findValue(decision, wayOut).id)),
             ...(declaration.views.length === 0 ? {} : { views: storeViews(declaration.views, storing) }),
             ...(declaration.mapCorner === undefined ? {} : { mapCorner: declaration.mapCorner }),
+            ...(declaration.wallSet === undefined ? {} : { wallSetId: storing.stage.character(declaration.wallSet).id }),
+            ...(typeof declaration.sight === 'number' ? { sight: declaration.sight } : {}),
+            ...(typeof declaration.sight === 'string' ? { sightFrom: storing.counters.find(declaration.sight).id } : {}),
         }
 
         if (index === -1) {
@@ -45,6 +51,14 @@ function storeViews(views: readonly ViewSentence[], storing: NodeStoring): Dunge
     return [...byPlace.values()].map(view => ({ square: view.square, facing: view.facing, backgroundId: storing.stage.background(view.picture).id }))
 }
 
+/** The character a mark shows standing in its squares, its one picture named like it: `barrel.png`. */
+function shownCharacter(name: string, storing: NodeStoring): string {
+    const character = storing.stage.character(name)
+
+    storing.stage.expression(character, SHOWN_PICTURE)
+    return character.id
+}
+
 function storeMark(mark: MarkSentence, storing: NodeStoring, wayOutValueId: (wayOut: string) => string): DungeonMark {
     const lockedUntil = mark.lockedUntil === undefined ? {} : { lockedUntil: storeCondition(mark.lockedUntil, storing) }
 
@@ -55,5 +69,6 @@ function storeMark(mark: MarkSentence, storing: NodeStoring, wayOutValueId: (way
         ...(mark.condition === undefined ? {} : { condition: storeCondition(mark.condition, storing) }),
         ...(mark.door === undefined ? {} : { door: lockedUntil }),
         ...(mark.wayOut === undefined ? {} : { wayOutValueId: wayOutValueId(mark.wayOut) }),
+        ...(mark.show === undefined ? {} : { showCharacterId: shownCharacter(mark.show, storing) }),
     }
 }

@@ -1,7 +1,5 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import {
-    squarePlaceText,
-    viewOf,
     type DungeonWalkState,
     type PlayerSnapshot,
     type StoredDungeon,
@@ -11,20 +9,14 @@ import {
 import type { Messages } from '../i18n/messages'
 import type { Scheduler } from '../ports/timers'
 import { useSceneMotion, type SceneMotion, type ShownScene } from './useSceneMotion'
-import { sketchShapes, walkSight, type SketchShape } from './walkSight'
+import { walkScene, type WalkPictures, type WalkScene } from './walkScene'
+import { walkSight } from './walkSight'
+import { viewLayers } from './wallView'
 
 /** What a move did, as the message box and screen readers say it. */
 export type WalkOutcomeWords = Parameters<Messages['player']['walkOutcome']>[0]['outcome']
 
-/** What the view shows from a square and facing: the author's picture for it, else the engine's sketch. */
-export interface WalkScene {
-    /** The same for the same square, facing and doors opened: the view drawn anew when it changes. */
-    key: string
-    pictureUrl: string | null
-    shapes: SketchShape[]
-}
-
-export type WalkMessages = Pick<Messages['player'], 'walkFacing' | 'walkAhead' | 'walkSides' | 'walkOutcome'>
+export type WalkMessages = Pick<Messages['player'], 'walkFacing' | 'walkAhead' | 'walkSides' | 'walkOutcome' | 'walkStanding' | 'walkDark'>
 
 export interface WalkDependencies {
     snapshot: () => PlayerSnapshot
@@ -35,14 +27,14 @@ export interface WalkDependencies {
     move: (command: WalkCommand) => WalkOutcome | null
     /** Plays the sound of what a move did. */
     hear: (outcome: WalkOutcome) => void
-    /** The file of a background, the picture the author drew for a view. */
-    pictureUrl: (backgroundId: string) => string | null
+    /** The files the views are drawn from. */
+    pictures: WalkPictures
     messages: () => WalkMessages
 }
 
 export interface Walk {
     /** The dungeon walked and where the party stands, during a walk. Null at any other stop. */
-    readonly walking: ComputedRef<{ dungeon: StoredDungeon; party: DungeonWalkState } | null>
+    readonly walking: ComputedRef<{ dungeon: StoredDungeon; party: DungeonWalkState; sight: number } | null>
     /** The view from where the party stands. Null when no walk is shown. */
     readonly scene: ComputedRef<WalkScene | null>
     /**
@@ -55,7 +47,10 @@ export interface Walk {
     readonly isMoving: ComputedRef<boolean>
     /** What the last move did, for the message box under the view. Empty until the party moves. */
     readonly caption: ComputedRef<string>
-    /** The view in words, for screen readers: what the last move did, the way faced, what lies ahead and on either side. */
+    /**
+     * The view in words, for screen readers: what the last move did, the way faced, what lies ahead and on either
+     * side, and the pictures standing in the squares seen.
+     */
     readonly description: ComputedRef<string>
     /** A movement button pressed or tapped, or a swipe: nothing while a move plays. */
     press: (command: WalkCommand) => void
@@ -74,6 +69,39 @@ function motionOf(command: WalkCommand, outcome: WalkOutcome): SceneMotion | nul
 }
 
 /**
+ * What the party sees, in words: the way it faces, what ends its lane and stands on either side of it, and the
+ * pictures standing in the squares of its lane and those beside it, nearest first; in the dark, that it is dark.
+ */
+function sightWords(
+    { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
+    messages: WalkMessages,
+    pictures: WalkPictures,
+): string[] {
+    const facing = messages.walkFacing({ facing: party.facing })
+
+    if (sight === 0) {
+        return [facing, messages.walkDark]
+    }
+    const seen = walkSight(dungeon, party, sight)
+    const [here] = seen.squares
+    const standing = viewLayers(dungeon, party, sight)
+        .flatMap(layer => layer.type === 'object' && Math.abs(layer.lane) <= 1 && layer.depth < seen.end.distance ? [layer] : [])
+        .reverse()
+        .map(layer => messages.walkStanding({
+            name: pictures.characterName(layer.characterId),
+            side: layer.lane < 0 ? 'left' : layer.lane > 0 ? 'right' : 'ahead',
+            distance: layer.depth,
+        }))
+
+    return [
+        facing,
+        messages.walkAhead({ kind: seen.end.kind, distance: seen.end.distance }),
+        here === undefined ? '' : messages.walkSides({ left: here.left, right: here.right }),
+        ...standing,
+    ]
+}
+
+/**
  * The party walking a dungeon: the view from where it stands and the way it faces, the four movement commands
  * from buttons, keys and swipes (a swipe is a press), a held key repeating at a steady pace, the slide, turn or shake each move plays,
  * its sound, and the view in words for screen readers.
@@ -84,40 +112,16 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         const step = snapshot.step
         const party = step.type === 'walk' ? snapshot.dungeons?.[step.dungeon.id] : undefined
 
-        return step.type === 'walk' && party !== undefined ? { dungeon: step.dungeon, party } : null
+        return step.type === 'walk' && party !== undefined ? { dungeon: step.dungeon, party, sight: step.sight } : null
     })
-    const sight = computed(() => walking.value === null ? null : walkSight(walking.value.dungeon, walking.value.party))
-    const scene = computed((): WalkScene | null => {
-        if (walking.value === null || sight.value === null) {
-            return null
-        }
-        const { dungeon, party } = walking.value
-        const backgroundId = viewOf(dungeon, party.square, party.facing)
-
-        return {
-            key: `${squarePlaceText(party.square)} ${party.facing} ${(party.opened ?? []).join(' ')}`,
-            pictureUrl: backgroundId === null ? null : dependencies.pictureUrl(backgroundId),
-            shapes: sketchShapes(sight.value),
-        }
-    })
+    const scene = computed((): WalkScene | null =>
+        walking.value === null ? null : walkScene(walking.value.dungeon, walking.value.party, walking.value.sight, dependencies.pictures))
     const lastOutcome = ref<WalkOutcomeWords | null>(null)
     const caption = computed(() => lastOutcome.value === null ? '' : dependencies.messages().walkOutcome({ outcome: lastOutcome.value }))
     const description = computed(() => {
-        const party = walking.value?.party
-        const seen = sight.value
+        const sentences = walking.value === null ? [] : [caption.value, ...sightWords(walking.value, dependencies.messages(), dependencies.pictures)]
 
-        if (party === undefined || seen === null) {
-            return ''
-        }
-        const messages = dependencies.messages()
-        const [here] = seen.squares
-
-        return [
-            caption.value,
-            messages.walkFacing({ facing: party.facing }),
-            messages.walkAhead({ kind: seen.end.kind, distance: seen.end.distance }),
-            here === undefined ? '' : messages.walkSides({ left: here.left, right: here.right }),
-        ].filter(sentence => sentence !== '').join(' ')
+        return sentences.filter(sentence => sentence !== '').join(' ')
     })
     const moves = useSceneMotion({
         scheduler: dependencies.scheduler,

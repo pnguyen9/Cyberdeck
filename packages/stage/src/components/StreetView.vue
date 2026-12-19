@@ -151,8 +151,8 @@ const buttons = computed(() => {
 }
 
 .fascia {
-  fill: #23314f;
-  stroke: rgb(158 234 255 / 0.7);
+  fill: #3a2616;
+  stroke: rgb(214 170 110 / 0.7);
   stroke-width: 4;
 }
 

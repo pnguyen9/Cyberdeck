@@ -338,13 +338,15 @@ const {
                 >
                     <img
                         v-if="picture.imageUrl !== null"
-                        class="thumbnail wide"
+                        class="thumbnail"
+                        :class="{ wide: picture.isWide }"
                         :src="picture.imageUrl"
                         alt=""
                     >
                     <span
                         v-else
-                        class="thumbnail wide empty"
+                        class="thumbnail empty"
+                        :class="{ wide: picture.isWide }"
                     />
                     <span>{{ picture.name }} <span class="muted">{{ picture.placeText }}</span></span>
                     <span :class="picture.fileStatus">{{ picture.fileText }}</span>

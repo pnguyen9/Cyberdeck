@@ -1,3 +1,4 @@
+import type { Character } from './stageFormat'
 import type { DungeonMark, ProjectDocument, StoredCondition, StoredDungeon, WalkFacing } from './storyFormat'
 
 /**
@@ -109,14 +110,36 @@ export function viewOf(dungeon: StoredDungeon, place: SquarePlace, facing: WalkF
 }
 
 /**
- * A picture a dungeon is drawn with: a view drawn for a square and facing, a background of the project. Every
- * kind of picture a dungeon draws with is one of these, so that Cast & files lists it and nothing leaves it unused.
+ * A picture a dungeon is drawn with: a view drawn for a square and facing, a background of the project; a piece of
+ * its wall set, a picture of the set's character (`front 1`); or what stands in the squares of a mark, the one
+ * picture of the character it shows. Every kind of picture a dungeon draws with is one of these, so that Cast &
+ * files lists it and nothing leaves it unused.
  */
-export type DungeonPicture = { kind: 'view'; backgroundId: string; square: string; facing: WalkFacing }
+export type DungeonPicture =
+    | { kind: 'view'; backgroundId: string; square: string; facing: WalkFacing }
+    | { kind: 'piece'; characterId: string; expressionId: string; wallSet: string; piece: string }
+    | { kind: 'standing'; characterId: string; expressionId: string; letter: string }
 
-/** The pictures a dungeon is drawn with, in the order its sentences give them. */
-export function dungeonPictures(dungeon: StoredDungeon): DungeonPicture[] {
-    return (dungeon.views ?? []).map(view => ({ kind: 'view', backgroundId: view.backgroundId, square: view.square, facing: view.facing }))
+/**
+ * The pictures a dungeon is drawn with, `characters` the project's: its views in the order its sentences give them,
+ * the pieces its wall set holds, then what stands in its marked squares.
+ */
+export function dungeonPictures(dungeon: StoredDungeon, characters: readonly Character[]): DungeonPicture[] {
+    const characterOf = (characterId: string | undefined) => characters.find(character => character.id === characterId)
+    const picturesOf = (character: Character | undefined, picture: (expressionId: string, name: string) => DungeonPicture) =>
+        (character?.expressions ?? []).map(expression => picture(expression.id, expression.name))
+    const wallSet = characterOf(dungeon.wallSetId)
+
+    return [
+        ...(dungeon.views ?? []).map((view): DungeonPicture => ({ kind: 'view', backgroundId: view.backgroundId, square: view.square, facing: view.facing })),
+        ...picturesOf(wallSet, (expressionId, piece) =>
+            ({ kind: 'piece', characterId: wallSet?.id ?? '', expressionId, wallSet: wallSet?.name ?? '', piece })),
+        ...dungeon.marks.flatMap(mark => {
+            const shown = characterOf(mark.showCharacterId)
+
+            return picturesOf(shown, expressionId => ({ kind: 'standing', characterId: shown?.id ?? '', expressionId, letter: mark.letter }))
+        }),
+    ]
 }
 
 /** What a dungeon's marks test: a mark's condition, a door's lock. */

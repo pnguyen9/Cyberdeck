@@ -185,6 +185,15 @@ export {
     type SquareKind,
     type SquarePlace,
 } from './format/dungeons'
+export {
+    BACKDROP_PIECE,
+    DEFAULT_SIGHT,
+    MAXIMUM_SIGHT,
+    VIEW_LANES,
+    mirroredPieceName,
+    wallPieceName,
+    type ViewSlot,
+} from './format/wallSets'
 export { CODE_FIELD_LENGTH, CODE_VALUES, codeLength, isRightCode, MAXIMUM_CODE_LENGTH } from './format/codes'
 export { playerFormatVersion } from './archive/playerFormatVersion'
 export { BackupError, createProjectBackup, readProjectBackup, type BackupProblem, type ProjectBackup } from './project/projectBackup'

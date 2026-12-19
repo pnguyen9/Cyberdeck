@@ -105,8 +105,8 @@ describe('the names a dungeon uses', () => {
         const undercroft = dungeonNamed(project, 'Undercroft')
         const background = required(project.backgrounds.find(entry => entry.name === 'cellar-door'))
 
-        expect(dungeonPictures(undercroft)).toEqual([{ kind: 'view', backgroundId: background.id, square: '2,2', facing: 'east' }])
-        expect(dungeonPictures(dungeonNamed(project, 'Attic'))).toEqual([])
+        expect(dungeonPictures(undercroft, project.characters)).toEqual([{ kind: 'view', backgroundId: background.id, square: '2,2', facing: 'east' }])
+        expect(dungeonPictures(dungeonNamed(project, 'Attic'), project.characters)).toEqual([])
         expect(undercroft.marks.map(mark => markPhrases(mark, undercroft, project, documents))).toEqual([
             ['play Rats', 'once'],
             ['door', 'locked until Brass key is Found', 'play Rats'],

@@ -1,4 +1,6 @@
+import { dungeonsOf } from '../format/dungeons'
 import type { Asset, Frames, ProjectDocument } from '../format/storyFormat'
+import { isWallPieceName, wallPieceKey } from '../format/wallSets'
 
 /**
  * Images named so are the frames of the text box and the name plate, whatever names the story
@@ -9,7 +11,8 @@ const FRAME_FILES: ReadonlyMap<string, keyof Frames> = new Map([['text-box', 'te
 /** The registry entry a file is meant for. */
 export type AssetTarget =
     | { type: 'background'; backgroundId: string }
-    | { type: 'expression'; characterId: string; expressionId: string }
+    /** `newPiece`: a wall set's piece it does not hold yet, which the file adds to it under that name and identifier. */
+    | { type: 'expression'; characterId: string; expressionId: string; newPiece?: string }
     | { type: 'music'; musicId: string }
     | { type: 'sound'; soundId: string }
     | { type: 'illustration'; illustrationId: string }
@@ -109,6 +112,24 @@ export function matchAssetFile(fileName: string, mediaType: string, project: Pro
             return { type: 'expression', characterId: character.id, expressionId: expression.id }
         }
     }
+    return wallPieceTarget(fileKey, project)
+}
+
+/**
+ * A wall set's piece named by its file, `stone-front-left-2.png`, which the set does not hold yet: any piece of
+ * `format/wallSets.ts` may be drawn, so the set holds only those the author gave a file.
+ */
+function wallPieceTarget(fileKey: string, project: ProjectDocument): AssetTarget | null {
+    const wallSetIds = new Set(dungeonsOf(project).flatMap(dungeon => dungeon.wallSetId === undefined ? [] : [dungeon.wallSetId]))
+
+    for (const wallSet of project.characters.filter(character => wallSetIds.has(character.id))) {
+        const setKey = matchingKey(wallSet.name)
+        const piece = fileKey.startsWith(`${setKey}-`) ? wallPieceKey(fileKey.slice(setKey.length + 1)) : null
+
+        if (piece !== null && isWallPieceName(piece)) {
+            return { type: 'expression', characterId: wallSet.id, expressionId: `${wallSet.id}-${matchingKey(piece)}`, newPiece: piece }
+        }
+    }
     return null
 }
 
@@ -161,8 +182,11 @@ export function assignAsset(project: ProjectDocument, target: AssetTarget, asset
                 ...withAsset,
                 characters: project.characters.map(character => character.id !== target.characterId ? character : {
                     ...character,
-                    expressions: character.expressions.map(expression =>
-                        expression.id === target.expressionId ? { ...expression, assetId: asset.id } : expression),
+                    expressions: [
+                        ...character.expressions.map(expression =>
+                            expression.id === target.expressionId ? { ...expression, assetId: asset.id } : expression),
+                        ...(target.newPiece === undefined ? [] : [{ id: target.expressionId, name: target.newPiece, assetId: asset.id }]),
+                    ],
                 }),
             }
     }

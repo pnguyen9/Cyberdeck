@@ -3,31 +3,73 @@ import { GAUGE_PLACES, WALK_FACINGS } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import { isOneOf } from '../shared/isOneOf'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
-import type { MarkSentence } from './importTypes'
+import { MAXIMUM_SIGHT } from '../format/wallSets'
+import { valueNamedIn } from '../format/valueTags'
+import type { DungeonDeclaration, ImportProblemCode, MarkSentence } from './importTypes'
 import { asInTags, MARK_DIRECTIVE, readCondition } from './readControl'
 
-/** `, map top right` closing a dungeon's line: the words naming its corner. */
-const MAP_CORNER = /^(.*?)\s*,\s*map\s+(\S.*)$/i
+/** What a dungeon's sentence says after its name, as its phrases are read one after another. */
+type DungeonParts = Pick<DungeonDeclaration, 'wallSet' | 'sight' | 'mapCorner'>
 
 /**
- * `[dungeon: Undercroft]`: the lines after it, up to `[end]`, are its map. `[dungeon: Undercroft, map top right]` shows
- * a small map in that corner of the stage during a walk.
+ * Each phrase after a dungeon's name, by its first words, each at most once. A phrase that matches but does not read
+ * is reported with its `problem` and the words matched, else as a phrase not read.
+ */
+const DUNGEON_PHRASES: readonly {
+    pattern: RegExp
+    read: (said: string, parts: DungeonParts) => DungeonParts | null
+    problem?: ImportProblemCode
+}[] = [
+    { pattern: /^walls\s+of\s+(\S.*)$/i, read: (wallSet, parts) => parts.wallSet === undefined ? { ...parts, wallSet } : null },
+    {
+        pattern: /^seeing\s+(.+?)\s+squares?$/i,
+        read: (said, parts) => {
+            const counter = valueNamedIn(said)
+            const squares = Number(said)
+            const isNumber = /^\d+$/.test(said) && squares >= 1 && squares <= MAXIMUM_SIGHT
+
+            return parts.sight !== undefined || (counter === null && !isNumber) ? null : { ...parts, sight: counter ?? squares }
+        },
+    },
+    {
+        pattern: /^map\s+(\S.*)$/i,
+        read: (words, parts) => {
+            const mapCorner = GAUGE_PLACES.find(place => place === words.toLowerCase())
+
+            return parts.mapCorner !== undefined || mapCorner === undefined ? null : { ...parts, mapCorner }
+        },
+        problem: 'invalidMapCorner',
+    },
+]
+
+/**
+ * `[dungeon: Undercroft, walls of stone, seeing {Candle} squares, map top right]`: the lines after it, up to `[end]`,
+ * are its map; after its name, its wall set, how far the party sees, and the corner of the stage where a small map
+ * shows during a walk. A phrase that does not read is reported, the dungeon kept without it.
  */
 function declareDungeon({ directive, text, line }: WrittenControl, context: ControlContext) {
-    const cornerWritten = MAP_CORNER.exec((directive.written ?? text).trim())
-    const name = asInTags(cornerWritten?.[1] ?? text)
-    const cornerWords = cornerWritten?.[2]?.trim().replace(/\s+/g, ' ').toLowerCase()
-    const mapCorner = GAUGE_PLACES.find(place => place === cornerWords)
+    const [written = '', ...phrases] = (directive.written ?? text).split(',')
+    const name = asInTags(written)
 
     if (name === '') {
         context.addProblem('error', 'invalidDungeon', line)
         return
     }
+    let parts: DungeonParts = {}
 
-    if (cornerWords !== undefined && mapCorner === undefined) {
-        context.addProblem('error', 'invalidMapCorner', line, cornerWritten?.[2]?.trim())
+    for (const phrase of phrases.map(said => said.trim().replace(/\s+/g, ' '))) {
+        const reader = DUNGEON_PHRASES.map(candidate => ({ candidate, match: candidate.pattern.exec(phrase) })).find(({ match }) => match !== null)
+        const said = (reader?.match?.[1] ?? '').trim()
+        const read = reader === undefined ? null : reader.candidate.read(said, parts)
+
+        if (read === null) {
+            const problem = reader?.candidate.problem
+
+            context.addProblem('error', problem ?? 'invalidDungeonPhrase', line, problem === undefined ? phrase : said)
+        }
+        parts = read ?? parts
     }
-    const dungeon = { sourceLine: line, name, rows: [], marks: [], views: [], ...(mapCorner === undefined ? {} : { mapCorner }) }
+    const dungeon = { sourceLine: line, name, rows: [], marks: [], views: [], ...parts }
 
     context.result.dungeons = [...context.result.dungeons ?? [], dungeon]
     context.openDungeon(dungeon)
@@ -50,6 +92,7 @@ const PHRASES: readonly { pattern: RegExp; read: PhraseReader }[] = [
         read: (condition, parts) => parts.lockedUntil === undefined ? { ...parts, lockedUntil: readCondition(condition) } : null,
     },
     { pattern: /^way\s+out\s*=\s*(\S.*)$/i, read: (value, parts) => parts.wayOut === undefined ? { ...parts, wayOut: asInTags(value) } : null },
+    { pattern: /^show\s+(\S.*)$/i, read: (picture, parts) => parts.show === undefined ? { ...parts, show: picture } : null },
 ]
 
 /** The phrases of a sentence, read in order. Null when one does not read, or when they do not go together. */
@@ -65,7 +108,7 @@ function readMarkParts(sentence: string): MarkParts | null {
     if (parts === null) {
         return null
     }
-    const doesSomething = parts.play !== undefined || parts.door === true || parts.wayOut !== undefined
+    const doesSomething = parts.play !== undefined || parts.door === true || parts.wayOut !== undefined || parts.show !== undefined
     // `once` tells how often a scene plays, and `locked until` when a door opens: neither stands alone.
     const goesTogether = (parts.once === undefined || parts.play !== undefined) && (parts.lockedUntil === undefined || parts.door === true)
 

@@ -1,4 +1,5 @@
 import { dungeonSquare, dungeonsOf, type SquarePlace } from '../format/dungeons'
+import { dungeonSight } from '../format/wallSets'
 import type { ProjectDocument, StoredCondition, StoredDungeon, StoredWalk, WalkFacing } from '../format/storyFormat'
 import { omit } from '../shared/omit'
 import {
@@ -24,6 +25,8 @@ export interface WalkHost {
     snapshot(): PlayerSnapshot
     setSnapshot(snapshot: PlayerSnapshot): void
     holds(condition: StoredCondition): boolean
+    /** What a counter holds, as a whole number. */
+    countOf(counterId: string): number
     /** Stops at a step, recorded with what the log tells of it. */
     stopAt(step: PlayerStep, walkEvent?: WalkEvent): void
     decide(snapshot: PlayerSnapshot, decisionId: string, valueId: string): PlayerSnapshot
@@ -55,7 +58,9 @@ export class WalkPlay {
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.host.holds(condition))
 
-        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks }, party === previous ? undefined : 'enter')
+        const sight = dungeonSight(dungeon, counterId => this.host.countOf(counterId))
+
+        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight }, party === previous ? undefined : 'enter')
         return true
     }
 

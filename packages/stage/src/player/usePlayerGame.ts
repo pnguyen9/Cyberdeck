@@ -196,7 +196,7 @@ export function usePlayerGame(
                 audio.playMade(sound, settings.value.soundVolume)
             }
         },
-        pictureUrl: catalog.backgroundUrl,
+        pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
         messages: () => messages.value.player,
     })
     const rememberedOption = useRememberedOption({ isOn: () => settings.value.rememberOption })

@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest'
+import {
+    assetsUsedBy,
+    assignAsset,
+    checkProjectDocument,
+    checkReferences,
+    dungeonPictures,
+    exportText,
+    importText,
+    matchAssetFile,
+    mirroredPieceName,
+    StoryRuntime,
+    unusedNames,
+    wallPieceName,
+} from '../../src/index'
+import { dungeonSight, isWallPieceName, MAXIMUM_SIGHT } from '../../src/format/wallSets'
+import { required } from '../../src/shared/required'
+import { monospaceLayout } from '../monospaceLayout'
+import { storyFromText } from '../runtime/storyFromText'
+
+/** A cellar walled in stone, seeing as far as the candle's counter says, a barrel standing at B. */
+const CELLAR = [
+    '[counter: Candle = 2]',
+    '[dungeon: Cellar, walls of stone, seeing {Candle} squares]',
+    '# # # # # #',
+    '# S . B D #',
+    '# # # # # #',
+    '[end]',
+    '[at B: show barrel]',
+    '[at D: way out = Drain]',
+    '# Down',
+    '[walk: Cellar from S facing east]',
+    'Out.',
+]
+
+/** Each error of a text as `line code subject`, those of the references included. */
+function problemsOf(lines: readonly string[]): string[] {
+    const result = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
+
+    return [...result.problems, ...checkReferences(result)].filter(problem => problem.severity === 'error')
+        .map(problem => `${String(problem.line)} ${problem.code}${problem.subject === undefined ? '' : ` ${problem.subject}`}`)
+}
+
+describe('wall sets and sight, read and written', () => {
+    const story = storyFromText(CELLAR)
+    const { project } = story
+    const cellar = required(project.dungeons?.[0])
+    const characterNamed = (name: string) => required(project.characters.find(character => character.name === name))
+
+    it('reads the wall set, the sight and the picture a mark shows, each a phrase after the name', () => {
+        expect(cellar.name).toBe('Cellar')
+        expect(cellar.wallSetId).toBe(characterNamed('stone').id)
+        expect(cellar.sightFrom).toBe(required(project.counters.find(counter => counter.name === 'Candle')).id)
+        expect(cellar.marks[0]).toEqual({ letter: 'B', showCharacterId: characterNamed('barrel').id })
+        expect(characterNamed('barrel').expressions.map(expression => expression.name)).toEqual(['normal'])
+        expect(characterNamed('stone').expressions).toEqual([])
+    })
+
+    it('keeps the wall set, the picture standing in a square and the sight’s counter as used, which nothing offers to forget', () => {
+        const unused = unusedNames(project, story.chapters).map(entry => entry.name)
+
+        expect(unused.filter(name => ['stone', 'barrel', 'normal', 'Candle'].includes(name))).toEqual([])
+    })
+
+    it('writes them back as written, and passes the check of a project read back', () => {
+        const text = exportText(project, story.chapters, { declareDecisions: true, scenes: [] })
+
+        expect(text).toContain('[dungeon: Cellar, walls of stone, seeing {Candle} squares]')
+        expect(text).toContain('[at B: show barrel]')
+        expect(checkProjectDocument(JSON.parse(JSON.stringify(project)), 'project')).toEqual(project)
+    })
+
+    it('reads a sight written as a number, one square in the singular', () => {
+        const lines = ['[dungeon: Cave, seeing 1 square]', '# S D #', '[end]', '[at D: way out = Out]', '# Go', '[walk: Cave from S facing east]']
+        const cave = required(storyFromText(lines).project.dungeons?.[0])
+
+        expect(cave).toMatchObject({ name: 'Cave', sight: 1 })
+        expect(exportText(storyFromText(lines).project, [], { declareDecisions: true, scenes: [] })).toContain('[dungeon: Cave, seeing 1 square]')
+    })
+
+    it('reports a phrase that does not read, a sight out of reach and a counter no story declares', () => {
+        const map = ['# S D #', '[end]', '[at D: way out = Out]']
+
+        expect(problemsOf(['[dungeon: Cave, walls of]', ...map])).toEqual(['1 invalidDungeonPhrase walls of'])
+        expect(problemsOf([`[dungeon: Cave, seeing ${String(MAXIMUM_SIGHT + 1)} squares]`, ...map])).toEqual(['1 invalidDungeonPhrase seeing 6 squares'])
+        expect(problemsOf(['[dungeon: Cave, walls of stone, walls of brick]', ...map])).toEqual(['1 invalidDungeonPhrase walls of brick'])
+        expect(problemsOf(['[dungeon: Cave, seeing {Torch} squares]', ...map])).toEqual(['1 unknownCounter Torch'])
+    })
+
+    it('reads a mark that only shows a picture, and refuses one showing twice', () => {
+        expect(problemsOf(['[dungeon: Cave]', '# S B D #', '[end]', '[at B: show barrel, show crate]', '[at D: way out = Out]']))
+            .toEqual(['4 invalidMark B: show barrel, show crate'])
+    })
+})
+
+describe('the pieces of a wall set', () => {
+    it('are named by face, lane and depth, a door before them, the right ones mirroring the left', () => {
+        expect(wallPieceName({ face: 'front', depth: 2, lane: 0, isDoor: false })).toBe('front 2')
+        expect(wallPieceName({ face: 'front', depth: 1, lane: -1, isDoor: true })).toBe('door front left 1')
+        expect(wallPieceName({ face: 'front', depth: 3, lane: 2, isDoor: false })).toBe('front far right 3')
+        expect(wallPieceName({ face: 'side', depth: 0, lane: -1, isDoor: false })).toBe('left 0')
+        expect(mirroredPieceName('door front far left 2')).toBe('door front far right 2')
+        expect(mirroredPieceName('right 1')).toBe('left 1')
+        expect(mirroredPieceName('front 1')).toBe('front 1')
+    })
+
+    it('are those a view may hold, as far as the farthest sight', () => {
+        expect(['backdrop', 'Front-Left_2', 'door left 0', `front ${String(MAXIMUM_SIGHT)}`].map(isWallPieceName)).toEqual([true, true, true, true])
+        expect(['front 0', 'front far left 1', `left ${String(MAXIMUM_SIGHT)}`, 'ceiling'].map(isWallPieceName)).toEqual([false, false, false, false])
+    })
+
+    it('go to the wall set by their file names, a piece the set does not hold yet added to it, and the game carries them', () => {
+        const { project, chapters } = storyFromText(CELLAR)
+        const stone = required(project.characters.find(character => character.name === 'stone'))
+        const target = required(matchAssetFile('Stone-Front-Left-1.png', 'image/png', project))
+
+        expect(target).toMatchObject({ type: 'expression', characterId: stone.id, newPiece: 'front left 1' })
+        expect(matchAssetFile('stone-ceiling.png', 'image/png', project)).toBeNull()
+        const withPiece = assignAsset(project, target, { id: 'asset-1', fileName: 'Stone-Front-Left-1.png', mediaType: 'image/png', byteSize: 1 })
+        const pieces = required(withPiece.characters.find(character => character.id === stone.id)).expressions
+
+        expect(pieces).toEqual([{ id: target.type === 'expression' ? target.expressionId : '', name: 'front left 1', assetId: 'asset-1' }])
+        const again = matchAssetFile('stone-front-left-1.png', 'image/png', withPiece)
+
+        expect(again).toEqual({ type: 'expression', characterId: stone.id, expressionId: required(pieces[0]).id })
+        expect(assetsUsedBy(withPiece, chapters)).toContain('asset-1')
+        const barrel = required(withPiece.characters.find(character => character.name === 'barrel'))
+
+        expect(dungeonPictures(required(withPiece.dungeons?.[0]), withPiece.characters)).toEqual([
+            { kind: 'piece', characterId: stone.id, expressionId: required(pieces[0]).id, wallSet: 'stone', piece: 'front left 1' },
+            { kind: 'standing', characterId: barrel.id, expressionId: required(barrel.expressions[0]).id, letter: 'B' },
+        ])
+    })
+})
+
+describe('how far the party sees', () => {
+    it('is the number written, else 3; a counter’s count kept from 0 to the farthest', () => {
+        const countOf = (count: number) => () => count
+
+        expect(dungeonSight({}, countOf(0))).toBe(3)
+        expect(dungeonSight({ sight: 2 }, countOf(0))).toBe(2)
+        expect([-1, 0, 2, 9].map(count => dungeonSight({ sightFrom: 'candle' }, countOf(count)))).toEqual([0, 0, 2, MAXIMUM_SIGHT])
+    })
+
+    it('is read by the walk as it is reached, from the counter', () => {
+        const runtime = new StoryRuntime(storyFromText(CELLAR))
+
+        runtime.start(0)
+        const { step } = runtime.snapshot
+
+        expect(step.type === 'walk' ? step.sight : null).toBe(2)
+    })
+})
