@@ -11,7 +11,7 @@ import { WHOLE_PICTURE, type DrawnBox, type SpriteFeet } from './spriteFeet'
 import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, tintFilter, UPPER_BODY } from './stageDrawing'
 import { musicUrlOf } from './stageLayers'
 import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
-import { characterLayersShown, targetMarkStyle, type CharacterLayersShown } from './characterLayersShown'
+import { characterLayersShown, insetInFrame, targetMarkStyle, type CharacterLayersShown } from './characterLayersShown'
 
 export interface StageViewDependencies {
     stage: () => StageState
@@ -46,6 +46,8 @@ export interface CharacterShown {
     isMirrored: boolean
     isUpperBody: boolean
     style: Record<string, string | number>
+    /** With a frame laid on it, the picture is drawn inside its box, leaving room for the frame and the highlight. */
+    pictureStyle: Record<string, string>
     /** The frame and the overlay laid on the character, `[frame]` and `[overlay]`. */
     layers: CharacterLayersShown
     /** Where the rectangle around the character stands while a choice on cards highlights it: around its drawing and its frame. */
@@ -273,6 +275,8 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
         const expression = catalog().expressionName(onStage.characterId, expressionId)
         const drawn = isInUpperBody ? WHOLE_PICTURE : drawnBoxOf(imageUrl)
         const layers = stage().layers[onStage.characterId]
+        const frameWidth = layers?.frame === undefined ? 0 : STAGE_FRAME_WIDTH
+        const inset = frameWidth === 0 ? 0 : insetInFrame(frameWidth)
 
         return {
             characterId: onStage.characterId,
@@ -286,8 +290,9 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
             isMirrored: isDrawnMirrored(onStage, catalog()),
             isUpperBody: isInUpperBody,
             style: placementOf(onStage, isInUpperBody, drawn.bottom),
-            layers: characterLayersShown(layers, catalog(), STAGE_FRAME_WIDTH, drawn),
-            targetStyle: targetMarkStyle(drawn, layers?.frame === undefined ? 0 : STAGE_FRAME_WIDTH),
+            pictureStyle: inset === 0 ? {} : { padding: `${String(inset)}px` },
+            layers: characterLayersShown(layers, catalog(), STAGE_FRAME_WIDTH, drawn, inset),
+            targetStyle: targetMarkStyle(drawn, frameWidth, inset),
         }
     }))
 
