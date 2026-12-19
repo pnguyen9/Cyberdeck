@@ -4267,3 +4267,12 @@ One line per task, added in the task's own commit.
   kept, the remembered place restored; saves unaffected. Format rule 3.13. Battle's turn menu gains "Cheer {Mine}
   on" to show it (check minigame-battle). README, Vocabulary, guide, CHANGELOG. Left: a timed choice's clock keeps
   running during the hold (to pause it with task 5's walk buttons).
+- Crawler task 4, the walk in core, done (2026-12-19, 98b3a28): `[walk: Undercroft from S facing north]` (facing
+  optional, north by default), `[walk: Undercroft]` resumes. `snapshot.step` `{ type: 'walk', walk, dungeon,
+  marksOffered }`, the position in `snapshot.dungeons[id]`; `runtime.walk('forward' | 'back' | 'turnLeft' |
+  'turnRight')` returns `stepped | turned | bumped | opened | locked`; a closed door opens on a bump, a locked one
+  plays its mark's scene; marks play their scene (`once` per square) and come back; ways out set the dungeon's
+  decision. Sight 3 squares ahead and to each side, kept as `seen`. Saves `dungeons: { name: { square, facing, seen,
+  played, opened, walk } }`. Log lines enter, mark, leave (stage `walkLog.ts`). A walk is one branching point on the
+  routes map. `markWithoutSentence` skipped for letters a walk starts on. Runtime split: `walkPlay.ts`,
+  `dungeonWalk.ts`, `heldChanges.ts`.
