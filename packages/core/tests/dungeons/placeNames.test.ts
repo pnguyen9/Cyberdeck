@@ -162,6 +162,23 @@ describe('dungeon lines in several languages', () => {
         expect(cellarOf(again).everyStep?.line).toEqual({ fr: 'Goutte.' })
     })
 
+    it('drops every language’s line from a mark a text makes play a scene, so that each text reads again', () => {
+        const text = [...lines('play Wax', 'play Wax'), ...CELLAR.slice(7), '# Scene: Wax', 'Wax runs down the wall.'].join('\n')
+        const played = applyImport(previewImport(text, both, monospaceLayout), both, [], { type: 'newChapters' }, { fileName: null }, environment)
+        const cellar = cellarOf(played.project)
+
+        expect(cellar.marks[0]?.line).toBeUndefined()
+        expect(cellar.everyStep?.line).toBeUndefined()
+        const french = exportText(played.project, played.chapters, { declareDecisions: true, language: 'fr' })
+
+        expect(french).toContain('[at W: play Wax]')
+        expect(importLines(french.split('\n')).problems.filter(problem => problem.severity === 'error')).toEqual([])
+        // A project stored holding both writes the scene, which is what plays.
+        const holdingBoth = { ...played.project, dungeons: [{ ...cellar, marks: cellar.marks.map(mark => ({ ...mark, line: { fr: 'Cire.' } })) }] }
+
+        expect(exportText(holdingBoth, played.chapters, { declareDecisions: true, language: 'fr' })).toContain('[at W: play Wax]')
+    })
+
     it('writes each language’s lines back in its text', () => {
         expect(exportText(both, [], { declareDecisions: true, language: 'fr' })).toContain('[at W: "De la cire partout."]')
         expect(exportText(both, [], { declareDecisions: true, language: 'fr' })).toContain('[every step: "Goutte."]')

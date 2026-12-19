@@ -85,7 +85,10 @@ export function markPhrases(
     ]
 }
 
-/** What a mark or a step plays: its scene, or its line in `language` between quotation marks. */
+/**
+ * What a mark or a step plays: its scene, else its line in `language` between quotation marks. A text gives it one or
+ * the other, and the scene is what plays when a project holds both.
+ */
 function playedPhrases(
     played: { sceneId?: string; line?: Readonly<Record<string, string>> },
     project: ProjectDocument,
@@ -95,7 +98,7 @@ function playedPhrases(
     const scene = documents.find(document => document.id === played.sceneId)
     const line = played.line?.[language]
 
-    return [...(scene === undefined ? [] : [`play ${scene.title ?? ''}`]), ...(line === undefined ? [] : [quotedLine(line)])]
+    return scene !== undefined ? [`play ${scene.title ?? ''}`] : line === undefined ? [] : [quotedLine(line)]
 }
 
 
