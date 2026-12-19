@@ -115,6 +115,7 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
     const useNode = (node: StoredNode) => {
         commandsOf(node).forEach(useCommand)
         valuePicturesOf(node, project.characters).forEach(({ expression }) => used.add(expression.id))
+        walkingUses(project, node).forEach(id => used.add(id))
 
         switch (node.type) {
             case 'page':
@@ -205,12 +206,6 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
                 break
             case 'definition':
                 used.add(node.definedId)
-                break
-            case 'stopWalking':
-                dungeonValuesNamed(project, node.value).forEach(valueId => used.add(valueId))
-                break
-            case 'placeParty':
-                used.add(node.dungeonId)
                 break
         }
     }
@@ -334,6 +329,18 @@ export function withoutNames(project: ProjectDocument, names: readonly UnusedNam
         decisions: kept(project.decisions).map(decision => ({ ...decision, values: kept(decision.values) })),
         counters: kept(project.counters),
         shown: [...removed].reduce((shown, id) => withShown(shown, id, null), project.shown),
+    }
+}
+
+/** What a node moving the walk names: the dungeon values a `[stop walking]` gives, the dungeon a `[place party]` places in. */
+function walkingUses(project: ProjectDocument, node: StoredNode): string[] {
+    switch (node.type) {
+        case 'stopWalking':
+            return dungeonValuesNamed(project, node.value)
+        case 'placeParty':
+            return [node.dungeonId]
+        default:
+            return []
     }
 }
 

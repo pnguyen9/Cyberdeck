@@ -35,6 +35,16 @@
   the pictures standing in the squares seen; Cast & files lists the pieces and pictures standing
   with the dungeon's views. During a walk, a notice shows under the view. The Cellar draws its
   walls in stone and a barrel. Needs Datajack 3.13.
+- **More for dungeons**: `[at R: "Something has been gnawing the candles."]` says a line as the
+  party steps on a square, no scene played. `[every step: add Steps, set Danger = random 1 20,
+  play Wandering foe, only if Danger is 1]` counts, draws and plays on each step forward or back,
+  the square's own mark first, draws kept by saves. `[stop walking: Fled]` in a scene a mark plays
+  ends the walk, the dungeon's decision holding the value; `[place party: Undercroft 6,2 facing
+  west]` moves the party, for a pit or a teleport. `shown on the map` puts a mark's letter on the
+  dungeon map and the corner map once seen, and `[step sound: footstep]`, `[bump sound: thud]` and
+  `[door sound: creak]` replace the player's own sounds. Cyberdeck suggests them all, `walls of`,
+  `seeing` and `show` included, and reports them. The **Cellar** counts its steps, sends a wandering
+  rat now and then, hides a pit and plays its own footstep. Needs Datajack 3.13.
 - **Fight pieces**: `[party: Bryn, Ash hurt, Wren]` shows a party row, a card per character along
   the bottom of the stage with its picture and the gauges shown `on` it
   (`[gauge: HP / 30 numbers on Bryn = HP]`), off unless asked for. `[shake: Bryn]` and

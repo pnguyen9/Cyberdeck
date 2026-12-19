@@ -6,20 +6,27 @@
 
 [shown: Key]
 
+[counter: Steps]
+[counter: Danger]
+
 [dungeon: Cellar, walls of stone, map top right]
 # # # # # # #
-# S . . + . #
+# S . . + C #
 # . # # # K #
 # R # X # . #
-# . # L # B #
+# P # L # B #
 # . . . . . #
 # # # # # # #
 [end]
+[at C: "Something has been gnawing the candle stubs here. {Steps} steps from the stairs."]
 [at K: play Old key, once]
 [at R: play Rats, once]
+[at P: play Loose flagstone, once]
 [at L: door, locked until Key is Found]
-[at X: way out = Stairs]
+[at X: way out = Stairs, shown on the map]
 [at B: show barrel]
+[every step: add Steps, set Danger = random 1 10, play Wandering rat, only if Danger is 1]
+[step sound: footstep]
 [view: Cellar 2,2 facing east = cellar-corridor]
 [view: Cellar 4,6 facing north = iron-door]
 
@@ -53,3 +60,10 @@ An old iron key hangs on a nail, red with rust. You take it.
 
 # Scene: Rats
 Something squeaks. Three rats scatter into the dark, and are gone.
+
+# Scene: Wandering rat
+A fat rat scurries past your boots with a stub of candle in its teeth.
+
+# Scene: Loose flagstone
+A flagstone tips under your foot. You slide down a chute in the dark, and tumble out at the far end of the cellar.
+[place party: Cellar 6,6 facing west]

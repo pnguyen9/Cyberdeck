@@ -1,4 +1,4 @@
-"""Makes the pictures of the Cellar sample, from code alone: python3 cellar_assets.py <folder>.
+"""Makes the pictures and the footstep of the Cellar sample, from code alone: python3 cellar_assets.py <folder>.
 
 Two views drawn for the walk, a cellar corridor lit by a candle (`cellar-corridor.svg`) and the iron door
 in front of the stairs (`iron-door.svg`), and a cover. Every other view is composed by the engine from the
@@ -6,10 +6,16 @@ wall set `stone`: a piece per place of a view (`stone-front-1.svg`, `stone-left-
 the right-hand ones mirrored by the engine) and the backdrop (`stone-backdrop.svg`). The barrel standing in a
 square is `barrel.svg`. Above the cellar, the street's buildings, one picture of `shopfront` per value
 (`shopfront-chandler.svg`, `shopfront-well.svg`); the cellar door has none, so the engine draws its own.
+The footstep the walk plays on every step, `footstep.ogg`, is the dungeon's own step sound.
 """
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
+
+import numpy
+
+from sample_sounds import noise, sequence, tone, write_sound
 
 WIDTH = 1600
 HEIGHT = 900
@@ -209,6 +215,15 @@ def barrel():
             '{0}</svg>').format(hoops)
 
 
+def footstep():
+    """A boot on flagstones: the dull thud of the heel, then the scuff of the sole."""
+    generator = numpy.random.default_rng(19)
+    with tempfile.TemporaryDirectory() as work:
+        heel = sequence([(0, tone(85, 0.12, 0.03, (1, 0.4))), (0, noise(0.08, 100, 900, 0.02, generator))])
+        write_sound(Path(work), 'footstep', sequence([(0, heel), (0.07, 0.5 * noise(0.12, 800, 3500, 0.04, generator))]), 0.45)
+        return (Path(work) / 'footstep.ogg').read_bytes()
+
+
 def main():
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
@@ -221,6 +236,7 @@ def main():
         'stone-backdrop.svg': backdrop(),
         'barrel.svg': barrel(),
         **wall_set(3),
+        'footstep.ogg': footstep(),
     }
     with zipfile.ZipFile(folder / 'cellar-assets.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(zipfile.ZipInfo('cellar-assets/', date_time=(2026, 12, 19, 12, 0, 0)), '')

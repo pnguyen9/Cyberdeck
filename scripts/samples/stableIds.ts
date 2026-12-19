@@ -99,6 +99,13 @@ function namedChanges(project: ProjectDocument, chapters: readonly ChapterDocume
 
             visit(item, own)
         }
+
+        // A record without an identifier, such as a dungeon's every step, holds entries too: named after the entry holding it and its key.
+        for (const [key, child] of Object.entries(parent)) {
+            if (isRecord(child) && !isIdentified(child) && parentIdentifier !== null) {
+                visit(child, `${parentIdentifier}-${slugOf(key, key)}`)
+            }
+        }
     }
 
     visit(project as unknown as { [key: string]: Json }, null)

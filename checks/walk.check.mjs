@@ -8,11 +8,24 @@
 // and moves the party.
 // The Map key opens the dungeon map over the walk: the squares seen only, the party's arrow on its square, the same in
 // words; the corner map follows the party. Reloading the page mid-walk and continuing finds the party where it stood.
+// A square's line, counting the steps the dungeon's every step adds, shows in the walk's caption; the way out's letter,
+// shown on the map, appears on the corner map once seen. Every step may also draw a wandering rat: the game's draws
+// follow from the seed it takes when it starts, and the seed `Math.random` pinned to 0.5 gives meets no rat on this
+// route (the Cellar sample's core test walks the same route from it).
 import { addSample, createProfile, isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
 const LOCKED = 'This part is played as a game: no going back, saving or loading until it ends.'
+const GNAWED = 'Something has been gnawing the candle stubs here.'
+
+/** Clicks the button, the game started from it taking the seed of `Math.random` pinned to 0.5. */
+async function startPinned(page, label) {
+    await page.evaluate(`window.__random = Math.random; Math.random = () => 0.5`)
+    await page.clickButton(label, '.button')
+    await pause(300)
+    await page.evaluate(`Math.random = window.__random`)
+}
 
 const notice = page => page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`)
 /** The dungeon map's arrow, `6,6 south`, in the full map or the corner one. */
@@ -90,7 +103,9 @@ async function walkToTheKey(page) {
     await walk(page, 'ArrowUp')
     page.check('a step into the closed door opens it', await caption(page), 'The door opens.')
     await page.screenshot('walk-door-opened')
-    await walk(page, 'ArrowUp', 'ArrowUp', 'ArrowRight')
+    await walk(page, 'ArrowUp', 'ArrowUp')
+    page.check('the square’s line counts the steps taken', await caption(page), `${GNAWED} 4 steps from the stairs.`)
+    await walk(page, 'ArrowRight')
     await page.evaluate(`document.querySelector('.viewport .walk-button.forward').click()`)
     await pause(600)
     page.check('the key’s mark plays its scene, the walk out of view', [await isWalking(page), await shownStep(page)], [
@@ -187,7 +202,13 @@ async function continueAndLeave(page) {
     await page.screenshot('walk-iron-door')
     await walk(page, 'ArrowUp')
     page.check('the key opens the iron door', await caption(page), 'The door opens.')
-    await walk(page, 'ArrowUp', 'ArrowUp')
+    await walk(page, 'ArrowUp')
+    page.check(
+        'the way out, shown on the map, shows its letter on the corner map once seen',
+        await page.evaluate(`document.querySelector('.corner-map g[data-square="4,4"] .letter')?.textContent.trim() ?? null`),
+        'X',
+    )
+    await walk(page, 'ArrowUp')
     await pause(400)
     page.check(
         'the way out leaves the cellar, the story going on after the walk',
@@ -212,7 +233,7 @@ async function previewGoesBack(page, cyberdeck) {
   .click()`)
     await page.waitFor('.tab')
     await pause(800)
-    await page.clickButton('Preview ▶', '.button')
+    await startPinned(page, 'Preview ▶')
     await page.waitFor('.viewport .text')
     await pause(600)
     await untilWalking(page)
@@ -249,7 +270,7 @@ export default async function check(page, { url, serve }) {
     await createProfile(page, url, 'Pascal')
     await addSample(page, 'Cellar')
     await openGame(page, 'Cellar')
-    await page.clickButton('Play', '.button')
+    await startPinned(page, 'Play')
     await page.waitFor('.viewport .text')
     await pause(600)
     await walkToTheKey(page)
