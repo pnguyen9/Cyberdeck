@@ -701,11 +701,12 @@ A translation lives in the same project, beside your story: the same chapters, p
 …
 ```
 
-Or pick it under **Language of the text**, in the Import tab, by its name or its code. A whole story, `[import: story fr]`, lays its chapters over yours, in order: its first chapter becomes your first chapter in French. Chapters imported on their own fill the first places not translated yet, and the Import tab says which before you import; to put one elsewhere, choose **In place of a chapter**. A chapter not translated yet says *not written in French yet* on the story's level, with your title in its place. Scenes are matched by name, so their names stay untranslated, like the tags: `[bg: rooftop]`, `[enter: marie]`, and the names of decisions and their values. The name players read for an ending can be translated, though, and so can a character's, on its plate and its card:
+Or pick it under **Language of the text**, in the Import tab, by its name or its code. A whole story, `[import: story fr]`, lays its chapters over yours, in order: its first chapter becomes your first chapter in French. Chapters imported on their own fill the first places not translated yet, and the Import tab says which before you import; to put one elsewhere, choose **In place of a chapter**. A chapter not translated yet says *not written in French yet* on the story's level, with your title in its place. Scenes are matched by name, so their names stay untranslated, like the tags: `[bg: rooftop]`, `[enter: marie]`, and the names of decisions and their values. What players read can be translated, though: an ending's name, a character's, on its plate and its card, and the words a value shows as in `{Foe}` and the Journal, the value itself still what conditions and choices read:
 
 ```text
 [ending: The Empty Room = La Chambre vide]
 [character: Moth as Teigne]
+[decision: Foe = Rat as le rat | Moth as la teigne]
 ```
 
 **Story in**, at the top of the project, shows the story in one language at a time. **Add a language…** starts another, and **Remove this language** takes one out again, as long as it has no text. While your story has only one language, **Change the story's language…** fixes it if Cyberdeck guessed wrong. In the Export tab, tick the languages players get: a language that still has a chapter not written in it can't be exported yet, and the tab says which chapter is missing. When you export the story as text, its language goes on the first line, so a translator's version comes back in as a translation.
