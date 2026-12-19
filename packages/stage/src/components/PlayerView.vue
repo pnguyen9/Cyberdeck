@@ -259,6 +259,7 @@ const {
                 :has-menu="hasWalkMenu"
                 :is-still="walking === null"
                 :bindings="bindings"
+                :shows-keys="settings.showKeys"
                 :box-classes="boxClasses"
                 :box-frame="boxFrame"
                 @press="game.walk.press"

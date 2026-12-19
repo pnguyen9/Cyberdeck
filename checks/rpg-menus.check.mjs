@@ -3,7 +3,7 @@
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
 // to card, around the foe's picture on the stage too. The cards are one stop of the focus: Tab goes to the button backing
 // out, which hides the red rectangles and leaves the arrows idle, Shift+Tab back to the cards; with the keys shown, the
-// button shows Escape. The right button backs out (`[cancel]`). In the Cellar
+// button shows Escape, as the walk's Menu button shows E. The right button backs out (`[cancel]`). In the Cellar
 // sample, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
 // until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) has the walk
 // say the wax hoard's line marked `when observed`, or the otherwise line elsewhere; the rats' fight picks Attack, then
@@ -148,6 +148,14 @@ async function cellarCampAndRats(page, url) {
     await pause(600)
     await untilWalking(page)
     await pause(600)
+    await toggleKeys(page)
+    page.check(
+        'with the keys shown, the walk\'s Menu button shows E',
+        await page.evaluate(`document.querySelector('.viewport .walk-button.menu kbd')?.textContent`),
+        'E',
+    )
+    await page.screenshot('rpg-walk-keys')
+    await toggleKeys(page)
     const where = await announced(page)
 
     await page.press(' ')

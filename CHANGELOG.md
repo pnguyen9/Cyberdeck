@@ -16,7 +16,7 @@
   one stop, the arrows moving it from card to card. Tab goes on to the button backing out, which
   hides the red rectangle and leaves the arrows idle; Shift+Tab comes back to the cards. The focus
   started nowhere, so that Shift+Tab reached the way out to the library first. With the keys shown
-  on the buttons, a button backing out shows Escape.
+  on the buttons, a button backing out shows Escape, and a walk's Menu button its key (E).
 
 ### Samples
 - **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,
