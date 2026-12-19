@@ -14,7 +14,7 @@ const UNDERCROFT_ROUTE: readonly WalkCommand[] = [
 
 /** The check's route through the second floor: along the top corridor, down the east side, into the Moth Mother's chamber. */
 const DEEP_ROUTE: readonly WalkCommand[] = [
-    'forward', 'forward', 'forward', 'forward', 'forward', 'forward', 'turnRight',
+    'forward', 'forward', 'forward', 'forward', 'forward', 'turnRight',
     'forward', 'forward', 'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'forward',
 ]
 
@@ -162,18 +162,16 @@ describe('the Candlewick Undercroft sample', () => {
             playOn(runtime, played)
         }
         expect(runtime.snapshot.step.type).toBe('end')
-        // Each moth beaten leaves wax pennies and experience: the second and the third bring a level each.
+        // Each moth beaten leaves wax pennies and experience: the second brings a level.
         expect(played.pages.filter(page => page.startsWith('Stuck in the wax') || page.startsWith('Level '))).toEqual([
             'Stuck in the wax it leaves behind: 6 wax pennies, stamped with the chandlers\' mark. 9 experience.',
             'Stuck in the wax it leaves behind: 4 wax pennies, stamped with the chandlers\' mark. 9 experience.',
             'Level 2! Everyone stands a little taller: more HP, and every blow lands harder.',
-            'Stuck in the wax it leaves behind: 5 wax pennies, stamped with the chandlers\' mark. 9 experience.',
-            'Level 3! Everyone stands a little taller: more HP, and every blow lands harder.',
         ])
-        // Level 3 adds 2 to every strike: Wren's wick knife, 3 to 6 at level 1, hits for 8 on the Moth Mother.
-        expect(played.pages).toContain('Wren darts in with his wick knife: 8 damage.')
-        // Hesper's twelve pennies and the moths' fifteen; 27 experience, the next level at 45; Wren's HP grown by 3 a level.
-        expect(['Level', 'XP', 'Next XP', 'Pennies', 'Wren max'].map(name => counterOf(runtime, story, name))).toEqual([3, 27, 45, 27, 24])
+        // Level 2 adds 1 to every strike: Wren's wick knife, 3 to 6 at level 1, hits for 7 on the Moth Mother.
+        expect(played.pages).toContain('Wren darts in with his wick knife: 7 damage.')
+        // Hesper's twelve pennies and the moths' ten; 18 experience, the next level at 25; Wren's HP grown by 3 a level.
+        expect(['Level', 'XP', 'Next XP', 'Pennies', 'Wren max'].map(name => counterOf(runtime, story, name))).toEqual([2, 18, 25, 22, 21])
         expect(played.pages).toEqual(expect.arrayContaining([
             'The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.',
             '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
@@ -269,6 +267,29 @@ describe('the Candlewick Undercroft sample', () => {
         expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Back'])
     })
 
+    it.each([
+        ['behind the arrival from the stairs', ['turnLeft', 'turnLeft', 'forward'] as WalkCommand[]],
+        ['at the end of the east corridor', [...DEEP_ROUTE.slice(0, 11), 'forward'] as WalkCommand[]],
+    ])('climbs out of the deep by the stairs up %s, back on the lane', (_where, steps) => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map(), music: new Map() }
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+
+        for (const command of [...UNDERCROFT_ROUTE, ...steps]) {
+            expect(runtime.snapshot.step.type).toBe('walk')
+            runtime.walk(command)
+            playOn(runtime, played)
+        }
+        const climbed = 'You climb back up into Candlewick Lane. The night air is cool after the cellars.'
+
+        expect(played.pages).toContain(climbed)
+        expect([played.backgrounds?.get(climbed), played.music?.get(climbed)]).toEqual(['lane', 'lane'])
+        expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
+    })
+
     it('raises Bryn’s guard before anyone moves, the foe’s blow at another meeting it at half strength', () => {
         // The seed that sends a rat at the first room, its bite at Wren for 4 when Bryn strikes.
         const seed = 3
@@ -282,6 +303,7 @@ describe('the Candlewick Undercroft sample', () => {
             playOn(runtime, { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 })
             UNDERCROFT_ROUTE.slice(0, 7).forEach(command => runtime.walk(command))
             readOn(runtime, [])
+
             for (const move of ['Strike', 'At foe', ...brynMove, 'Strike', 'At foe']) {
                 pick(move)
             }

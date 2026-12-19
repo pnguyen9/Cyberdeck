@@ -39,7 +39,7 @@
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named Les voûtes profondes]
 # # # # # # # # #
-# S . . . . . . #
+# U S . . . . . #
 # # # . # # # . #
 # P . . # # # . #
 # . # # # # # . #

@@ -30,7 +30,7 @@ const COCOON_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Ar
 const BACK_TO_ROOM = ['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp',
     'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 /** The second floor: along the top corridor, down the east side, into the Moth Mother's chamber. */
-const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight',
+const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight',
     'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 
 const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
@@ -46,6 +46,8 @@ const arrow = page => page.evaluate(`(() => {
   const party = document.querySelector('.viewport .corner-map .party')
   return party === null ? null : party.dataset.square + ' ' + party.dataset.facing
 })()`)
+/** The letters of the marks the corner map shows. */
+const mapLetters = page => page.evaluate(`[...document.querySelectorAll('.viewport .corner-map text.letter')].map(letter => letter.textContent.trim())`)
 const composed = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
   && document.querySelectorAll('.viewport .walk-scene:first-child .walk-sketch').length === 0`)
 /** The cards a choice on cards offers, by name, the one highlighted marked. */
@@ -372,7 +374,17 @@ export default async function check(page, { url }) {
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(
         '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
     ), true)
-    page.check('the stairs lead down to the second floor', await arrow(page), '2,2 east')
+    page.check('the stairs lead down to the second floor', await arrow(page), '3,2 east')
+    await page.press('ArrowLeft')
+    await page.press('ArrowLeft')
+    await pause(600)
+    page.check('turned around on arriving, the stairs up stand right behind, marked on the map', [await arrow(page), await mapLetters(page)], [
+        '3,2 west', ['U'],
+    ])
+    await page.screenshot('deep-way-up')
+    await page.press('ArrowRight')
+    await page.press('ArrowRight')
+    await pause(600)
     await walk(page, DEEP_ROUTE, seen, { 5: 'deep-corridor' })
 
     for (let press = 0; press < 10 && !await isEnded(page); press++) {

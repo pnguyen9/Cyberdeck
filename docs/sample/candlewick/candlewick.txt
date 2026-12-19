@@ -117,7 +117,7 @@
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named The deep vaults]
 # # # # # # # # #
-# S . . . . . . #
+# U S . . . . . #
 # # # . # # # . #
 # P . . # # # . #
 # . # # # # # . #
