@@ -1701,6 +1701,27 @@ Two smaller features, useful on their own, could come first:
 Each gets its own task (presenter and test, then the view), a README and guide entry, a sample that shows it, and a
 CHANGELOG line with the Datajack version it needs, if the game format changes.
 
+#### Crawler decisions (2026-12-19)
+
+The design proposal is `crawlerDesign.md` (part 5 the phased plan, then the questions with their defaults). The
+maintainer's answers:
+
+- **A game, like Knee-Deep:** a dungeon is played in `[game mode]`, so there is no going back. Walking back is a
+  step, an action like any other (down arrow), never an undo.
+- **The look of the SNES-era card crawlers,** in original form only (no names, pictures, card designs, music or
+  levels taken from any existing game): step movement with a short slide and a quarter turn between still views; a
+  screen with a framed first-person view above a message box; party and foes drawn as cards; turn-based fights in
+  which each member picks an action and the order follows speed. The party row of cards along the bottom is an idea
+  to try, not settled: build it as an option and show it to the maintainer.
+- **The dungeon map** on the Map button (full screen during a walk), as the design proposes.
+- Every other question takes the design's default (a drawn map of characters with `[at X: …]` sentences,
+  `[walk: Dungeon from S facing north]`, composed views with the sketch set as fallback, sight 3, `, buttons stay`,
+  towns as streets, fight pieces only and no fight engine, the Candlewick Undercroft sample, shipped in 3.13), except
+  question 5's going back, which game mode replaces, and question 9, built as one place for every choice.
+
+Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
+the next (task 2 done as "Remember the option I picked").
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
@@ -4220,3 +4241,11 @@ One line per task, added in the task's own commit.
   SHA256SUMS). Committed locally; pushing and tagging are the maintainer's (see "Held pushes and tags"). The
   maintainer's final review: `~/Desktop/vscode-workspace/cyberdeck-review/FINAL.md` (decisions, open points,
   Knee-Deep play, push commands).
+- Maintainer's answers to FINAL.md (2026-12-19): B1, the cot is meant to give a new bargain at a cost without a
+  delve: behaviour kept, wording fixed (f63c8ea: "a new bargain on the shelf by morning"). B2 and B5 (d121c1a):
+  install reports « ajout du chapitre Aube » / « des chapitres … », progress file « Progression du jeu {gameName} ».
+  3.13.0 stays unpublished; the crawler joins it.
+- Remember the option I picked done (2026-12-19, a3443f3): `PlayerSettings.rememberOption` in Accessibility, off by
+  default (`useRememberedOption.ts`); one place for every choice (the last option picked; the last option when a
+  choice has fewer), not per decision; held Enter or Space no longer presses an option; grids left out. Check
+  `remembered-option`. The guide's Accessibility screenshot is retaken at the real release.
