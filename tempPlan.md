@@ -1738,6 +1738,10 @@ maintainer's answers:
   tabletop humour, not grimdark: clear stakes, a few warm character moments, monsters that are threats rather than
   jokes, short lines that move the game on.
 
+- **Rooms wider than a corridor** (asked 2026-12-20): after tasks 8 and 11, draw the side walls of the outer lanes
+  too (pieces `far left 1–4`, right mirrored, sketch fallback, slot in `wallView.ts`), so a 3 × 3 room shows its
+  side walls rather than the backdrop. The Candlewick Undercroft has a room to show it.
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
