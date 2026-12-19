@@ -37,6 +37,11 @@ Write your story as you would in Word, with a few notes in brackets for the stag
 26. [Translating your story](#26-translating-your-story)
 27. [Recipes for bigger stories](#27-recipes-for-bigger-stories)
 
+**Dungeons and fights**
+
+28. [Dungeons to walk](#28-dungeons-to-walk)
+29. [Fights as scenes](#29-fights-as-scenes)
+
 ---
 
 **The basics**
@@ -867,3 +872,241 @@ It started to pour.
 ```
 
 The **Graph** view of the storyboard is the place to check the whole: every route, where it forks, where it ends.
+
+---
+
+**Dungeons and fights**
+
+## 28. Dungeons to walk
+
+A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Cellar sample puts several of them together in a short game you can open and copy: [text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar-assets.zip).
+
+### A dungeon drawn as a map
+
+Draw it as seen from above, one character per square, among the definitions at the top of the story: `#` rock, `.` floor, `+` a door, and a capital letter for a square that holds something, its *mark*. Spaces between the characters are allowed, and help the eye:
+
+```text
+[dungeon: Crypt]
+# # # # # # # #
+# S . . + K . #
+# . # # # # A #
+# W . . L . X #
+# # # # # # # #
+[end]
+```
+
+Every row is as long as the first. Squares are named by column and row, from 1 at the top left: `S` here is `2,2`. A letter that no sentence describes, such as `S`, is plain floor, a good place to start from. The dungeon's name is also a decision, which holds the way out the party took.
+
+### Walking it
+
+`[walk]` puts the party on a square, facing a way, and the story waits there while the player walks. A dungeon is a game, so play it in `[game mode]`: walking back is a step like any other, never an undo. Once the party takes a way out, the story goes on after the walk:
+
+```text
+[game mode]
+[walk: Crypt from S facing east]
+[if: Crypt is Ladder]
+You climb out into the cold night air.
+[end]
+```
+
+The player sees a framed view of what lies ahead above the message box, and moves with the buttons beside it, the arrow keys or swipes: a step forward or back, a quarter turn left or right. Steps, bumps into walls and doors opening each have their sound; `[step sound: footstep]`, `[bump sound: thud]` and `[door sound: creak]` under the dungeon play your own instead. `[walk: Crypt]` alone brings the party back where it left, facing as it was.
+
+### What a square holds
+
+An `[at]` sentence under the dungeon says what a lettered square does when the party steps on it:
+
+```text
+[at K: play Brass key, once]
+[at A: play Altar, only if Lamp is Lit]
+[at W: "Water has worn the steps smooth here."]
+[at X: way out = Ladder]
+```
+
+`play` plays a scene, then the walk comes back; `once` plays it the first time only, and `only if` while a condition holds. A line between quotes is said in the message box, with no scene to write. `way out` ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.
+
+### A door that waits for its key
+
+A `+` opens when the party walks into it, and stays open. A door drawn with a letter can wait for a condition:
+
+```text
+[at L: door, locked until Key is Found, play Sealed door]
+```
+
+Until the key is found, each bump into it plays the scene, the place to describe the lock or hint at where the key lies. Once the condition holds, it opens like any other door.
+
+### Seeing far, or by a candle
+
+The party sees 3 squares ahead unless the dungeon says otherwise: `seeing 2 squares` for a narrow, gloomy place, up to 5. A counter can set it, so a candle burning low shows less and less:
+
+```text
+[counter: Candle = 3]
+[dungeon: Crypt, seeing {Candle} squares]
+…
+# Scene: Draught
+A cold draught bends the flame low.
+[add: Candle -1]
+```
+
+The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. At 0, it is too dark to see. What the party could not see stays off its map.
+
+### Walls drawn from pieces
+
+Without pictures, the engine draws every view as a simple sketch. Give the dungeon a *wall set*, `[dungeon: Crypt, walls of stone]`, and its views are composed of pieces you draw, each a full-stage transparent picture holding one wall at its place, found by its file name in **Cast & files**:
+
+| File | Goes to |
+|---|---|
+| `stone-front-1.png` | The wall straight in front of the party; `front 2` to `front 5` stand one square further each |
+| `stone-left-0.png` | The wall along the left of the party's own square; `left 1` to `left 4` run on ahead |
+| `stone-door-front-2.png` | A closed door where `front 2` stands |
+| `stone-backdrop.png` | The floor and ceiling, behind everything |
+
+A right-hand piece is the left one mirrored, unless you draw it too, and a piece you leave out is drawn by the engine in the colours of stone: start with a few and add more as the dungeon needs them. `front left`, `front far left` and `far left` give the walls one or two lanes aside, for rooms wider than a corridor.
+
+### A view drawn by hand
+
+Some places deserve a picture of their own: the gate at the entrance, a carved altar. Name the view from that square, facing that way, and give it a file like any background:
+
+```text
+[view: Crypt 2,2 facing east = crypt-gate]
+```
+
+Every other square and facing keeps its composed view, so you draw only the views that matter.
+
+### Things standing in squares
+
+A statue, a barrel or a brazier can stand in a square, drawn as tall as the square right ahead and smaller farther off, the party walking past it. `show` names a character, whose picture, here `brazier.png`, stands there:
+
+```text
+[at B: show brazier]
+```
+
+### The map
+
+During a walk, the **Map** button opens the dungeon map: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:
+
+```text
+[dungeon: Crypt, map top right]
+…
+[at X: way out = Ladder, shown on the map]
+```
+
+`map top right` (or `top left`, `bottom left`, `bottom right`) puts the corner map there; `shown on the map` writes the square's letter on both maps once the party has seen it, so the way out is easy to find again.
+
+### Every step counts
+
+`[every step]` under the dungeon changes counters on each step, then may play a scene or a line. A step counter, and a wandering foe met about one step in twelve:
+
+```text
+[every step: add Steps, set Danger = random 1 12, play Wandering bat, only if Danger is 1]
+```
+
+A step is a move forward or back onto another square: a turn or a bump into a wall is none. The counters change on every step; the scene plays only on a square that does nothing of its own, and only if its condition holds. Saves keep the draws, so loading does not change the luck. `{Steps}` in a line says how far the party has come.
+
+### Leaving from a scene
+
+A fight the party flees, a rope to climb: a scene played by a mark or by every step can end the walk itself with `[stop walking]`:
+
+```text
+# Scene: Wandering bat
+…
+[choice: Action below]
+> Strike = Strike
+> Run = Run
+[if: Action is Run]
+[stop walking: Fled]
+[end]
+```
+
+Once the scene is over, the walk ends as at a way out, the dungeon's decision holding the value given: after the walk, `[if: Crypt is Fled]` tells a flight from a way out.
+
+### Falling into a pit
+
+`[place party]` moves the party to another square, facing a way, for a pit, a trapdoor or a teleport. The walk goes on from there, and nothing plays on the square it lands on. A pit is a mark that plays the scene, `[at P: play Pit, once]`:
+
+```text
+# Scene: Pit
+The floor gives way. You slide down into the dark.
+[place party: Crypt 7,2 facing west]
+```
+
+### A street of shops
+
+A town can be a street the party turns along: a choice shown one building at a time, in the same frame as a walk. Left and right turn to the next building, forward goes in:
+
+```text
+[choice: Visit as a street of shopfront]
+> The smithy = Smithy
+> The herbalist's = Herbalist
+> The crypt gate = Gate
+```
+
+Each building is a picture of `shopfront` named like its value, `shopfront-smithy.png`; without one, a plain shopfront is drawn with the value over its door. The option's text is the sign under it. Put the choice in a `[loop]` to let the party visit several shops before the crypt gate.
+
+## 29. Fights as scenes
+
+Cyberdeck has no fight engine: a fight is a scene of counters, lists and a loop, built with logic, as the Battle sample shows. These pieces give it the look of an old console RPG, the party drawn as cards and each blow landing on the one it hits.
+
+### Turn order by speed
+
+Keep each member's speed in a list, in the party's order, and sort their places by it:
+
+```text
+[list: Speed = 7 | 4 | 9]
+[list: Turns]
+[sort: Turns = places of Speed, highest first]
+```
+
+With Bryn, Ash and Wren at speeds 7, 4 and 9, `Turns` holds 3, 1, 2: Wren acts first, then Bryn, then Ash. Members of the same speed keep their order. Go through `Turns` in a loop, one member's action at a time.
+
+### The party as cards
+
+`[party]` shows a card per member, with its name and its picture; a gauge written `on` a member stands on its card rather than in a corner:
+
+```text
+[counter: Ash HP = 24]
+[party: Bryn, Ash, Wren]
+[gauge: Ash HP / 24 numbers on Ash = HP]
+```
+
+The row runs along the bottom of the stage, under the text box, or along the top with `[party: Bryn, Ash, Wren at the top]`; during a walk or a street, it sits under the framed view. `[party: Bryn, Ash hurt, Wren]` shows Ash's hurt picture, and `[party: none]` takes the row away. Saves keep it.
+
+### A hit on one card
+
+A shake or a flash can be aimed at one character, on the stage or on its card in the party row:
+
+```text
+A bat drops from the dark.
+[shake: Ash]
+[flash: red on Ash]
+[add: Ash HP -6]
+[ash: hurt]
+— Ash: It bit me!
+```
+
+Only Ash's card trembles and flashes red; the rest of the scene stays still. Players who ask for less motion see a softer flash and no shake.
+
+### A ward's shimmer
+
+An overlay lays a picture over a character, scaled to it, on the stage and on its card: a ward's shimmer, a glow, a haze, still or animated. It stays until taken away:
+
+```text
+[overlay: Shimmer on Wren]
+— Wren: Stay close. The ward will hold.
+…
+[overlay: none on Wren]
+```
+
+`[overlay: Mist behind Wren]` puts it behind instead. A frame is a picture laid around a character as a border, `[frame: Gilded on Wren]`, for the one whose turn it is or a foe singled out. One of each per character, kept by saves.
+
+### A fight menu that stays
+
+A fight's menu comes back after each action. `below` sets its options side by side at the bottom, and with `, buttons stay` they stay on screen while the flourish in between plays, as section 24 shows:
+
+```text
+[choice: Action below, buttons stay]
+> Strike = Strike
+> Guard = Guard
+> Run = Run
+```
+
+Players who turn on **Remember the option I picked**, in their accessibility settings, find the option they picked last already selected when the menu comes back, so Enter repeats the last action.

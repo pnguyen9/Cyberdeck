@@ -235,6 +235,11 @@ td:first-child {
     <li><a href="#translating">{{ translating.title }}</a></li>
     <li><a href="#further">{{ further.title }}</a></li>
   </ol>
+  <p>{{ parts.dungeons }}</p>
+  <ol start="28">
+    <li><a href="#dungeons">{{ dungeons.title }}</a></li>
+    <li><a href="#fights">{{ fights.title }}</a></li>
+  </ol>
 </nav>
 
 <p class="part">{{ parts.basics }}</p>
@@ -838,6 +843,162 @@ The door opens.
 It started to pour.
 [end]</pre>
 <p>{{ further.littleChance.graphView }}</p>
+
+<p class="part">{{ parts.dungeons }}</p>
+
+<h2 id="dungeons">28. {{ dungeons.title }}</h2>
+<p>{{ dungeons.ideas
+    cellar=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar.txt" download>
+    cellarAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar-assets.zip">
+}}</p>
+
+<h3>{{ dungeons.drawnMap.heading }}</h3>
+<p>{{ dungeons.drawnMap.charactersSquares }}</p>
+<pre>[dungeon: Crypt]
+# # # # # # # #
+# S . . + K . #
+# . # # # # A #
+# W . . L . X #
+# # # # # # # #
+[end]</pre>
+<p>{{ dungeons.drawnMap.rowsLong }}</p>
+
+<h3>{{ dungeons.walking.heading }}</h3>
+<p>{{ dungeons.walking.walkStops }}</p>
+<pre>[game mode]
+[walk: Crypt from S facing east]
+[if: Crypt is Ladder]
+You climb out into the cold night air.
+[end]</pre>
+<p>{{ dungeons.walking.movesPlayer }}</p>
+
+<h3>{{ dungeons.squares.heading }}</h3>
+<p>{{ dungeons.squares.letterSentence }}</p>
+<pre>[at K: play Brass key, once]
+[at A: play Altar, only if Lamp is Lit]
+[at W: "Water has worn the steps smooth here."]
+[at X: way out = Ladder]</pre>
+<p>{{ dungeons.squares.sceneComesBack }}</p>
+<!-- Placeholder for later, once merged: observe (a mark that plays only when observed, and the [observe] sentence a camp menu offers). -->
+
+<h3>{{ dungeons.lockedDoor.heading }}</h3>
+<p>{{ dungeons.lockedDoor.doorOpens }}</p>
+<pre>[at L: door, locked until Key is Found, play Sealed door]</pre>
+<p>{{ dungeons.lockedDoor.eachBump }}</p>
+
+<h3>{{ dungeons.candle.heading }}</h3>
+<p>{{ dungeons.candle.sightThree }}</p>
+<pre>[counter: Candle = 3]
+[dungeon: Crypt, seeing {Candle} squares]
+…
+# Scene: Draught
+A cold draught bends the flame low.
+[add: Candle -1]</pre>
+<p>{{ dungeons.candle.readEachTime }}</p>
+
+<h3>{{ dungeons.wallPieces.heading }}</h3>
+<p>{{ dungeons.wallPieces.wallSet }}</p>
+<table>
+  <tr><th>{{ tables.file }}</th><th>{{ tables.goesTo }}</th></tr>
+  <tr><td><code>stone-front-1.png</code></td><td>{{ dungeons.wallPieces.pieces.front }}</td></tr>
+  <tr><td><code>stone-left-0.png</code></td><td>{{ dungeons.wallPieces.pieces.left }}</td></tr>
+  <tr><td><code>stone-door-front-2.png</code></td><td>{{ dungeons.wallPieces.pieces.door }}</td></tr>
+  <tr><td><code>stone-backdrop.png</code></td><td>{{ dungeons.wallPieces.pieces.backdrop }}</td></tr>
+</table>
+<p>{{ dungeons.wallPieces.mirrored }}</p>
+
+<h3>{{ dungeons.viewByHand.heading }}</h3>
+<p>{{ dungeons.viewByHand.oneView }}</p>
+<pre>[view: Crypt 2,2 facing east = crypt-gate]</pre>
+<p>{{ dungeons.viewByHand.everyOther }}</p>
+
+<h3>{{ dungeons.standing.heading }}</h3>
+<p>{{ dungeons.standing.showPicture }}</p>
+<pre>[at B: show brazier]</pre>
+
+<h3>{{ dungeons.theMap.heading }}</h3>
+<p>{{ dungeons.theMap.mapButton }}</p>
+<pre>[dungeon: Crypt, map top right]
+…
+[at X: way out = Ladder, shown on the map]</pre>
+<p>{{ dungeons.theMap.letterShown }}</p>
+<!-- Placeholder for later, once merged: place name and compass (the panel under the view with the dungeon's name, or a name per floor or area, and a compass for the facing). -->
+
+<h3>{{ dungeons.everyStep.heading }}</h3>
+<p>{{ dungeons.everyStep.counterDraw }}</p>
+<pre>[every step: add Steps, set Danger = random 1 12, play Wandering bat, only if Danger is 1]</pre>
+<p>{{ dungeons.everyStep.oneInTwelve }}</p>
+
+<h3>{{ dungeons.leaving.heading }}</h3>
+<p>{{ dungeons.leaving.stopWalking }}</p>
+<pre># Scene: Wandering bat
+…
+[choice: Action below]
+> Strike = Strike
+> Run = Run
+[if: Action is Run]
+[stop walking: Fled]
+[end]</pre>
+<p>{{ dungeons.leaving.afterWalk }}</p>
+
+<h3>{{ dungeons.pit.heading }}</h3>
+<p>{{ dungeons.pit.placeParty }}</p>
+<pre># Scene: Pit
+The floor gives way. You slide down into the dark.
+[place party: Crypt 7,2 facing west]</pre>
+
+<h3>{{ dungeons.street.heading }}</h3>
+<p>{{ dungeons.street.oneBuilding }}</p>
+<pre>[choice: Visit as a street of shopfront]
+> The smithy = Smithy
+> The herbalist's = Herbalist
+> The crypt gate = Gate</pre>
+<p>{{ dungeons.street.pictures }}</p>
+
+<h2 id="fights">29. {{ fights.title }}</h2>
+<p>{{ fights.noEngine }}</p>
+
+<h3>{{ fights.turnOrder.heading }}</h3>
+<p>{{ fights.turnOrder.sortSpeed }}</p>
+<pre>[list: Speed = 7 | 4 | 9]
+[list: Turns]
+[sort: Turns = places of Speed, highest first]</pre>
+<p>{{ fights.turnOrder.quickestFirst }}</p>
+
+<h3>{{ fights.partyCards.heading }}</h3>
+<p>{{ fights.partyCards.cardEach }}</p>
+<pre>[counter: Ash HP = 24]
+[party: Bryn, Ash, Wren]
+[gauge: Ash HP / 24 numbers on Ash = HP]</pre>
+<p>{{ fights.partyCards.whereRow }}</p>
+<!-- Placeholder for later, once merged: the party beside the view (two columns of cards left and right of the framed view during walks and streets). -->
+
+<h3>{{ fights.hit.heading }}</h3>
+<p>{{ fights.hit.aimed }}</p>
+<pre>A bat drops from the dark.
+[shake: Ash]
+[flash: red on Ash]
+[add: Ash HP -6]
+[ash: hurt]
+— Ash: It bit me!</pre>
+<p>{{ fights.hit.restStill }}</p>
+
+<h3>{{ fights.ward.heading }}</h3>
+<p>{{ fights.ward.overlay }}</p>
+<pre>[overlay: Shimmer on Wren]
+— Wren: Stay close. The ward will hold.
+…
+[overlay: none on Wren]</pre>
+<p>{{ fights.ward.frame }}</p>
+
+<h3>{{ fights.menu.heading }}</h3>
+<p>{{ fights.menu.buttonsStay }}</p>
+<pre>[choice: Action below, buttons stay]
+> Strike = Strike
+> Guard = Guard
+> Run = Run</pre>
+<p>{{ fights.menu.rememberOption }}</p>
+<!-- Placeholder for later, once merged: RPG menus (the foes row, a choice of targets with a cancel option, the camp menu during a walk). -->
 
 </main>
 </body>
