@@ -54,6 +54,7 @@ function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr' }
                 snapshot.value = runtime.snapshot
                 return outcome
             },
+            openMenu: () => undefined,
             hear: () => undefined,
             pictures: { background: () => null, picture: () => null, characterName: () => '' },
             placeNews: () => place.news.value,
