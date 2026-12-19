@@ -5,7 +5,7 @@
 ### Both applications
 - **A track played once**: `[music: victory, once]` plays a track once, not in a loop, then the
   music falls silent. It is still the music: the next `[music: …]` or `[music: stop]` cuts it, and a
-  save loaded later restores nothing of it.
+  save loaded later restores nothing of it. The editor suggests `once` after a track and a comma.
 - On a street, Enter goes into the building faced as the up arrow does. It also moved on through
   the first line inside, which sent the player back to the street at once.
 - A foe's picture with a frame laid on it fits inside the frame whatever its shape, and the red

@@ -255,6 +255,22 @@ function choiceCompletion(argument: TagArgument): Completion | null {
     return completingWord(argument, layouts)
 }
 
+/** A track, which closes the tag, or `stop`; after a track and a comma, `once`, which closes it too: `[music: victory, once]`. */
+function musicCompletion(argument: TagArgument): Completion | null {
+    const afterComma = /^(?<track>.*?)\s*,\s*(?<typed>\S*)$/.exec(argument.whole)?.groups
+
+    if (afterComma === undefined) {
+        return closingName(vocabulary => [...vocabulary.music, 'stop'], 'music')(argument)
+    }
+
+    const { track = '', typed = '' } = afterComma
+
+    if (!argument.vocabulary.music.some(name => sameName(name, track))) {
+        return null
+    }
+    return completion(argument.caret - typed.length, closing(['once'], argument.details.musicOnce).filter(item => startsWith(item.label, typed)))
+}
+
 /** The counter comes first. After its maximum come where the bar stands and how it looks. There is nothing to suggest in the label. */
 function gaugeCompletion(argument: TagArgument): Completion | null {
     const { text, details, vocabulary } = argument
@@ -431,7 +447,7 @@ function sortCompletion(argument: TagArgument): Completion | null {
 const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['bg', closingName(vocabulary => vocabulary.backgrounds, 'background')],
     ['background', closingName(vocabulary => vocabulary.backgrounds, 'background')],
-    ['music', closingName(vocabulary => [...vocabulary.music, 'stop'], 'music')],
+    ['music', musicCompletion],
     ['video', closingName(vocabulary => vocabulary.videos, 'video')],
     ['sound', closingName(vocabulary => vocabulary.sounds, 'sound')],
     ['voice', closingName(vocabulary => vocabulary.sounds, 'sound')],

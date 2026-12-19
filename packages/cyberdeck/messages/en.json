@@ -1004,6 +1004,8 @@
     "tagText.details.background": "background",
     "@tagText.details.music": "Beside a suggestion that is a music.",
     "tagText.details.music": "music",
+    "@tagText.details.musicOnce": "Beside the suggestion once, after a track in a music tag.",
+    "tagText.details.musicOnce": "the track plays once, not in a loop",
     "@tagText.details.sound": "Beside a suggestion that is a sound.",
     "tagText.details.sound": "sound",
     "@tagText.details.video": "Beside a suggestion that is a video.",

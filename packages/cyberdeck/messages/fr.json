@@ -493,6 +493,7 @@
     "tagText.details.characterExpression": "expression du personnage",
     "tagText.details.background": "décor",
     "tagText.details.music": "musique",
+    "tagText.details.musicOnce": "le morceau se joue une fois, sans boucler",
     "tagText.details.sound": "son",
     "tagText.details.video": "vidéo",
     "tagText.details.transition": "transition",
