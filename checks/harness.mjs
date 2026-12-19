@@ -275,6 +275,7 @@ export async function openBrowser(outputDirectory, port) {
             `--remote-debugging-port=${port}`,
             '--window-size=1280,720',
             '--hide-scrollbars',
+            '--mute-audio',
             `--user-data-dir=${outputDirectory}/profile`,
             'about:blank',
         ],
@@ -335,6 +336,7 @@ export async function openFirefox(outputDirectory, port) {
         `${profile}/user.js`,
         ['browser.shell.checkDefaultBrowser', 'datareporting.policy.dataSubmissionEnabled', 'toolkit.telemetry.reportingpolicy.firstRun']
             .map(name => `user_pref("${name}", false);`)
+            .concat('user_pref("media.volume_scale", "0.0");')
             .join('\n') + '\n',
     )
     const firefox = spawn(
@@ -486,7 +488,7 @@ export async function openElectron(outputDirectory, port, { electron, appFolder,
     delete environment.ELECTRON_RUN_AS_NODE
     let application = null
     const start = async () => {
-        application = spawn(electron, [appFolder, '--ozone-platform=headless', `--remote-debugging-port=${port}`], {
+        application = spawn(electron, [appFolder, '--ozone-platform=headless', '--mute-audio', `--remote-debugging-port=${port}`], {
             env: { ...environment, HOME: home, XDG_CONFIG_HOME: `${home}/.config`, XDG_DATA_HOME: `${home}/.local/share` },
             stdio: 'ignore',
         })
