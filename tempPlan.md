@@ -4291,3 +4291,11 @@ One line per task, added in the task's own commit.
   played, opened, walk } }`. Log lines enter, mark, leave (stage `walkLog.ts`). A walk is one branching point on the
   routes map. `markWithoutSentence` skipped for letters a walk starts on. Runtime split: `walkPlay.ts`,
   `dungeonWalk.ts`, `heldChanges.ts`.
+- Crawler task 5, the walk on the stage, done (2026-12-19, 7712a00, ab633ba, 8448b57): drawn views named by
+  `[view: Cellar 2,2 facing east = cellar-corridor]` under the map (`viewOf`), else a sketch drawn from three squares
+  ahead (`walkSight.ts`); `useWalk` (press, hold repeating every 280 ms, 200 ms moves, aria-live description),
+  `WalkView.vue` framed 16:9 at the top, a cross pad right of it, held while a move plays; walk key bindings
+  (arrows, rebindable), swipes, engine-made step, bump and door sounds (`platform/madeSounds.ts`); autosave after
+  each move; a timed choice's clock paused while held. Cellar sample (10 samples, after Battle) in game mode,
+  check `walk`. README Vocabulary "Dungeons" and rows, CHANGELOG. Left: the caption may keep the last move's
+  outcome after a mark's scene; the check does not try Save/Load at a walk or a page reload.
