@@ -18,6 +18,19 @@ const DEEP_ROUTE: readonly WalkCommand[] = [
     'forward', 'forward', 'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'forward',
 ]
 
+/**
+ * A detour before the first floor's route: down the west corridor past the old carving to the lamplighter's cocoon at
+ * its dead end, then back to the room's door, where the check's route turns east.
+ */
+const COCOON_DETOUR: readonly WalkCommand[] = [
+    'forward', 'forward', 'forward', 'forward', 'forward', 'turnLeft', 'forward', 'forward', 'forward', 'forward',
+]
+
+/** From the cocoon back up the west corridor to the room's door, facing it, as the check's route stands after its turn. */
+const BACK_FROM_COCOON: readonly WalkCommand[] = [
+    'turnLeft', 'turnLeft', 'forward', 'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'turnRight',
+]
+
 const candlewick = (): PlayableStory => storyFromText(
     readFileSync(new URL('../../../../docs/sample/candlewick/candlewick.txt', import.meta.url), 'utf8').split('\n'),
     { lineWidth: 10_000, maxLines: 2, measureText: text => Array.from(text).length },
@@ -32,6 +45,8 @@ interface Played {
     pages: string[]
     /** How many moves the party's members picked in fights. */
     moves: number
+    /** What to answer the lamplighter's cocoon, in turn: `Free` or `Leave`. */
+    cocoon?: string[]
 }
 
 /**
@@ -60,6 +75,10 @@ function playOn(runtime: StoryRuntime, played: Played) {
             }
 
             runtime.choose(required(step.choice.options.find(option => valueNames.get(option.valueId) === building)).id)
+        } else if (step.type === 'choice' && step.choice.options.some(option => valueNames.get(option.valueId) === 'Leave')) {
+            const answer = required(played.cocoon?.shift())
+
+            runtime.choose(required(step.choice.options.find(option => valueNames.get(option.valueId) === answer)).id)
         } else if (step.type === 'choice') {
             played.moves += valueNames.get(step.choice.options[0]?.valueId ?? '') === 'Strike' ? 1 : 0
             runtime.choose(required(step.choice.options[0]).id)
@@ -104,6 +123,38 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.moves).toBeGreaterThan(9)
         // The candle burns with every step, and the party sees less and less far.
         expect([sights[0], sights.at(-1)]).toEqual([4, 2])
+    })
+
+    it('finds the lamplighter at the dead end, left once, then freed from a guarding moth, and wins with four', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, cocoon: ['Leave', 'Free'] }
+        const counter = (name: string) => runtime.snapshot.counters[required(story.project.counters.find(each => each.name === name)).id]
+        const firstFloor = [
+            ...COCOON_DETOUR, 'turnLeft', 'turnLeft', 'forward', 'turnLeft', 'turnLeft', 'forward',
+            ...BACK_FROM_COCOON, ...UNDERCROFT_ROUTE.slice(3),
+        ]
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+
+        for (const command of [...firstFloor, ...DEEP_ROUTE]) {
+            expect(runtime.snapshot.step.type).toBe('walk')
+            runtime.walk(command)
+            playOn(runtime, played)
+        }
+        expect(runtime.snapshot.step.type).toBe('end')
+        expect(played.pages).toEqual(expect.arrayContaining([
+            'Oh. No, of course, you have— things to do. I\'ll just… stay. Here. Mind the moths.',
+            'Before Bryn\'s blade touches the silk, a wax moth drops from the ceiling and spreads its wings over its catch.',
+            'Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.',
+            'And my silk. I mean, the silk I was— never mind. Let\'s, um. Let\'s be brave.',
+            'The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.',
+            'And Corin! We thought the cellars had you for good. Come in, all four of you. Breakfast is on the house, and so is every candle you will ever need.',
+        ]))
+        expect(played.cocoon).toEqual([])
+        expect(played.pages.some(page => page.startsWith('Corin jabs with his lamp pole'))).toBe(true)
+        expect(counter('Corin HP')).toBe(20)
     })
 
     it('asks each member for a move, then for its target, Back returning to the moves', () => {
@@ -162,7 +213,7 @@ describe('the Candlewick Undercroft sample', () => {
 
         expect(played.pages).toEqual(expect.arrayContaining([
             'The last of you falls. The lantern rolls across the floor, and its flame gutters out.',
-            'You wake in the Lantern inn. The lamplighter found you at the foot of the cellar steps, and carried you up one at a time.',
+            'You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, and the innkeeper carried you up one at a time.',
         ]))
         expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
         expect(runtime.snapshot.counters[required(story.project.counters.find(counter => counter.name === 'Bryn HP')).id]).toBe(30)

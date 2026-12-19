@@ -13,9 +13,9 @@
 [gauge: Bryn HP / 30 numbers on Bryn = PV]
 [gauge: Ilse HP / 22 numbers on Ilse = PV]
 [gauge: Candle / 4 top left gold = Bougie]
-Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé.
-Ce soir, Wren, son apprentie, compte bien découvrir où elle s’en va. Bryn, du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Ilse l’herboriste avec ses protections et ses remèdes.
-En bas, les flèches vous font avancer dans les caves, et Entrée ou le bouton Menu permet de faire halte. Au combat, chacune choisit son action, et la plus rapide agit la première.
+Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
+Ce soir, Wren, son apprenti, compte bien découvrir où s’en va la cire. Bryn, du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Ilse l’herboriste avec ses protections et ses remèdes.
+En bas, les flèches vous font avancer dans les caves, et Entrée ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier.
 [loop]
 [choice: Visit as a street of shopfront]
 > Chez Hesper, chandelière = Chandler
@@ -30,7 +30,7 @@ La trappe derrière la chandellerie est verrouillée. C’est Hesper qui garde l
 [else]
 [set: Floor = Undercroft]
 [music: undercroft]
-Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant elle.
+Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant lui.
 [walk: Undercroft from S facing south, menu Camp]
 [if: Undercroft is Down]
 [set: Floor = Deep]
@@ -54,7 +54,13 @@ Vous remontez dans la ruelle des Mèches. L’air de la nuit est frais, après l
 [play: Rest]
 Vous ressortez dans la ruelle des Mèches alors que le ciel pâlit. Derrière vous, les caves se taisent enfin.
 — Hesper : Un nid, plein de ma cire ? Alors il y a là-dessous de quoi faire des chandelles pendant un an.
-— Hesper : Entrez, toutes les trois. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
+[if: Lamplighter is Freed]
+— Hesper : Et Corin ! On croyait que les caves t’avaient gardé pour de bon. Entrez, tous les quatre. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
+— Corin : Oh, je… merci. Seulement, les réverbères d’abord, je crois. Ensuite le petit déjeuner. Ensuite, enfin… encore les réverbères, sans doute.
+Le long de la ruelle, un à un, les réverbères se rallument.
+[else]
+— Hesper : Entrez, tous les trois. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
+[end]
 [ending: The wax runs true = La cire retrouvée]
 
 # Scene: At the chandlery
@@ -63,16 +69,21 @@ Vous ressortez dans la ruelle des Mèches alors que le ciel pâlit. Derrière vo
 [else]
 [set: Quest = Given]
 — Hesper : Il y a une trappe derrière la boutique. Les caves de ma grand-mère courent sous toute la ruelle, et plus bas que personne ne s’en souvient.
-— Hesper : La nuit, quelque chose en remonte et emporte ma cire. Je veux savoir quoi. Prenez cette bougie, et revenez saines et sauves.
+— Hesper : La nuit, quelque chose en remonte et emporte ma cire. Je veux savoir quoi. Prenez cette bougie, et revenez sains et saufs.
+— Hesper : Et si vous croisez Corin là-dessous, ramenez-le. C’est notre allumeur de réverbères : il les allume par en dessous, en passant par ces caves, et il n’est pas remonté depuis une semaine.
 [end]
 [set: Candle = 4.00]
 Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant, moins à mesure qu’elle se consume.
+[if: Lamplighter is Freed]
+[set: Oil = 3]
+Hesper remplit d’huile à lampe les trois flacons de Corin, et sa bouilloire d’un thé qu’il oubliera de boire chaud.
+[end]
 
 # Scene: At the inn
 [music: stop]
 [sound: inn]
 [play: Rest]
-À la Lanterne, le feu est chaud et le ragoût fumant. Vous dormez quelques heures, et vous vous réveillez prêtes.
+À la Lanterne, le feu est chaud et le ragoût fumant. Vous dormez quelques heures, et vous vous réveillez prêts.
 [music: lane]
 
 # Scene: Carried home
@@ -80,8 +91,8 @@ Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant,
 [set: Fallen = No]
 [bg: lane]
 [music: lane]
-Vous vous réveillez à l’auberge de la Lanterne. L’allumeur de réverbères vous a trouvées au pied de l’escalier des caves, et vous a remontées une à une.
-— Ilse : Nous sommes allées trop loin. On se repose, puis on recommence, plus prudemment.
+Vous vous réveillez à l’auberge de la Lanterne. Hesper vous a trouvés au pied de l’escalier des caves, et l’aubergiste vous a remontés un à un.
+— Ilse : Nous sommes allés trop loin. On se repose, puis on recommence, plus prudemment.
 
 # Scene: Rest
 [set: Wren HP = 18]
@@ -94,6 +105,11 @@ Vous vous réveillez à l’auberge de la Lanterne. L’allumeur de réverbères
 [wren: normal]
 [bryn: normal]
 [ilse: normal]
+[if: Lamplighter is Freed]
+[set: Corin HP = 20]
+[set: Corin poison = 0]
+[corin: normal]
+[end]
 [play: Party layers]
 
 # Scene: Sealed crate
@@ -103,6 +119,44 @@ Ilse glisse deux pots dans sa besace, pour la prochaine fois que vous reprendrez
 
 # Scene: Old carving
 Des mots sont gravés dans le mur, en vieilles lettres carrées : « Ce que nous faisons donne la lumière, et raccourcit à la tâche. » La marque des chandeliers est taillée dessous.
+
+# Scene: Silk cocoon
+Au bout du passage pend un paquet de soie grise de la taille d’un homme. Une bouilloire cabossée gît dessous, près d’une longue perche d’allumeur de réverbères. Le paquet remue.
+[enter: corin center silk fade]
+— Corin : Mmf… allô ? Il y a quelqu’un… oh, une lumière. Oh, Dieu merci, une lumière. Pardon. Bonsoir.
+[choice: Cocoon]
+> Le libérer = Free
+> Le laisser pour l’instant = Leave
+[if: Cocoon is Leave]
+— Corin : Oh. Non, bien sûr, vous avez… des choses à faire. Je vais juste… rester. Ici. Attention aux teignes.
+[exit: corin fade]
+[else]
+[exit: corin fade]
+Avant que la lame de Bryn n’effleure la soie, une teigne de cire tombe du plafond et déploie ses ailes sur sa prise.
+[set: Foe = Moth]
+[play: Fight]
+[if: Result is Won]
+[play: Corin joins]
+[end]
+[end]
+
+# Scene: Corin joins
+Bryn tranche la soie, et il en roule un homme maigre en long manteau, qui serre la bouilloire cabossée contre lui comme si c’était elle qui était en danger.
+[enter: corin center fade]
+— Corin : Merci. Oh, merci. Je suis désolé, vous avez fait tout ce chemin, et moi j’étais là, enfin… pendu au plafond. Pardon.
+— Corin : Corin. Allumeur de réverbères. J’allume ceux de la ruelle par en dessous, voyez-vous, en passant par les caves, et les teignes, elles… elles voulaient l’huile. Et la cire. Et, à ce qu’il paraît, moi.
+— Wren : C’est Hesper qui nous envoie. Vous pouvez marcher ?
+— Corin : Marcher, oui. Me battre, je… enfin, j’ai ma perche. Et de l’huile à lampe. La cire, ça brûle, vous savez. Ça brûle même très bien. Pardon. Oui. Je viens.
+Il boit une gorgée à la bouilloire, grimace en trouvant le thé tout froid, et se range derrière Bryn.
+[exit: corin fade]
+[set: Lamplighter = Freed]
+[set: Corin HP = 12]
+[set: Corin poison = 0]
+[set: Oil = 3]
+[party: Wren, Bryn, Ilse, Corin]
+[gauge: Corin HP / 20 numbers on Corin = PV]
+[play: Party layers]
+Corin rejoint le groupe, affaibli par ses jours dans la soie : 12 PV sur 20. Il porte trois flacons d’huile à lampe ; Hesper les remplira.
 
 # Scene: Wax trail
 Ilse s’agenouille près d’une traînée de gouttes de cire, encore molles. Elles quittent la salle par l’est, vers le passage du fond.
@@ -149,7 +203,10 @@ Quelque chose de blanc bat contre la vitre de la lanterne : une teigne grosse c
 # Scene: The Moth Mother
 La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons. Au milieu, quelque chose d’immense déploie ses ailes.
 — Wren : Voilà où tout est parti. Toute la cire de la boutique, jusqu’au dernier bloc.
-— Ilse : Alors c’est elle que nous sommes venues chercher. Ensemble, maintenant.
+[if: Lamplighter is Freed]
+— Corin : Et ma soie. Enfin, la soie où j’étais… peu importe. Soyons, euh. Soyons courageux.
+[end]
+— Ilse : Alors c’est elle que nous sommes venus chercher. Ensemble, maintenant.
 [set: Foe = Mother]
 [play: Fight]
 [if: Result is Won]
@@ -169,6 +226,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [set: Guarding = 0]
 [set: Warded = 0]
 [set: Dazzled = 0]
+[set: Burning = 0]
 [play: Foe stats]
 [loop]
 [add: Round]
@@ -176,6 +234,9 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [play: Round]
 [if: Result is Going]
 [play: Poison]
+[end]
+[if: Result is Going]
+[play: Burn]
 [end]
 [if: Result is not Going]
 [break]
@@ -218,13 +279,25 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [frame: border on mother]
 [gauge: Foe HP / {Foe max} numbers on Mother = PV]
 [end]
+[if: Lamplighter is Freed]
+[play: Foe stats for four]
+[end]
 [set: Foe max = {Foe HP}]
+
+# Scene: Foe stats for four
+[if: Foe is Rat]
+[add: Foe HP 3]
+[else if: Foe is Moth]
+[add: Foe HP 4]
+[else]
+[add: Foe HP 12]
+[end]
 
 # Scene: Pick actions
 [set: Picker = 0]
 [loop]
 [add: Picker]
-[if: Picker > 3]
+[if: Picker > 4]
 [break]
 [end]
 [play: Picker look]
@@ -239,6 +312,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 > Wren ravive la bougie = Flare [if: Picker is 1 and Candle > 1]
 > Ilse trace une protection = Ward [if: Picker is 3]
 > Ilse soigne une blessure = Mend [if: Picker is 3]
+> Corin lance de l’huile à lampe (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
 [choice: Action on foes]
 > Rat = At foe
@@ -250,6 +324,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 > Wren = Wren [if: Wren HP > 0]
 > Bryn = Bryn [if: Bryn HP > 0]
 > Ilse = Ilse [if: Ilse HP > 0]
+> Corin = Corin [if: Corin HP > 0]
 > Retour = Back [cancel]
 [end]
 [play: Keep action]
@@ -259,14 +334,18 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 [end]
 [end]
+[play: Frames off]
+
+# Scene: Frames off
 [frame: none on Wren]
 [frame: none on Bryn]
 [frame: none on Ilse]
+[if: Lamplighter is Freed]
+[frame: none on Corin]
+[end]
 
 # Scene: Picker look
-[frame: none on Wren]
-[frame: none on Bryn]
-[frame: none on Ilse]
+[play: Frames off]
 [set: Standing = 0]
 [if: Picker is 1]
 [set: Picking = Wren]
@@ -280,11 +359,17 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [set: Standing = 1]
 [frame: chosen on Bryn]
 [end]
-[else]
+[else if: Picker is 3]
 [set: Picking = Ilse]
 [if: Ilse HP > 0]
 [set: Standing = 1]
 [frame: chosen on Ilse]
+[end]
+[else]
+[set: Picking = Corin]
+[if: Corin HP > 0]
+[set: Standing = 1]
+[frame: chosen on Corin]
 [end]
 [end]
 [if: Picker > 1 and Standing is 1]
@@ -316,8 +401,10 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [else]
 [set: Guarding = 0]
 [end]
-[else]
+[else if: Picker is 3]
 [set: Ilse action = {Action}]
+[else]
+[set: Corin action = {Action}]
 [end]
 [end]
 
@@ -337,6 +424,8 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [play: Ilse acts]
 [else if: Who is 4]
 [play: Foe acts]
+[else if: Who is 5 and Corin HP > 0]
+[play: Corin acts]
 [end]
 [play: Check fight]
 [if: Result is not Going]
@@ -353,6 +442,9 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [add: Standing]
 [end]
 [if: Ilse HP > 0]
+[add: Standing]
+[end]
+[if: Corin HP > 0]
 [add: Standing]
 [end]
 [if: Foe HP < 1]
@@ -409,6 +501,31 @@ Ilse abat son bâton sur {Foe}, qui perd {Damage} PV.
 [end]
 [ilse: normal]
 
+# Scene: Corin acts
+[corin: attack]
+[if: Corin action is Oil]
+[add: Oil -1]
+[set: Burning = 2]
+[set: Damage = random 2 3]
+[sound: flare]
+[play: Hit foe]
+Corin lance un flacon d’huile à lampe, et la cire s’embrase : {Foe} perd {Damage} PV et se met à brûler.
+[else]
+[set: Damage = random 2 5]
+[play: Hit foe]
+Corin pique de sa perche, tout en s’excusant : {Foe} perd {Damage} PV.
+[end]
+[corin: normal]
+
+# Scene: Burn
+[if: Burning > 0]
+[add: Burning -1]
+[set: Damage = 2]
+[play: Hit foe]
+L’huile brûle encore sur {Foe}, qui perd 2 PV.
+[play: Check fight]
+[end]
+
 # Scene: Hit foe
 [add: Foe HP -{Damage}]
 [if: Foe HP < 0]
@@ -458,7 +575,7 @@ La teigne bat {Target name} de ses ailes : {Damage} PV en moins.
 [if: Storm > 2]
 [set: Storm = 0]
 [play: Dust storm]
-La Mère-Teigne bat de ses grandes ailes, et une tempête de poussière emplit la salle. Toutes celles qui tiennent debout sont empoisonnées.
+La Mère-Teigne bat de ses grandes ailes, et une tempête de poussière emplit la salle. Tous ceux qui tiennent debout sont empoisonnés.
 [else]
 [play: Pick target]
 [set: Damage = random 4 7]
@@ -469,13 +586,17 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [end]
 
 # Scene: Pick target
+[if: Lamplighter is Freed]
+[set: Target = random 1 4]
+[else]
 [set: Target = random 1 3]
+[end]
 [loop]
-[if: Target is 1 and Wren HP > 0 or Target is 2 and Bryn HP > 0 or Target is 3 and Ilse HP > 0]
+[if: Target is 1 and Wren HP > 0 or Target is 2 and Bryn HP > 0 or Target is 3 and Ilse HP > 0 or Target is 4 and Corin HP > 0]
 [break]
 [end]
 [add: Target]
-[if: Target > 3]
+[if: Target > 4]
 [set: Target = 1]
 [end]
 [end]
@@ -498,11 +619,16 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [add: Bryn HP -{Damage}]
 [shake: Bryn]
 [flash: red on Bryn]
-[else]
+[else if: Target is 3]
 [set: Target name = Ilse]
 [add: Ilse HP -{Damage}]
 [shake: Ilse]
 [flash: red on Ilse]
+[else]
+[set: Target name = Corin]
+[add: Corin HP -{Damage}]
+[shake: Corin]
+[flash: red on Corin]
 [end]
 [play: Party layers]
 
@@ -511,8 +637,10 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [set: Wren poison = 1]
 [else if: Target is 2]
 [set: Bryn poison = 1]
-[else]
+[else if: Target is 3]
 [set: Ilse poison = 1]
+[else]
+[set: Corin poison = 1]
 [end]
 [play: Party layers]
 
@@ -525,6 +653,9 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [end]
 [if: Ilse HP > 0]
 [set: Ilse poison = 1]
+[end]
+[if: Corin HP > 0]
+[set: Corin poison = 1]
 [end]
 [play: Party layers]
 
@@ -545,14 +676,23 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [shake: Ilse]
 [add: Poisoned]
 [end]
+[if: Corin poison is 1 and Corin HP > 0]
+[add: Corin HP -1]
+[shake: Corin]
+[add: Poisoned]
+[end]
 [if: Poisoned > 0]
 [play: Party layers]
-La poussière brûle dans la gorge des empoisonnées : 1 PV en moins chacune. Ilse a de quoi les soigner.
+La poussière brûle dans la gorge des empoisonnés : 1 PV en moins chacun. Ilse a de quoi les soigner.
 [play: Check fight]
 [end]
 
 # Scene: Camp
+[if: Lamplighter is Freed]
+Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wren HP} PV sur 18, Bryn {Bryn HP} sur 30, Ilse {Ilse HP} sur 22, Corin {Corin HP} sur 20.
+[else]
 Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wren HP} PV sur 18, Bryn {Bryn HP} sur 30, Ilse {Ilse HP} sur 22.
+[end]
 [loop]
 [choice: Camp]
 > Passer l’équipe en revue = Party
@@ -572,7 +712,11 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wr
 [set: Damage = 8]
 [sound: chime]
 [play: Heal]
-L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}.
+[if: Lamplighter is Freed]
+L’onguent pique, puis apaise. Chacun encore debout regagne 8 PV : Wren en a {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}, Corin {Corin HP}.
+[else]
+L’onguent pique, puis apaise. Chacun encore debout regagne 8 PV : Wren en a {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}.
+[end]
 [end]
 [end]
 
@@ -586,6 +730,9 @@ L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a
 [else if: Mended is Ilse and Ilse HP > 0]
 [add: Ilse HP {Damage}]
 [set: Ilse poison = 0]
+[else if: Mended is Corin and Corin HP > 0]
+[add: Corin HP {Damage}]
+[set: Corin poison = 0]
 [end]
 [play: Cap health]
 
@@ -602,6 +749,10 @@ L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a
 [add: Ilse HP {Damage}]
 [set: Ilse poison = 0]
 [end]
+[if: Corin HP > 0]
+[add: Corin HP {Damage}]
+[set: Corin poison = 0]
+[end]
 [play: Cap health]
 
 # Scene: Cap health
@@ -613,6 +764,9 @@ L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a
 [end]
 [if: Ilse HP > 22]
 [set: Ilse HP = 22]
+[end]
+[if: Corin HP > 20]
+[set: Corin HP = 20]
 [end]
 [play: Party layers]
 
@@ -653,6 +807,23 @@ L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a
 [else]
 [overlay: none on Ilse]
 [end]
+[if: Lamplighter is Freed]
+[play: Corin layers]
+[end]
+
+# Scene: Corin layers
+[if: Corin HP < 1]
+[set: Corin HP = 0]
+[set: Corin poison = 0]
+[corin: down]
+[overlay: none on Corin]
+[else if: Corin poison is 1]
+[overlay: haze on Corin]
+[else if: Warded is 1]
+[overlay: ward on Corin]
+[else]
+[overlay: none on Corin]
+[end]
 
 # Scene: Foe beaten
 [music: stop]
@@ -660,6 +831,7 @@ L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
 [set: Ilse poison = 0]
+[set: Corin poison = 0]
 [play: Party layers]
 [if: Foe is Rat]
 [exit: rat fade]
@@ -689,5 +861,5 @@ La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, 
 [foes: none]
 [end]
 [set: Fallen = Yes]
-La dernière d’entre vous tombe. La lanterne roule sur le sol, et sa flamme s’éteint.
+Le dernier d’entre vous tombe. La lanterne roule sur le sol, et sa flamme s’éteint.
 [stop walking: Fallen]

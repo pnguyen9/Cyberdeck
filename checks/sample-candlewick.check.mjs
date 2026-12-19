@@ -7,8 +7,10 @@
 // picking a move from buttons that stay under it, then its target on the foes' cards, a red rectangle around the
 // moth's picture inside the view, a gold frame around the one picking, the quickest acting first, the struck card
 // shaking. The carved door asks its riddle, answered `candle`, and opens; the stairs lead to the second floor, where
-// the Moth Mother waits in her chamber; beaten, she ends the game. Played again in French by another profile, the foes'
-// cards, the cards a target is picked on and the fight's lines name the moth in French.
+// the Moth Mother waits in her chamber; beaten, she ends the game, won by three. Played again in French by another profile, the foes'
+// cards, the cards a target is picked on and the fight's lines name the moth in French. Before that, a new game takes
+// the west corridor to its dead end, where Corin the lamplighter hangs in a silk cocoon: freed from the moth guarding
+// it, he joins as a fourth card, filling the right column, and in the room's fight he strikes or throws lamp oil.
 import { addSample, createProfile, isEnded, newProfile, openGame, pause, shownStep, switchProfile } from './harness.mjs'
 
 export const app = 'datajack'
@@ -18,6 +20,11 @@ const NAME = 'The Candlewick Undercroft'
 /** The first floor: down the west corridor, through the room and its moth, to the riddle door and the stairs. */
 const UNDERCROFT_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp',
     'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
+/** From the stairs down the west corridor, past the old carving, to the lamplighter's cocoon at its dead end. */
+const COCOON_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
+/** From the cocoon back up the west corridor and through the room's door, to its moth. */
+const BACK_TO_ROOM = ['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp',
+    'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 /** The second floor: along the top corridor, down the east side, into the Moth Mother's chamber. */
 const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight',
     'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
@@ -78,6 +85,16 @@ async function startPinned(page) {
     await page.evaluate(`Math.random = window.__random`)
 }
 
+/** Starts a new game from the end screen, New game asked twice as it asks first, with the same pinned seed. */
+async function newGamePinned(page) {
+    await page.evaluate(`window.__random = Math.random; Math.random = () => 0.5`)
+    await page.clickButton('New game', '.end-button')
+    await pause(300)
+    await page.clickButton('New game', '.end-button')
+    await pause(300)
+    await page.evaluate(`Math.random = window.__random`)
+}
+
 /**
  * Plays every stop until `isReached` holds or the game ends, as the core test does: pages read on, a fight's first
  * option picked (each member strikes), the riddle answered `candle`.
@@ -120,6 +137,18 @@ async function playOn(page, seen, isReached = isWalking) {
 
         if (offered.length > 0) {
             if (await page.evaluate(`!!document.querySelector('.viewport .option:not([aria-disabled=true])')`)) {
+                if (seen.cocoon === null && offered.includes('Cut him free')) {
+                    await pause(600)
+                    seen.cocoon = offered
+                    await page.screenshot('cocoon')
+                }
+
+                if (seen.corinOptions === null && offered.some(option => option.startsWith('Corin '))) {
+                    await pause(300)
+                    seen.corinOptions = offered
+                    await page.screenshot('fight-four')
+                }
+
                 if (seen.picks.length < 3) {
                     await pause(seen.picks.length === 0 ? 800 : 200)
                     seen.picks.push({ options: offered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })
@@ -177,7 +206,7 @@ export default async function check(page, { url }) {
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
-    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null }
+    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null, corinOptions: null }
 
     await playOn(page, seen, isOnStreet)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
@@ -241,7 +270,7 @@ export default async function check(page, { url }) {
         seen.pages.indexOf('Stay behind me.') + 5,
     ), seen.struck], [[
         'The moth batters Bryn with its wings: 4 damage.',
-        'Wren darts in with her knife: 5 damage.',
+        'Wren darts in with his knife: 5 damage.',
         'Ilse cracks her staff across the wax moth: 3 damage.',
         'Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
     ], true])
@@ -260,6 +289,7 @@ export default async function check(page, { url }) {
         await isEnded(page),
     ], [true, true])
     await page.screenshot('ending')
+    await freeCorin(page)
     await playInFrench(page, url)
 }
 
@@ -303,4 +333,37 @@ async function playInFrench(page, url) {
         [seen.foeCards, seen.picks[1]?.targets, seen.pages.some(text => text.includes('la teigne de cire'))],
         [['Teigne'], ['Teigne ◻'], true],
     )
+}
+
+/**
+ * A new game freeing Corin: down the west corridor to his cocoon, the moth guarding it beaten, then back to the room's
+ * fight, where he picks his own move.
+ */
+async function freeCorin(page) {
+    await newGamePinned(page)
+    await page.waitFor('.viewport .text')
+    await pause(600)
+    // The first game checked the picks, the held buttons and the struck card: none are recorded again.
+    const freeing = { pages: [], picks: [{}, {}, {}], held: true, struck: true, foesInside: true, cocoon: null, corinOptions: null }
+
+    await playOn(page, freeing, isOnStreet)
+    await page.press('ArrowUp')
+    await pause(800)
+    await playOn(page, freeing, isOnStreet)
+    await page.press('ArrowLeft')
+    await pause(400)
+    await page.press('ArrowUp')
+    await pause(400)
+    await playOn(page, freeing)
+    await walk(page, COCOON_ROUTE, freeing)
+    page.check('at the west corridor\'s dead end, the lamplighter hangs in a cocoon, to free or leave', freeing.cocoon, ['Cut him free', 'Leave him for now'])
+    page.check('freed from the moth guarding him, Corin joins as a fourth card, filling the right column, weak from the silk', [
+        freeing.pages.includes('Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.'),
+        (await cards(page)).map(card => card[0]),
+        (await cards(page)).at(-1)[1],
+        await page.evaluate(`document.querySelectorAll('.viewport .party:not(.foes) .card-back').length`),
+    ], [true, ['Wren', 'Ilse', 'Bryn', 'Corin'], '12 / 20', 0])
+    await page.screenshot('party-four')
+    await walk(page, BACK_TO_ROOM, freeing)
+    page.check('in the room\'s fight, Corin strikes with his pole or throws lamp oil', freeing.corinOptions, ['Corin strikes', 'Corin throws lamp oil (3 left)'])
 }

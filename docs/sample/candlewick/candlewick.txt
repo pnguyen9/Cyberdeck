@@ -9,22 +9,27 @@
 [decision: Fallen = Yes | No]
 [decision: Moth = Beaten]
 [decision: Mother = Beaten]
-[decision: Picking = Wren | Bryn | Ilse]
-[decision: Action = Strike | Flare | Guard | Ward | Mend | At foe | Wren | Bryn | Ilse | Back]
-[decision: Mended = Wren | Bryn | Ilse]
+[decision: Lamplighter = Freed]
+[decision: Cocoon = Free | Leave]
+[decision: Picking = Wren | Bryn | Ilse | Corin]
+[decision: Action = Strike | Flare | Guard | Ward | Mend | Oil | At foe | Wren | Bryn | Ilse | Corin | Back]
+[decision: Mended = Wren | Bryn | Ilse | Corin]
 [decision: Camp = Party | Salve | Look | On]
 [decision: Wren action = Strike | Flare]
 [decision: Bryn action = Strike | Guard]
 [decision: Ilse action = Strike | Ward | Mend]
-[decision: Target name = Wren | Bryn | Ilse]
+[decision: Corin action = Strike | Oil]
+[decision: Target name = Wren | Bryn | Ilse | Corin]
 
 [counter: Candle = 4.00]
 [counter: Wren HP = 18]
 [counter: Bryn HP = 30]
 [counter: Ilse HP = 22]
+[counter: Corin HP = 0]
 [counter: Wren poison = 0]
 [counter: Bryn poison = 0]
 [counter: Ilse poison = 0]
+[counter: Corin poison = 0]
 [counter: Foe HP = 0]
 [counter: Foe max = 0]
 [counter: Foe speed = 0]
@@ -43,8 +48,10 @@
 [counter: Warded = 0]
 [counter: Dazzled = 0]
 [counter: Danger = 0]
+[counter: Oil = 0]
+[counter: Burning = 0]
 
-[list: Speed = 7 | 3 | 5 | 0]
+[list: Speed = 7 | 3 | 5 | 0 | 2]
 [list: Turns]
 
 [dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right]
@@ -55,13 +62,14 @@
 # . + W M . + . #
 # . # . . . # . #
 # . # # # # # R #
-# . . . . E # D #
+# . . E . L # D #
 # # # # # # # # #
 [end]
 [at U: way out = Up, shown on the map]
 [at C: play Sealed crate, once]
 [at M: play Wax moth, only if Moth is not Beaten]
 [at E: play Old carving, once]
+[at L: play Silk cocoon, only if Lamplighter is not Freed]
 [at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, shown on the map]
@@ -93,8 +101,8 @@
 [gauge: Bryn HP / 30 numbers on Bryn = HP]
 [gauge: Ilse HP / 22 numbers on Ilse = HP]
 [gauge: Candle / 4 top left gold = Candle]
-For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop.
-Tonight her apprentice Wren means to find out where it goes. Bryn of the lane watch has come with her sword and shield, and Ilse the herbalist with her wards and remedies.
+For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
+Tonight her apprentice Wren means to find out where the wax goes. Bryn of the lane watch has come with her sword and shield, and Ilse the herbalist with her wards and remedies.
 Below, the arrows walk the cellars, and Enter or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first.
 [loop]
 [choice: Visit as a street of shopfront]
@@ -134,7 +142,13 @@ You climb back up into Candlewick Lane. The night air is cool after the cellars.
 [play: Rest]
 You climb out into Candlewick Lane as the sky turns pale. Behind you, the undercroft is quiet at last.
 — Hesper: A nest, full of my wax? Then there's enough down there for a year of candles.
+[if: Lamplighter is Freed]
+— Hesper: And Corin! We thought the cellars had you for good. Come in, all four of you. Breakfast is on the house, and so is every candle you will ever need.
+— Corin: Oh, I— thank you. Only, the lamps first, I think. Then breakfast. Then, well… the lamps again, probably.
+Down the lane, one by one, the lamps come back to life.
+[else]
 — Hesper: Come in, all three of you. Breakfast is on the house, and so is every candle you will ever need.
+[end]
 [ending: The wax runs true]
 
 # Scene: At the chandlery
@@ -144,9 +158,14 @@ You climb out into Candlewick Lane as the sky turns pale. Behind you, the underc
 [set: Quest = Given]
 — Hesper: There's a trapdoor behind the shop. My grandmother's cellars run under the whole lane, and further down than anyone remembers.
 — Hesper: Something comes up from there at night and takes my wax. I want to know what. Take this candle, and come back safe.
+— Hesper: And if you see Corin down there, bring him home. He's our lamplighter: he lights the lane's lamps from below, through those cellars, and he hasn't come up in a week.
 [end]
 [set: Candle = 4.00]
-Wren sets a fresh candle in her lantern. It lights four squares ahead, fewer as it burns down.
+Wren sets a fresh candle in his lantern. It lights four squares ahead, fewer as it burns down.
+[if: Lamplighter is Freed]
+[set: Oil = 3]
+Hesper fills Corin's three flasks with lamp oil, and his kettle with tea he will forget to drink while it's hot.
+[end]
 
 # Scene: At the inn
 [music: stop]
@@ -160,7 +179,7 @@ The Lantern's fire is warm and its stew is hot. You sleep a few hours, and wake 
 [set: Fallen = No]
 [bg: lane]
 [music: lane]
-You wake in the Lantern inn. The lamplighter found you at the foot of the cellar steps, and carried you up one at a time.
+You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, and the innkeeper carried you up one at a time.
 — Ilse: We pushed too far. We rest, and then we try again, more carefully.
 
 # Scene: Rest
@@ -174,6 +193,11 @@ You wake in the Lantern inn. The lamplighter found you at the foot of the cellar
 [wren: normal]
 [bryn: normal]
 [ilse: normal]
+[if: Lamplighter is Freed]
+[set: Corin HP = 20]
+[set: Corin poison = 0]
+[corin: normal]
+[end]
 [play: Party layers]
 
 # Scene: Sealed crate
@@ -183,6 +207,44 @@ Ilse tucks two jars into her satchel, for when you next stop to catch your breat
 
 # Scene: Old carving
 Words are carved into the wall in old, square letters: "What we make gives light, and grows shorter for it." The chandlers' mark is cut beneath them.
+
+# Scene: Silk cocoon
+At the end of the passage hangs a bundle of grey silk as long as a man. A dented kettle lies under it, beside a lamplighter's long pole. The bundle twitches.
+[enter: corin center silk fade]
+— Corin: Mmf— hello? Is someone— oh, a light. Oh, thank goodness, a light. Sorry. Hello.
+[choice: Cocoon]
+> Cut him free = Free
+> Leave him for now = Leave
+[if: Cocoon is Leave]
+— Corin: Oh. No, of course, you have— things to do. I'll just… stay. Here. Mind the moths.
+[exit: corin fade]
+[else]
+[exit: corin fade]
+Before Bryn's blade touches the silk, a wax moth drops from the ceiling and spreads its wings over its catch.
+[set: Foe = Moth]
+[play: Fight]
+[if: Result is Won]
+[play: Corin joins]
+[end]
+[end]
+
+# Scene: Corin joins
+Bryn cuts the silk away, and out tumbles a thin man in a long coat, holding the dented kettle to his chest as if it were the one in danger.
+[enter: corin center fade]
+— Corin: Thank you. Oh, thank you. I'm so sorry, you came all this way and I've just been, well… hanging about. Sorry.
+— Corin: Corin. Lamplighter. I light the lane's lamps from below, you see, through the cellars, and the moths, they… they wanted the oil. And the wax. And, it turns out, me.
+— Wren: Hesper sent us. Can you walk?
+— Corin: Walk, yes. Fight, I— well, I have my pole. And lamp oil. Wax burns, you know. Burns very well. Sorry. Yes. I'll come.
+He takes a sip from the kettle, winces at how cold the tea has gone, and falls in behind Bryn.
+[exit: corin fade]
+[set: Lamplighter = Freed]
+[set: Corin HP = 12]
+[set: Corin poison = 0]
+[set: Oil = 3]
+[party: Wren, Bryn, Ilse, Corin]
+[gauge: Corin HP / 20 numbers on Corin = HP]
+[play: Party layers]
+Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.
 
 # Scene: Wax trail
 Ilse kneels by a trail of wax drips, still soft. They lead out of the room to the east, toward the far passage.
@@ -229,6 +291,9 @@ Something white beats against the lantern's glass: a moth as big as a dog, its w
 # Scene: The Moth Mother
 The chamber is hung with grey silk and lined with stolen wax, gnawed into combs. In the middle of it, something vast unfolds its wings.
 — Wren: That's where it all went. Hesper's wax, every block of it.
+[if: Lamplighter is Freed]
+— Corin: And my silk. I mean, the silk I was— never mind. Let's, um. Let's be brave.
+[end]
 — Ilse: Then this is the one we came for. Together, now.
 [set: Foe = Mother]
 [play: Fight]
@@ -249,6 +314,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Guarding = 0]
 [set: Warded = 0]
 [set: Dazzled = 0]
+[set: Burning = 0]
 [play: Foe stats]
 [loop]
 [add: Round]
@@ -256,6 +322,9 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [play: Round]
 [if: Result is Going]
 [play: Poison]
+[end]
+[if: Result is Going]
+[play: Burn]
 [end]
 [if: Result is not Going]
 [break]
@@ -298,13 +367,25 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [frame: border on mother]
 [gauge: Foe HP / {Foe max} numbers on Mother = HP]
 [end]
+[if: Lamplighter is Freed]
+[play: Foe stats for four]
+[end]
 [set: Foe max = {Foe HP}]
+
+# Scene: Foe stats for four
+[if: Foe is Rat]
+[add: Foe HP 3]
+[else if: Foe is Moth]
+[add: Foe HP 4]
+[else]
+[add: Foe HP 12]
+[end]
 
 # Scene: Pick actions
 [set: Picker = 0]
 [loop]
 [add: Picker]
-[if: Picker > 3]
+[if: Picker > 4]
 [break]
 [end]
 [play: Picker look]
@@ -319,6 +400,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 > Wren flares the candle = Flare [if: Picker is 1 and Candle > 1]
 > Ilse casts a ward = Ward [if: Picker is 3]
 > Ilse mends a wound = Mend [if: Picker is 3]
+> Corin throws lamp oil ({Oil} left) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
 [choice: Action on foes]
 > Rat = At foe
@@ -330,6 +412,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 > Wren = Wren [if: Wren HP > 0]
 > Bryn = Bryn [if: Bryn HP > 0]
 > Ilse = Ilse [if: Ilse HP > 0]
+> Corin = Corin [if: Corin HP > 0]
 > Back = Back [cancel]
 [end]
 [play: Keep action]
@@ -339,14 +422,18 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 [end]
 [end]
+[play: Frames off]
+
+# Scene: Frames off
 [frame: none on Wren]
 [frame: none on Bryn]
 [frame: none on Ilse]
+[if: Lamplighter is Freed]
+[frame: none on Corin]
+[end]
 
 # Scene: Picker look
-[frame: none on Wren]
-[frame: none on Bryn]
-[frame: none on Ilse]
+[play: Frames off]
 [set: Standing = 0]
 [if: Picker is 1]
 [set: Picking = Wren]
@@ -360,11 +447,17 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Standing = 1]
 [frame: chosen on Bryn]
 [end]
-[else]
+[else if: Picker is 3]
 [set: Picking = Ilse]
 [if: Ilse HP > 0]
 [set: Standing = 1]
 [frame: chosen on Ilse]
+[end]
+[else]
+[set: Picking = Corin]
+[if: Corin HP > 0]
+[set: Standing = 1]
+[frame: chosen on Corin]
 [end]
 [end]
 [if: Picker > 1 and Standing is 1]
@@ -396,8 +489,10 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [else]
 [set: Guarding = 0]
 [end]
-[else]
+[else if: Picker is 3]
 [set: Ilse action = {Action}]
+[else]
+[set: Corin action = {Action}]
 [end]
 [end]
 
@@ -417,6 +512,8 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [play: Ilse acts]
 [else if: Who is 4]
 [play: Foe acts]
+[else if: Who is 5 and Corin HP > 0]
+[play: Corin acts]
 [end]
 [play: Check fight]
 [if: Result is not Going]
@@ -433,6 +530,9 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [add: Standing]
 [end]
 [if: Ilse HP > 0]
+[add: Standing]
+[end]
+[if: Corin HP > 0]
 [add: Standing]
 [end]
 [if: Foe HP < 1]
@@ -452,7 +552,7 @@ Wren lifts the lantern high and the flame flares white. Dazzled, {Foe} reels bac
 [else]
 [set: Damage = random 3 6]
 [play: Hit foe]
-Wren darts in with her knife: {Damage} damage.
+Wren darts in with his knife: {Damage} damage.
 [end]
 [wren: normal]
 
@@ -488,6 +588,31 @@ Ilse tends to {Mended} with salve and a bitter draught: 10 HP back, and no more 
 Ilse cracks her staff across {Foe}: {Damage} damage.
 [end]
 [ilse: normal]
+
+# Scene: Corin acts
+[corin: attack]
+[if: Corin action is Oil]
+[add: Oil -1]
+[set: Burning = 2]
+[set: Damage = random 2 3]
+[sound: flare]
+[play: Hit foe]
+Corin flings a flask of lamp oil, and the wax catches: {Damage} damage, and {Foe} burns.
+[else]
+[set: Damage = random 2 5]
+[play: Hit foe]
+Corin jabs with his lamp pole, apologising as he does: {Damage} damage.
+[end]
+[corin: normal]
+
+# Scene: Burn
+[if: Burning > 0]
+[add: Burning -1]
+[set: Damage = 2]
+[play: Hit foe]
+The oil still burns on {Foe}: 2 damage.
+[play: Check fight]
+[end]
 
 # Scene: Hit foe
 [add: Foe HP -{Damage}]
@@ -549,13 +674,17 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [end]
 
 # Scene: Pick target
+[if: Lamplighter is Freed]
+[set: Target = random 1 4]
+[else]
 [set: Target = random 1 3]
+[end]
 [loop]
-[if: Target is 1 and Wren HP > 0 or Target is 2 and Bryn HP > 0 or Target is 3 and Ilse HP > 0]
+[if: Target is 1 and Wren HP > 0 or Target is 2 and Bryn HP > 0 or Target is 3 and Ilse HP > 0 or Target is 4 and Corin HP > 0]
 [break]
 [end]
 [add: Target]
-[if: Target > 3]
+[if: Target > 4]
 [set: Target = 1]
 [end]
 [end]
@@ -578,11 +707,16 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [add: Bryn HP -{Damage}]
 [shake: Bryn]
 [flash: red on Bryn]
-[else]
+[else if: Target is 3]
 [set: Target name = Ilse]
 [add: Ilse HP -{Damage}]
 [shake: Ilse]
 [flash: red on Ilse]
+[else]
+[set: Target name = Corin]
+[add: Corin HP -{Damage}]
+[shake: Corin]
+[flash: red on Corin]
 [end]
 [play: Party layers]
 
@@ -591,8 +725,10 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [set: Wren poison = 1]
 [else if: Target is 2]
 [set: Bryn poison = 1]
-[else]
+[else if: Target is 3]
 [set: Ilse poison = 1]
+[else]
+[set: Corin poison = 1]
 [end]
 [play: Party layers]
 
@@ -605,6 +741,9 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [end]
 [if: Ilse HP > 0]
 [set: Ilse poison = 1]
+[end]
+[if: Corin HP > 0]
+[set: Corin poison = 1]
 [end]
 [play: Party layers]
 
@@ -625,6 +764,11 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [shake: Ilse]
 [add: Poisoned]
 [end]
+[if: Corin poison is 1 and Corin HP > 0]
+[add: Corin HP -1]
+[shake: Corin]
+[add: Poisoned]
+[end]
 [if: Poisoned > 0]
 [play: Party layers]
 The dust burns in the lungs of the poisoned: 1 damage each. Ilse's remedies can mend it.
@@ -641,11 +785,18 @@ The dust burns in the lungs of the poisoned: 1 damage each. Ilse's remedies can 
 [else if: Mended is Ilse and Ilse HP > 0]
 [add: Ilse HP {Damage}]
 [set: Ilse poison = 0]
+[else if: Mended is Corin and Corin HP > 0]
+[add: Corin HP {Damage}]
+[set: Corin poison = 0]
 [end]
 [play: Cap health]
 
 # Scene: Camp
+[if: Lamplighter is Freed]
+You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Ilse {Ilse HP} of 22, Corin {Corin HP} of 20.
+[else]
 You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Ilse {Ilse HP} of 22.
+[end]
 [loop]
 [choice: Camp]
 > Look the party over = Party
@@ -665,7 +816,11 @@ You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18
 [set: Damage = 8]
 [sound: chime]
 [play: Heal]
+[if: Lamplighter is Freed]
+The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}, Corin {Corin HP}.
+[else]
 The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}.
+[end]
 [end]
 [end]
 
@@ -682,6 +837,10 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [add: Ilse HP {Damage}]
 [set: Ilse poison = 0]
 [end]
+[if: Corin HP > 0]
+[add: Corin HP {Damage}]
+[set: Corin poison = 0]
+[end]
 [play: Cap health]
 
 # Scene: Cap health
@@ -693,6 +852,9 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [end]
 [if: Ilse HP > 22]
 [set: Ilse HP = 22]
+[end]
+[if: Corin HP > 20]
+[set: Corin HP = 20]
 [end]
 [play: Party layers]
 
@@ -733,6 +895,23 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [else]
 [overlay: none on Ilse]
 [end]
+[if: Lamplighter is Freed]
+[play: Corin layers]
+[end]
+
+# Scene: Corin layers
+[if: Corin HP < 1]
+[set: Corin HP = 0]
+[set: Corin poison = 0]
+[corin: down]
+[overlay: none on Corin]
+[else if: Corin poison is 1]
+[overlay: haze on Corin]
+[else if: Warded is 1]
+[overlay: ward on Corin]
+[else]
+[overlay: none on Corin]
+[end]
 
 # Scene: Foe beaten
 [music: stop]
@@ -740,6 +919,7 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
 [set: Ilse poison = 0]
+[set: Corin poison = 0]
 [play: Party layers]
 [if: Foe is Rat]
 [exit: rat fade]
