@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.13.0 — unreleased
+## 3.13.0 — 2026-12-19
 
 ### Both applications
 - **Dungeons to walk**: `[dungeon: Cellar]` draws a map one character per square, `[at K: …]`
@@ -278,6 +278,8 @@
   Undercroft in French when the application speaks French, the latter as *Les Caves de la ruelle des
   Mèches*; the other samples keep their English words. A project made from a sample keeps its English name,
   and its French name and description for the library card.
+- The release's downloads hold The Candlewick Undercroft (`Cyberdeck-3.13.0-sample-candlewick-undercroft.zip`),
+  and Sakura Week's French text beside its English one.
 - Minesweeper's introduction names the long press that flags a cell on a touch screen.
 - **Riddles**, a new minigame: a sphinx's two riddles, answered in your own words and retried in a
   loop, and a pass code that opens the gate once in a later game.

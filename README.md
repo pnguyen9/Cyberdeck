@@ -529,8 +529,9 @@ Then, for each release, from `main` with nothing left to commit:
    | `Cyberdeck-3.4.1-linux-x64.zip`, `Datajack-3.4.1-linux-x64.zip` | The desktop applications for Linux |
    | `Cyberdeck-3.4.1-web.zip`, `Datajack-3.4.1-web.zip` | Both as files to open in a browser |
    | `Cyberdeck-3.4.1-documentation.zip` | The guide (HTML and Markdown) and its images, this README, the changes and the licence |
-   | `Cyberdeck-3.4.1-sample-sakura-week.zip` | The sample story and the zip of its files |
+   | `Cyberdeck-3.4.1-sample-sakura-week.zip` | The sample story: its English and French texts and the zip of its files |
    | `Cyberdeck-3.4.1-sample-knee-deep.zip` | Knee-Deep, the dungeon crawl: its text and the zip of its files |
+   | `Cyberdeck-3.4.1-sample-candlewick-undercroft.zip` | The Candlewick Undercroft, the walk through a dungeon: its English and French texts and the zip of its files |
    | `Cyberdeck-3.4.1-sample-mini-games.zip` | The mini games, each a text and the zip of its files |
    | `SHA256SUMS` | The checksum of each zip |
 

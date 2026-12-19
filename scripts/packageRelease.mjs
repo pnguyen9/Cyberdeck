@@ -67,24 +67,22 @@ for (const fileName of ['README.md', 'CHANGELOG.md', 'LICENSE']) {
 }
 zipFolder(workFolder, documentationName, `${documentationName}.zip`)
 
-// The sample story, to try the editor with: its text to import, and the zip of its files to drop in Cast & files.
-const sampleName = `Cyberdeck-${version}-sample-sakura-week`
+// The samples, one zip per folder of docs/sample: each story's texts (one per language) to import, and the zip of its
+// files to drop in Cast & files; the mini games' folder holds one such folder per game.
+const sampleZips = [
+    { folder: 'sakura-week', zipName: 'sakura-week' },
+    { folder: 'knee-deep', zipName: 'knee-deep' },
+    { folder: 'candlewick', zipName: 'candlewick-undercroft' },
+    { folder: 'minigames', zipName: 'mini-games' },
+]
 
-cpSync(join(root, 'docs', 'sample', 'sakura-week', 'sakura-week.txt'), join(workFolder, sampleName, 'sakura-week.txt'))
-cpSync(join(root, 'docs', 'sample', 'sakura-week', 'sakura-week-assets.zip'), join(workFolder, sampleName, 'sakura-week-assets.zip'))
-zipFolder(workFolder, sampleName, `${sampleName}.zip`)
+for (const { folder, zipName } of sampleZips) {
+    const sampleName = `Cyberdeck-${version}-sample-${zipName}`
 
-// Knee-Deep, the dungeon crawl: its text and the zip of its files.
-const kneeDeepName = `Cyberdeck-${version}-sample-knee-deep`
+    cpSync(join(root, 'docs', 'sample', folder), join(workFolder, sampleName), { recursive: true })
+    zipFolder(workFolder, sampleName, `${sampleName}.zip`)
+}
 
-cpSync(join(root, 'docs', 'sample', 'knee-deep'), join(workFolder, kneeDeepName), { recursive: true })
-zipFolder(workFolder, kneeDeepName, `${kneeDeepName}.zip`)
-
-// The mini games, each a text and the zip of its files.
-const miniGamesName = `Cyberdeck-${version}-sample-mini-games`
-
-cpSync(join(root, 'docs', 'sample', 'minigames'), join(workFolder, miniGamesName), { recursive: true })
-zipFolder(workFolder, miniGamesName, `${miniGamesName}.zip`)
 rmSync(workFolder, { recursive: true, force: true })
 
 const sums = readdirSync(releaseFolder).filter(fileName => fileName.endsWith('.zip')).sort()
