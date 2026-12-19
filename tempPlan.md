@@ -4433,3 +4433,7 @@ One line per task, added in the task's own commit.
   foe's picture and card); `> Back = Back [cancel]` (Escape, right click, long press, two-finger tap; the next
   choice opens on the option picked there; `severalCancels`); `[walk: Cellar from S facing east, menu Camp]` (Enter,
   Space, E and a Menu button). The Cellar has three rats and a Camp. Check `rpg-menus`.
+- Battle's cheer as a buff done (2026-12-20, 40dac18): the player's only; cheering uses the turn, the sparkles stay
+  while it holds, the next Strike or special does ×1.5 (after the element, before the foe's guard), guard and potion
+  keep it; Cheer not offered while it holds; reset per battle. Battle no longer shows held buttons (the Candlewick's
+  check covers them).
