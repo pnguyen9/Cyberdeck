@@ -35,6 +35,8 @@ const props = defineProps<{
     plateClasses?: readonly string[]
     plateFrame?: string | null
     plateColor?: string | null
+    /** The place heading the box, `[place: School rooftop]`, or the dungeon's during a walk. Null for none. */
+    heading?: string | null
 }>()
 
 const boxStyle = computed(() => boxStyleOf(props.boxFrame))
@@ -64,6 +66,10 @@ const lineHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT)}px`
             :class="plateClasses"
             :style="plateStyle"
         >{{ speaker }}</div>
+        <p
+            v-if="heading != null"
+            class="place-heading"
+        >{{ heading }}</p>
         <p class="text">
             <span
                 v-for="run in runs"
@@ -132,6 +138,18 @@ const lineHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT)}px`
   font-size: calc(v-bind(fontSize) * var(--text-scale, 1));
   line-height: calc(v-bind(lineHeight) * var(--text-scale, 1));
   overflow-wrap: normal;
+}
+
+/* The place, along the top of the box as over a walk's message box: amber small capitals, on one line. */
+.place-heading {
+  margin: -20px 0 4px;
+  overflow: hidden;
+  font: 600 calc(30px * var(--text-scale, 1))/1.2 Gelasio, Georgia, serif;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: #e8c68e;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Laid out but invisible: lines break where they will once fully shown, instead of words jumping lines while typing. */

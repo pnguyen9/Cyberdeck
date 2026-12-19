@@ -7,7 +7,7 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
 import { effectiveFacing, withoutEntry, type Depth, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../ports/timers'
-import type { SpriteFeet } from './spriteFeet'
+import { WHOLE_PICTURE, type DrawnBox, type SpriteFeet } from './spriteFeet'
 import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, tintFilter, UPPER_BODY } from './stageDrawing'
 import { musicUrlOf } from './stageLayers'
 import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
@@ -163,11 +163,11 @@ function useDepthsLeft({ stage }: Pick<StageViewDependencies, 'stage'>) {
 /**
  * In full body, sizes change around the feet, the lowest drawn row of the picture. That way, a
  * sprite with room under its feet stands on the same line, near or far. The feet are worked out once
- * per picture, and the bottom edge stands in until then. The value changes as each picture's feet
- * become known, and the characters below read it again.
+ * per picture, with the box its drawing fills, and the whole picture stands in until then. The value
+ * changes as each picture's box becomes known, and the characters below read it again.
  */
-function useFeetKnown({ stage, catalog, feet }: Pick<StageViewDependencies, 'stage' | 'catalog' | 'feet'>) {
-    const feetKnown = ref<Readonly<Record<string, number>>>({})
+function useDrawnBoxesKnown({ stage, catalog, feet }: Pick<StageViewDependencies, 'stage' | 'catalog' | 'feet'>) {
+    const boxesKnown = ref<Readonly<Record<string, DrawnBox>>>({})
 
     watch(() => stage().characters.flatMap(onStage => {
         const url =
@@ -175,21 +175,21 @@ function useFeetKnown({ stage, catalog, feet }: Pick<StageViewDependencies, 'sta
                 ? null
                 : catalog().expressionUrl(onStage.characterId, onStage.expressionId)
 
-        return url === null || feetKnown.value[url] !== undefined ? [] : [url]
+        return url === null || boxesKnown.value[url] !== undefined ? [] : [url]
     }), urls => {
         for (const url of urls) {
-            const known = feet.known(url)
+            const known = feet.knownBox(url)
 
             if (known !== undefined) {
-                feetKnown.value = { ...feetKnown.value, [url]: known }
+                boxesKnown.value = { ...boxesKnown.value, [url]: known }
                 continue
             }
-            void feet.measure(url).then(measured => {
-                feetKnown.value = { ...feetKnown.value, [url]: measured }
+            void feet.measureBox(url).then(measured => {
+                boxesKnown.value = { ...boxesKnown.value, [url]: measured }
             })
         }
     }, { immediate: true })
-    return (imageUrl: string | null) => imageUrl === null ? 1 : (feetKnown.value[imageUrl] ?? feet.known(imageUrl) ?? 1)
+    return (imageUrl: string | null) => imageUrl === null ? WHOLE_PICTURE : (boxesKnown.value[imageUrl] ?? WHOLE_PICTURE)
 }
 
 function backgroundOf(stage: StageState, catalog: StageCatalog): StagePictureShown {
@@ -258,7 +258,7 @@ function placementOf(onStage: StageState['characters'][number], isInUpperBody: b
 export function useStageView(dependencies: StageViewDependencies): StageView {
     const { stage, catalog } = dependencies
     const turnovers = useTurnovers(dependencies)
-    const feetOf = useFeetKnown(dependencies)
+    const drawnBoxOf = useDrawnBoxesKnown(dependencies)
     const depthOf = useDepthsLeft(dependencies)
 
     const characters = computed(() => stage().characters.map(onStage => {
@@ -281,8 +281,13 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
             facingArrow: facing === 'left' ? '←' : facing === 'right' ? '→' : '',
             isMirrored: isDrawnMirrored(onStage, catalog()),
             isUpperBody: isInUpperBody,
-            style: placementOf(onStage, isInUpperBody, isInUpperBody ? 1 : feetOf(imageUrl)),
-            layers: characterLayersShown(stage().layers[onStage.characterId], catalog(), STAGE_FRAME_WIDTH),
+            style: placementOf(onStage, isInUpperBody, isInUpperBody ? 1 : drawnBoxOf(imageUrl).bottom),
+            layers: characterLayersShown(
+                stage().layers[onStage.characterId],
+                catalog(),
+                STAGE_FRAME_WIDTH,
+                isInUpperBody ? WHOLE_PICTURE : drawnBoxOf(imageUrl),
+            ),
         }
     }))
 

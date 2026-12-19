@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { EMPTY_STAGE, type ShownGauge, type StageState } from '@cyberdeck/core'
-import { partyCards, partyPlace } from '../src/player/partyCards'
+import { EMPTY_STAGE, required, type ShownGauge, type StageState } from '@cyberdeck/core'
+import { besideColumns, partyCards, partyPlace } from '../src/player/partyCards'
 import { characterLayersShown } from '../src/player/characterLayersShown'
 import { gaugeCorners } from '../src/player/gaugeLayout'
 
@@ -58,11 +58,24 @@ describe('the party\'s cards', () => {
         expect(layers).toEqual({ frame: { style: { border: '48px solid rgb(255 255 255 / 0.45)' } }, overlay: null })
     })
 
-    it('stand under a framed view, along the bottom edge, or along the top when told; nowhere without a party', () => {
-        expect(partyPlace(stage, true)).toBe('underView')
-        expect(partyPlace({ ...stage, partyAtTop: true }, true)).toBe('underView')
+    it('stand beside a framed view unless hidden there, along the bottom edge, or along the top when told; nowhere without a party', () => {
+        expect(partyPlace(stage, true)).toBe('beside')
+        expect(partyPlace({ ...stage, partyAtTop: true }, true)).toBe('beside')
+        expect(partyPlace({ ...stage, partyHiddenWhileWalking: true }, true)).toBeNull()
+        expect(partyPlace({ ...stage, partyHiddenWhileWalking: true }, false)).toBe('bottom')
         expect(partyPlace(stage, false)).toBe('bottom')
         expect(partyPlace({ ...stage, partyAtTop: true }, false)).toBe('top')
         expect(partyPlace(EMPTY_STAGE, false)).toBeNull()
+    })
+
+    it('stand beside a framed view in two columns, the first member on the left, empty places filled with backs', () => {
+        const [bryn, ash] = partyCards(stage, gauges, CATALOG, MESSAGES)
+        const names = (columns: ReturnType<typeof besideColumns>) =>
+            [columns.left.map(card => card.name), columns.right.map(card => card.name), columns.backs]
+
+        expect(names(besideColumns([required(bryn)]))).toEqual([['Bryn'], [], { left: 1, right: 2 }])
+        expect(names(besideColumns([required(bryn), required(ash), required(bryn)]))).toEqual([['Bryn', 'Bryn'], ['ash'], { left: 0, right: 1 }])
+        expect(names(besideColumns([required(bryn), required(ash), required(bryn), required(ash), required(bryn)])))
+            .toEqual([['Bryn', 'Bryn', 'Bryn'], ['ash', 'ash'], { left: 0, right: 0 }])
     })
 })

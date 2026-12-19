@@ -61,6 +61,8 @@ export interface PlayerInputState {
     isSkipping: () => boolean
     isJournalOffered: () => boolean
     isMapOffered: () => boolean
+    /** The party's cards may be checked full screen: during a walk, with a party. */
+    isPartyOffered: () => boolean
     /** The story reached its end, where there is nothing left to save. */
     isAtEnd: () => boolean
     /** The choice shown has an option that backs out, `[cancel]`. */
@@ -81,6 +83,7 @@ export interface PlayerInputCommands {
     openLog: () => void
     openSlots: (mode: 'save' | 'load') => void
     openMap: () => void
+    checkParty: () => void
     toggleFullscreen: () => void
     leave: () => void
     cancelNewGame: () => void
@@ -277,6 +280,11 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
                     commands.openMap()
                 }
                 break
+            case 'party':
+                if (state.isPartyOffered()) {
+                    commands.checkParty()
+                }
+                break
             case 'skip':
                 commands.toggleSkipping()
                 break
@@ -374,9 +382,10 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
             return false
         }
 
-        // A panel takes the keyboard: Escape (or the key that opens it) closes it, its buttons do the rest.
+        // A panel takes the keyboard: Escape (or the key that opens it) closes it, its buttons do the rest. The party's
+        // cards, a look between moves, close going back too.
         if (openPanel.value !== 'none') {
-            if (action === 'leave' || action === openPanel.value) {
+            if (action === 'leave' || action === openPanel.value || (openPanel.value === 'party' && action === 'back')) {
                 panels.close()
                 return true
             }

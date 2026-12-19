@@ -25,6 +25,7 @@ function layoutOver() {
         grid: () => shown.value.grid,
         partyPlace: () => shown.value.partyPlace,
         foesPlace: () => shown.value.foesPlace,
+        cornerMap: () => null,
     }))
 
     return { layout, shown }
@@ -87,20 +88,20 @@ describe('the player\'s layout', () => {
         const { layout, shown } = layoutOver()
 
         layout.measurePartyRow(110)
-        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, underView: 0, partyAbove: 0 })
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, partyAbove: 0 })
         shown.value = { ...shown.value, partyPlace: 'bottom' }
-        expect(layout.partyRoom.value).toEqual({ above: 0, below: 126, underView: 0, partyAbove: 0 })
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 126, partyAbove: 0 })
         expect(layout.quickMenuBottom.value).toBe(310 + 126)
         layout.measureTextBox(300)
         expect(layout.quickMenuBottom.value).toBe(374 + 126)
         shown.value = { ...shown.value, partyPlace: 'top' }
-        expect(layout.partyRoom.value).toEqual({ above: 126, below: 0, underView: 0, partyAbove: 126 })
+        expect(layout.partyRoom.value).toEqual({ above: 126, below: 0, partyAbove: 126 })
         expect(layout.quickMenuBottom.value).toBe(374)
         expect(layout.gridArea.value.top).toBe(126 + 40)
-        shown.value = { ...shown.value, partyPlace: 'underView' }
-        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, underView: 126, partyAbove: 0 })
+        shown.value = { ...shown.value, partyPlace: 'beside' }
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, partyAbove: 0 })
         layout.measurePartyRow(null)
-        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, underView: 0, partyAbove: 0 })
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, partyAbove: 0 })
     })
 
     it('makes room for the foes\' row along the top edge, under the party\'s there, and none over a framed view', () => {
@@ -109,9 +110,9 @@ describe('the player\'s layout', () => {
         layout.measurePartyRow(110)
         layout.measureFoesRow(90)
         shown.value = { ...shown.value, partyPlace: 'top', foesPlace: 'top' }
-        expect(layout.partyRoom.value).toEqual({ above: 126 + 106, below: 0, underView: 0, partyAbove: 126 })
+        expect(layout.partyRoom.value).toEqual({ above: 126 + 106, below: 0, partyAbove: 126 })
         expect(layout.gridArea.value.top).toBe(126 + 106 + 40)
-        shown.value = { ...shown.value, partyPlace: 'underView', foesPlace: 'overView' }
-        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, underView: 126, partyAbove: 0 })
+        shown.value = { ...shown.value, partyPlace: 'beside', foesPlace: 'overView' }
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, partyAbove: 0 })
     })
 })

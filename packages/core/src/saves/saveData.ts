@@ -75,6 +75,8 @@ export interface SaveData {
         tint?: TintName
         /** What running out of chapters says, when the story wrote its own. */
         continued?: string
+        /** The place heading the text box, `[place: …]`. Since 3.13. */
+        place?: string
         /** In a part played as a game, `[game mode]`, or forward only, `[no going back]`: for good, or until an ending. */
         game?: StageLock
         locked?: StageLock
@@ -185,6 +187,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
             ...(state.stage.cover === null ? {} : { cover: state.stage.cover }),
             ...(state.stage.tint === null ? {} : { tint: state.stage.tint }),
             ...(state.stage.continuedText === null ? {} : { continued: state.stage.continuedText }),
+            ...(state.stage.place === null ? {} : { place: state.stage.place }),
             ...(state.stage.gameMode === null ? {} : { game: state.stage.gameMode }),
             ...(state.stage.noGoingBack === null ? {} : { locked: state.stage.noGoingBack }),
             ...(state.stage.textMode === 'full' ? { text: 'full' as const, screen: [...state.stage.screenfulPageIds] } : {}),
@@ -338,6 +341,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
             cover: save.stage.cover ?? null,
             tint: save.stage.tint ?? null,
             continuedText: save.stage.continued ?? null,
+            place: save.stage.place ?? null,
             gameMode: save.stage.game ?? null,
             noGoingBack: save.stage.locked ?? null,
             textMode: save.stage.text ?? 'box',

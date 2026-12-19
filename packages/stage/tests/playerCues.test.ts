@@ -73,12 +73,22 @@ function cuesOver(options: { readAloud?: boolean; lessMotion?: boolean } = {}) {
         resumeTyping: () => given.push('resumeTyping'),
         lessMotion: () => options.lessMotion ?? false,
         animate: (target, animation) => effects.push({ target, animation }),
+        checkParty: () => given.push('checkParty'),
     }))
 
     return { cues, played, spoken, held, step, page, isSkipping, given, effects }
 }
 
 describe('cues', () => {
+    it('shows the party full screen at a party check, unless skipping', () => {
+        const { cues, given, isSkipping } = cuesOver()
+
+        cues.playCues([{ type: 'checkParty' }])
+        isSkipping.value = true
+        cues.playCues([{ type: 'checkParty' }])
+        expect(given).toEqual(['checkParty'])
+    })
+
     it('plays a sound at the sound volume, and stops those still playing when the player closes', () => {
         const { cues, played } = cuesOver()
 

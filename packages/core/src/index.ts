@@ -195,6 +195,7 @@ export {
     BACKDROP_PIECE,
     DEFAULT_SIGHT,
     MAXIMUM_SIGHT,
+    dungeonSight,
     VIEW_LANES,
     mirroredPieceName,
     wallPieceName,

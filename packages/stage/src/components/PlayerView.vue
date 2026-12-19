@@ -13,7 +13,7 @@ import GridMenu from './GridMenu.vue'
 import SaveLoadPanel from './SaveLoadPanel.vue'
 import SettingsPanel from './SettingsPanel.vue'
 import StatePanel from './StatePanel.vue'
-import TextBox from './TextBox.vue'
+import PlayerTextBox from './PlayerTextBox.vue'
 import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
 import QuickMenu from './QuickMenu.vue'
@@ -27,6 +27,8 @@ import VideoScreen from './VideoScreen.vue'
 import TitleCard from './TitleCard.vue'
 import StageLayers from './StageLayers.vue'
 import StageNotice from './StageNotice.vue'
+import PartyPanel from './PartyPanel.vue'
+import { PAD_ROOM, VIEW_BORDER } from '../player/framedLayout'
 
 const props = defineProps<{
     story: PlayableStory
@@ -63,7 +65,7 @@ const cardRows = useTemplateRef<InstanceType<typeof CardRows>>('cardRows')
 const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
-const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler, escapeKey } = usePlayer({
+const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, scheduler, escapeKey } = usePlayer({
     props,
     settings,
     outputs: { leave: () => emit('leave'), map: () => emit('map'), newGame: () => emit('newGame') },
@@ -79,15 +81,17 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
 const { messages, panels, notice, endingsLine } = game
-const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption, hasMenu: hasWalkMenu } = game.walk
+const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption, hasMenu: hasWalkMenu, walking } = game.walk
 const { rowTargets, targetedCharacterId } = game.cardTargets
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
 const { full: dungeonMap, corner: cornerMap, summary: dungeonMapSummary } = game.dungeonMap
 const { shown: walkPlace } = game.walkPlace
+const { heading: placeHeading } = game.placeHeading
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
+const { viewWindow, drawnStage } = framing
 const {
-    snapshot, drawnStage, visibleLength, isTypingComplete, isAuto, isSkipping, titleCard, choiceTime, isChoiceHeld, errorMessage, isGameLocked, canGoBackNow,
+    snapshot, visibleLength, isTypingComplete, isAuto, isSkipping, titleCard, choiceTime, isChoiceHeld, errorMessage, isGameLocked, canGoBackNow,
     isHudShown,
 } = game.playback
 const { playingVideo, musicVolume } = game.cues
@@ -99,12 +103,14 @@ const { slotSummaries, saveFile } = game.saves
 const { isConfirmingNewGame, isToBeContinued } = controls.newGameQuestion
 const { menuFolding } = controls
 const { isMenuFolded, running } = menuFolding
-const { bindings, isMapOffered, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex } = controls
-const { isFullscreen } = fullscreen
-const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom } = layout
 const {
-    gauges, party, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid, askedField,
-    isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
+    bindings, isMapOffered, isPartyOffered, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex,
+} = controls
+const { isFullscreen } = fullscreen
+const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom, framed } = layout
+const {
+    gauges, party, checkedParty, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid,
+    askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = shown
 </script>
 
@@ -127,7 +133,15 @@ const {
                 '--box-width': `${boxWidth}px`,
                 '--party-above': `${partyRoom.above}px`,
                 '--party-below': `${partyRoom.below}px`,
-                '--party-under-view': `${partyRoom.underView}px`,
+                '--view-left': `${framed.window.left}px`,
+                '--view-top': `${framed.window.top}px`,
+                '--view-width': `${framed.window.width}px`,
+                '--view-height': `${framed.window.height}px`,
+                '--view-border': `${VIEW_BORDER}px`,
+                '--pad-room': `${PAD_ROOM}px`,
+                '--column-width': `${framed.columnWidth}px`,
+                '--left-column-top': `${framed.columnTop.left}px`,
+                '--right-column-top': `${framed.columnTop.right}px`,
             }"
             @click="gestures.onClick"
             @contextmenu="gestures.onContextMenu"
@@ -151,6 +165,7 @@ const {
                 :interface-scale="interfaceScale"
                 :music-volume="musicVolume"
                 :targeted-character-id="targetedCharacterId"
+                :view-window="viewWindow"
             >
                 <GaugePanel
                     v-if="gauges.length > 0"
@@ -175,59 +190,30 @@ const {
                 :visible-length="fullScreenText.visibleLength"
                 :is-complete="isTypingComplete"
             />
-            <TextBox
-                v-else-if="page !== null"
+            <!--
+                The page read; the page before a code asked, kept whole while the player types the answer; or a grid's
+                caption, its values filled in, kept while the grid waits.
+            -->
+            <PlayerTextBox
+                v-else-if="page !== null || codePage !== null || gridCaption !== null"
                 ref="textBox"
+                :page="page"
+                :code-page="codePage"
+                :grid-caption="gridCaption"
                 :speaker="speakerName"
-                :text="page.text"
                 :visible-length="visibleLength"
                 :is-complete="isTypingComplete"
                 :styles="pageStyles"
                 :speaker-x="speakerX"
                 :stage-width="interfaceStage.width"
                 :box-width="boxWidth"
-                :plate-motion="settings.namePlateMotion"
-                :plate-place="settings.namePlatePlace"
+                :settings="settings"
                 :box-classes="boxClasses"
                 :box-frame="boxFrame"
                 :plate-classes="pagePlate.classes"
                 :plate-frame="plateFrame"
                 :plate-color="pagePlate.color"
-            />
-            <!-- The page before a code asked, whole and without the mark to go on, kept in view while the player types the answer. -->
-            <TextBox
-                v-else-if="codePage !== null"
-                ref="textBox"
-                :speaker="speakerName"
-                :text="codePage.text"
-                :visible-length="codePage.text.length"
-                :is-complete="false"
-                :styles="pageStyles"
-                :speaker-x="speakerX"
-                :stage-width="interfaceStage.width"
-                :box-width="boxWidth"
-                :plate-motion="settings.namePlateMotion"
-                :plate-place="settings.namePlatePlace"
-                :box-classes="boxClasses"
-                :box-frame="boxFrame"
-                :plate-classes="pagePlate.classes"
-                :plate-frame="plateFrame"
-                :plate-color="pagePlate.color"
-            />
-            <!-- A grid's caption, its values filled in: the text box keeps it in view while the grid waits, without the mark to go on. -->
-            <TextBox
-                v-else-if="gridCaption !== null"
-                ref="textBox"
-                :speaker="null"
-                :text="gridCaption"
-                :visible-length="gridCaption.length"
-                :is-complete="false"
-                :stage-width="interfaceStage.width"
-                :box-width="boxWidth"
-                :plate-motion="settings.namePlateMotion"
-                :plate-place="settings.namePlatePlace"
-                :box-classes="boxClasses"
-                :box-frame="boxFrame"
+                :heading="placeHeading"
             />
             <ChoiceMenu
                 v-if="choice !== null"
@@ -261,6 +247,7 @@ const {
                 :corner-map="cornerMap"
                 :place="walkPlace"
                 :has-menu="hasWalkMenu"
+                :is-still="walking === null"
                 @press="game.walk.press"
                 @menu="game.walk.openMenu"
             />
@@ -315,6 +302,7 @@ const {
                 :is-game-locked="isGameLocked"
                 :is-journal-offered="isJournalOffered"
                 :is-map-offered="isMapOffered"
+                :is-party-offered="isPartyOffered"
                 :can-inspect="canInspect"
                 :is-state-shown="isStateShown"
                 :is-auto="isAuto"
@@ -328,6 +316,7 @@ const {
                 @auto="menuFolding.autoFromMenu"
                 @skip="menuFolding.fromMenu(game.playback.toggleSkipping)"
                 @map="menuFolding.fromMenu(controls.openMap)"
+                @party="menuFolding.fromMenu(() => panels.open('party'))"
                 @settings="menuFolding.fromMenu(() => panels.open('settings'))"
                 @fold="menuFolding.toggleMenu"
             />
@@ -378,6 +367,12 @@ const {
                 :press-key="game.dungeonMap.pressKey"
                 @close="panels.close"
                 @routes="controls.openRoutesMap"
+            />
+            <PartyPanel
+                v-if="openPanel === 'party'"
+                :cards="checkedParty"
+                :shows-keys="settings.showKeys"
+                @close="panels.close"
             />
             <SaveLoadPanel
                 v-if="openPanel === 'save' || openPanel === 'load'"

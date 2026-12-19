@@ -110,7 +110,9 @@ const STAGE_COMMANDS: { [Type in StageCommand['type']]: Check<Extract<StageComma
         seconds: (value, path) =>
             finiteNumber(value, path) >= 0 && (value as number) <= 600 ? (value as number) : fail(path, 'at most ten minutes, in seconds'),
     }),
-    party: withFlag('atTop', object({ type: oneOf('party'), members: array(characterPicture) })),
+    party: withFlag('hiddenWhileWalking', withFlag('atTop', object({ type: oneOf('party'), members: array(characterPicture) }))),
+    place: object({ type: oneOf('place'), name: nullable(string) }),
+    checkParty: object({ type: oneOf('checkParty') }),
     frame: withOptional('letter', string, object({ type: oneOf('frame'), characterId: string, picture: nullable(characterPicture) })),
     overlay: withOptional('letter', string, withFlag('behind', object({ type: oneOf('overlay'), characterId: string, picture: nullable(characterPicture) }))),
     foes: object({ type: oneOf('foes'), members: array(characterPicture) }),

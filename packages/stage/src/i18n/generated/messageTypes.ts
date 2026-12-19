@@ -457,6 +457,8 @@ export interface Messages {
         readonly close: string
         /** The menu button opening the map. */
         readonly map: string
+        /** The menu button showing the party's cards full screen during a walk, and the heading of that panel. */
+        readonly party: string
         /** The end screen's button playing the game again from its start. */
         readonly newGame: string
         /** Asked before a new game at the story's end. */
@@ -741,6 +743,8 @@ export interface Messages {
             readonly load: string
             /** Opening the map. */
             readonly map: string
+            /** Opening the party's cards full screen during a walk through a dungeon. */
+            readonly party: string
             /** Folding or unfolding the menu's buttons. */
             readonly foldMenu: string
             /** Hiding the text box to see the picture. */

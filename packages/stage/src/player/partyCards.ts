@@ -82,21 +82,42 @@ export function foeCards(
 }
 
 /**
- * Where the party's row stands: under a walk's or a street's framed view, between the view and the message box;
- * otherwise along the bottom edge of the stage, under the text box, or along the top edge, `[party: … at the top]`.
+ * Where the party's cards stand: beside a walk's or a street's framed view, in a column on either side of it;
+ * otherwise in a row along the bottom edge of the stage, under the text box, or along the top edge, `[party: … at the top]`.
  */
-export type PartyPlace = 'underView' | 'bottom' | 'top'
+export type PartyPlace = 'beside' | 'bottom' | 'top'
 
-/** Where the party's row stands, from the stage and whether a framed view shows. Null without a party. */
-export function partyPlace(stage: Pick<StageState, 'party' | 'partyAtTop'>, isViewFramed: boolean): PartyPlace | null {
-    if (stage.party.length === 0) {
+/**
+ * Where the party's cards stand, from the stage and whether a framed view shows. Null without a party, and beside a
+ * framed view when the party hides there, `[party: …, hidden while walking]`.
+ */
+export function partyPlace(stage: Pick<StageState, 'party' | 'partyAtTop' | 'partyHiddenWhileWalking'>, isViewFramed: boolean): PartyPlace | null {
+    if (stage.party.length === 0 || (isViewFramed && stage.partyHiddenWhileWalking)) {
         return null
     }
 
     if (isViewFramed) {
-        return 'underView'
+        return 'beside'
     }
     return stage.partyAtTop ? 'top' : 'bottom'
+}
+
+/** The least cards a column beside the view shows: the places a party member leaves empty show a card's back. */
+const CARDS_PER_COLUMN = 2
+
+/** The party's cards beside a framed view: the first on the left, the second on the right, and so on, and the backs filling each column. */
+export interface BesideColumns {
+    left: PartyCard[]
+    right: PartyCard[]
+    backs: { left: number; right: number }
+}
+
+/** The party's cards in the two columns beside a framed view, alternating from the left, each column filled with backs. */
+export function besideColumns(cards: readonly PartyCard[]): BesideColumns {
+    const left = cards.filter((_card, index) => index % 2 === 0)
+    const right = cards.filter((_card, index) => index % 2 === 1)
+
+    return { left, right, backs: { left: Math.max(0, CARDS_PER_COLUMN - left.length), right: Math.max(0, CARDS_PER_COLUMN - right.length) } }
 }
 
 /**

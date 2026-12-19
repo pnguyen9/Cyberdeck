@@ -54,6 +54,7 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
     snapshot.value = runtime.snapshot
     const walk = scope.run(() => useWalk({
         snapshot: () => snapshot.value,
+        dungeons: () => [],
         scheduler: timers.scheduler,
         lessMotion: () => options.lessMotion ?? false,
         openMenu: () => {

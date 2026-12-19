@@ -76,6 +76,7 @@ function isSavedStage(stage: unknown): boolean {
         && isAbsentOr(stage.cover, cover => cover === 'black' || cover === 'white')
         && isAbsentOr(stage.tint, tint => tint === 'sepia' || tint === 'night' || tint === 'grey')
         && isAbsentOr(stage.continued, isString)
+        && isAbsentOr(stage.place, isString)
         && isAbsentOr(stage.game, isStageLock)
         && isAbsentOr(stage.locked, isStageLock)
         && isAbsentOr(stage.text, text => text === 'full')

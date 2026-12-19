@@ -49,9 +49,9 @@ defineProps<{ drawing: DungeonMapDrawing; place: GaugePlace }>()
   left: 24px;
 }
 
-/* Above the walk's movement buttons, which stand in that corner. */
+/* Above the row of menu buttons, the walk's movement buttons standing under it. */
 .bottom-right {
-  bottom: calc(var(--quick-menu-top, 357px) + 380px);
+  bottom: calc(var(--quick-menu-top, 357px) + 16px);
   right: 24px;
 }
 </style>

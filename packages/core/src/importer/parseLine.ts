@@ -125,6 +125,7 @@ function tokenize(line: string, problems: LineProblem[]): Token[] {
 const AS_WRITTEN_DIRECTIVES: ReadonlySet<string> = new Set([
     ...Object.keys(SHOWN_DIRECTIVES),
     'to be continued',
+    'place',
     'ask number',
     'ask code',
     'dungeon',

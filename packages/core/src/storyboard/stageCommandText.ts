@@ -160,7 +160,7 @@ const foesText: CommandText<'foes'> = (command, project) =>
 const partyText: CommandText<'party'> = (command, project) => {
     const members = command.members.length === 0 ? 'none' : command.members.map(member => pictureWords(member, project)).join(', ')
 
-    return `party: ${members}${command.atTop === true ? ' at the top' : ''}`
+    return `party: ${members}${command.atTop === true ? ' at the top' : ''}${command.hiddenWhileWalking === true ? ', hidden while walking' : ''}`
 }
 
 const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
@@ -171,6 +171,8 @@ const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     fade: effectText,
     tint: effectText,
     continued: command => `to be continued: ${command.text ?? 'none'}`,
+    place: command => `place: ${command.name ?? 'none'}`,
+    checkParty: () => 'check party',
     gameMode: lockText,
     noGoingBack: lockText,
     textMode: command => `text: ${command.mode}`,

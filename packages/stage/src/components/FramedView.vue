@@ -7,7 +7,10 @@ import { MOTION_MILLISECONDS, type PadButton, type SceneMotion, type ShownScene 
  * movement buttons beside it as a cross. The buttons stay on screen from move to move and take no press while a
  * move's slide, turn or shake plays, or while the view is held. Each scene is drawn by the `scene` slot; the `beside`
  * slot holds what else the view shows around the frame, such as a dungeon's corner map; the `place` slot heads the
- * message box, as a dungeon's place name and compass.
+ * message box, as a dungeon's place name and compass. The window stands where the layout puts it (`--view-left`,
+ * `--view-top`, `--view-width`, `--view-height`), under the stage's characters, which are drawn inside it. While a
+ * scene the walk plays goes on (`isStill`), the view stays, without its buttons or its message box: the text box and
+ * the choices take the message box's place.
  */
 defineProps<{
     /** The view shown, and while a move plays, the one it left. */
@@ -22,6 +25,8 @@ defineProps<{
     padLabel: string
     /** The words of the Menu button in the pad's corner, for a walk with a menu (`, menu Camp`): none without. */
     menuLabel?: string | null
+    /** A scene the walk plays goes on: the view stays, without buttons or message box. */
+    isStill?: boolean
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand]; menu: [] }>()
 
@@ -51,6 +56,7 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
             </div>
         </div>
         <div
+            v-if="!isStill"
             class="walk-message"
             aria-hidden="true"
         >
@@ -58,6 +64,7 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
             <p class="walk-caption">{{ caption }}</p>
         </div>
         <div
+            v-if="!isStill"
             class="walk-pad"
             role="group"
             :aria-label="padLabel"
@@ -91,19 +98,19 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
 }
 
 /*
- * The view, framed like a window, its picture or the engine's drawing filling it: from the top of the stage down to
- * the party's row, or to the row of menu buttons without a party, as wide as its height gives at 16:9.
+ * The view, framed like a window, its picture or the engine's drawing filling it, where the layout puts its window:
+ * the border around it. Under the stage's own layer, whose characters stand in the window over the view.
  */
 .walk-frame {
   position: absolute;
-  top: 32px;
-  bottom: calc(var(--quick-menu-top, 357px) + 16px + var(--party-under-view, 0px));
-  left: 50%;
-  aspect-ratio: 16 / 9;
-  transform: translateX(-50%);
+  z-index: -1;
+  top: calc(var(--view-top) - var(--view-border));
+  left: calc(var(--view-left) - var(--view-border));
+  width: calc(var(--view-width) + 2 * var(--view-border));
+  height: calc(var(--view-height) + 2 * var(--view-border));
   overflow: hidden;
   box-sizing: border-box;
-  border: 10px solid #2a1f16;
+  border: var(--view-border) solid #2a1f16;
   border-radius: 6px;
   outline: 3px solid rgb(214 170 110 / 0.55);
   outline-offset: -16px;
@@ -186,18 +193,20 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
 }
 
 @keyframes bump {
-  25% { transform: translateX(calc(-50% - 10px)); }
-  75% { transform: translateX(calc(-50% + 10px)); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
 }
 
-/* Under the view and the menu buttons, where the text box stands, the message box, headed by the place when there is one. */
+/*
+ * Under the view and the menu buttons, where the text box stands, the message box, headed by the place when there is
+ * one: from the text box's left edge to the movement buttons' room.
+ */
 .walk-message {
   position: absolute;
   bottom: 48px;
-  left: 50%;
-  width: var(--box-width);
+  left: calc((100% - var(--box-width)) / 2);
+  right: max(var(--pad-room), (100% - var(--box-width)) / 2);
   height: calc(var(--quick-menu-bottom, 310px) - 80px);
-  transform: translateX(-50%);
   box-sizing: border-box;
   padding: 18px 32px;
   border: 3px solid rgb(214 170 110 / 0.55);
@@ -211,19 +220,22 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
   margin: 0;
 }
 
-/* The movement buttons, as a cross beside the view: forward above, back below, the turns at the sides. */
+/*
+ * The movement buttons, as a cross in the lower right corner beside the message box and the menu's row, which leave
+ * it its room (`PAD_ROOM`): forward above, back below, the turns at the sides.
+ */
 .walk-pad {
   position: absolute;
-  right: 3%;
-  bottom: calc(var(--quick-menu-top, 357px) + 40px);
+  right: 24px;
+  bottom: 48px;
   display: grid;
-  grid-template: repeat(3, 96px) / repeat(3, 96px);
+  grid-template: repeat(3, 72px) / repeat(3, 72px);
   gap: 8px;
   pointer-events: auto;
 }
 
 .walk-button {
-  font-size: 44px;
+  font-size: 34px;
   border-radius: 14px;
 }
 
@@ -246,7 +258,7 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
 /* The Menu button, in the pad's lower right corner, beside the step back. */
 .walk-button.menu {
   grid-area: 3 / 3;
-  font-size: 24px;
+  font-size: 18px;
 }
 
 /* Held while a move plays: dimmed, the focus kept, as a choice's buttons that stay. */

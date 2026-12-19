@@ -100,8 +100,9 @@ describe('StageRegistry.resolve', () => {
 
     it('names a party\'s pictures, and those of frames and overlays, normal unless told', () => {
         const stage = registry()
+        const members = [{ character: 'Bryn', expression: null }, { character: 'Ash', expression: 'hurt' }]
 
-        expect(stage.resolve({ type: 'party', members: [{ character: 'Bryn', expression: null }, { character: 'Ash', expression: 'hurt' }], atTop: false }))
+        expect(stage.resolve({ type: 'party', members, atTop: false, hiddenWhileWalking: false }))
             .toEqual({ type: 'party', members: [{ characterId: 'new-1', expressionId: 'new-2' }, { characterId: 'new-3', expressionId: 'new-4' }] })
         expect(stage.resolve({ type: 'overlay', character: 'Bryn', picture: { character: 'Haze', expression: null }, behind: true }))
             .toEqual({ type: 'overlay', characterId: 'new-1', picture: { characterId: 'new-5', expressionId: 'new-6' }, behind: true })

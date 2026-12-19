@@ -31,6 +31,8 @@ export const STAGE_KEYWORDS: readonly string[] = [
     'cg',
     TAG_KEYWORDS.style,
     'to be continued',
+    'place',
+    'check party',
     'game mode',
     'no going back',
     'party',

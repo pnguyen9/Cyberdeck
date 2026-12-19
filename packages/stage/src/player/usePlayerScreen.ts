@@ -36,6 +36,8 @@ export interface PlayerScreenDependencies {
     walkDescription: () => string
     /** Along a choice shown as a street, the building faced in words. */
     streetDescription: () => string
+    /** At the stop where the place heading the text box changed, its name for screen readers; else empty. */
+    placeNews: () => string
     isMissingChapters: () => boolean
     /** The endings this profile has reached over every playthrough. */
     endingIdsReached: () => readonly string[]
@@ -186,7 +188,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
 
     /**
      * Nothing is announced while a video plays. Otherwise:
-     * - each page whole as it appears, not letter by letter as it is typed;
+     * - each page whole as it appears, not letter by letter as it is typed, after the place heading the text box when it changed;
      * - the options of a choice;
      * - the name of what is asked;
      * - during a walk, the view in words, after each move; along a street, the building faced;
@@ -201,10 +203,13 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         }
 
         switch (step.type) {
-            case 'page':
-                return speakerName.value === null
+            case 'page': {
+                const line = speakerName.value === null
                     ? step.page.text
                     : dependencies.screenMessages().spokenLine({ speaker: speakerName.value, text: step.page.text })
+
+                return [dependencies.placeNews(), line].filter(part => part !== '').join(' ')
+            }
             case 'choice':
                 return step.choice.streetCharacterId === undefined
                     ? step.choice.options.map(option => option.text).join(' / ')

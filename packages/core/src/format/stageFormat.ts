@@ -277,10 +277,18 @@ export type StageCommand =
     /**
      * `[party: Bryn, Ash hurt, Wren]`: the party's cards along the bottom of the stage, in this order, each
      * with its character's picture and the gauges shown on it, until another party. `at the top` after the
-     * last member puts the row along the top edge instead; under a walk's or a street's view, it stands under
-     * the view either way. `[party: none]` takes the row away. Since 3.13.
+     * last member puts the row along the top edge instead. Beside a walk's or a street's view, the cards stand in
+     * two columns either side of it, unless `hidden while walking` hides them there. `[party: none]` takes the
+     * row away. Since 3.13.
      */
-    | { type: 'party'; members: CharacterPicture[]; atTop?: true }
+    | { type: 'party'; members: CharacterPicture[]; atTop?: true; hiddenWhileWalking?: true }
+    /**
+     * `[place: School rooftop]`: the name of the place heading the text box, until another place or `[place: none]`
+     * (null). During a walk, the dungeon's name heads it instead. Since 3.13.
+     */
+    | { type: 'place'; name: string | null }
+    /** `[check party]`: the party's cards shown full screen, every gauge on them, until the player closes them. Since 3.13. */
+    | { type: 'checkParty' }
     /**
      * `[frame: Gilded on Wisp]`: a picture around a character, stretched by its edges with its corners
      * whole, on the stage and on its party card, until taken away (`none`). With `letter`, on that foe's

@@ -43,9 +43,18 @@ export function usePlayerControls(
     /** The Map button and its key: the dungeon map during a walk, else the map of the routes. */
     const isMapOffered = computed(() => isWalking.value || isRoutesMapOffered.value)
 
+    /** The Party button and its key: the party's cards full screen, during a walk with a party. */
+    const isPartyOffered = computed(() => isWalking.value && snapshot.value.stage.party.length > 0)
+
     // The dungeon map shows the walk: once the walk is gone, so is its map, giving the stage back its inputs.
     watch(isWalking, walking => {
         if (!walking && panels.openPanel.value === 'map') {
+            panels.close()
+        }
+    })
+    // The party's cards show the party: once it is gone, so are they.
+    watch(() => snapshot.value.stage.party.length === 0, isGone => {
+        if (isGone && panels.openPanel.value === 'party') {
             panels.close()
         }
     })
@@ -115,6 +124,7 @@ export function usePlayerControls(
             isSkipping: () => isSkipping.value,
             isJournalOffered: () => isJournalOffered.value,
             isMapOffered: () => isMapOffered.value,
+            isPartyOffered: () => isPartyOffered.value,
             isAtEnd: () => snapshot.value.step.type === 'end',
             canCancel: () => playback.choice.value?.options.some(option => option.cancel === true) === true,
         },
@@ -131,6 +141,7 @@ export function usePlayerControls(
             openLog,
             openSlots: mode => void saves.openSlots(mode),
             openMap,
+            checkParty: () => panels.open('party'),
             toggleFullscreen,
             leave,
             cancelNewGame: () => void newGameQuestion.cancelNewGame(),
@@ -163,7 +174,7 @@ export function usePlayerControls(
     })
 
     return {
-        bindings, newGameQuestion, isMapOffered, isRoutesMapOffered, isJournalOffered, settingsScope, menuFolding, backlogLines,
+        bindings, newGameQuestion, isMapOffered, isPartyOffered, isRoutesMapOffered, isJournalOffered, settingsScope, menuFolding, backlogLines,
         openMap, openRoutesMap, leave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {

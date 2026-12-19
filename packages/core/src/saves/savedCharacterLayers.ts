@@ -23,13 +23,15 @@ export interface SavedCharacterLayers {
     party?: SavedPicture[]
     /** The party's row runs along the top edge, `[party: … at the top]`. */
     partyAtTop?: true
+    /** The party's cards are hidden beside a walk's or a street's view, `[party: …, hidden while walking]`. */
+    partyHiddenWhileWalking?: true
     /** Character name, or a lettered foe's card name (`Rat A`) → its frame and overlay. */
     layers?: Record<string, SavedLayers>
     /** The foes' cards, each with its letter when it has one. */
     foes?: (SavedPicture & { letter?: string })[]
 }
 
-type CardsOnStage = Pick<StageState, 'party' | 'partyAtTop' | 'layers' | 'foes'>
+type CardsOnStage = Pick<StageState, 'party' | 'partyAtTop' | 'partyHiddenWhileWalking' | 'layers' | 'foes'>
 
 /** Far more cards or characters than a stage shows: a save holding more is refused. */
 const MAXIMUM_SAVED_ENTRIES = 100
@@ -81,6 +83,7 @@ export function savedCharacterLayers(project: ProjectDocument, stage: CardsOnSta
     return {
         ...(party.length === 0 ? {} : { party }),
         ...(party.length > 0 && stage.partyAtTop ? { partyAtTop: true as const } : {}),
+        ...(party.length > 0 && stage.partyHiddenWhileWalking ? { partyHiddenWhileWalking: true as const } : {}),
         ...(layers.length === 0 ? {} : { layers: Object.fromEntries(layers) }),
         ...(foes.length === 0 ? {} : { foes }),
     }
@@ -112,6 +115,7 @@ export function characterLayersFromSave(project: ProjectDocument, saved: SavedCh
     return {
         party: (saved.party ?? []).flatMap(member => pictureFromSave(project, member) ?? []),
         partyAtTop: saved.partyAtTop === true,
+        partyHiddenWhileWalking: saved.partyHiddenWhileWalking === true,
         layers: layers satisfies LayersByCharacter,
         foes: (saved.foes ?? []).flatMap(foe => {
             const picture = pictureFromSave(project, foe)
@@ -138,9 +142,10 @@ function isSavedFoe(foe: unknown): boolean {
 
 /** Whether a saved stage's cards and layers are as a save writes them. */
 export function isSavedCharacterLayers(stage: Record<string, unknown>): boolean {
-    const { party, partyAtTop, layers, foes } = stage
+    const { party, partyAtTop, partyHiddenWhileWalking, layers, foes } = stage
 
     return (partyAtTop === undefined || partyAtTop === true)
+        && (partyHiddenWhileWalking === undefined || partyHiddenWhileWalking === true)
         && (foes === undefined || (Array.isArray(foes) && foes.length <= MAXIMUM_SAVED_ENTRIES && foes.every(isSavedFoe)))
         && (party === undefined || (Array.isArray(party) && party.length <= MAXIMUM_SAVED_ENTRIES && party.every(isSavedPicture)))
         && (layers === undefined || (isRecord(layers) && Object.keys(layers).length <= MAXIMUM_SAVED_ENTRIES

@@ -2,6 +2,7 @@ import { computed, ref, type ComputedRef } from 'vue'
 import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
+import { framedLayout, type CornerMapShape, type FramedLayout } from './framedLayout'
 import { gridTileSize, type GridShape } from './gridLayout'
 import type { FoesPlace, PartyPlace } from './partyCards'
 
@@ -17,7 +18,7 @@ const TEXT_BOX_MARGIN = { bottom: 48, aboveMenu: 26 }
 const GRID_MARGIN = { top: 40, around: 24 }
 /** The least height a grid is given, however crowded the stage. */
 const GRID_MINIMUM_HEIGHT = 120
-/** Between the party's row and the stage's edge it runs along, or the framed view it stands under. */
+/** Between the party's row and the stage's edge it runs along. */
 const PARTY_ROW_MARGIN = 16
 
 export interface PlayerLayoutDependencies {
@@ -32,18 +33,19 @@ export interface PlayerLayoutDependencies {
     partyPlace: () => PartyPlace | null
     /** Where the foes' row stands, null while none shows. */
     foesPlace: () => FoesPlace | null
+    /** The corner map of a walk, null while none shows. */
+    cornerMap: () => CornerMapShape | null
 }
 
 /**
  * The room the party's and the foes' rows take from the other parts, in the interface's pixels: along the top edge,
- * which the gauges, the notices and the options stand under; along the bottom edge, which the text box, the menu and a
- * choice drawn below stand above; or under a framed view, which the view and its buttons stand above. 0 where it is not.
+ * which the gauges, the notices and the options stand under; or along the bottom edge, which the text box, the menu and
+ * a choice drawn below stand above. 0 where it is not; beside a framed view, the cards take none.
  * `partyAbove` is the party's share of `above`, which the foes' row stands under.
  */
 export interface PartyRoom {
     above: number
     below: number
-    underView: number
     partyAbove: number
 }
 
@@ -83,6 +85,8 @@ export interface PlayerLayout {
      */
     readonly gridArea: ComputedRef<GridArea>
     readonly partyRoom: ComputedRef<PartyRoom>
+    /** Where a walk's or a street's framed view stands, and the columns beside it. */
+    readonly framed: ComputedRef<FramedLayout>
     /** The text box's height as drawn. Null while no text box is shown. */
     measureTextBox: (height: number | null) => void
     /** The menu's height as drawn. Null while it is not shown. */
@@ -101,7 +105,7 @@ function partyRoomAt(place: PartyPlace | null, rowHeight: number, foesPlace: Foe
     const partyAbove = place === 'top' ? room : 0
     const foesAbove = foesPlace === 'top' && foesHeight > 0 ? foesHeight + PARTY_ROW_MARGIN : 0
 
-    return { above: partyAbove + foesAbove, below: place === 'bottom' ? room : 0, underView: place === 'underView' ? room : 0, partyAbove }
+    return { above: partyAbove + foesAbove, below: place === 'bottom' ? room : 0, partyAbove }
 }
 
 /** Where the player's text box, menu, gauges and grid stand on the stage, from what they measure. */
@@ -181,6 +185,12 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         quickMenuTopLeft,
         gridArea,
         partyRoom,
+        framed: computed(() => framedLayout({
+            stage: interfaceStage.value,
+            quickMenuTop: quickMenuTop.value,
+            gauges: gaugeStackSizes.value,
+            cornerMap: dependencies.cornerMap(),
+        })),
         measureTextBox: height => {
             textBoxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu
         },

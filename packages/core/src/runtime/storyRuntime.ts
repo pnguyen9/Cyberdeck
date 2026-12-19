@@ -336,7 +336,7 @@ export class StoryRuntime {
     }
 
     /**
-     * The sounds, voices, videos, shakes and flashes to play now: those reached since the last call, going forward.
+     * The sounds, voices, videos, shakes, flashes and party checks to play now: those reached since the last call, going forward.
      * Coming back to a stop, by going back or restoring a save, plays none until the story moves on.
      */
     takeCues(): Cue[] {

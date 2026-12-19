@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, shallowRef } from 'vue'
 import { EMPTY_STAGE, type CharacterOnStage, type Framing, type ResolvedAnimation, type StageCatalog, type StageState } from '@cyberdeck/core'
-import type { SpriteFeet } from '../src/player/spriteFeet'
+import { WHOLE_PICTURE, type DrawnBox, type SpriteFeet } from '../src/player/spriteFeet'
 import { exitAnimation } from '../src/player/stageEffects'
 import { hueOf, useStageView } from '../src/player/useStageView'
 import { inScope, stopScopes } from './effectScopes'
@@ -48,12 +48,17 @@ function character(overrides: Partial<CharacterOnStage> = {}): CharacterOnStage 
     }
 }
 
-/** Feet known for some pictures, the others measured when the test settles them. */
+/** Feet known for some pictures, the others measured when the test settles them, with the box their drawing fills. */
 function feetOf(known: Record<string, number> = {}) {
-    const settles = new Map<string, (feet: number) => void>()
+    const settles = new Map<string, (feet: number, box?: Partial<DrawnBox>) => void>()
+    const boxOf = (feet: number | undefined, box: Partial<DrawnBox> = {}) => feet === undefined ? undefined : { ...WHOLE_PICTURE, ...box, bottom: feet }
     const feet: SpriteFeet = {
         known: url => known[url],
-        measure: url => new Promise(resolve => settles.set(url, resolve)),
+        measure: () => Promise.reject(new Error('Measured by its box')),
+        knownBox: url => boxOf(known[url]),
+        measureBox: url => new Promise(resolve => settles.set(url, (measured, box) => {
+            resolve(boxOf(measured, box) ?? WHOLE_PICTURE)
+        })),
     }
 
     return { feet, settles }
@@ -211,6 +216,23 @@ describe('the feet of a full-body sprite', () => {
         await nextTick()
         await nextTick()
         expect(view.characters.value[0]?.style.transformOrigin).toBe('50% 80%')
+    })
+
+    it('give the box the drawing fills, which a frame laid on the character hugs', async () => {
+        const { feet, settles } = feetOf()
+        const layers = { ada: { frame: { characterId: 'ada', expressionId: 'calm' } } }
+        const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [character()], layers }, { catalog, feet })
+
+        expect(view.characters.value[0]?.layers.frame?.style.top).toBeUndefined()
+        settles.get(SPRITE)?.(0.8, { top: 0.25, left: 0.1, right: 0.9 })
+        await nextTick()
+        await nextTick()
+        expect(view.characters.value[0]?.layers.frame?.style).toMatchObject({
+            top: 'calc(25% - 48px)',
+            left: 'calc(10% - 48px)',
+            right: 'calc(10% - 48px)',
+            bottom: 'calc(20% - 48px)',
+        })
     })
 
     it('are not measured for an upper-body picture', () => {

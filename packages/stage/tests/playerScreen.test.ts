@@ -43,6 +43,7 @@ function screenOver(lines: string[] = STORY, options: { isMissingChapters?: bool
         askedLabel: () => null,
         walkDescription: () => 'Facing north.',
         streetDescription: () => 'The well: building 2 of 3.',
+        placeNews: () => '',
         isMissingChapters: () => options.isMissingChapters ?? false,
         endingIdsReached: () => endingIdsReached.value,
         screenMessages: () => options.isFrench === true ? messagesIn('fr').player : messagesIn('en').player,

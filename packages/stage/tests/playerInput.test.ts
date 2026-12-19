@@ -24,6 +24,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         isSkipping: false,
         isJournalOffered: true,
         isMapOffered: true,
+        isPartyOffered: false,
         isAtEnd: false,
         canCancel: false,
         ...shown,
@@ -45,6 +46,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         openLog: record('openLog'),
         openSlots: mode => given.push(`openSlots:${mode}`),
         openMap: record('openMap'),
+        checkParty: record('checkParty'),
         toggleFullscreen: record('toggleFullscreen'),
         leave: record('leave'),
         cancelNewGame: record('cancelNewGame'),
@@ -58,6 +60,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         isSkipping: () => flags.isSkipping,
         isJournalOffered: () => flags.isJournalOffered,
         isMapOffered: () => flags.isMapOffered,
+        isPartyOffered: () => flags.isPartyOffered,
         isAtEnd: () => flags.isAtEnd,
         canCancel: () => flags.canCancel,
     }
@@ -195,6 +198,22 @@ describe('actions', () => {
         input.perform('save')
         input.perform('leave')
         expect(actions()).toEqual(['openLog', 'openMap', 'openSlots:save', 'leave'])
+    })
+
+    it('checks the party only where it is offered, and closes its cards by its key, Escape or going back', () => {
+        const { input, actions, panels, openPanel, flags } = playerInput()
+
+        input.perform('party')
+        expect(actions()).toEqual([])
+        flags.isPartyOffered = true
+        expect(input.pressKey(key('KeyP'))).toBe(true)
+        expect(actions()).toEqual(['checkParty'])
+
+        for (const code of ['KeyP', 'Escape', 'ArrowLeft']) {
+            panels.open('party')
+            expect(input.pressKey(key(code))).toBe(true)
+            expect(openPanel.value).toBe('none')
+        }
     })
 })
 

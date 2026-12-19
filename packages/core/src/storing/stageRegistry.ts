@@ -231,6 +231,7 @@ export class StageRegistry {
                     type: 'party',
                     members: instruction.members.map(member => this.picture(member)),
                     ...(instruction.atTop ? { atTop: true as const } : {}),
+                    ...(instruction.hiddenWhileWalking ? { hiddenWhileWalking: true as const } : {}),
                 }
             case 'frame':
                 return { type: 'frame', ...this.card(instruction.character), picture: this.pictureOrNone(instruction.picture) }
@@ -245,14 +246,6 @@ export class StageRegistry {
                 return { type: 'foes', members: instruction.members.map(member => this.picture(member)) }
             case 'removeFoes':
                 return { type: 'removeFoes', foes: instruction.foes.map(name => this.card(name)) }
-            case 'fade':
-            case 'tint':
-            case 'continued':
-            case 'gameMode':
-            case 'noGoingBack':
-            case 'textMode':
-            case 'clear':
-                return instruction
             case 'illustration':
                 return this.illustrationCommand(instruction.illustration)
             case 'music':
@@ -272,6 +265,9 @@ export class StageRegistry {
                 return this.expressionCommand(instruction)
             case 'wait':
                 return { type: 'wait', seconds: instruction.seconds }
+            default:
+                // Fades, tints, modes, the place and a party check name nothing to create: their command is as read.
+                return instruction
         }
     }
 

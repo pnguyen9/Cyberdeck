@@ -14,7 +14,7 @@ import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
 /**
  * A walk through a dungeon: the framed view ahead above a message box headed by the place's name and a compass, and the
  * four movement buttons, which stay on screen from step to step and take no press while a move's slide, turn or shake
- * plays.
+ * plays. While a scene the walk plays goes on (a mark's, its menu's), the view stays, still, without either.
  */
 defineProps<{
     /** The view from where the party stands, and while a move plays, the one it left. */
@@ -29,6 +29,8 @@ defineProps<{
     place: WalkPlaceShown | null
     /** The walk has a menu, `, menu Camp`, which a button in the pad's corner opens. */
     hasMenu: boolean
+    /** A scene the walk plays goes on: the view stays, without buttons or message box. */
+    isStill: boolean
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand]; menu: [] }>()
 const messages = useStageMessages()
@@ -56,6 +58,7 @@ const buttons = computed(() => {
         :buttons="buttons"
         :pad-label="messages.player.walkButtons"
         :menu-label="hasMenu ? messages.player.walkMenu : null"
+        :is-still="isStill"
         @press="emit('press', $event)"
         @menu="emit('menu')"
     >

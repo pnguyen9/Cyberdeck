@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { cardKey, isMissingChapters } from '@cyberdeck/core'
+import { cardKey, dungeonsOf, isMissingChapters } from '@cyberdeck/core'
 import { storyLocale, useLocale } from '../i18n/locale'
 import { messagesIn, useStageMessages } from '../i18n/messages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
@@ -18,6 +18,7 @@ import { useProgress } from './useProgress'
 import { useSaves } from './useSaves'
 import { useRememberedOption } from './useRememberedOption'
 import { useCardTargets } from './useCardTargets'
+import { usePlaceHeading } from './usePlaceHeading'
 import { cardIdentity } from './partyCards'
 import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
@@ -93,6 +94,11 @@ export function usePlayerGame(
                 parts.foesRow()?.animate(cardKey(target), animation)
             }
         },
+        checkParty: () => {
+            if (runtime.snapshot.stage.party.length > 0) {
+                panels.open('party')
+            }
+        },
     })
     const { playingVideo, replayVoice } = cues
     const playback = usePlayback({
@@ -131,6 +137,7 @@ export function usePlayerGame(
         askedLabel: () => askedLabel(),
         walkDescription: () => walk.description.value,
         streetDescription: () => street.description.value,
+        placeNews: () => placeHeading.news.value,
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
         screenMessages: () => messages.value.player,
@@ -185,6 +192,7 @@ export function usePlayerGame(
     })
     const walk = useWalk({
         snapshot: () => snapshot.value,
+        dungeons: () => dungeonsOf(props.story.project),
         scheduler,
         lessMotion,
         move: command => {
@@ -209,7 +217,18 @@ export function usePlayerGame(
         placeNews: () => walkPlace.news.value,
         messages: () => messages.value.player,
     })
-    const walkPlace = useWalkPlace({ walking: () => walk.walking.value, project: () => props.story.project, lessMotion, messages: () => messages.value.player })
+    const walkPlace = useWalkPlace({
+        walking: () => walk.underWay.value,
+        project: () => props.story.project,
+        lessMotion,
+        messages: () => messages.value.player,
+    })
+    const placeHeading = usePlaceHeading({
+        step: () => snapshot.value.step,
+        stagePlace: () => snapshot.value.stage.place,
+        walkPlace: () => walkPlace.shown.value?.name ?? null,
+        messages: () => messages.value.player,
+    })
     const rememberedOption = useRememberedOption({ isOn: () => settings.value.rememberOption })
 
     /** An option the player picked, by a click, a tap, a key or going into a building: its place is remembered, and the story goes on. */
@@ -277,7 +296,7 @@ export function usePlayerGame(
 
     return {
         messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
-        saves, grid, askedField, endingsLine, walk, walkPlace, street, rememberedOption, chooseOption, cancelChoice, cardTargets, dungeonMap,
+        saves, grid, askedField, endingsLine, walk, walkPlace, placeHeading, street, rememberedOption, chooseOption, cancelChoice, cardTargets, dungeonMap,
     }
 }
 

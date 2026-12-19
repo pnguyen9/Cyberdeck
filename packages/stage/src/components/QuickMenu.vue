@@ -20,6 +20,8 @@ const props = defineProps<{
     isGameLocked: boolean
     isJournalOffered: boolean
     isMapOffered: boolean
+    /** Offers the Party button, which shows the party's cards full screen during a walk. */
+    isPartyOffered?: boolean
     /** Offers the State button, for an author testing the story. */
     canInspect: boolean
     isStateShown: boolean
@@ -36,6 +38,7 @@ const emit = defineEmits<{
     auto: []
     skip: []
     map: []
+    party: []
     settings: []
     fold: []
 }>()
@@ -154,6 +157,15 @@ watch(() => props.isFolded, isFolded => {
                 class="stage-key"
                 aria-hidden="true"
             >{{ menuKey.map }}</kbd></button>
+            <button
+                v-if="isPartyOffered"
+                class="quick-button"
+                @click.stop="emit('party')"
+            >{{ messages.player.party }}<kbd
+                v-if="menuKey.party"
+                class="stage-key"
+                aria-hidden="true"
+            >{{ menuKey.party }}</kbd></button>
             <button
                 class="quick-button"
                 @click.stop="emit('settings')"

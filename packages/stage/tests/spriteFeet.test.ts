@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSpriteFeet, feetOfPixels, type PixelReader } from '../src/player/spriteFeet'
+import { createSpriteFeet, drawnBoxOfPixels, feetOfPixels, WHOLE_PICTURE, type PixelReader } from '../src/player/spriteFeet'
 
 /** A picture as RGBA pixels, transparent but for the rows and columns given, drawn fully opaque. */
 function picture(width: number, height: number, drawn: (column: number, row: number) => boolean): Uint8ClampedArray {
@@ -71,5 +71,17 @@ describe('the sprites\' feet of an application', () => {
 
         await createSpriteFeet(reader).measure('marie.png')
         expect(createSpriteFeet(reader).known('marie.png')).toBeUndefined()
+    })
+})
+
+describe('the box a picture\'s drawing fills', () => {
+    it('runs from its highest drawn row to its feet, and from its leftmost drawn column to its rightmost', () => {
+        const box = drawnBoxOfPixels(picture(40, 100, (column, row) => row >= 10 && row < 60 && column >= 8 && column < 30), 40, 100)
+
+        expect(box).toEqual({ top: 0.1, left: 0.2, right: 0.75, bottom: 0.6 })
+    })
+
+    it('is the whole picture for one with nothing drawn', () => {
+        expect(drawnBoxOfPixels(picture(10, 10, () => false), 10, 10)).toEqual(WHOLE_PICTURE)
     })
 })

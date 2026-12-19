@@ -38,6 +38,7 @@ function partsOver() {
         fullScreenPages: shallowRef<FullScreenPage[] | null>(null),
         choice: shallowRef<ShownChoice | null>(null),
         isStreet: ref(false),
+        isViewFramed: ref(false),
         grid: shallowRef<GridStep | null>(null),
         askedField: shallowRef<AskedField | null>(null),
         gauges: shallowRef<ShownGauge[]>([{ id: 'gauge' } as unknown as ShownGauge]),
@@ -53,6 +54,7 @@ function partsOver() {
         fullScreenPages: () => state.fullScreenPages.value,
         choice: () => state.choice.value,
         isStreet: () => state.isStreet.value,
+        isViewFramed: () => state.isViewFramed.value,
         grid: () => state.grid.value,
         askedField: () => state.askedField.value,
         gauges: () => state.gauges.value,
@@ -69,6 +71,17 @@ function partsOver() {
 }
 
 describe('the parts of the player shown', () => {
+    it('draw a choice under a framed view below, in the message box\'s place, and keep the party\'s cards to check whatever shows', () => {
+        const { state, parts } = partsOver()
+
+        state.choice.value = { id: 'choice', options: [] } as unknown as ShownChoice
+        expect(parts.choice.value?.below).toBeUndefined()
+        state.isViewFramed.value = true
+        expect(parts.choice.value?.below).toBe(true)
+        state.isHudShown.value = false
+        expect([parts.party.value, parts.checkedParty.value.length]).toEqual([[], 1])
+    })
+
     it('draw a choice shown as a street apart from the menu of options, with the HUD', () => {
         const { state, parts } = partsOver()
 

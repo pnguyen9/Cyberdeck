@@ -1,10 +1,10 @@
 import { readonly, ref, type Ref } from 'vue'
 
 /**
- * The panel open over the stage, which takes the keyboard and the mouse. `none` for the stage itself; `map` the dungeon map,
- * named like the action that opens and closes it.
+ * The panel open over the stage, which takes the keyboard and the mouse. `none` for the stage itself; `map` the dungeon map
+ * and `party` the party's cards full screen, each named like the action that opens and closes it.
  */
-export type PlayerPanel = 'none' | 'log' | 'journal' | 'save' | 'load' | 'settings' | 'map'
+export type PlayerPanel = 'none' | 'log' | 'journal' | 'save' | 'load' | 'settings' | 'map' | 'party'
 
 export interface Panels {
     /** The panel open over the stage. At most one is open at a time. */

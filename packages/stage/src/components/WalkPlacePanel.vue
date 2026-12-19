@@ -73,9 +73,9 @@ defineProps<{ place: WalkPlaceShown }>()
 
 .walk-compass {
   float: right;
-  width: 72px;
-  height: 72px;
-  margin: -6px -14px 4px 24px;
+  width: 96px;
+  height: 96px;
+  margin: -8px -16px 4px 24px;
 }
 
 .compass-ring {

@@ -120,6 +120,10 @@ export interface StageState {
     party: readonly CharacterPicture[]
     /** The party's row runs along the top edge of the stage, `[party: … at the top]`, not along the bottom. Since 3.13. */
     partyAtTop: boolean
+    /** The party's cards are not shown beside a walk's or a street's view, `[party: …, hidden while walking]`. Since 3.13. */
+    partyHiddenWhileWalking: boolean
+    /** The name of the place heading the text box, `[place: School rooftop]`, as the text last wrote it. Null for none. Since 3.13. */
+    place: string | null
     /** Frames and overlays laid on characters and foes' cards, `[frame]` and `[overlay]`, until taken away, by `cardKey`. Since 3.13. */
     layers: LayersByCharacter
     /** The foes' cards, `[foes]`, in order: each foe, its letter among others of its character, and the picture its card shows. Since 3.13. */
@@ -169,6 +173,8 @@ export const EMPTY_STAGE: StageState = {
     gauges: [],
     party: [],
     partyAtTop: false,
+    partyHiddenWhileWalking: false,
+    place: null,
     layers: {},
     foes: [],
 }
@@ -223,6 +229,8 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
             return { ...stage, tint: command.tint }
         case 'continued':
             return { ...stage, continuedText: command.text }
+        case 'place':
+            return { ...stage, place: command.name }
         case 'gameMode':
             return { ...stage, gameMode: lockOf(command) }
         case 'noGoingBack':
@@ -240,6 +248,7 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
         case 'video':
         case 'shake':
         case 'flash':
+        case 'checkParty':
             // Played by the interface as the command is reached: nothing stays on stage.
             return stage
         case 'enter': {
@@ -296,7 +305,7 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
 function withCards(stage: StageState, command: Extract<StageCommand, { type: 'party' | 'foes' | 'removeFoes' | 'frame' | 'overlay' }>): StageState {
     switch (command.type) {
         case 'party':
-            return { ...stage, party: command.members, partyAtTop: command.atTop === true }
+            return { ...stage, party: command.members, partyAtTop: command.atTop === true, partyHiddenWhileWalking: command.hiddenWhileWalking === true }
         case 'foes':
             return { ...stage, foes: letteredFoes(command.members) }
         case 'removeFoes':

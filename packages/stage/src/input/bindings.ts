@@ -14,6 +14,7 @@ export type PlayerAction =
     | 'skip'
     | 'auto'
     | 'map'
+    | 'party'
     | 'foldMenu'
     | 'hideText'
     | 'settings'
@@ -104,6 +105,9 @@ export const DEFAULT_BINDINGS: Bindings = {
     ],
     map: [
         { type: 'key', code: 'KeyM' },
+    ],
+    party: [
+        { type: 'key', code: 'KeyP' },
     ],
     foldMenu: [
         { type: 'key', code: 'KeyB' },

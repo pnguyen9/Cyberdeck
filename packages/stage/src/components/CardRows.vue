@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
-import type { FoesPlace, PartyCard, PartyPlace } from '../player/partyCards'
+import { computed, useTemplateRef } from 'vue'
+import { besideColumns, type FoesPlace, type PartyCard, type PartyPlace } from '../player/partyCards'
 import type { RowTargets } from '../player/useCardTargets'
+import type { StageAnimation } from '../player/stageEffects'
 import { useStageMessages } from '../i18n/messages'
 import PartyRow from './PartyRow.vue'
 
 /**
  * The party's row of cards, `[party]`, and the foes', `[foes]`, each where its place puts it, the foes' under the
- * party's when both run along the top. At a choice on cards, the row picked on takes clicks on its cards.
+ * party's when both run along the top; beside a framed view, the party's cards in a column on either side of it. At a
+ * choice on cards, the row picked on takes clicks on its cards.
  */
-defineProps<{
+const props = defineProps<{
     party: readonly PartyCard[]
     partyPlace: PartyPlace
     foes: readonly PartyCard[]
@@ -23,19 +25,56 @@ defineProps<{
 const emit = defineEmits<{ pick: [key: string] }>()
 const messages = useStageMessages()
 const partyRow = useTemplateRef<InstanceType<typeof PartyRow>>('partyRow')
+const leftColumn = useTemplateRef<InstanceType<typeof PartyRow>>('leftColumn')
+const rightColumn = useTemplateRef<InstanceType<typeof PartyRow>>('rightColumn')
 const foesRow = useTemplateRef<InstanceType<typeof PartyRow>>('foesRow')
+const columns = computed(() => besideColumns(props.party))
+
+/** The party's cards wherever they stand: a row, which the layout measures, or the columns beside a framed view. */
+const partyCards = {
+    animate(key: string, animation: StageAnimation) {
+        for (const row of [partyRow.value, leftColumn.value, rightColumn.value]) {
+            row?.animate(key, animation)
+        }
+    },
+    element: () => partyRow.value?.element(),
+}
 
 defineExpose({
-    /** The party's row, for the effects aimed at its cards and its measure. */
-    party: () => partyRow.value,
+    /** The party's cards, for the effects aimed at them and the row's measure. */
+    party: () => partyCards,
     /** The foes' row, likewise. */
     foes: () => foesRow.value,
 })
 </script>
 
 <template>
+    <template v-if="party.length > 0 && partyPlace === 'beside'">
+        <PartyRow
+            ref="leftColumn"
+            :cards="columns.left"
+            place="beside"
+            side="left"
+            :backs="columns.backs.left"
+            :target-keys="targets.party.keys"
+            :highlighted-key="targets.party.highlightedKey"
+            :targets-label="messages.player.targetCards"
+            @pick="emit('pick', $event)"
+        />
+        <PartyRow
+            ref="rightColumn"
+            :cards="columns.right"
+            place="beside"
+            side="right"
+            :backs="columns.backs.right"
+            :target-keys="targets.party.keys"
+            :highlighted-key="targets.party.highlightedKey"
+            :targets-label="messages.player.targetCards"
+            @pick="emit('pick', $event)"
+        />
+    </template>
     <PartyRow
-        v-if="party.length > 0"
+        v-else-if="party.length > 0"
         ref="partyRow"
         :cards="party"
         :place="partyPlace"

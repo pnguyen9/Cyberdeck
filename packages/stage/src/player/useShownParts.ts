@@ -21,6 +21,8 @@ export interface ShownPartsDependencies {
     choice: () => ShownChoice | null
     /** The choice shown is a street, drawn one building at a time. */
     isStreet: () => boolean
+    /** A walk's or a street's framed view shows: the choices stand in the message box's place under it. */
+    isViewFramed: () => boolean
     grid: () => GridStep | null
     askedField: () => AskedField | null
     gauges: () => ShownGauge[]
@@ -53,8 +55,10 @@ export interface ShownGrid extends GridStep {
 export interface ShownParts {
     /** The gauges over the stage: none while the HUD is hidden. */
     gauges: ComputedRef<ShownGauge[]>
-    /** The party's cards along the bottom of the stage: none while the HUD is hidden. */
+    /** The party's cards where they stand: none while the HUD is hidden, nor while they hide beside a framed view. */
     party: ComputedRef<PartyCard[]>
+    /** The party's cards checked full screen, every one, whatever shows. */
+    checkedParty: ComputedRef<PartyCard[]>
     /** Where the party's row stands: under a framed view, along the bottom edge or along the top. */
     partyPlace: ComputedRef<PartyPlace>
     /** The foes' cards: none while the HUD is hidden. */
@@ -101,7 +105,8 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
 
     return {
         gauges: computed(() => isHudShown() ? dependencies.gauges() : []),
-        party: computed(() => isHudShown() ? dependencies.party() : []),
+        party: computed(() => isHudShown() && dependencies.partyPlace() !== null ? dependencies.party() : []),
+        checkedParty: computed(() => dependencies.party()),
         partyPlace: computed(() => dependencies.partyPlace() ?? 'bottom'),
         foes,
         foesPlace: computed(() => dependencies.foesPlace() ?? 'top'),
@@ -116,7 +121,11 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
         page: inHud(dependencies.page),
         codePage: inHud(dependencies.codePage),
         gridCaption: computed(() => grid.value?.grid.caption ?? null),
-        choice: inHud(() => dependencies.isStreet() ? null : dependencies.choice()),
+        choice: inHud(() => {
+            const choice = dependencies.isStreet() ? null : dependencies.choice()
+
+            return choice !== null && dependencies.isViewFramed() && choice.below !== true ? { ...choice, below: true as const } : choice
+        }),
         isStreetShown: computed(() => isHudShown() && dependencies.isStreet()),
         grid: computed(() => grid.value === null
             ? null

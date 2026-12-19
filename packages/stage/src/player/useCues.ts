@@ -1,5 +1,5 @@
 /**
- * The cues the story plays once as it reaches them (sounds, voices, videos, shakes and flashes), and
+ * The cues the story plays once as it reaches them (sounds, voices, videos, shakes, flashes and party checks), and
  * the page read aloud. Sounds and speech go through the injected audio port. Shakes and flashes are
  * chosen here, with less motion, and handed to the view to play on the layer that owns the element they move.
  */
@@ -39,6 +39,8 @@ export interface CuesDependencies {
     lessMotion: () => boolean
     /** Plays an effect's animation on a layer of the stage, or on the character it is aimed at. */
     animate: (target: StageEffectTarget, animation: StageAnimation) => void
+    /** Shows the party's cards full screen, `[check party]`. */
+    checkParty: () => void
 }
 
 export interface Cues {
@@ -113,6 +115,9 @@ export function useCues(dependencies: CuesDependencies): Cues {
                 case 'shake':
                 case 'flash':
                     playEffect(stageEffectOf(cue, dependencies.lessMotion()))
+                    break
+                case 'checkParty':
+                    dependencies.checkParty()
                     break
             }
         }

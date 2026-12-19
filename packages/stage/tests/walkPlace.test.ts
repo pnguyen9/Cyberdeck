@@ -46,6 +46,7 @@ function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr' }
     const built = scope.run(() => {
         const walk = useWalk({
             snapshot: () => snapshot.value,
+            dungeons: () => [],
             scheduler: createFakeTimers().scheduler,
             lessMotion: () => true,
             move: command => {

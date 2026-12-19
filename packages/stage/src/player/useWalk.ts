@@ -1,5 +1,6 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import {
+    dungeonSight,
     type DungeonWalkState,
     type PlayerSnapshot,
     type StoredDungeon,
@@ -20,6 +21,8 @@ export type WalkMessages = Pick<Messages['player'], 'walkFacing' | 'walkAhead' |
 
 export interface WalkDependencies {
     snapshot: () => PlayerSnapshot
+    /** The story's dungeons, among which the one a scene played from a walk leaves the party in. */
+    dungeons: () => readonly StoredDungeon[]
     scheduler: Scheduler
     /** With less motion, each view replaces the last at once. */
     lessMotion: () => boolean
@@ -36,10 +39,22 @@ export interface WalkDependencies {
     messages: () => WalkMessages
 }
 
+/** A dungeon walked, where the party stands in it, and how far it sees. */
+export interface Walking {
+    dungeon: StoredDungeon
+    party: DungeonWalkState
+    sight: number
+}
+
 export interface Walk {
     /** The dungeon walked and where the party stands, during a walk. Null at any other stop. */
-    readonly walking: ComputedRef<{ dungeon: StoredDungeon; party: DungeonWalkState; sight: number } | null>
-    /** The view from where the party stands. Null when no walk is shown. */
+    readonly walking: ComputedRef<Walking | null>
+    /**
+     * The walk under way: at a walk, or at any stop of a scene played from it (a mark's, its menu's), the party still in
+     * the dungeon. Null outside a walk and at the story's end.
+     */
+    readonly underWay: ComputedRef<Walking | null>
+    /** The view from where the party stands, during a walk and the scenes it plays. Null outside a walk. */
     readonly scene: ComputedRef<WalkScene | null>
     /**
      * The views drawn: the one from where the party stands, then, while the slide or the turn away from it plays,
@@ -125,8 +140,21 @@ export function useWalk(dependencies: WalkDependencies): Walk {
 
         return step.type === 'walk' && party !== undefined ? { dungeon: step.dungeon, party, sight: step.sight } : null
     })
+    const underWay = computed((): Walking | null => {
+        const snapshot = dependencies.snapshot()
+
+        if (walking.value !== null || snapshot.step.type === 'end') {
+            return walking.value
+        }
+        const dungeon = dependencies.dungeons().find(candidate => snapshot.dungeons?.[candidate.id]?.walkId !== undefined)
+        const party = dungeon === undefined ? undefined : snapshot.dungeons?.[dungeon.id]
+
+        return dungeon === undefined || party === undefined
+            ? null
+            : { dungeon, party, sight: dungeonSight(dungeon, counterId => snapshot.counters[counterId] ?? 0) }
+    })
     const scene = computed((): WalkScene | null =>
-        walking.value === null ? null : walkScene(walking.value.dungeon, walking.value.party, walking.value.sight, dependencies.pictures))
+        underWay.value === null ? null : walkScene(underWay.value.dungeon, underWay.value.party, underWay.value.sight, dependencies.pictures))
     const lastOutcome = ref<WalkOutcomeWords | null>(null)
     const caption = computed(() => {
         const step = dependencies.snapshot().step
@@ -174,6 +202,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
 
     return {
         walking,
+        underWay,
         scene,
         caption,
         description,

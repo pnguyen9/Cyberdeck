@@ -8,8 +8,9 @@ import GaugeBar from './GaugeBar.vue'
 import StagePicture from './StagePicture.vue'
 
 /**
- * The party's cards, `[party]`, or the foes', `[foes]`, in a row where `place` puts it: under a framed view or over
- * it, along the bottom edge of the stage or along its top. Each card holds its character's picture, the frame and
+ * The party's cards, `[party]`, or the foes', `[foes]`, in a row where `place` puts it: over a framed view, along the
+ * bottom edge of the stage or along its top; or the party's, beside a framed view, in a column on the `side` given,
+ * the places left empty showing `backs` cards' backs. Each card holds its character's picture, the frame and
  * overlay laid on it, beside its name plate and the gauges standing on it, small enough for the row to leave the
  * characters on the stage in view. At a choice picked on its cards, those it offers take a click, and the one
  * highlighted shows a red rectangle.
@@ -19,6 +20,9 @@ withDefaults(defineProps<{
     place: PartyPlace | FoesPlace
     /** How far below its place along the top the row stands: the foes' stand under the party's there. */
     above?: number
+    /** Beside a framed view, the column's side, and how many cards' backs fill its empty places. */
+    side?: 'left' | 'right' | null
+    backs?: number
     /** The cards a choice is picked on, by key, and the one highlighted. */
     targetKeys?: readonly string[]
     highlightedKey?: string | null
@@ -26,7 +30,7 @@ withDefaults(defineProps<{
     targetsLabel?: string
     /** Told to screen readers as it changes, such as the foes present. */
     announcement?: string
-}>(), { above: 0, targetKeys: () => [], highlightedKey: null, targetsLabel: '', announcement: '' })
+}>(), { above: 0, side: null, backs: 0, targetKeys: () => [], highlightedKey: null, targetsLabel: '', announcement: '' })
 const emit = defineEmits<{ pick: [key: string] }>()
 
 const { elements } = usePlayerSurroundings()
@@ -60,7 +64,7 @@ defineExpose({
     <ul
         ref="row"
         class="party"
-        :class="place"
+        :class="[place, side]"
         :style="{ '--row-above': `${above}px` }"
         :aria-label="targetKeys.length > 0 ? targetsLabel : undefined"
     >
@@ -107,6 +111,12 @@ defineExpose({
             </div>
         </li>
         <li
+            v-for="back in backs"
+            :key="`back-${back}`"
+            class="card card-back"
+            aria-hidden="true"
+        />
+        <li
             class="announcement"
             aria-live="polite"
         >
@@ -143,17 +153,48 @@ defineExpose({
 
 /* Along the top of a walk's or a street's view, inside its frame. */
 .overView {
-  top: 52px;
-  width: min(var(--box-width), 100% - 2 * (3% + 304px + 16px));
+  top: calc(var(--view-top) + 12px);
+  left: calc(var(--view-left) + 12px);
+  width: calc(var(--view-width) - 24px);
+  transform: none;
 }
 
 /*
- * Under a walk's or a street's view, between the view and the menu's buttons over the message box, narrow enough to
- * leave the movement buttons beside it: their cross is 304 pixels wide, 3% from the stage's side.
+ * Beside a walk's or a street's view, a column of cards on either side, under what stands in that top corner (gauges,
+ * the corner map); the movement buttons stand under the right one.
  */
-.underView {
-  bottom: calc(var(--quick-menu-top, 357px) + 12px);
-  width: min(var(--box-width), 100% - 2 * (3% + 304px + 16px));
+.beside {
+  top: var(--column-top);
+  left: auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: var(--column-width);
+  transform: none;
+}
+
+.beside.left {
+  --column-top: var(--left-column-top);
+
+  left: 24px;
+}
+
+.beside.right {
+  --column-top: var(--right-column-top);
+
+  right: 24px;
+}
+
+.beside .card {
+  flex: 0 0 auto;
+}
+
+/* An empty place in a column: a card face down, the size of a member's. */
+.card-back {
+  min-height: 100px;
+  border-color: rgb(214 170 110 / 0.45);
+  background:
+    repeating-linear-gradient(45deg, rgb(214 170 110 / 0.08) 0 10px, transparent 10px 20px),
+    rgb(14 11 9 / 0.88);
 }
 
 .card {

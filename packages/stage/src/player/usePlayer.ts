@@ -16,14 +16,16 @@ import { usePlayerControls, type PlayerControls } from './usePlayerControls'
 import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
 import { useShownParts } from './useShownParts'
+import { PAD_ROOM } from './framedLayout'
 import { foeCards, foesPlace, partyCards, partyPlace, type FoesPlace, type PartyPlace } from './partyCards'
 import { listText } from '../i18n/listText'
 import { useLocale } from '../i18n/locale'
 
-/** Where the party's and the foes' rows stand, null for a row not shown. */
+/** Where the party's and the foes' rows stand, null for a row not shown, and whether a framed view shows. */
 interface RowPlaces {
     party: () => PartyPlace | null
     foes: () => FoesPlace | null
+    isViewFramed: () => boolean
 }
 
 /** Less motion, as the settings or the system ask for it, given to every picture below. */
@@ -43,12 +45,17 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
     const { settings, parts } = options
     const layout = usePlayerLayout({
         settings: () => settings.value,
-        isChoiceBelow: () => game.playback.choice.value?.below === true,
+        isChoiceBelow: () => game.playback.choice.value !== null && (game.playback.choice.value.below === true || places.isViewFramed()),
         isMenuFolded: () => controls.menuFolding.isMenuFolded.value,
         hasGauges: () => game.gauges.value.length > 0,
         grid: () => game.grid.value?.grid ?? null,
         partyPlace: places.party,
         foesPlace: places.foes,
+        cornerMap: () => {
+            const corner = game.dungeonMap.corner.value
+
+            return corner === null ? null : { place: corner.place, columns: corner.drawing.columns, rows: corner.drawing.rows }
+        },
     })
     const textBoxSize = useObservedSize(parts.textBox)
     const quickMenuSize = useObservedSize(parts.quickMenu)
@@ -64,6 +71,9 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
 
 /** Which of the player's parts show over the stage, from the game, the panels and the layout. */
 function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlayerLayout>, places: RowPlaces) {
+    /** The movement buttons show beside the menu's row, which leaves them their room: during a walk's moves, or along a street. */
+    const isPadShown = () => places.isViewFramed() && (game.walk.walking.value !== null || game.street.building.value !== null)
+
     const { playback, panels, screen } = game
     const locale = useLocale()
     const cardsOf = (cards: typeof partyCards | typeof foeCards) =>
@@ -80,6 +90,7 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
         fullScreenPages: () => screen.fullScreenPages.value,
         choice: () => playback.choice.value,
         isStreet: () => game.street.building.value !== null,
+        isViewFramed: places.isViewFramed,
         grid: () => game.grid.value,
         askedField: () => game.askedField.value,
         gauges: () => game.gauges.value,
@@ -88,7 +99,7 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
         foes: () => cardsOf(foeCards),
         foesPlace: places.foes,
         foesPresent: names => game.messages.value.player.foesPresent({ foes: listText(names, locale.value) }),
-        menuRight: () => layout.menuRight.value,
+        menuRight: () => isPadShown() ? Math.max(layout.menuRight.value, PAD_ROOM) : layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,
     })
 }
@@ -104,13 +115,26 @@ export function usePlayer(options: PlayerOptions) {
     const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input, () => lessMotion.value)
     const fullscreen = useFullscreen(() => game.showNotice(game.messages.value.player.fullscreenUnavailable))
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
-    const isViewFramed = () => game.walk.shownScenes.value.length > 0 || game.street.building.value !== null
-    const shownPartyPlace = computed(() => game.playback.isHudShown.value ? partyPlace(game.playback.snapshot.value.stage, isViewFramed()) : null)
-    const shownFoesPlace = computed(() => game.playback.isHudShown.value ? foesPlace(game.playback.snapshot.value.stage, isViewFramed()) : null)
-    const places: RowPlaces = { party: () => shownPartyPlace.value, foes: () => shownFoesPlace.value }
+    const isViewFramed = computed(() => (game.walk.shownScenes.value.length > 0 || game.street.building.value !== null) && game.playback.isHudShown.value)
+    const shownPartyPlace = computed(() => game.playback.isHudShown.value ? partyPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
+    const shownFoesPlace = computed(() => game.playback.isHudShown.value ? foesPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
+    const places: RowPlaces = { party: () => shownPartyPlace.value, foes: () => shownFoesPlace.value, isViewFramed: () => isViewFramed.value }
     const { layout, scale } = usePlayerFrame(options, game, controls, places)
     const shown = usePlayerShownParts(game, layout, places)
+    const framing = {
+        /** The framed view's window, which the stage's scene is drawn in during a walk or a street; null for the whole stage. */
+        viewWindow: computed(() => isViewFramed.value ? layout.framed.value.window : null),
+        /**
+         * The stage as drawn: during a walk or a street, without its background, the view standing in its place and a
+         * plain surround around the frame; the background comes back once the view goes.
+         */
+        drawnStage: computed(() => {
+            const drawn = game.playback.drawnStage.value
+
+            return isViewFramed.value && drawn.backgroundId !== null ? { ...drawn, backgroundId: null } : drawn
+        }),
+    }
 
     onMounted(game.session.start)
-    return { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler: surroundings.scheduler, escapeKey: useKeyName('Escape') }
+    return { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, scheduler: surroundings.scheduler, escapeKey: useKeyName('Escape') }
 }

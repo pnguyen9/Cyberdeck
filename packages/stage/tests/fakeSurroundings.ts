@@ -1,6 +1,7 @@
 import type { PictureSurroundings } from '../src/player/pictureSurroundings'
 import type { PlayerSurroundings } from '../src/player/playerSurroundings'
 import type { FakeTimers } from './fakeTimers'
+import { WHOLE_PICTURE } from '../src/player/spriteFeet'
 
 /**
  * Surroundings with nothing of the browser: the fake timers, a fixed date, silent audio, no files, no
@@ -31,7 +32,7 @@ export function fakePictureSurroundings(): Pick<PictureSurroundings, 'pictures' 
             preparePicture: () => Promise.resolve(),
             readiedPicture: () => Promise.resolve(null),
         },
-        feet: { known: () => undefined, measure: () => Promise.resolve(1) },
+        feet: { known: () => undefined, measure: () => Promise.resolve(1), knownBox: () => undefined, measureBox: () => Promise.resolve(WHOLE_PICTURE) },
         stagePictures: () => Promise.resolve(null),
     }
 }

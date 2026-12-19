@@ -15,6 +15,16 @@ const readContinued: StageHandler = ({ directive, text }) => {
     return written === '' ? null : { type: 'continued', text: written.toLowerCase() === 'none' ? null : written }
 }
 
+/** As written, commas included: the name of the place heading the text box, or `none` for no heading. */
+const readPlace: StageHandler = ({ directive, text }) => {
+    const written = (directive.written ?? text).trim()
+
+    return written === '' ? null : { type: 'place', name: written.toLowerCase() === 'none' ? null : written }
+}
+
+/** `[check party]`: nothing after it. */
+const readCheckParty: StageHandler = ({ text }) => text === '' ? { type: 'checkParty' } : null
+
 /** `on` (or nothing), `off`, or `until an ending`. */
 function lockHandler(type: 'gameMode' | 'noGoingBack'): StageHandler {
     return ({ text }) => {
@@ -36,6 +46,8 @@ export const MODE_HANDLERS: Readonly<Record<string, StageHandler>> = {
     'text': readTextMode,
     'clear': readClear,
     'to be continued': readContinued,
+    'place': readPlace,
+    'check party': readCheckParty,
     'game mode': lockHandler('gameMode'),
     'no going back': lockHandler('noGoingBack'),
 }

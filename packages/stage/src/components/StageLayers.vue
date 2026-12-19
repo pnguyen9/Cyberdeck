@@ -4,14 +4,16 @@ import type { StageCatalog, StageState } from '@cyberdeck/core'
 import type { Scheduler } from '../ports/timers'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../shared/textboxLayout'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
-import { coverStyle, musicUrlOf } from '../player/stageLayers'
+import { coverStyle, musicUrlOf, sceneStyle } from '../player/stageLayers'
+import type { ViewWindow } from '../player/framedLayout'
 import type { StageAnimation, StageEffectTarget } from '../player/stageEffects'
 import StageView from './StageView.vue'
 import MusicPlayer from './MusicPlayer.vue'
 
 /**
  * The stage under the text: its scene, then what the slot holds above it, then the cover a fade
- * draws over both, the flash of an effect, and the music.
+ * draws over both, the flash of an effect, and the music. During a walk or a street, the scene is drawn inside the
+ * framed view's window, its characters over the view.
  */
 const props = defineProps<{
     /** What the scene draws, which a fade to the cover holds back until covered. */
@@ -25,6 +27,8 @@ const props = defineProps<{
     musicVolume: number
     /** The foe a choice on cards highlights on the stage. */
     targetedCharacterId?: string | null
+    /** The framed view's window the scene is drawn in, during a walk or a street. Null for the whole stage. */
+    viewWindow?: ViewWindow | null
 }>()
 
 const { elements } = usePlayerSurroundings()
@@ -32,6 +36,7 @@ const sceneElement = useTemplateRef<HTMLElement>('scene')
 const flashElement = useTemplateRef<HTMLElement>('flash')
 const musicUrl = computed(() => musicUrlOf(props.stage, props.catalog))
 const cover = computed(() => coverStyle(props.stage))
+const sceneLayout = computed(() => sceneStyle(props.interfaceScale, props.viewWindow ?? null))
 
 const stageView = useTemplateRef<InstanceType<typeof StageView>>('stageView')
 
@@ -57,7 +62,8 @@ defineExpose({
     <div
         ref="scene"
         class="scene"
-        :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, scale: 1 / interfaceScale }"
+        :class="{ framed: viewWindow != null }"
+        :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, ...sceneLayout }"
     >
         <StageView
             ref="stageView"
@@ -98,6 +104,23 @@ defineExpose({
 .scene {
   isolation: isolate;
   transform-origin: 0 0;
+}
+
+/*
+ * Inside the framed view's window: what goes past its edges, a character walking in, is hidden. The view shows through
+ * where the stage would draw its background.
+ */
+.scene.framed {
+  overflow: hidden;
+}
+
+.scene.framed :deep(.background) {
+  visibility: hidden;
+}
+
+/* The colour a cut or a fade between backgrounds shows through, laid inline on the stage, gives way to the view too. */
+.scene.framed :deep(.stage) {
+  background: none !important;
 }
 
 .cover {

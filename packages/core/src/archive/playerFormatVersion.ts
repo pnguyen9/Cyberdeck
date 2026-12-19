@@ -59,9 +59,10 @@ function hasWordsByLanguage(project: ProjectDocument): boolean {
         || project.decisions.some(decision => decision.values.some(value => value.shownAs !== undefined))
 }
 
-/** A party, foes, a frame or an overlay on a character, or a shake or a flash aimed at one: 3.13's. */
+/** A party, foes, a frame or an overlay on a character, a shake or a flash aimed at one, a party checked or a place named: 3.13's. */
 function needsFightPieces(command: StageCommand): boolean {
     return command.type === 'party' || command.type === 'foes' || command.type === 'removeFoes' || command.type === 'frame' || command.type === 'overlay'
+        || command.type === 'checkParty' || command.type === 'place'
         || ((command.type === 'shake' || command.type === 'flash') && command.characterId !== undefined)
 }
 
@@ -78,7 +79,8 @@ const FORMAT_RULES: readonly FormatRule[] = [
     // for a party card in a corner. It would refuse a scene stopping a walk or moving the party, and foes' cards; it would show
     // a choice on cards as a column of options and its Back option as any other. It would show decisions' values and the
     // Journal's names as the story names them, and the game's name and description in the story's first language only. It
-    // would show a picture named with words joined to a value, `attack-{Foe}`, as the first value's, whatever the value.
+    // would show a picture named with words joined to a value, `attack-{Foe}`, as the first value's, whatever the value,
+    // and would refuse a place heading the text box or a party checked full screen.
     {
         format: '3.13',
         needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || hasWordsByLanguage(project)

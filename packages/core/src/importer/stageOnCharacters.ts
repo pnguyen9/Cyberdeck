@@ -46,31 +46,36 @@ export function readAimedEffectWords<Name extends string>(
 /** The words after a party's last member that put its row along the top edge of the stage. */
 const AT_THE_TOP = ['at', 'the', 'top']
 
+/** The words after a party's last member, or after `at the top`, that hide its cards beside a walk's or a street's view. */
+const HIDDEN_WHILE_WALKING = ['hidden', 'while', 'walking']
+
 /**
- * The party's members, each the words of one, without `at the top` after the last, and whether those words were
- * there: `Bryn, Ash, Wren at the top`, or with a comma before them, `Bryn, Ash, Wren, at the top`.
+ * The party's members, each the words of one, without `ending` after the last, and whether those words were there:
+ * `Bryn, Ash, Wren at the top`, or with a comma before them, `Bryn, Ash, Wren, at the top`.
  */
-function withoutAtTheTop(parts: readonly string[][]): { parts: string[][]; atTop: boolean } {
+function withoutEnding(parts: readonly string[][], ending: readonly string[]): { parts: string[][]; isThere: boolean } {
     const last = parts.at(-1) ?? []
-    const rest = last.slice(0, -AT_THE_TOP.length)
-    const endsAtTheTop = last.length >= AT_THE_TOP.length
-        && last.slice(-AT_THE_TOP.length).every((word, index) => word.toLowerCase() === AT_THE_TOP[index])
+    const rest = last.slice(0, -ending.length)
+    const endsSo = last.length >= ending.length && last.slice(-ending.length).every((word, index) => word.toLowerCase() === ending[index])
     const members = rest.length === 0 ? parts.slice(0, -1) : [...parts.slice(0, -1), rest]
 
-    return endsAtTheTop && members.length > 0 ? { parts: members, atTop: true } : { parts: [...parts], atTop: false }
+    return endsSo && members.length > 0 ? { parts: members, isThere: true } : { parts: [...parts], isThere: false }
 }
 
-/** `[party: Bryn, Ash hurt, Wren]`, `[party: Bryn, Ash, Wren at the top]`, `[party: none]`. */
+/** `[party: Bryn, Ash hurt, Wren]`, `[party: Bryn, Ash, Wren at the top]`, `[party: Bryn, Ash, hidden while walking]`, `[party: none]`. */
 const readParty: StageHandler = ({ directive, text }, vocabulary) => {
     const written = (directive.written ?? text).split(',').map(part => part.trim().split(/\s+/).filter(word => word !== ''))
 
     if (written.length === 1 && isNone(written[0] ?? [])) {
-        return { type: 'party', members: [], atTop: false }
+        return { type: 'party', members: [], atTop: false, hiddenWhileWalking: false }
     }
-    const { parts, atTop } = withoutAtTheTop(written)
-    const members = parts.map(words => readPicture(words, vocabulary))
+    const hidden = withoutEnding(written, HIDDEN_WHILE_WALKING)
+    const top = withoutEnding(hidden.parts, AT_THE_TOP)
+    const members = top.parts.map(words => readPicture(words, vocabulary))
 
-    return members.some(member => member === null) ? null : { type: 'party', members: members.filter(member => member !== null), atTop }
+    return members.some(member => member === null)
+        ? null
+        : { type: 'party', members: members.filter(member => member !== null), atTop: top.isThere, hiddenWhileWalking: hidden.isThere }
 }
 
 /** The words that take foes' cards out of the row: `[foes: remove Rat A, Bat]`. */
