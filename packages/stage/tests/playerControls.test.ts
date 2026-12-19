@@ -296,16 +296,11 @@ describe('a game in another language than the player\'s', () => {
         expect(game.messages.value.player.log).toBe('Log')
     })
 
-    it('says under the language menu that the story keeps its language until a new game, or a save loaded outside game mode', async () => {
-        const { controls } = await playerOver(WALK, { story: inFrench(WALK) })
+    it('says under the language menu that the story keeps its language until a new game, in game mode or not', async () => {
+        const note = 'Menus change at once. The story stays in French until a new game.'
 
-        expect(controls.storyLanguageLine.value).toBe(
-            'Menus change at once. The story stays in French until a new game, played in the language its card in the library sets under “Play in”.',
-        )
-        expect((await playerOver(STORY, { story: inFrench(STORY) })).controls.storyLanguageLine.value).toBe(
-            'Menus change at once. The story stays in French until a new game or a loaded save, played in the language its card in the library sets '
-            + 'under “Play in”; a save then resumes at the start of its chapter.',
-        )
+        expect((await playerOver(WALK, { story: inFrench(WALK) })).controls.storyLanguageLine.value).toBe(note)
+        expect((await playerOver(STORY, { story: inFrench(STORY) })).controls.storyLanguageLine.value).toBe(note)
         expect((await playerOver(STORY)).controls.storyLanguageLine.value).toBeNull()
     })
 })

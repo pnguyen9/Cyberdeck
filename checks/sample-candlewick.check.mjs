@@ -504,17 +504,17 @@ async function switchToEnglishWhileWalking(page) {
     await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Paramètres').click()`)
     await pause(500)
     await page.evaluate(`(() => {
-    const select = document.querySelector('.viewport #language-menu')
+    const select = document.querySelector('.viewport select.language')
     select.value = 'en'
     select.dispatchEvent(new Event('change'))
   })()`)
     await pause(400)
     page.check(
         'switching to English in a game\'s settings, the note under the menu says the story stays French until a new game',
-        await page.evaluate(`document.querySelector('.viewport #language-note')?.textContent.trim()`),
-        'Menus change at once. The story stays in French until a new game, played in the language its card in the library sets under “Play in”.',
+        await page.evaluate(`document.querySelector('.viewport .language-note')?.textContent.trim()`),
+        'Menus change at once. The story stays in French until a new game.',
     )
-    await page.evaluate(`document.querySelector('.viewport #language-note').scrollIntoView({ block: 'center' })`)
+    await page.evaluate(`document.querySelector('.viewport .language-note').scrollIntoView({ block: 'center' })`)
     await pause(200)
     await page.screenshot('settings-language-note')
     await page.press('Escape')
