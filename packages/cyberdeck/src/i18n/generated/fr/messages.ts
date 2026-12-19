@@ -545,6 +545,7 @@ export const messages: Messages = {
             characterExpression: "expression du personnage",
             background: "décor",
             music: "musique",
+            musicOnce: "le morceau se joue une fois, sans boucler",
             sound: "son",
             video: "vidéo",
             transition: "transition",

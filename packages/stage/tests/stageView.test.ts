@@ -224,12 +224,41 @@ describe('the feet of a full-body sprite', () => {
         const layers = { ada: { frame: { characterId: 'ada', expressionId: 'calm' } } }
         const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [character()], layers }, { catalog, feet })
 
+        // Not a foe: drawn on its whole box, its feet on the stage's bottom edge.
+        expect(view.characters.value[0]?.pictureStyle).toEqual({})
+        expect(view.characters.value[0]?.layers.frame?.style.top).toBeUndefined()
+        settles.get(SPRITE)?.(0.8, { top: 0.25, left: 0.1, right: 0.9 })
+        await nextTick()
+        await nextTick()
+        expect(view.characters.value[0]?.style.transformOrigin).toBe('50% 80%')
+        expect(view.characters.value[0]?.layers.frame?.style).toMatchObject({
+            top: 'max(0px, calc(25% - 48px))',
+            left: 'max(0px, calc(10% - 48px))',
+            right: 'max(0px, calc(10% - 48px))',
+            bottom: 'max(0px, calc(20% - 48px))',
+        })
+        expect(view.characters.value[0]?.targetStyle).toEqual({
+            top: 'max(0px, calc(25% - 60px))',
+            left: 'max(0px, calc(10% - 60px))',
+            right: 'max(0px, calc(10% - 60px))',
+            bottom: 'max(0px, calc(20% - 60px))',
+        })
+    })
+
+    it('of a framed foe are drawn inside its box, the frame and the target rectangle around them', async () => {
+        const { feet, settles } = feetOf()
+        const layers = { ada: { frame: { characterId: 'ada', expressionId: 'calm' } } }
+        const foes = [{ characterId: 'ada', expressionId: 'calm' }]
+        const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [character()], layers, foes }, { catalog, feet })
+
         // Drawn inside its box, the picture leaves room for the frame and the highlight around it, whatever its shape.
         expect(view.characters.value[0]?.pictureStyle).toEqual({ padding: '60px' })
         expect(view.characters.value[0]?.layers.frame?.style.top).toBe('max(0px, calc(0% + 60px - 48px))')
         settles.get(SPRITE)?.(0.8, { top: 0.25, left: 0.1, right: 0.9 })
         await nextTick()
         await nextTick()
+        // It grows and shrinks around its feet, which the inset lifts: 80% of its box, less 60 × (1.6 - 1) pixels.
+        expect(view.characters.value[0]?.style.transformOrigin).toBe('50% calc(80% - 36px)')
         expect(view.characters.value[0]?.layers.frame?.style).toMatchObject({
             top: 'max(0px, calc(25% + 30px - 48px))',
             left: 'max(0px, calc(10% + 48px - 48px))',

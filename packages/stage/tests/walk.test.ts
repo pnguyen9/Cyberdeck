@@ -4,6 +4,7 @@ import { dungeonsOf, StoryRuntime, type WalkCommand, type WalkOutcome } from '@c
 import { messagesIn } from '../src/i18n/messages'
 import { MOTION_MILLISECONDS, REPEAT_MILLISECONDS } from '../src/player/useSceneMotion'
 import { useWalk } from '../src/player/useWalk'
+import { filesAround } from '../src/player/walkScene'
 import { walkSight } from '../src/player/walkSight'
 import { walkSound } from '../src/player/walkSounds'
 import { createFakeTimers } from './fakeTimers'
@@ -241,6 +242,47 @@ describe('the walk presenter', () => {
             expect(runtime.snapshot.step.type).toBe('page')
             expect(walk.underWay.value?.sight).toBe(3)
         }
+    })
+})
+
+describe('the views readied around the party', () => {
+    it('leave out a move that keeps the party where it stands: into a wall, or at a door locked until a condition', () => {
+        const story = storyFromText([
+            '[dungeon: Vault]',
+            '# # # #',
+            '# S L #',
+            '# # # #',
+            '[end]',
+            '[at L: door, locked until Key is Found]',
+            '[decision: Key = Lost | Found]',
+            '[view: Vault 2,2 facing east = locked-door]',
+            '[view: Vault 2,2 facing north = north-wall]',
+            '[view: Vault 2,2 facing south = south-wall]',
+            '# Down',
+            '[walk: Vault from S facing east]',
+        ])
+        const runtime = new StoryRuntime(story)
+
+        runtime.start(0)
+        const { step, dungeons } = runtime.snapshot
+        const party = step.type === 'walk' ? dungeons?.[step.dungeon.id] : undefined
+
+        if (step.type !== 'walk' || party === undefined) {
+            throw new Error('The story does not start at its walk')
+        }
+        const asked: string[] = []
+        const pictures = {
+            background: (backgroundId: string) => {
+                asked.push(backgroundId)
+                return `picture:${backgroundId}`
+            },
+            picture: () => null,
+            characterName: () => '',
+        }
+
+        // Turning left and right only: stepping back into the wall or at the locked door leaves the party where it stands.
+        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures)).toHaveLength(2)
+        expect(asked).toHaveLength(2)
     })
 })
 

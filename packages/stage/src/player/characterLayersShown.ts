@@ -24,13 +24,21 @@ export const NO_LAYERS: CharacterLayersShown = { frame: null, overlay: null }
 const FRAME_SLICE = '30%'
 
 /**
+ * How far a point `share` of the way across a picture's box moves away from the edge the share is measured from, in
+ * pixels, when the picture is drawn `inset` pixels inside the box on every side.
+ */
+export function insetShift(share: number, inset: number): number {
+    return Math.round(inset * (1 - 2 * share))
+}
+
+/**
  * A box around the one a picture's drawing fills, `outside` past its edges, kept inside the picture's own box: a
  * drawing that reaches an edge of its picture (a shadow at its feet, on the stage's bottom edge) keeps the box's
  * edge in sight there. The picture is drawn `inset` pixels inside its box on every side, so a drawing that fills its
  * file still leaves room for a frame and a highlight around it.
  */
 function aroundDrawing(drawn: DrawnBox, outside: string, inset: number): Record<string, string> {
-    const insetTerm = (share: number) => inset === 0 ? '' : ` + ${String(Math.round(inset * (1 - 2 * share)))}px`
+    const insetTerm = (share: number) => inset === 0 ? '' : ` + ${String(insetShift(share, inset))}px`
     const edge = (share: number) => `max(0px, calc(${String(Math.round(share * 1000) / 10)}%${insetTerm(share)} - ${outside}))`
 
     return { top: edge(drawn.top), left: edge(drawn.left), right: edge(1 - drawn.right), bottom: edge(1 - drawn.bottom) }
@@ -45,7 +53,7 @@ function hugging(drawn: DrawnBox, width: string, inset: number): Record<string, 
 const TARGET_MARK_GAP = 12
 
 /**
- * How far inside its box a picture with a frame laid on it is drawn, in pixels: room for the frame's edges and the
+ * How far inside its box a foe's picture with a frame laid on it is drawn, in pixels: room for the frame's edges and the
  * highlight around them, so that the drawing fits inside the frame whatever its file's shape.
  */
 export function insetInFrame(frameWidth: number): number {
@@ -57,7 +65,7 @@ export function insetInFrame(frameWidth: number): number {
  * frame laid on it (`frameWidth` its edges' width, 0 without), never past the picture's own box, the picture drawn `inset`
  * pixels inside it.
  */
-export function targetMarkStyle(drawn: DrawnBox, frameWidth: number, inset = 0): Record<string, string> {
+export function targetMarkStyle(drawn: DrawnBox, frameWidth: number, inset: number): Record<string, string> {
     return aroundDrawing(drawn, `${String(frameWidth + TARGET_MARK_GAP)}px`, inset)
 }
 

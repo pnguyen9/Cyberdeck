@@ -118,18 +118,24 @@ function sceneFiles(scene: WalkScene): string[] {
 }
 
 /**
- * The files of the views one move away from where the party stands, ahead, behind and on either side, a door ahead
- * taken as opening: readied while the view shows, each is drawn the moment the party moves there.
+ * The files of the views one move away from where the party stands, ahead, behind and on either side: readied while
+ * the view shows, each is drawn the moment the party moves there. A door ahead is taken as opening, but for one locked
+ * until a condition, whose view is readied once it opens; a move that leaves the party where it stands needs nothing.
  */
 export function filesAround(
     { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
     pictures: WalkPictures,
 ): string[] {
     const files = MOVES.flatMap(command => {
-        const moved = moveParty(dungeon, party, command, () => false, sight).state
-        const around = { dungeon, party: moved, sight }
+        const move = moveParty(dungeon, party, command, mark => mark.door?.lockedUntil !== undefined, sight)
 
-        return sceneFiles(walkScene(around, viewLayers(dungeon, moved, sight), pictures))
+        if (move.outcome === 'bumped' || move.outcome === 'locked') {
+            return []
+        }
+
+        const around = { dungeon, party: move.state, sight }
+
+        return sceneFiles(walkScene(around, viewLayers(dungeon, move.state, sight), pictures))
     })
 
     return [...new Set(files)]

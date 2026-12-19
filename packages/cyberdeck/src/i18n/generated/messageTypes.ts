@@ -1052,6 +1052,8 @@ export interface Messages {
             readonly background: string
             /** Beside a suggestion that is a music. */
             readonly music: string
+            /** Beside the suggestion once, after a track in a music tag. */
+            readonly musicOnce: string
             /** Beside a suggestion that is a sound. */
             readonly sound: string
             /** Beside a suggestion that is a video. */

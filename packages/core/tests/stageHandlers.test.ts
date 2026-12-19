@@ -39,6 +39,7 @@ describe('SCENERY_HANDLERS', () => {
         ['music', 'Stop', { type: 'music', track: null }],
         ['music', 'Victory, Once', { type: 'music', track: 'Victory', once: true }],
         ['music', 'Victory once', { type: 'music', track: 'Victory once' }],
+        ['music', 'Stop, once', { type: 'music', track: null }],
         ['music', 'Once upon a time', { type: 'music', track: 'Once upon a time' }],
         ['music', '', null],
         ['sound', 'door', { type: 'sound', sound: 'door' }],
