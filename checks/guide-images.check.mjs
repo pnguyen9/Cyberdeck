@@ -257,13 +257,18 @@ async function exportAndLibrary(page, assets, serve) {
     page.check('the screenshots of the guide are taken', await shownStep(page) !== null, true)
 }
 
-/** Reads on, or picks the first option offered, until `isReached` holds. */
+/** The options that leave a shop's loop, picked whenever offered, by their first words: the first option would buy forever. */
+const LEAVING = ['Thank Hesper and go', 'Back to the lane']
+
+/** Reads on, or picks the option leaving a shop, else the first option offered, until `isReached` holds. */
 async function playUntil(page, isReached) {
     for (let step = 0; step < 100 && !await isReached(page); step++) {
         const isPicked = await page.evaluate(`(() => {
-    const option = document.querySelector('.viewport .option:not([aria-disabled=true])')
+    const offered = [...document.querySelectorAll('.viewport .option:not([aria-disabled=true])')]
+    const leaving = ${JSON.stringify(LEAVING)}
+    const option = offered.find(candidate => leaving.some(words => candidate.textContent.trim().startsWith(words))) ?? offered[0]
     option?.click()
-    return option !== null
+    return option !== undefined
   })()`)
 
         if (!isPicked) {
