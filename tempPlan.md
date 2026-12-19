@@ -4415,3 +4415,8 @@ One line per task, added in the task's own commit.
   section 28 "Dungeons to walk" (13 short ideas, the Cellar as the worked example) and section 29 "Fights as scenes"
   (5 ideas). Four `Placeholder for later, once merged:` comments in the template (Observe, place name and compass,
   party beside the view, RPG menus) to fill before the release. The guide has no French file.
+- Place name and compass done (2026-12-20, place name commit on main): `[dungeon: Cellar, named The cellar under
+  the lane]`, `[at H: named The wax hoard]` (kept per language like ending names; saves keep the mark's letter as
+  `area`); the name heads the walk's message box in amber small caps, a compass rose top right (north up, needle
+  swings; snaps with less motion); streets show none; screen readers hear "Place: …" when it changes;
+  `placeNameTooLong` warning. Core `format/placeNames.ts`, stage `useWalkPlace.ts`, `WalkPlacePanel.vue`.
