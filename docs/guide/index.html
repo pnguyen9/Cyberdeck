@@ -264,6 +264,7 @@ td:first-child {
 <ul>
   <li><strong>Sakura Week</strong>, a week of school before a festival: <a href="https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week-assets.zip">files</a>.</li>
   <li><strong>Knee-Deep</strong>, a very small dwarf, a dragon and a stolen cheese, in a dungeon of random rooms: <a href="https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep-assets.zip">files</a>.</li>
+  <li><strong>The Candlewick Undercroft</strong>, a dungeon crawl under a street of shops, by the light of a candle that burns down, with fights in which each member picks a move: <a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip">files</a>, and its French translation (<a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.fr.txt" download>text</a>).</li>
   <li>Mini games showing what counters, loops, lists and codes can do: Rock, paper, scissors (<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/rock-paper-scissors/rock-paper-scissors.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/rock-paper-scissors/rock-paper-scissors-assets.zip">files</a>), Blackjack (<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/blackjack/blackjack.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/blackjack/blackjack-assets.zip">files</a>), Battle (<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/battle/battle.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/battle/battle-assets.zip">files</a>), Virtual pet (<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/virtual-pet/virtual-pet.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/virtual-pet/virtual-pet-assets.zip">files</a>), Pairs (<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/pairs/pairs.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/pairs/pairs-assets.zip">files</a>), Minesweeper (<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/minesweeper/minesweeper.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/minesweeper/minesweeper-assets.zip">files</a>), Riddles (<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/riddles/riddles.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/riddles/riddles-assets.zip">files</a>).</li>
 </ul>
 <figure>
@@ -821,7 +822,7 @@ It started to pour.
 <p class="part">Dungeons and fights</p>
 
 <h2 id="dungeons">28. Dungeons to walk</h2>
-<p>A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Cellar sample puts several of them together in a short game you can open and copy: <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar-assets.zip">files</a>.</p>
+<p>A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Cellar sample puts several of them together in a short game you can open and copy: <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar-assets.zip">files</a>. The Candlewick Undercroft puts them all to work, fights included, in a longer game: <a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt" download>text</a>, <a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip">files</a>.</p>
 
 <h3>A dungeon drawn as a map</h3>
 <p>Draw it as seen from above, one character per square, among the definitions at the top of the story: <code>#</code> rock, <code>.</code> floor, <code>+</code> a door, and a capital letter for a square that holds something, its <em>mark</em>. Spaces between the characters are allowed, and help the eye:</p>
@@ -842,6 +843,10 @@ It started to pour.
 You climb out into the cold night air.
 [end]</pre>
 <p>The player sees a framed view of what lies ahead above the message box, and moves with the buttons beside it, the arrow keys or swipes: a step forward or back, a quarter turn left or right. A walk is silent: <code>[step sound: footstep]</code>, <code>[bump sound: thud]</code> and <code>[door sound: creak]</code> under the dungeon give steps, bumps into walls and doors opening a sound of yours. <code>[walk: Crypt]</code> alone brings the party back where it left, facing as it was.</p>
+<figure>
+  <a href="images/walk.png"><img src="images/walk.png" alt="The Candlewick Undercroft walked: a framed view down a brick corridor, the party’s cards in a column on each side of it, the candle’s gauge in the top left corner and the map with its compass in the view’s top right." loading="lazy"></a>
+  <figcaption>A walk in the Candlewick Undercroft: the view ahead, the party beside it, the map in its corner.</figcaption>
+</figure>
 
 <h3>What a square holds</h3>
 <p>An <code>[at]</code> sentence under the dungeon says what a lettered square does when the party steps on it:</p>
@@ -960,7 +965,7 @@ The floor gives way. You slide down into the dark.
 <p>Each building is a picture of <code>shopfront</code> named like its value, <code>shopfront-smithy.png</code>; without one, a plain shopfront is drawn with the value over its door. The option's text is the sign under it. Put the choice in a <code>[loop]</code> to let the party visit several shops before the crypt gate.</p>
 
 <h2 id="fights">29. Fights as scenes</h2>
-<p>Cyberdeck has no fight engine: a fight is a scene of counters, lists and a loop, built with logic, as the Battle sample shows. These pieces give it the look of an old console RPG, the party drawn as cards and each blow landing on the one it hits.</p>
+<p>Cyberdeck has no fight engine: a fight is a scene of counters, lists and a loop, built with logic, as the Battle sample shows, and the Candlewick Undercroft in a dungeon. These pieces give it the look of an old console RPG, the party drawn as cards and each blow landing on the one it hits.</p>
 
 <h3>Turn order by speed</h3>
 <p>Keep each member's speed in a list, in the party's order, and sort their places by it:</p>
@@ -1030,12 +1035,16 @@ The floor gives way. You slide down into the dark.
 > Rat A = Rat A
 > Rat B = Rat B
 > Bat = Bat
-> Back = Back [cancel]
+> Other move = Back [cancel]
 [if: Target is not Back]
 …
 [end]
 [end]</pre>
-<p>Back shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.</p>
+<p>It shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well; a name such as Other move tells it from the menu’s own Back. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.</p>
+<figure>
+  <a href="images/target.png"><img src="images/target.png" alt="A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view." loading="lazy"></a>
+  <figcaption>Picking a target: the arrows move the red rectangle from foe to foe, and Other move goes back to the moves.</figcaption>
+</figure>
 
 </main>
 </body>

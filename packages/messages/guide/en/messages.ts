@@ -34,6 +34,7 @@ export const messages: Messages = {
         gamesDownload: "You can also download them, always in their latest version: each is a text and a zip of its pictures and sounds. Paste or open the text in <strong>Import</strong>, then drop the zip in <strong>Cast & files</strong>.",
         sakuraWeek: "<strong>Sakura Week</strong>, a week of school before a festival: <sakuraWeek>text</sakuraWeek>, <sakuraWeekAssets>files</sakuraWeekAssets>.",
         kneeDeep: "<strong>Knee-Deep</strong>, a very small dwarf, a dragon and a stolen cheese, in a dungeon of random rooms: <kneeDeep>text</kneeDeep>, <kneeDeepAssets>files</kneeDeepAssets>.",
+        candlewick: "<strong>The Candlewick Undercroft</strong>, a dungeon crawl under a street of shops, by the light of a candle that burns down, with fights in which each member picks a move: <candlewick>text</candlewick>, <candlewickAssets>files</candlewickAssets>, and its French translation (<candlewickFrench>text</candlewickFrench>).",
         miniGames: "Mini games showing what counters, loops, lists and codes can do: Rock, paper, scissors (<rockPaperScissors>text</rockPaperScissors>, <rockPaperScissorsAssets>files</rockPaperScissorsAssets>), Blackjack (<blackjack>text</blackjack>, <blackjackAssets>files</blackjackAssets>), Battle (<battle>text</battle>, <battleAssets>files</battleAssets>), Virtual pet (<virtualPet>text</virtualPet>, <virtualPetAssets>files</virtualPetAssets>), Pairs (<pairs>text</pairs>, <pairsAssets>files</pairsAssets>), Minesweeper (<minesweeper>text</minesweeper>, <minesweeperAssets>files</minesweeperAssets>), Riddles (<riddles>text</riddles>, <riddlesAssets>files</riddlesAssets>).",
         importImage: "The Import tab with the sample story pasted in; below it, “1 chapter (Chapter 1 — The Letter), 14 pages” and the Import button.",
         importCaption: "As you type, Cyberdeck says what it understood: here one chapter of 14 pages.",
@@ -413,7 +414,7 @@ export const messages: Messages = {
     },
     dungeons: {
         title: "Dungeons to walk",
-        ideas: "A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Cellar sample puts several of them together in a short game you can open and copy: <cellar>text</cellar>, <cellarAssets>files</cellarAssets>.",
+        ideas: "A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Cellar sample puts several of them together in a short game you can open and copy: <cellar>text</cellar>, <cellarAssets>files</cellarAssets>. The Candlewick Undercroft puts them all to work, fights included, in a longer game: <candlewick>text</candlewick>, <candlewickAssets>files</candlewickAssets>.",
         drawnMap: {
             heading: "A dungeon drawn as a map",
             charactersSquares: "Draw it as seen from above, one character per square, among the definitions at the top of the story: <code>#</code> rock, <code>.</code> floor, <code>+</code> a door, and a capital letter for a square that holds something, its <em>mark</em>. Spaces between the characters are allowed, and help the eye:",
@@ -423,6 +424,8 @@ export const messages: Messages = {
             heading: "Walking it",
             walkStops: "<code>[walk]</code> puts the party on a square, facing a way, and the story waits there while the player walks. A dungeon is a game, so play it in <code>[game mode]</code>: walking back is a step like any other, never an undo. Once the party takes a way out, the story goes on after the walk:",
             movesPlayer: "The player sees a framed view of what lies ahead above the message box, and moves with the buttons beside it, the arrow keys or swipes: a step forward or back, a quarter turn left or right. A walk is silent: <code>[step sound: footstep]</code>, <code>[bump sound: thud]</code> and <code>[door sound: creak]</code> under the dungeon give steps, bumps into walls and doors opening a sound of yours. <code>[walk: Crypt]</code> alone brings the party back where it left, facing as it was.",
+            walkImage: "The Candlewick Undercroft walked: a framed view down a brick corridor, the party’s cards in a column on each side of it, the candle’s gauge in the top left corner and the map with its compass in the view’s top right.",
+            walkCaption: "A walk in the Candlewick Undercroft: the view ahead, the party beside it, the map in its corner.",
         },
         squares: {
             heading: "What a square holds",
@@ -501,7 +504,7 @@ export const messages: Messages = {
     },
     fights: {
         title: "Fights as scenes",
-        noEngine: "Cyberdeck has no fight engine: a fight is a scene of counters, lists and a loop, built with logic, as the Battle sample shows. These pieces give it the look of an old console RPG, the party drawn as cards and each blow landing on the one it hits.",
+        noEngine: "Cyberdeck has no fight engine: a fight is a scene of counters, lists and a loop, built with logic, as the Battle sample shows, and the Candlewick Undercroft in a dungeon. These pieces give it the look of an old console RPG, the party drawn as cards and each blow landing on the one it hits.",
         turnOrder: {
             heading: "Turn order by speed",
             sortSpeed: "Keep each member's speed in a list, in the party's order, and sort their places by it:",
@@ -540,7 +543,9 @@ export const messages: Messages = {
         target: {
             heading: "Picking a target",
             onCards: "A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a red rectangle from card to card, and Enter or a click picks one. An option marked <code>[cancel]</code> backs out:",
-            backOut: "Back shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.",
+            backOut: "It shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well; a name such as Other move tells it from the menu’s own Back. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.",
+            targetImage: "A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view.",
+            targetCaption: "Picking a target: the arrows move the red rectangle from foe to foe, and Other move goes back to the moves.",
         },
     },
 }

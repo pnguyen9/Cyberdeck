@@ -271,6 +271,11 @@ td:first-child {
     kneeDeep=<a href="https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep.txt" download>
     kneeDeepAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep-assets.zip">
 }}</li>
+  <li>{{ writing.candlewick
+    candlewick=<a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt" download>
+    candlewickAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip">
+    candlewickFrench=<a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.fr.txt" download>
+}}</li>
   <li>{{ writing.miniGames
     rockPaperScissors=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/rock-paper-scissors/rock-paper-scissors.txt" download>
     rockPaperScissorsAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/rock-paper-scissors/rock-paper-scissors-assets.zip">
@@ -850,6 +855,8 @@ It started to pour.
 <p>{{ dungeons.ideas
     cellar=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar.txt" download>
     cellarAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar-assets.zip">
+    candlewick=<a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt" download>
+    candlewickAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip">
 }}</p>
 
 <h3>{{ dungeons.drawnMap.heading }}</h3>
@@ -871,6 +878,10 @@ It started to pour.
 You climb out into the cold night air.
 [end]</pre>
 <p>{{ dungeons.walking.movesPlayer }}</p>
+<figure>
+  <a href="images/walk.png"><img src="images/walk.png" alt="{{ dungeons.walking.walkImage }}" loading="lazy"></a>
+  <figcaption>{{ dungeons.walking.walkCaption }}</figcaption>
+</figure>
 
 <h3>{{ dungeons.squares.heading }}</h3>
 <p>{{ dungeons.squares.letterSentence }}</p>
@@ -1059,12 +1070,16 @@ The floor gives way. You slide down into the dark.
 > Rat A = Rat A
 > Rat B = Rat B
 > Bat = Bat
-> Back = Back [cancel]
+> Other move = Back [cancel]
 [if: Target is not Back]
 …
 [end]
 [end]</pre>
 <p>{{ fights.target.backOut }}</p>
+<figure>
+  <a href="images/target.png"><img src="images/target.png" alt="{{ fights.target.targetImage }}" loading="lazy"></a>
+  <figcaption>{{ fights.target.targetCaption }}</figcaption>
+</figure>
 
 </main>
 </body>
