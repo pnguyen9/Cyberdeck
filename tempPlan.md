@@ -4330,3 +4330,10 @@ One line per task, added in the task's own commit.
   missing pieces drawn as brown stone; `[at B: show barrel]` pictures standing in squares, scaled by distance;
   `[view]` with a file replaces the composition. Bronze frame for walk and street; the game-mode notice below the
   view. Seen squares follow sight. Cast & files lists pieces. Left: completion for `walls of`, `seeing`, `show`.
+- Crawler task 11, fight pieces, done (2026-12-20, 33d455f + 0560c45): `[sort: Turns = places of Speed, highest
+  first]`; `[party: Bryn, Ash hurt, Wren]` / `[party: none]` cards with gauges (`[gauge: HP / 30 numbers on Bryn =
+  HP]`), off unless written; `[shake: Bryn]`, `[flash: red on Bryn]` aimed (warning `aimedAtNewCharacter`);
+  `[frame: Gilded on Wisp]`, `[overlay: Sparkles on Wisp]` / `behind Wisp` / `none`, one each per character, on
+  stage and card, kept by saves. Battle: aimed red flash, sparkles while cheering. Check `party-row`. Left: the party
+  row sits centred above the menu and covers the stage's middle; proposed: under the framed view in a walk or
+  street, along the bottom edge otherwise, `at the top` as an option (asked the maintainer).
