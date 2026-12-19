@@ -13,6 +13,7 @@ const SHOWN_PICTURE = 'normal'
 /**
  * The project's dungeons with those the import draws: a dungeon drawn again under its name replaces the
  * project's, keeping its identifier, and the place names and lines other languages' texts gave it and its marks.
+ * A mark or every step this text has play a scene says no line, in any language: it plays one or the other.
  * `language` is the one the text is in, which the names it writes are in.
  */
 export function storeDungeons(
@@ -38,7 +39,7 @@ export function storeDungeons(
                 return {
                     ...storeMark(mark, storing, wayOut => storing.decisions.findValue(decision, wayOut).id),
                     ...inLanguage('named', previousMark?.named, language, mark.named),
-                    ...inLanguage('line', previousMark?.line, language, mark.line),
+                    ...inLanguage('line', mark.play === undefined ? previousMark?.line : undefined, language, mark.line),
                 }
             }),
             ...(declaration.views.length === 0 ? {} : { views: storeViews(declaration.views, storing) }),
@@ -50,7 +51,12 @@ export function storeDungeons(
             ...(declaration.everyStep === undefined ? {} : {
                 everyStep: {
                     ...storeEveryStep(declaration.everyStep, storing),
-                    ...inLanguage('line', previous?.everyStep?.line, language, declaration.everyStep.line),
+                    ...inLanguage(
+                        'line',
+                        declaration.everyStep.play === undefined ? previous?.everyStep?.line : undefined,
+                        language,
+                        declaration.everyStep.line,
+                    ),
                 },
             }),
             ...(declaration.sounds === undefined ? {} : { sounds: storeSounds(declaration.sounds, storing) }),

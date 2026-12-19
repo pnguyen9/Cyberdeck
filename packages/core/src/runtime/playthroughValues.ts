@@ -277,7 +277,7 @@ export function withNameGiven(names: NameState, askedNameId: string, typed: stri
  * The places of a list, from 1, ordered by the numbers its items hold: the highest or the lowest first,
  * places holding the same number in their order, and places holding no number last.
  */
-export function sortedPlaces(items: readonly string[], order: SortOrder): string[] {
+function sortedPlaces(items: readonly string[], order: SortOrder): string[] {
     const sign = order === 'highest' ? -1 : 1
     const numbered = items.map((item, index) => ({ place: index + 1, number: numberIn(item) }))
 

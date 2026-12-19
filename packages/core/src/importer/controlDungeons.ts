@@ -16,11 +16,7 @@ type DungeonParts = Pick<DungeonDeclaration, 'wallSet' | 'sight' | 'mapCorner' |
  * Each phrase after a dungeon's name, by its first words, each at most once. A phrase that matches but does not read
  * is reported with its `problem` and the words matched, else as a phrase not read.
  */
-const DUNGEON_PHRASES: readonly {
-    pattern: RegExp
-    read: (said: string, parts: DungeonParts) => DungeonParts | null
-    problem?: ImportProblemCode
-}[] = [
+const DUNGEON_PHRASES: readonly (SentencePhrase<DungeonParts> & { problem?: ImportProblemCode })[] = [
     { pattern: /^walls\s+of\s+(\S.*)$/i, read: (wallSet, parts) => parts.wallSet === undefined ? { ...parts, wallSet } : null },
     {
         pattern: /^seeing\s+(.+?)\s+squares?$/i,
@@ -51,7 +47,7 @@ const DUNGEON_PHRASES: readonly {
  * the dungeon kept without it.
  */
 function declareDungeon({ directive, text, line }: WrittenControl, context: ControlContext) {
-    const [written = '', ...phrases] = (directive.written ?? text).split(',')
+    const [written = '', ...phrases] = sentencePhrases(directive.written ?? text)
     const name = asInTags(written)
 
     if (name === '') {
@@ -60,15 +56,14 @@ function declareDungeon({ directive, text, line }: WrittenControl, context: Cont
     }
     let parts: DungeonParts = {}
 
-    for (const phrase of phrases.map(said => said.trim().replace(/\s+/g, ' '))) {
-        const reader = DUNGEON_PHRASES.map(candidate => ({ candidate, match: candidate.pattern.exec(phrase) })).find(({ match }) => match !== null)
-        const said = (reader?.match?.[1] ?? '').trim()
-        const read = reader === undefined ? null : reader.candidate.read(said, parts)
+    for (const phrase of phrases) {
+        const matched = matchPhrase(phrase, DUNGEON_PHRASES)
+        const read = matched === null ? null : matched.reader.read(matched.said, parts)
 
         if (read === null) {
-            const problem = reader?.candidate.problem
+            const problem = matched?.reader.problem
 
-            context.addProblem('error', problem ?? 'invalidDungeonPhrase', line, problem === undefined ? phrase : said)
+            context.addProblem('error', problem ?? 'invalidDungeonPhrase', line, problem === undefined || matched === null ? phrase : matched.said)
         }
         parts = read ?? parts
     }
@@ -161,7 +156,7 @@ function readShown(picture: string, parts: MarkParts): MarkParts | null {
 const CLOSING_QUOTES: ReadonlyMap<string, string> = new Map([['"', '"'], ['“', '”'], ['«', '»']])
 
 /** A sentence's phrases, cut at the commas outside a line's quotation marks. */
-export function sentencePhrases(sentence: string): string[] {
+function sentencePhrases(sentence: string): string[] {
     const phrases: string[] = []
     let phrase = ''
     let closing: string | null = null
@@ -178,14 +173,26 @@ export function sentencePhrases(sentence: string): string[] {
     return [...phrases, phrase].map(written => written.trim().replace(/\s+/g, ' '))
 }
 
+/** The first reader whose first words a phrase starts with, and the words it reads, trimmed. Null when none matches. */
+function matchPhrase<Reader extends { pattern: RegExp }>(phrase: string, readers: readonly Reader[]): { reader: Reader; said: string } | null {
+    for (const reader of readers) {
+        const match = reader.pattern.exec(phrase)
+
+        if (match !== null) {
+            return { reader, said: (match[1] ?? '').trim() }
+        }
+    }
+    return null
+}
+
 /** The phrases of a sentence, read in order with the readers given. Null when one does not read. */
 export function readPhrases<Parts>(sentence: string, readers: readonly SentencePhrase<Parts>[], start: Parts): Parts | null {
     let parts: Parts | null = start
 
     for (const phrase of sentencePhrases(sentence)) {
-        const reader = readers.map(candidate => ({ candidate, match: candidate.pattern.exec(phrase) })).find(({ match }) => match !== null)
+        const matched = matchPhrase(phrase, readers)
 
-        parts = reader === undefined || parts === null ? null : reader.candidate.read((reader.match?.[1] ?? '').trim(), parts)
+        parts = matched === null || parts === null ? null : matched.reader.read(matched.said, parts)
     }
     return parts
 }
@@ -248,7 +255,7 @@ const WALK_MENU = /,\s*menu\s+(\S.*)$/i
  * `[walk: Undercroft from S facing north, menu Camp]` as written: the dungeon's name, then, when given, the letter the
  * party starts on and the way it faces, and the scene its Menu button plays. Null when it does not read.
  */
-export function readWalk(written: string): { dungeon: string; from?: { letter: string; facing?: string }; menu?: string } | null {
+function readWalk(written: string): { dungeon: string; from?: { letter: string; facing?: string }; menu?: string } | null {
     const menuAt = WALK_MENU.exec(written)
     const walk = readWalkStart(menuAt === null ? written : written.slice(0, menuAt.index))
     const menu = menuAt?.[1]?.trim()

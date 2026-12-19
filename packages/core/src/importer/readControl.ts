@@ -1,5 +1,13 @@
 import type { AskBound, Condition, CounterValue, Directive, GaugeNode } from './importTypes'
-import { DEFAULT_GAUGE_PLACE, GAUGE_COLORS, type CardRow, type GaugeColor, type GaugePlace, type ShownWhen } from '../format/storyFormat'
+import {
+    DEFAULT_GAUGE_PLACE,
+    DUNGEON_SOUND_DIRECTIVES,
+    GAUGE_COLORS,
+    type CardRow,
+    type GaugeColor,
+    type GaugePlace,
+    type ShownWhen,
+} from '../format/storyFormat'
 import { MAXIMUM_COUNTER_DECIMALS } from '../format/counterNumbers'
 import { required } from '../shared/required'
 import { isOneOf } from '../shared/isOneOf'
@@ -70,9 +78,7 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'view',
     MARK_DIRECTIVE,
     'every step',
-    'step sound',
-    'bump sound',
-    'door sound',
+    ...Object.values(DUNGEON_SOUND_DIRECTIVES),
     'stop walking',
     'place party',
     'observe',

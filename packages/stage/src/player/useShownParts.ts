@@ -1,5 +1,5 @@
 import { computed, type ComputedRef } from 'vue'
-import type { PlayerSnapshot, PlayerStep, ShownGauge, StoredPage } from '@cyberdeck/core'
+import { wholeCountIn, type Counter, type PlayerSnapshot, type PlayerStep, type ShownGauge, type StoredPage } from '@cyberdeck/core'
 import type { AskedField } from './useAskedQuestion'
 import type { PlayerPanel } from './usePanels'
 import type { FullScreenPage } from './usePlayerScreen'
@@ -10,6 +10,8 @@ type GridStep = Extract<PlayerStep, { type: 'grid' }>
 
 export interface ShownPartsDependencies {
     snapshot: () => PlayerSnapshot
+    /** The story's counters: a grid's focus starts on the tile its counter holds. */
+    counters: () => readonly Counter[]
     /** Whether the text, the choices and the menu show: see `Playback.isHudShown`. */
     isHudShown: () => boolean
     openPanel: () => PlayerPanel
@@ -129,7 +131,7 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
         isStreetShown: computed(() => isHudShown() && dependencies.isStreet()),
         grid: computed(() => grid.value === null
             ? null
-            : { ...grid.value, start: dependencies.snapshot().counters[grid.value.grid.counterId] ?? 1 }),
+            : { ...grid.value, start: wholeCountIn(dependencies.counters(), dependencies.snapshot().counters, grid.value.grid.counterId) }),
         askedField: inHud(dependencies.askedField),
         isQuickMenuMounted: computed(() => isHudShown() || dependencies.openPanel() !== 'none'),
         isQuickMenuLow: isFullScreen,

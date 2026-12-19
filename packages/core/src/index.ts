@@ -39,7 +39,7 @@ export { type AnimationWords, type PositionWord, type StageInstruction, type Sta
 export { ANIMATIONS_BY_DIRECTIVE } from './importer/stageWords'
 export { flattenNodes } from './importer/storyNodes'
 export { nameOf, normalizeName } from './format/names'
-export { cardName, cardNamed, letteredName } from './format/cardNames'
+export { cardNamed } from './format/cardNames'
 export { checkChapterDocument, checkProjectDocument, isPlainIdentifier, MAXIMUM_CSS_LENGTH } from './format/checkDocuments'
 export { DocumentError } from './format/documentChecks'
 export { ArchiveError, type ArchiveProblem, type ArchiveProblemCode } from './archive/archiveError'
@@ -98,16 +98,15 @@ export {
 } from './runtime/storyRuntime'
 export type { RestoreOutcome, RuntimeState } from './runtime/runtimeState'
 export type { ShownGauge } from './runtime/shownGauges'
-export type { CharacterLayers, LayersByCharacter, OverlayOnCharacter } from './runtime/characterLayers'
-export { isCard, type FoeOnStage } from './runtime/foeCards'
-export type { BacklogEntry, WalkEvent } from './runtime/runtimeHistory'
+export type { CharacterLayers } from './runtime/characterLayers'
+export type { BacklogEntry } from './runtime/runtimeHistory'
 export {
     isSquareSeen,
+    squareSight,
     squareToward,
     turnedFacing,
-    WALK_COMMANDS,
-    type DungeonStates,
     type DungeonWalkState,
+    type SquareSight,
     type WalkCommand,
     type WalkOutcome,
 } from './runtime/dungeonWalk'
@@ -173,29 +172,23 @@ export { RESERVED_STYLE_NAMES } from './format/textStyles'
 export { TAG_KEYWORDS, tagText } from './format/tags'
 export { MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
 export {
-    DUNGEON_CHARACTERS,
     dungeonPictures,
     dungeonSounds,
     dungeonSquare,
     dungeonsOf,
     isMarkLetter,
-    lettersDrawn,
-    markConditions,
     marksByLetter,
     squarePlaceText,
     squaresMarked,
     viewOf,
-    type DungeonPicture,
-    type DungeonSquare,
-    type SquareKind,
     type SquarePlace,
 } from './format/dungeons'
 export { MAXIMUM_PLACE_NAME_LENGTH, placeNameOf } from './format/placeNames'
 export {
     BACKDROP_PIECE,
-    DEFAULT_SIGHT,
     MAXIMUM_SIGHT,
     dungeonSight,
+    sightPhrase,
     VIEW_LANES,
     mirroredPieceName,
     wallPieceName,
@@ -259,7 +252,7 @@ export {
     type LevelOptions,
     type StoryboardLevel,
 } from './storyboard/storyboardLevel'
-export { readTypedNumber, shownAmount, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
+export { readTypedNumber, shownAmount, wholeCountIn, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
 export { projectFromGame } from './project/projectFromGame'
 export { required } from './shared/required'
 export { isOneOf } from './shared/isOneOf'

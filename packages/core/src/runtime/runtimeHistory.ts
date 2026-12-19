@@ -79,14 +79,17 @@ export class RuntimeHistory {
 
     /**
      * Whether going back from `current` leads somewhere: to a stop before, or, at a walk the party moved on
-     * since it was reached (the snapshot changed in place, step by step), to where it stood then.
+     * since it was reached (its place in the dungeon changed in place, step by step), to where it stood then.
      */
     canGoBackFrom(current: PlayerSnapshot): boolean {
         return this.canGoBack || this.hasWalkedSince(current)
     }
 
+    /** Whether the party moved, turned or saw more since the walk shown was reached: a line said or a value changed by hand is no move. */
     private hasWalkedSince(current: PlayerSnapshot): boolean {
-        return current.step.type === 'walk' && this.stops.at(-1)?.snapshot !== current
+        const step = current.step
+
+        return step.type === 'walk' && this.stops.at(-1)?.snapshot.dungeons?.[step.dungeon.id] !== current.dungeons?.[step.dungeon.id]
     }
 
     /** Where the current stop stands among those kept, as the backlog's `stopIndex` counts. -1 before any. */

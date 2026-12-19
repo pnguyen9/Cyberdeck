@@ -61,6 +61,7 @@ function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr'; 
         const walk = useWalk({
             snapshot: () => snapshot.value,
             dungeons: () => dungeonsOf(story.project),
+            counters: () => story.project.counters,
             scheduler: createFakeTimers().scheduler,
             lessMotion: () => true,
             move: command => {

@@ -1,4 +1,4 @@
-import { GAUGE_PLACES, MAXIMUM_SIGHT, WALK_FACINGS } from '@cyberdeck/core'
+import { DUNGEON_SOUND_DIRECTIVES, GAUGE_PLACES, MAXIMUM_SIGHT, sightPhrase, WALK_FACINGS } from '@cyberdeck/core'
 import {
     closing,
     completingArgument,
@@ -71,7 +71,7 @@ const EVERY_STEP_GOES_ON: readonly PhraseGoesOn[] = [
     },
 ]
 
-const SIGHTS = Array.from({ length: MAXIMUM_SIGHT }, (_unused, index) => `${String(index + 1)} ${index === 0 ? 'square' : 'squares'}`)
+const SIGHTS = Array.from({ length: MAXIMUM_SIGHT }, (_unused, index) => sightPhrase(index + 1))
 
 const DUNGEON_GOES_ON: readonly PhraseGoesOn[] = [
     phrase => {
@@ -178,9 +178,7 @@ export const DUNGEON_COMPLETERS: readonly (readonly [string, ArgumentCompleter])
         ),
     ],
     ['every step', phrasesCompletion(['add', 'set', 'play', 'only if'], EVERY_STEP_GOES_ON, 'stepPhrase')],
-    ['step sound', soundCompletion],
-    ['bump sound', soundCompletion],
-    ['door sound', soundCompletion],
+    ...Object.values(DUNGEON_SOUND_DIRECTIVES).map(directive => [directive, soundCompletion] as const),
     ['stop walking', stopWalkingCompletion],
     ['place party', placePartyCompletion],
     ['observe', observeCompletion],

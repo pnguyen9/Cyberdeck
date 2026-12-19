@@ -1,6 +1,8 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import {
     dungeonSight,
+    wholeCountIn,
+    type Counter,
     type DungeonWalkState,
     type PlayerSnapshot,
     type StoredDungeon,
@@ -23,6 +25,8 @@ export interface WalkDependencies {
     snapshot: () => PlayerSnapshot
     /** The story's dungeons, among which the one a scene played from a walk leaves the party in. */
     dungeons: () => readonly StoredDungeon[]
+    /** The story's counters, one of which may give how far the party sees: `seeing {Candle} squares`. */
+    counters: () => readonly Counter[]
     scheduler: Scheduler
     /** With less motion, each view replaces the last at once. */
     lessMotion: () => boolean
@@ -151,7 +155,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
 
         return dungeon === undefined || party === undefined
             ? null
-            : { dungeon, party, sight: dungeonSight(dungeon, counterId => snapshot.counters[counterId] ?? 0) }
+            : { dungeon, party, sight: dungeonSight(dungeon, counterId => wholeCountIn(dependencies.counters(), snapshot.counters, counterId)) }
     })
     const scene = computed((): WalkScene | null =>
         underWay.value === null ? null : walkScene(underWay.value.dungeon, underWay.value.party, underWay.value.sight, dependencies.pictures))
@@ -184,6 +188,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
 
             // A move onto a mark leaves the walk for its scene: coming back, the message box starts empty.
             if (walking.value === null) {
+                lastOutcome.value = null
                 return null
             }
             lastOutcome.value = outcomeWords(command, outcome)

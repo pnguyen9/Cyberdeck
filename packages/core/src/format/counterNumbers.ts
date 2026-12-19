@@ -23,6 +23,19 @@ export function wholeAmount(units: number, counter: Pick<Counter, 'decimals'>): 
 }
 
 /**
+ * The whole number a counter holds among a playthrough's counters, read by its id: its starting value until
+ * the story changes it, and 0 for a counter the story does not have.
+ */
+export function wholeCountIn(counters: readonly Counter[], held: Readonly<Record<string, number>>, counterId: string): number {
+    const counter = counters.find(candidate => candidate.id === counterId)
+
+    if (counter === undefined) {
+        return 0
+    }
+    return wholeAmount(Object.hasOwn(held, counterId) ? (held[counterId] ?? 0) : counter.initial, counter)
+}
+
+/**
  * A number written as text, with a point or a comma, turned into the counter's units. Null when the
  * text is no number.
  */

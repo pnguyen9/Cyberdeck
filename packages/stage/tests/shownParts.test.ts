@@ -45,6 +45,7 @@ function partsOver() {
     }
     const parts = inScope(() => useShownParts({
         snapshot: () => state.snapshot.value,
+        counters: () => [{ id: 'picked', name: 'Picked', initial: 2 }],
         isHudShown: () => state.isHudShown.value,
         openPanel: () => state.openPanel.value,
         page: () => state.page.value,
@@ -118,15 +119,15 @@ describe('the parts of the player shown', () => {
         expect(parts.party.value).toEqual([])
     })
 
-    it('start a grid at its counter\'s number, at 1 before the counter holds one, its caption in the text box', () => {
+    it('start a grid at its counter\'s number, its starting value before the story changes it, its caption in the text box', () => {
         const { state, parts } = partsOver()
 
         state.grid.value = GRID
         state.snapshot.value = snapshotOf('grid')
-        expect(parts.grid.value?.start).toBe(1)
-        expect(parts.gridCaption.value).toBe('Pick one.')
-        state.snapshot.value = snapshotOf('grid', { picked: 2 })
         expect(parts.grid.value?.start).toBe(2)
+        expect(parts.gridCaption.value).toBe('Pick one.')
+        state.snapshot.value = snapshotOf('grid', { picked: 1 })
+        expect(parts.grid.value?.start).toBe(1)
         state.isHudShown.value = false
         expect(parts.grid.value).toBeNull()
         expect(parts.gridCaption.value).toBeNull()

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { effectScope, shallowRef, type EffectScope } from 'vue'
-import { StoryRuntime, type WalkCommand, type WalkOutcome } from '@cyberdeck/core'
+import { dungeonsOf, StoryRuntime, type WalkCommand, type WalkOutcome } from '@cyberdeck/core'
 import { messagesIn } from '../src/i18n/messages'
 import { MOTION_MILLISECONDS, REPEAT_MILLISECONDS } from '../src/player/useSceneMotion'
 import { useWalk } from '../src/player/useWalk'
@@ -43,7 +43,8 @@ afterEach(() => {
 
 /** The walk presenter over a runtime at the cellar's walk, its timers driven by the test, and the sounds it asked for. */
 function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[] } = {}) {
-    const runtime = new StoryRuntime(storyFromText([...options.story ?? CELLAR]))
+    const story = storyFromText([...options.story ?? CELLAR])
+    const runtime = new StoryRuntime(story)
     const timers = createFakeTimers()
     const snapshot = shallowRef(runtime.snapshot)
     const heard: WalkOutcome[] = []
@@ -54,7 +55,8 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
     snapshot.value = runtime.snapshot
     const walk = scope.run(() => useWalk({
         snapshot: () => snapshot.value,
-        dungeons: () => [],
+        dungeons: () => dungeonsOf(story.project),
+        counters: () => story.project.counters,
         scheduler: timers.scheduler,
         lessMotion: () => options.lessMotion ?? false,
         openMenu: () => {
@@ -213,6 +215,22 @@ describe('the walk presenter', () => {
         snapshot.value = runtime.snapshot
         expect(square()).toEqual({ column: 5, row: 3 })
         expect(walk.caption.value).toBe('')
+    })
+
+    it('sees as far behind a mark’s scene as on the walk, by the counter’s starting value in whole squares', async () => {
+        for (const candle of ['3', '3.00']) {
+            const story = CELLAR.map(line => line === '[dungeon: Cellar]' ? '[dungeon: Cellar, seeing {Candle} squares]' : line)
+            const { walk, timers, runtime } = walkTheCellar({ story: [`[counter: Candle = ${candle}]`, ...story] })
+
+            expect(walk.underWay.value?.sight).toBe(3)
+
+            for (const command of ['forward', 'forward', 'forward', 'forward', 'turnRight', 'forward'] as const) {
+                walk.press(command)
+                await timers.pass(MOTION_MILLISECONDS)
+            }
+            expect(runtime.snapshot.step.type).toBe('page')
+            expect(walk.underWay.value?.sight).toBe(3)
+        }
     })
 })
 

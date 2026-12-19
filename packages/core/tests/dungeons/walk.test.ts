@@ -297,6 +297,31 @@ describe('a walk in saves and searches', () => {
         expect(shown(resumed)).toBe('4,2 east')
     })
 
+    it('moves the party off a square the map walled in since the save, and keeps the squares seen where they were on a wider map', () => {
+        const saved = storyFromText(CELLAR)
+        const runtime = walking(saved)
+
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('3,2 east')
+        const save = required(parseSave(JSON.parse(JSON.stringify(toSave(saved, runtime.exportState(), '2026-12-19T10:00:00.000Z')))))
+        // The map drawn again: a column of rock added on the right, and the square saved turned to rock.
+        const redrawn = storyFromText(CELLAR.map(line => /^[#SRKLD.]( [#SRKLD.])+$/.test(line) ? `${line} #` : line)
+            .map(line => line === '# S . R K . # #' ? '# S # R K . # #' : line))
+        const resumed = new StoryRuntime(redrawn)
+        const seenSquares = (seen: string, columns: number) =>
+            Array.from({ length: columns * 5 }, (_, index) => index).filter(index => isSquareSeen(seen, index))
+                .map(index => `${String(index % columns + 1)},${String(Math.floor(index / columns) + 1)}`)
+
+        resumed.restoreState(stateFromSave(redrawn, save, () => 0))
+        expect(shown(resumed)).toBe('2,2 east')
+        const step = resumed.snapshot.step
+        const party = required(step.type === 'walk' ? resumed.snapshot.dungeons?.[step.dungeon.id] : undefined)
+        const savedSeen = seenSquares(required(save.dungeons?.Cellar).seen, 7)
+
+        expect(savedSeen).toContain('6,2')
+        expect(seenSquares(party.seen, 8)).toEqual(savedSeen)
+    })
+
     it('refuses a save whose dungeon is not as a walk writes it', () => {
         const story = storyFromText(CELLAR)
         const save = toSave(story, walking(story).exportState(), '2026-12-19T10:00:00.000Z')
