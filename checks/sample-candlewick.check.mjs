@@ -334,12 +334,24 @@ async function playInFrench(page, url) {
     select.dispatchEvent(new Event('change'))
   })()`)
     await pause(300)
-    await addSample(page, 'Les Caves de la ruelle des Mèches')
+    page.check(
+        'in French, the shelf reports the sample installed by its French name',
+        await addSample(page, 'Les Caves de la ruelle des Mèches'),
+        'Le jeu Les Caves de la ruelle des Mèches 1.0 est installé.',
+    )
     await openGame(page, 'Les Caves de la ruelle des Mèches')
     await page.evaluate(`document.querySelector('#game-panel').scrollIntoView({ block: 'center' })`)
     await pause(300)
     await page.screenshot('library-card-fr')
     page.check('the sample is offered in French', await page.evaluate(`document.querySelector('.story-language select')?.value`), 'fr')
+    page.check(
+        'its language menu stands apart from its label',
+        await page.evaluate(`(() => {
+      const label = document.querySelector('.story-language')
+      return label.querySelector('select').getBoundingClientRect().left - label.querySelector('span').getBoundingClientRect().right >= 4
+    })()`),
+        true,
+    )
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)

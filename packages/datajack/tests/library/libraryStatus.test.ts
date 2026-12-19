@@ -22,11 +22,13 @@ describe('the library\'s status line', () => {
         const { status, language } = statusIn()
 
         expect(status.statusText.value).toBeNull()
-        status.tell({ kind: 'removed', gameName: 'The Letter' })
-        expect(status.status.value).toEqual({ kind: 'removed', gameName: 'The Letter' })
+        const game = { name: 'The Letter', inLanguages: { fr: { name: 'La Lettre' } } }
+
+        status.tell({ kind: 'removed', game })
+        expect(status.status.value).toEqual({ kind: 'removed', game })
         expect(status.statusText.value).toBe(messagesIn('en').library.removed({ gameName: 'The Letter' }))
         language.value = 'fr'
-        expect(status.statusText.value).toBe(messagesIn('fr').library.removed({ gameName: 'The Letter' }))
+        expect(status.statusText.value).toBe(messagesIn('fr').library.removed({ gameName: 'La Lettre' }))
         status.tell(null)
         expect(status.statusText.value).toBeNull()
     })

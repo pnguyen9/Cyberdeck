@@ -18,6 +18,7 @@ import {
     countedEndingCount,
     writeInstalledGameArchive,
 } from '@cyberdeck/core'
+import { gameNamesOf, type GameNames } from './gameNames'
 
 /**
  * Another tab or window of Datajack, from before the library changed shape, still holds it open: the
@@ -100,7 +101,7 @@ export interface LibraryEntry {
 }
 
 export interface InstallOutcome {
-    gameName: string
+    game: GameNames
     release: string
     isNewGame: boolean
     /** Titles of the chapters added and updated. Null for a chapter without one. */
@@ -289,7 +290,7 @@ export class GameLibrary {
         const written = manifest.chapters.map(chapter => chapter.id).filter(chapterId => chapterIdsToWrite.has(chapterId))
 
         return {
-            gameName: manifest.project.name,
+            game: gameNamesOf(manifest.project),
             release: manifest.release,
             isNewGame: installed === null,
             addedChapters: written.filter(chapterId => !wasInstalled.has(chapterId)).map(titleOf),

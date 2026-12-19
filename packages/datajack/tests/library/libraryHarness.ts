@@ -102,7 +102,7 @@ export function fakeLibrary(known: readonly SomeGame[]) {
                 installed.push(game)
             }
             const outcome: InstallOutcome = {
-                gameName: game.entry.name, release: '1.0', isNewGame, addedChapters: [], updatedChapters: [], wasOlder: false,
+                game: game.entry, release: '1.0', isNewGame, addedChapters: [], updatedChapters: [], wasOlder: false,
             }
 
             return Promise.resolve(outcome)

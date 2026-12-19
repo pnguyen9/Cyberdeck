@@ -177,6 +177,12 @@ defineExpose({
   color: var(--look-text-soft);
 }
 
+.story-language {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .chapters {
   margin: 4px 0 0;
   font-size: 14px;

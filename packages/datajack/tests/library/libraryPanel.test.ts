@@ -167,7 +167,7 @@ describe('the shelf of samples', () => {
         cover: null,
     }
     const outcome: InstallOutcome = {
-        gameName: 'Knee Deep', release: '1.0', isNewGame: true, addedChapters: [], updatedChapters: [], wasOlder: false,
+        game: { name: 'Knee Deep' }, release: '1.0', isNewGame: true, addedChapters: [], updatedChapters: [], wasOlder: false,
     }
 
     /** The shelf over a library that installs with `install`, samples loaded by `loadSample`, Datajack running as `howItRuns` in `locale`. */
@@ -190,7 +190,7 @@ describe('the shelf of samples', () => {
             loadSample: options.loadSample ?? (() => Promise.resolve(new Uint8Array([1]))),
             profileId: () => ME,
             about: howItRuns === null ? null : { howItRuns, recheckNewVersion: () => checks.push('checked') },
-            messages: () => messagesIn('en').library,
+            messages: () => messagesIn(options.locale ?? 'en').library,
             locale: () => options.locale ?? 'en',
             describeError: errorText,
             refresh: () => {
@@ -223,6 +223,14 @@ describe('the shelf of samples', () => {
         expect(focused).toEqual([`report:${sample.id}`])
     })
 
+    it('names the sample it added in Datajack\'s language', async () => {
+        const game = { name: 'The Candlewick Undercroft', inLanguages: { fr: { name: 'Les Caves de la ruelle des Mèches' } } }
+        const { shelf } = shelfOver(() => Promise.resolve({ ...outcome, game }), { locale: 'fr' })
+
+        await shelf.add(sample)
+        expect(shelf.shownReport.value?.text).toBe('Le jeu Les Caves de la ruelle des Mèches 1.0 est installé.')
+    })
+
     it('describes each sample in Datajack\'s language, in English where it has no words in that language', () => {
         const descriptions = (locale: Locale = 'en') => shelfOver(() => Promise.resolve(outcome), { locale }).shelf.shelf.value
             .map(shelved => shelved.sample.description)
@@ -251,7 +259,7 @@ describe('the shelf of samples', () => {
         const fromHost = shelfOver(() => Promise.resolve(outcome), { loadSample: notLoaded, howItRuns: 'web' })
 
         await fromHost.shelf.add(sample)
-        expect(fromHost.shelf.report.value).toEqual({ kind: 'notLoaded', sampleId: sample.id, sampleName: 'Knee Deep', isOnHost: true })
+        expect(fromHost.shelf.report.value).toEqual({ kind: 'notLoaded', sampleId: sample.id, sample, isOnHost: true })
         expect(fromHost.shelf.shownReport.value).toMatchObject({ isError: true, notLoaded: true })
         expect(fromHost.checks).toEqual(['checked'])
 

@@ -26,7 +26,9 @@ export function useLibraryStatus(dependencies: LibraryStatusDependencies) {
         ? null
         : describeLibraryStatus(status.value, { text: messages(), pin: pinMessages(), locale: locale() }))
     /** What went wrong, worded for the player. */
-    const problemText = computed(() => problem.value === null ? null : describeLibraryProblem(problem.value, messages(), describeError))
+    const problemText = computed(() => problem.value === null
+        ? null
+        : describeLibraryProblem(problem.value, { text: messages(), locale: locale() }, describeError))
 
     const tell = (shown: LibraryStatus | null) => void (status.value = shown)
     const fail = (shown: LibraryProblem) => void (problem.value = shown)

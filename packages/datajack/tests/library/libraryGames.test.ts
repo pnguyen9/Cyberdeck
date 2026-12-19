@@ -126,7 +126,7 @@ describe('the library\'s games', () => {
         }
         await settle()
         expect([...library.games.progressByGame.value.keys()]).toEqual([diary.entry.id])
-        expect(library.status.problem.value).toEqual({ kind: 'progressNotRead', gameName: 'The Letter' })
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotRead', game: expect.objectContaining({ name: 'The Letter' }) })
     })
 
     it('plays a save in the language it was played in', async () => {
@@ -174,7 +174,7 @@ describe('the language picked for a game', () => {
         await settle()
         await library.games.pickLanguage(letter.entry, 'en')
         expect(library.games.cards.value[0]?.language).toBe('fr')
-        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', game: expect.objectContaining({ name: 'The Letter' }) })
     })
 
     it('forgets the language picked for a game without progress when its writing is refused', async () => {
@@ -186,7 +186,7 @@ describe('the language picked for a game', () => {
         await library.games.pickLanguage(letter.entry, 'fr')
         expect(library.games.progressByGame.value.has(letter.entry.id)).toBe(false)
         expect(library.games.cards.value[0]?.language).toBe('en')
-        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', game: expect.objectContaining({ name: 'The Letter' }) })
     })
 
     it('keeps the progress it could not read as it was when a language is picked', async () => {
@@ -199,7 +199,7 @@ describe('the language picked for a game', () => {
         await settle()
         await library.games.pickLanguage(letter.entry, 'fr')
         expect(library.games.progressByGame.value.has(letter.entry.id)).toBe(false)
-        expect(library.status.problem.value).toEqual({ kind: 'progressNotRead', gameName: 'The Letter' })
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotRead', game: expect.objectContaining({ name: 'The Letter' }) })
         expect(await store.readProgress(letter.entry.id)).toMatchObject({ endingIds: ['home'] })
     })
 })
@@ -216,7 +216,8 @@ describe('erasing and removing the library\'s games', () => {
         library.enterPin()
         await settle()
         expect(await library.saveStore.value.readProgress(letter.entry.id)).toBeNull()
-        expect(library.status.status.value).toEqual({ kind: 'erasedGameData', gameName: 'The Letter', erased: { saves: false, progress: true } })
+        expect(library.status.status.value)
+            .toEqual({ kind: 'erasedGameData', game: expect.objectContaining({ name: 'The Letter' }), erased: { saves: false, progress: true } })
         expect(library.questions.confirming.value).toBeNull()
     })
 

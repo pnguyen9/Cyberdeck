@@ -97,7 +97,7 @@ export function useSampleShelf(dependencies: SampleShelfDependencies) {
                 // This page may be an older release, kept on the device, whose sample the host has since dropped.
                 about.recheckNewVersion()
             }
-            return { kind: 'notLoaded', sampleId: sample.id, sampleName: sample.name, isOnHost }
+            return { kind: 'notLoaded', sampleId: sample.id, sample, isOnHost }
         }
     }
 

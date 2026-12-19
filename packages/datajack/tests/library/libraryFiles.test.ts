@@ -118,7 +118,7 @@ describe('saves and progress opened from files', () => {
         const carried = { ...letter.emptyProgress(), endingIds: ['second'] }
 
         await library.files.loadSave(textFile('progress.json', JSON.stringify(carried)))
-        expect(library.status.status.value).toEqual({ kind: 'progressLoaded', gameName: 'The Letter' })
+        expect(library.status.status.value).toEqual({ kind: 'progressLoaded', game: expect.objectContaining({ name: 'The Letter' }) })
         expect((await library.saveStore.value.readProgress(letter.entry.id))?.endingIds).toEqual(['first', 'second'])
     })
 
@@ -132,7 +132,7 @@ describe('saves and progress opened from files', () => {
         library.entries.value = [letter.entry]
         library.saveStore.value = { ...memorySaveStore(), writeProgress: () => Promise.resolve(false) }
         await library.files.loadSave(progressFile)
-        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', game: expect.objectContaining({ name: 'The Letter' }) })
     })
 
     it('adds no progress file to a profile whose progress cannot be read, and tells when it cannot be written', async () => {
@@ -144,7 +144,8 @@ describe('saves and progress opened from files', () => {
         await store.writeProgress(letter.entry.id, { ...letter.emptyProgress(), endingIds: ['first'] })
         library.saveStore.value = { ...store, readProgress: () => Promise.reject(new Error('blocked')) }
         await library.files.loadSave(progressFile)
-        expect(library.status.problem.value).toEqual({ kind: 'progressNotMerged', fileName: 'progress.json', gameName: 'The Letter' })
+        expect(library.status.problem.value)
+            .toEqual({ kind: 'progressNotMerged', fileName: 'progress.json', game: expect.objectContaining({ name: 'The Letter' }) })
         expect(library.status.problemText.value).toBe(
             'progress.json wasn’t added: your progress in The Letter couldn’t be read, so it is left as it was. Try again in a moment.',
         )
@@ -152,7 +153,7 @@ describe('saves and progress opened from files', () => {
         library.status.clear()
         library.saveStore.value = { ...memorySaveStore(), writeProgress: () => Promise.reject(new Error('blocked')) }
         await library.files.loadSave(progressFile)
-        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', game: expect.objectContaining({ name: 'The Letter' }) })
         expect(library.status.status.value).toBeNull()
     })
 })

@@ -8,7 +8,7 @@ const english = { text: messagesIn('en').library, pin: messagesIn('en').pin, loc
 const french = { text: messagesIn('fr').library, pin: messagesIn('fr').pin, locale: 'fr' } as const
 
 const OUTCOME: InstallOutcome = {
-    gameName: 'The Letter',
+    game: { name: 'The Letter' },
     release: '1.1',
     isNewGame: false,
     addedChapters: [],
@@ -20,6 +20,16 @@ describe('install reports', () => {
     it('name a new game', () => {
         expect(describeInstall({ ...OUTCOME, isNewGame: true }, english)).toBe('The Letter 1.1 installed.')
         expect(describeInstall({ ...OUTCOME, isNewGame: true }, french)).toBe('Le jeu The Letter 1.1 est installé.')
+    })
+
+    it('name the game in Datajack\'s language, where its author gave the name there', () => {
+        const game = { name: 'The Candlewick Undercroft', inLanguages: { fr: { name: 'Les Caves de la ruelle des Mèches' } } }
+        const outcome = { ...OUTCOME, game, isNewGame: true }
+
+        expect(describeInstall(outcome, english)).toBe('The Candlewick Undercroft 1.1 installed.')
+        expect(describeInstall(outcome, french)).toBe('Le jeu Les Caves de la ruelle des Mèches 1.1 est installé.')
+        expect(describeInstall({ ...outcome, game: { name: game.name, inLanguages: { 'fr-CA': { name: 'Les Caves' } } } }, french))
+            .toBe('Le jeu Les Caves 1.1 est installé.')
     })
 
     it('list the chapters added and updated', () => {
@@ -89,18 +99,34 @@ describe('library notices', () => {
     it('word what went wrong, a profile file named as one', () => {
         const fileFailed = { kind: 'fileFailed', fileName: 'sam.zip', error: new Error('broken') } as const
 
-        expect(describeLibraryProblem({ ...fileFailed, isProfileFile: true }, text, errorText))
+        expect(describeLibraryProblem({ ...fileFailed, isProfileFile: true }, english, errorText))
             .toBe(text.fileError({ fileName: 'sam.zip', error: text.profileNotGame }))
-        expect(describeLibraryProblem({ ...fileFailed, isProfileFile: false }, text, errorText)).toBe('sam.zip: broken')
-        expect(describeLibraryProblem({ kind: 'failed', error: new Error('disk full') }, text, errorText)).toBe('disk full')
-        expect(describeLibraryProblem({ kind: 'progressNotWritten', gameName: 'The Letter' }, text, errorText))
+        expect(describeLibraryProblem({ ...fileFailed, isProfileFile: false }, english, errorText)).toBe('sam.zip: broken')
+        expect(describeLibraryProblem({ kind: 'failed', error: new Error('disk full') }, english, errorText)).toBe('disk full')
+        expect(describeLibraryProblem({ kind: 'progressNotWritten', game: { name: 'The Letter' } }, english, errorText))
             .toBe(text.progressNotWritten({ gameName: 'The Letter' }))
+    })
+
+    it('name the game in Datajack\'s language in every notice', () => {
+        const game = { name: 'The Letter', inLanguages: { fr: { name: 'La Lettre' } } }
+        const named = { gameName: 'La Lettre' }
+
+        expect(describeLibraryStatus({ kind: 'removed', game }, french)).toBe(french.text.removed(named))
+        expect(describeLibraryStatus({ kind: 'progressLoaded', game }, french)).toBe(french.text.progressLoaded(named))
+        expect(describeLibraryStatus({ kind: 'erasedGameData', game, erased: { saves: true, progress: false } }, french))
+            .toBe(french.text.erasedSaves(named))
+        expect(describeLibraryProblem({ kind: 'progressNotRead', game }, french, errorText)).toBe(french.text.progressNotRead(named))
+        expect(describeLibraryProblem({ kind: 'progressNotMerged', fileName: 'progress.json', game }, french, errorText))
+            .toBe(french.text.progressNotMerged({ fileName: 'progress.json', ...named }))
+        expect(describeLibraryProblem({ kind: 'cannotOpen', game, error: new Error('broken') }, french, errorText))
+            .toBe(french.text.cannotOpen({ error: 'broken', ...named }))
+        expect(describeLibraryStatus({ kind: 'removed', game }, english)).toBe(text.removed({ gameName: 'The Letter' }))
     })
 
     it('word what went well, what the PIN dialog did in the language shown', () => {
         const pinSet = { kind: 'pin', outcome: { kind: 'pinSet', profileName: 'Sam' } } as const
 
-        expect(describeLibraryStatus({ kind: 'removed', gameName: 'The Letter' }, english)).toBe(text.removed({ gameName: 'The Letter' }))
+        expect(describeLibraryStatus({ kind: 'removed', game: { name: 'The Letter' } }, english)).toBe(text.removed({ gameName: 'The Letter' }))
         expect(describeLibraryStatus(pinSet, english)).toBe(english.pin.isSet({ profileName: 'Sam' }))
         expect(describeLibraryStatus(pinSet, french)).toBe(french.pin.isSet({ profileName: 'Sam' }))
         const outcomes = [OUTCOME, { ...OUTCOME, isNewGame: true }]
@@ -110,8 +136,17 @@ describe('library notices', () => {
     })
 
     it('word a sample not loaded as a matter of getting its files', () => {
-        const report = { kind: 'notLoaded', sampleId: 'knee-deep', sampleName: 'Knee Deep', isOnHost: true } as const
+        const sample = { name: 'Knee Deep', inLanguages: { fr: { name: 'Jusqu’aux genoux' } } }
+        const report = { kind: 'notLoaded', sampleId: 'knee-deep', sample, isOnHost: true } as const
 
         expect(describeSampleReport(report, english, errorText)).toBe(text.sampleNotLoadedOnline({ name: 'Knee Deep' }))
+        expect(describeSampleReport({ ...report, isOnHost: false }, french, errorText)).toBe(french.text.sampleNotLoaded({ name: 'Jusqu’aux genoux' }))
+    })
+
+    it('say a sample is up to date by its name in Datajack\'s language', () => {
+        const game = { name: 'The Candlewick Undercroft', inLanguages: { fr: { name: 'Les Caves de la ruelle des Mèches' } } }
+        const report = { kind: 'installed', sampleId: 'candlewick', outcome: { ...OUTCOME, game } } as const
+
+        expect(describeSampleReport(report, french, errorText)).toBe(french.text.sampleUpToDate({ name: 'Les Caves de la ruelle des Mèches' }))
     })
 })

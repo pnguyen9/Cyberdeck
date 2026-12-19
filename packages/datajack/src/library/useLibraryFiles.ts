@@ -110,15 +110,15 @@ export function useLibraryFiles(dependencies: LibraryFilesDependencies) {
         const merged = await merge(entry, progress)
 
         if (merged === 'notRead') {
-            status.fail({ kind: 'progressNotMerged', fileName, gameName: entry.name })
+            status.fail({ kind: 'progressNotMerged', fileName, game: entry })
             return
         }
 
         if (merged === 'notWritten') {
-            status.fail({ kind: 'progressNotWritten', gameName: entry.name })
+            status.fail({ kind: 'progressNotWritten', game: entry })
             return
         }
-        status.tell({ kind: 'progressLoaded', gameName: entry.name })
+        status.tell({ kind: 'progressLoaded', game: entry })
         await refresh()
     }
 

@@ -80,7 +80,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         progressByGame.value = new Map(read.flatMap(({ entry, progress }) => progress == null ? [] : [[entry.id, progress] as const]))
 
         if (unread !== undefined) {
-            status.fail({ kind: 'progressNotRead', gameName: unread.entry.name })
+            status.fail({ kind: 'progressNotRead', game: unread.entry })
         }
     }
 
@@ -93,7 +93,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
 
         if (typeof kept === 'string') {
             showProgress(entry.id, before)
-            status.fail({ kind: kept, gameName: entry.name })
+            status.fail({ kind: kept, game: entry })
             return
         }
         showProgress(entry.id, kept)
@@ -130,7 +130,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
 
             dependencies.play(await open(entry, language), resumeFrom)
         } catch (error) {
-            status.fail({ kind: 'cannotOpen', gameName: entry.name, error })
+            status.fail({ kind: 'cannotOpen', game: entry, error })
         }
     }
 
@@ -147,7 +147,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         try {
             dependencies.show(await open(entry, languageOf(entry)), view)
         } catch (error) {
-            status.fail({ kind: 'cannotOpen', gameName: entry.name, error })
+            status.fail({ kind: 'cannotOpen', game: entry, error })
         }
     }
 
@@ -170,7 +170,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
 
         try {
             await saveStore().eraseGame(entry.id, erased)
-            status.tell({ kind: 'erasedGameData', gameName: entry.name, erased })
+            status.tell({ kind: 'erasedGameData', game: entry, erased })
         } catch (error) {
             status.fail({ kind: 'failed', error })
         }
@@ -182,7 +182,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
 
         try {
             await library().remove(entry.id, profileId())
-            status.tell({ kind: 'removed', gameName: entry.name })
+            status.tell({ kind: 'removed', game: entry })
         } catch (error) {
             status.fail({ kind: 'failed', error })
         }
