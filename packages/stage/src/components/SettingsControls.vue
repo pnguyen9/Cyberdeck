@@ -39,6 +39,7 @@ const { keyRows, listen, remove, resetKeys } = useProvidedSettingsPanel()
         >{{ row.addLabel }}</button>
     </div>
     <p class="setting-value">{{ messages.settings.markTileHelp }}</p>
+    <p class="setting-value">{{ messages.settings.walkHelp }}</p>
     <p class="setting-value touch-help">{{ messages.settings.touchHelp }}</p>
     <button
         class="wide-button"

@@ -32,6 +32,8 @@ export interface PlayerScreenDependencies {
     isVideoPlaying: () => boolean
     /** The name of what is asked: a name, a number or a code. Null when nothing is asked. */
     askedLabel: () => string | null
+    /** During a walk, the view in words. */
+    walkDescription: () => string
     isMissingChapters: () => boolean
     /** The endings this profile has reached over every playthrough. */
     endingIdsReached: () => readonly string[]
@@ -185,6 +187,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
      * - each page whole as it appears, not letter by letter as it is typed;
      * - the options of a choice;
      * - the name of what is asked;
+     * - during a walk, the view in words, after each move;
      * - the end.
      * A grid announces nothing here: its tiles carry their own labels.
      */
@@ -207,8 +210,9 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
             case 'askCode':
                 return dependencies.askedLabel() ?? ''
             case 'grid':
-            case 'walk':
                 return ''
+            case 'walk':
+                return dependencies.walkDescription()
             case 'end':
                 return playback.errorMessage.value ?? endingName.value ?? endWords.value
         }

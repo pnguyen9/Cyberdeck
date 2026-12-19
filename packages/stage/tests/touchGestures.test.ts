@@ -30,12 +30,13 @@ describe('classifyTouch', () => {
         expect(classifyTouch({ dx: 120, dy: 10, durationMs: 200 })).toBe('swipeRight')
         expect(classifyTouch({ dx: -120, dy: -10, durationMs: 200 })).toBe('swipeLeft')
         expect(classifyTouch({ dx: SWIPE_MIN_DISTANCE_PIXELS, dy: 0, durationMs: SWIPE_MAX_MILLISECONDS })).toBe('swipeRight')
+        expect(classifyTouch({ dx: 10, dy: 200, durationMs: 200 })).toBe('swipeDown')
+        expect(classifyTouch({ dx: -10, dy: -120, durationMs: 200 })).toBe('swipeUp')
     })
 
-    it('ignores a move too short, too steep or too slow to be a swipe, or a tap', () => {
+    it('ignores a move too short, too slanted or too slow to be a swipe, or a tap', () => {
         expect(classifyTouch({ dx: SWIPE_MIN_DISTANCE_PIXELS - 1, dy: 0, durationMs: 200 })).toBe('none')
         expect(classifyTouch({ dx: 100, dy: 80, durationMs: 200 })).toBe('none')
-        expect(classifyTouch({ dx: 0, dy: 200, durationMs: 200 })).toBe('none')
         expect(classifyTouch({ dx: 200, dy: 0, durationMs: SWIPE_MAX_MILLISECONDS + 1 })).toBe('none')
     })
 })

@@ -20,13 +20,29 @@ export type PlayerAction =
     | 'fullscreen'
     | 'leave'
     | 'markTile'
+    | 'walkForward'
+    | 'walkBack'
+    | 'turnLeft'
+    | 'turnRight'
 
 /**
- * Actions of a grid that marks, `marking Flag`, done on its tiles alone: their inputs may be the
- * everyday actions' too, which they keep everywhere else.
+ * Where an action is done: everywhere, on the tiles of a grid that marks (`marking Flag`), or during a walk.
+ * The inputs of a grid's or a walk's actions may be the everyday actions' too, which keep them everywhere else.
  */
-const GRID_ACTIONS: readonly PlayerAction[] = ['markTile']
-const isGridAction = (action: PlayerAction) => GRID_ACTIONS.includes(action)
+export type ActionPlace = 'everyday' | 'grid' | 'walk'
+
+const ACTION_PLACES: Partial<Record<PlayerAction, ActionPlace>> = {
+    markTile: 'grid',
+    walkForward: 'walk',
+    walkBack: 'walk',
+    turnLeft: 'walk',
+    turnRight: 'walk',
+}
+
+/** Where an action is done. */
+export function actionPlace(action: PlayerAction): ActionPlace {
+    return ACTION_PLACES[action] ?? 'everyday'
+}
 
 /**
  * An input that triggers an action. Keys are identified by physical position (`KeyboardEvent.code`),
@@ -104,6 +120,18 @@ export const DEFAULT_BINDINGS: Bindings = {
         { type: 'key', code: 'KeyF' },
         { type: 'mouseButton', button: MOUSE_BUTTON.secondary },
     ],
+    walkForward: [
+        { type: 'key', code: 'ArrowUp' },
+    ],
+    walkBack: [
+        { type: 'key', code: 'ArrowDown' },
+    ],
+    turnLeft: [
+        { type: 'key', code: 'ArrowLeft' },
+    ],
+    turnRight: [
+        { type: 'key', code: 'ArrowRight' },
+    ],
 }
 
 export const PLAYER_ACTIONS = Object.keys(DEFAULT_BINDINGS) as PlayerAction[]
@@ -140,9 +168,9 @@ export function menuKeys(bindings: Bindings, showsKeys: boolean, nameOf: (input:
     return Object.fromEntries(PLAYER_ACTIONS.map(action => [action, keyOf(action)])) as Record<PlayerAction, string>
 }
 
-/** The everyday action an input does, or with `onGrid`, the grid's action. */
-function findAction(bindings: Bindings, matches: (binding: InputBinding) => boolean, onGrid = false): PlayerAction | null {
-    const actions = (Object.keys(bindings) as PlayerAction[]).filter(action => isGridAction(action) === onGrid)
+/** The action an input does where it is done: everywhere unless `place` says on a grid or during a walk. */
+function findAction(bindings: Bindings, matches: (binding: InputBinding) => boolean, place: ActionPlace = 'everyday'): PlayerAction | null {
+    const actions = (Object.keys(bindings) as PlayerAction[]).filter(action => actionPlace(action) === place)
 
     return actions.find(action => bindings[action].some(matches)) ?? null
 }
@@ -152,8 +180,9 @@ export function marksTile(bindings: Bindings, input: InputBinding): boolean {
     return bindings.markTile.some(binding => isSameInput(binding, input))
 }
 
-export function actionForKey(bindings: Bindings, code: string): PlayerAction | null {
-    return findAction(bindings, binding => binding.type === 'key' && binding.code === code)
+/** The action a key does, everywhere or, with `place`, on a grid or during a walk. */
+export function actionForKey(bindings: Bindings, code: string, place: ActionPlace = 'everyday'): PlayerAction | null {
+    return findAction(bindings, binding => binding.type === 'key' && binding.code === code, place)
 }
 
 export function actionForMouseButton(bindings: Bindings, button: number): PlayerAction | null {
@@ -185,14 +214,14 @@ export function isPlainKeyPress(event: KeyboardEvent): boolean {
 
 /**
  * Gives `input` to `action`, taking it from whichever action had it: an everyday action from another,
- * a grid's from another of the grid's. Returns new bindings.
+ * a grid's or a walk's from another of the same place. Returns new bindings.
  */
 export function rebind(bindings: Bindings, action: PlayerAction, input: InputBinding): Bindings {
     const actions = Object.keys(bindings) as PlayerAction[]
     const withoutInput = Object.fromEntries(
         actions.map(candidate => [
             candidate,
-            isGridAction(candidate) === isGridAction(action)
+            actionPlace(candidate) === actionPlace(action)
                 ? bindings[candidate].filter(binding => !isSameInput(binding, input))
                 : bindings[candidate],
         ]),
@@ -208,7 +237,7 @@ export function unbind(bindings: Bindings, action: PlayerAction, input: InputBin
 
 /** The action that has the input among those of its kind, if any: the one it is taken from when given to `action`. */
 export function actionOf(bindings: Bindings, input: InputBinding, action: PlayerAction): PlayerAction | null {
-    return findAction(bindings, binding => isSameInput(binding, input), isGridAction(action))
+    return findAction(bindings, binding => isSameInput(binding, input), actionPlace(action))
 }
 
 const MOUSE_BUTTON_NAMES = Object.fromEntries(Object.entries(MOUSE_BUTTON).map(([name, button]) => [button, name])) as

@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
-import { isMissingChapters } from '@cyberdeck/core'
+import { isMissingChapters, type WalkOutcome } from '@cyberdeck/core'
+import type { MadeSound } from './audioPort'
 import { storyLocale, useLocale } from '../i18n/locale'
 import { messagesIn, useStageMessages } from '../i18n/messages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
@@ -16,11 +17,15 @@ import { usePlayerScreen } from './usePlayerScreen'
 import { usePlayerSession, type SessionParts } from './usePlayerSession'
 import { useProgress } from './useProgress'
 import { useSaves } from './useSaves'
+import { useWalk } from './useWalk'
+
+/** The engine's own sound each move of a walk makes: a footstep, a bump, a door; a turn is silent. */
+const MADE_SOUNDS: Readonly<Record<WalkOutcome, MadeSound | null>> = { stepped: 'step', turned: null, bumped: 'bump', locked: 'bump', opened: 'door' }
 
 /**
  * The game a player shows, apart from its controls and its layout: the session and its runtime, the
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
- * readied ahead, and the question asked. `pictureSurroundings` ready the pictures and draw
+ * readied ahead, the question asked and the walk through a dungeon. `pictureSurroundings` ready the pictures and draw
  * the stage kept with saves. `input` is read once the session starts, since the controls are built
  * over this game. `lessMotion` softens the stage's effects.
  */
@@ -111,8 +116,9 @@ export function usePlayerGame(
         runtime,
         playback,
         isVideoPlaying: () => playingVideo.value !== null,
-        // Read once called, as the asked question is built further down.
+        // Read once called, as the asked question and the walk are built further down.
         askedLabel: () => askedLabel(),
+        walkDescription: () => walk.description.value,
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
         screenMessages: () => messages.value.player,
@@ -165,6 +171,29 @@ export function usePlayerGame(
             code: typed => decide(() => runtime.answerCode(typed)),
         },
     })
+    const walk = useWalk({
+        snapshot: () => snapshot.value,
+        scheduler,
+        lessMotion,
+        move: command => {
+            const outcome = playback.walk(command)
+
+            // A move is no new stop, which autosaves: the autosave follows the party square by square.
+            if (outcome !== null && runtime.snapshot.step.type === 'walk') {
+                autosave()
+            }
+            return outcome
+        },
+        hear: outcome => {
+            const sound = MADE_SOUNDS[outcome]
+
+            if (sound !== null) {
+                audio.playMade(sound, settings.value.soundVolume)
+            }
+        },
+        pictureUrl: catalog.backgroundUrl,
+        messages: () => messages.value.player,
+    })
     /** The line of the end screen telling how many endings were reached, for a story that has endings. */
     const endingsLine = computed(() => {
         const { reached, counted } = screen.endingsReached.value
@@ -180,7 +209,7 @@ export function usePlayerGame(
 
     return {
         messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
-        saves, grid, askedField, endingsLine,
+        saves, grid, askedField, endingsLine, walk,
     }
 }
 

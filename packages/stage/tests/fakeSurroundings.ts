@@ -11,7 +11,7 @@ export function fakePlayerSurroundings(timers: Pick<FakeTimers, 'scheduler' | 'c
         scheduler: timers.scheduler,
         clock: timers.clock,
         now: () => new Date('2026-12-09T10:00:00Z'),
-        audio: { play: () => ({ pause: () => {} }), canSpeak: () => false, speak: () => {}, stopSpeaking: () => {} },
+        audio: { play: () => ({ pause: () => {} }), playMade: () => {}, canSpeak: () => false, speak: () => {}, stopSpeaking: () => {} },
         saveFiles: { urlOf: () => 'file:1', free: () => {} },
         authorStyles: () => ({ setCss: () => {}, loadFonts: () => Promise.resolve(), remove: () => {} }),
         newSeed: () => 0,

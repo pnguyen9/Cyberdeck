@@ -15,7 +15,7 @@ import { usePanels } from '../src/player/usePanels'
 const LISTENING_SINCE = 1000
 
 /** An input presenter over the default bindings, with what the player shows set by the test and the commands it gives recorded. */
-function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {}) {
+function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {}, isWalking = false) {
     const flags: Record<keyof PlayerInputState, boolean> = {
         isConfirmingNewGame: false,
         isHudShown: true,
@@ -68,6 +68,12 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         isTextHidden,
         state,
         commands,
+        walk: {
+            isWalking: () => isWalking,
+            hold: command => given.push(`hold:${command}`),
+            release: command => given.push(`release:${command}`),
+            press: command => given.push(`press:${command}`),
+        },
     })
 
     input.startListening()
@@ -295,6 +301,51 @@ describe('mouse, wheel and touch', () => {
         panels.open('journal')
         input.swipe('swipeLeft')
         expect(actions()).toEqual(['goBack', 'advance'])
+    })
+
+    it('moves the party by the arrows during a walk, held until released, the keyboard’s own repeats taken and left', () => {
+        const { input, actions } = playerInput({}, true)
+
+        expect(input.pressKey(key('ArrowUp'))).toBe(true)
+        expect(input.pressKey(key('ArrowUp', { isRepeat: true }))).toBe(true)
+        input.releaseKey('ArrowUp')
+        expect(input.pressKey(key('ArrowLeft'))).toBe(true)
+        expect(input.pressKey(key('ArrowRight'))).toBe(true)
+        expect(input.pressKey(key('ArrowDown'))).toBe(true)
+        input.releaseKey(null)
+        expect(actions()).toEqual([
+            'hold:forward',
+            'release:forward',
+            'hold:turnLeft',
+            'hold:turnRight',
+            'hold:back',
+            'release:forward',
+            'release:back',
+            'release:turnLeft',
+            'release:turnRight',
+        ])
+    })
+
+    it('leaves the arrows to going back and on outside a walk, and to a panel open over one', () => {
+        const outside = playerInput()
+
+        outside.input.pressKey(key('ArrowLeft'))
+        expect(outside.actions()).toEqual(['goBack'])
+        const underPanel = playerInput({}, true)
+
+        underPanel.panels.open('journal')
+        expect(underPanel.input.pressKey(key('ArrowUp'))).toBe(false)
+        expect(underPanel.actions()).toEqual([])
+    })
+
+    it('steps and turns by swipes during a walk', () => {
+        const { input, actions } = playerInput({}, true)
+
+        input.swipe('swipeUp')
+        input.swipe('swipeDown')
+        input.swipe('swipeLeft')
+        input.swipe('swipeRight')
+        expect(actions()).toEqual(['press:forward', 'press:back', 'press:turnLeft', 'press:turnRight'])
     })
 
     it('takes one wheel step per interval, none under a panel', () => {

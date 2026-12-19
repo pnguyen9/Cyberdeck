@@ -100,6 +100,7 @@ function sessionOver(options: { resumeFrom?: SaveData; resumesFromMap?: boolean 
             input: {
                 startListening: () => calls.push('startListening'),
                 pressKey: () => false,
+                releaseKey: () => {},
                 pressButton: () => false,
                 releaseButton: () => false,
             },

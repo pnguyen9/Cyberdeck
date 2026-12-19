@@ -1,0 +1,215 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { effectScope, shallowRef, type EffectScope } from 'vue'
+import { StoryRuntime, type WalkCommand, type WalkOutcome } from '@cyberdeck/core'
+import { messagesIn } from '../src/i18n/messages'
+import { MOTION_MILLISECONDS, REPEAT_MILLISECONDS, useWalk } from '../src/player/useWalk'
+import { sketchShapes, walkSight } from '../src/player/walkSight'
+import { createFakeTimers } from './fakeTimers'
+import { storyFromText } from './storyFromText'
+
+/**
+ * A cellar walked from S facing east: a corridor to a door, the rats R played once, a drain D the way out.
+ *
+ *   column 1 2 3 4 5 6
+ *   row 2  # S . . + #
+ *   row 3  # # . # R #
+ *   row 4  # # D # . #
+ */
+const CELLAR = [
+    '[dungeon: Cellar]',
+    '# # # # # #',
+    '# S . . + #',
+    '# # . # R #',
+    '# # D # . #',
+    '# # # # # #',
+    '[end]',
+    '[at R: play Rats, once]',
+    '[at D: way out = Drain]',
+    '[view: Cellar 3,2 facing east = long-corridor]',
+    '# Down',
+    '[walk: Cellar from S facing east]',
+    'Out by the drain.',
+    '# Scene: Rats',
+    'Rats!',
+]
+
+const scopes: EffectScope[] = []
+
+afterEach(() => {
+    scopes.splice(0).forEach(scope => scope.stop())
+})
+
+/** The walk presenter over a runtime at the cellar's walk, its timers driven by the test, and the sounds it asked for. */
+function walkTheCellar(options: { lessMotion?: boolean } = {}) {
+    const runtime = new StoryRuntime(storyFromText(CELLAR))
+    const timers = createFakeTimers()
+    const snapshot = shallowRef(runtime.snapshot)
+    const heard: WalkOutcome[] = []
+    const scope = effectScope()
+
+    scopes.push(scope)
+    runtime.start(0)
+    snapshot.value = runtime.snapshot
+    const walk = scope.run(() => useWalk({
+        snapshot: () => snapshot.value,
+        scheduler: timers.scheduler,
+        lessMotion: () => options.lessMotion ?? false,
+        move: (command: WalkCommand) => {
+            const outcome = runtime.walk(command)
+
+            snapshot.value = runtime.snapshot
+            return outcome
+        },
+        hear: outcome => heard.push(outcome),
+        pictureUrl: backgroundId => `picture:${backgroundId}`,
+        messages: () => messagesIn('en').player,
+    }))
+
+    if (walk === undefined) {
+        throw new Error('The effect scope ran nothing')
+    }
+    const square = () => walk.walking.value?.party.square
+    const facing = () => walk.walking.value?.party.facing
+
+    return { runtime, timers, walk, heard, square, facing }
+}
+
+describe('the walk presenter', () => {
+    it('steps and turns, sounding each move and playing its slide or turn, the buttons taking no press meanwhile', async () => {
+        const { walk, timers, heard, square, facing } = walkTheCellar()
+
+        walk.press('forward')
+        expect(square()).toEqual({ column: 3, row: 2 })
+        expect(walk.motion.value).toBe('forward')
+        expect(walk.isMoving.value).toBe(true)
+        expect(walk.shownScenes.value.map(shown => [shown.scene.key.slice(0, 8), shown.motionClass]))
+            .toEqual([['3,2 east', 'into-forward'], ['2,2 east', 'out-forward']])
+        walk.press('forward')
+        expect(square()).toEqual({ column: 3, row: 2 })
+        await timers.pass(MOTION_MILLISECONDS)
+        expect(walk.isMoving.value).toBe(false)
+        expect(walk.shownScenes.value.map(shown => shown.motionClass)).toEqual([null])
+        walk.press('turnRight')
+        expect(facing()).toBe('south')
+        expect(walk.motion.value).toBe('turnRight')
+        expect(heard).toEqual(['stepped', 'turned'])
+    })
+
+    it('shakes on a bump, opens a door with a press, and says each in the message box', async () => {
+        const { walk, timers, heard, square } = walkTheCellar()
+
+        walk.press('turnLeft')
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.press('turnLeft')
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.press('forward')
+        expect(walk.motion.value).toBe('bump')
+        expect(walk.caption.value).toBe('You bump into the wall.')
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.press('turnRight')
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.press('turnRight')
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.press('forward')
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.press('forward')
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.press('forward')
+        expect(square()).toEqual({ column: 4, row: 2 })
+        expect(walk.caption.value).toBe('The door opens.')
+        expect(walk.motion.value).toBeNull()
+        expect(heard).toContain('opened')
+    })
+
+    it('repeats a held key at a steady pace, one move waiting at most while one plays, and stops on release', async () => {
+        const { walk, timers, square } = walkTheCellar()
+
+        walk.hold('forward')
+        expect(square()).toEqual({ column: 3, row: 2 })
+        await timers.pass(REPEAT_MILLISECONDS)
+        expect(square()).toEqual({ column: 4, row: 2 })
+        walk.release('forward')
+        await timers.pass(REPEAT_MILLISECONDS * 3)
+        expect(square()).toEqual({ column: 4, row: 2 })
+        expect(timers.waitingCount()).toBe(0)
+    })
+
+    it('plays a move asked by a key during a move once it is over', async () => {
+        const { walk, timers, facing } = walkTheCellar()
+
+        walk.hold('turnRight')
+        walk.release('turnRight')
+        walk.hold('turnLeft')
+        expect(facing()).toBe('south')
+        await timers.pass(MOTION_MILLISECONDS)
+        expect(facing()).toBe('east')
+    })
+
+    it('replaces each view at once with less motion', () => {
+        const { walk, square } = walkTheCellar({ lessMotion: true })
+
+        walk.press('forward')
+        walk.press('forward')
+        expect(square()).toEqual({ column: 4, row: 2 })
+        expect(walk.motion.value).toBeNull()
+    })
+
+    it('shows the author’s picture for a square and facing, and the engine’s sketch elsewhere', () => {
+        const { walk, runtime } = walkTheCellar({ lessMotion: true })
+        const corridor = runtime.snapshot.step.type === 'walk' ? runtime.snapshot.step.dungeon.views?.[0]?.backgroundId : undefined
+
+        expect(walk.scene.value?.pictureUrl).toBeNull()
+        expect(walk.scene.value?.shapes.length).toBeGreaterThan(0)
+        walk.press('forward')
+        expect(walk.scene.value?.pictureUrl).toBe(`picture:${String(corridor)}`)
+    })
+
+    it('tells screen readers the way faced, what lies ahead and on either side, and what the move did', () => {
+        const { walk } = walkTheCellar({ lessMotion: true })
+
+        expect(walk.description.value).toBe('Facing east. A door 3 squares ahead. A wall on the left, a wall on the right.')
+        walk.press('forward')
+        expect(walk.description.value).toBe('You step forward. Facing east. A door 2 squares ahead. A wall on the left, a way on the right.')
+    })
+
+    it('stops moving as a mark’s scene takes over, and takes no move until the walk comes back', async () => {
+        const { walk, timers, runtime, square } = walkTheCellar()
+
+        walk.hold('forward')
+        await timers.pass(REPEAT_MILLISECONDS * 3)
+        walk.release('forward')
+        await timers.pass(MOTION_MILLISECONDS)
+        expect(square()).toEqual({ column: 5, row: 2 })
+        walk.press('turnRight')
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.press('forward')
+        expect(runtime.snapshot.step.type).toBe('page')
+        expect(walk.walking.value).toBeNull()
+        expect(walk.isMoving.value).toBe(false)
+        walk.press('forward')
+        expect(runtime.snapshot.step.type).toBe('page')
+        expect(square()).toBeUndefined()
+        expect(timers.waitingCount()).toBe(0)
+    })
+})
+
+describe('the engine’s sketch of a view', () => {
+    it('sees along the corridor to the wall or door ending it, with what stands on each side', () => {
+        const runtime = new StoryRuntime(storyFromText(CELLAR))
+
+        runtime.start(0)
+        const { step, dungeons } = runtime.snapshot
+        const party = step.type === 'walk' ? dungeons?.[step.dungeon.id] : undefined
+
+        if (step.type !== 'walk' || party === undefined) {
+            throw new Error('The cellar starts with a walk')
+        }
+        const sight = walkSight(step.dungeon, party)
+
+        expect(sight.end).toEqual({ distance: 3, kind: 'door' })
+        expect(sight.squares.map(square => [square.left, square.right])).toEqual([['wall', 'wall'], ['wall', 'open'], ['wall', 'wall']])
+        expect(sketchShapes(sight).map(shape => shape.id)).toEqual(['front', 'front-door', 'left-2', 'right-2', 'left-1', 'right-1', 'left-0', 'right-0'])
+        // Past the open door, the wall stands four squares on, beyond sight.
+        expect(walkSight(step.dungeon, { ...party, opened: ['5,2'] }).end).toEqual({ distance: 4, kind: 'open' })
+    })
+})

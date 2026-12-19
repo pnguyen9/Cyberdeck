@@ -374,6 +374,21 @@ describe('buttons that stay', () => {
         expect(plain.playback.choice.value).not.toBeNull()
         expect(plain.playback.isChoiceHeld.value).toBe(false)
     })
+
+    it('runs a timed choice’s time only once the staging holding its buttons is over', async () => {
+        const timed = TURN.map(line => line === '[choice: Action below, buttons stay]' ? '[choice: Action below 1s, buttons stay]' : line)
+        const { playback, timers, picks, pick } = onTheMenu([...timed.slice(0, 4), '> Wait = Wait [timeout]', ...timed.slice(4)])
+
+        pick('Strike')
+        expect(playback.isChoiceHeld.value).toBe(true)
+        await timers.pass(500)
+        expect(playback.isChoiceHeld.value).toBe(false)
+        expect(playback.choiceTime.value?.leftMs).toBe(1000)
+        await timers.pass(999)
+        expect(picks).toHaveLength(1)
+        await timers.pass(1)
+        expect(picks).toHaveLength(2)
+    })
 })
 
 describe('going back', () => {

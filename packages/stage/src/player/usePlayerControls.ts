@@ -127,6 +127,12 @@ export function usePlayerControls(
             leave,
             cancelNewGame: () => void newGameQuestion.cancelNewGame(),
         },
+        walk: {
+            isWalking: () => game.walk.walking.value !== null,
+            hold: game.walk.hold,
+            release: game.walk.release,
+            press: game.walk.press,
+        },
     })
     const gestures = useStageGestures({
         scheduler: surroundings.scheduler,

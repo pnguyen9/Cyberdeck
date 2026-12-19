@@ -1,12 +1,29 @@
 import type { Ref } from 'vue'
+import type { WalkCommand } from '@cyberdeck/core'
 import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type Bindings, type PlayerAction } from './bindings'
-import { actionForSwipe, type TouchGesture } from './touchGestures'
+import { actionForSwipe, type SwipeGesture } from './touchGestures'
 import type { Clock } from '../ports/timers'
 
 /** A worn mouse sends two clicks a few milliseconds apart. A deliberate second click takes longer. */
 export const MINIMUM_CLICK_INTERVAL_MILLISECONDS = 150
 /** Wheels and trackpads send bursts of events: one step at most per interval. */
 export const MINIMUM_WHEEL_INTERVAL_MILLISECONDS = 250
+
+/** The movement each walking action makes. */
+const WALK_COMMANDS_BY_ACTION: Partial<Record<PlayerAction, WalkCommand>> = {
+    walkForward: 'forward',
+    walkBack: 'back',
+    turnLeft: 'turnLeft',
+    turnRight: 'turnRight',
+}
+
+/** During a walk, a swipe up steps forward, down steps back, and left or right turns that way. */
+const SWIPED_COMMANDS: Readonly<Record<SwipeGesture, WalkCommand>> = {
+    swipeUp: 'forward',
+    swipeDown: 'back',
+    swipeLeft: 'turnLeft',
+    swipeRight: 'turnRight',
+}
 
 /** A key pressed. Times are on the injected clock, which is the clock of `Event.timeStamp`. */
 export interface KeyPress {
@@ -69,6 +86,16 @@ export interface PanelsOverStage {
     close: () => void
 }
 
+/** The party walking a dungeon, which the walking keys and swipes move while a walk is shown. */
+export interface WalkInputs {
+    isWalking: () => boolean
+    /** A movement key pressed down: it moves until released. */
+    hold: (command: WalkCommand) => void
+    release: (command: WalkCommand) => void
+    /** A swipe: one move. */
+    press: (command: WalkCommand) => void
+}
+
 export interface PlayerInputDependencies {
     clock: Clock
     bindings: () => Bindings
@@ -78,6 +105,7 @@ export interface PlayerInputDependencies {
     isTextHidden: Ref<boolean>
     state: PlayerInputState
     commands: PlayerInputCommands
+    walk: WalkInputs
 }
 
 export interface PlayerInput {
@@ -87,6 +115,8 @@ export interface PlayerInput {
     startListening: () => void
     /** Whether the key was taken: its default is then cancelled. */
     pressKey: (press: KeyPress) => boolean
+    /** A key let go, or with null every key: a movement key held stops moving the party. */
+    releaseKey: (code: string | null) => void
     click: (click: ScreenClick) => void
     /** Whether the button pressed is a side one, whose default (browser history) is cancelled. */
     pressButton: (button: number) => boolean
@@ -102,8 +132,11 @@ export interface PlayerInput {
     openContextMenu: (isFromTouch: boolean) => void
     /** A finger resting on the stage: what the right button is bound to. */
     longPress: () => void
-    /** A swipe to the right goes back, one to the left moves on, unless a panel is open. */
-    swipe: (gesture: Extract<TouchGesture, 'swipeLeft' | 'swipeRight'>) => void
+    /**
+     * A swipe to the right goes back, one to the left moves on, unless a panel is open. During a walk, a swipe up
+     * steps forward, down steps back, and left or right turns that way.
+     */
+    swipe: (gesture: SwipeGesture) => void
     turnWheel: (deltaY: number, timeStamp: number) => void
 }
 
@@ -113,7 +146,7 @@ export interface PlayerInput {
  * a video, hidden text, a title card or skipping take the input that ends them.
  */
 export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInput {
-    const { clock, bindings, panels, isTextHidden, state, commands } = dependencies
+    const { clock, bindings, panels, isTextHidden, state, commands, walk } = dependencies
     const { openPanel } = panels
     /** When the player started listening, on the clock of `Event.timeStamp`. */
     let listeningSince = Number.POSITIVE_INFINITY
@@ -228,6 +261,25 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         }
     }
 
+    /** The command of a movement key, while the party walks and nothing covers the walk. */
+    function walkCommandOf(code: string): WalkCommand | null {
+        const action = walk.isWalking() && state.isHudShown() && openPanel.value === 'none' && !state.isConfirmingNewGame()
+            ? actionForKey(bindings(), code, 'walk')
+            : null
+
+        return action === null ? null : WALK_COMMANDS_BY_ACTION[action] ?? null
+    }
+
+    /** Whether a movement key moved the party: the keyboard's own repeats are taken and left, the party keeping its own pace. */
+    function pressesWalkKey(press: KeyPress): boolean {
+        const command = walkCommandOf(press.code)
+
+        if (command !== null && !press.isRepeat) {
+            walk.hold(command)
+        }
+        return command !== null
+    }
+
     function pressKey(press: KeyPress): boolean {
         // Typing a name is not playing, so letters and Space go to the name. Escape still leaves.
         if (press.focus === 'textField' && press.code !== 'Escape') {
@@ -237,6 +289,10 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         // A key that brought the player here (Enter on a card, the map's key closing the map) is not its own.
         if (press.timeStamp < listeningSince || !press.isPlain) {
             return false
+        }
+
+        if (pressesWalkKey(press)) {
+            return true
         }
         const action = actionForKey(bindings(), press.code)
 
@@ -317,7 +373,11 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         }
     }
 
-    function swipe(gesture: Extract<TouchGesture, 'swipeLeft' | 'swipeRight'>) {
+    function swipe(gesture: SwipeGesture) {
+        if (walk.isWalking() && openPanel.value === 'none') {
+            walk.press(SWIPED_COMMANDS[gesture])
+            return
+        }
         const action = actionForSwipe(gesture)
 
         if (openPanel.value === 'none' && action !== null) {
@@ -344,6 +404,16 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
             listeningSince = clock.now()
         },
         pressKey,
+        releaseKey: code => {
+            const action = code === null ? null : actionForKey(bindings(), code, 'walk')
+            const released = code === null ? Object.values(WALK_COMMANDS_BY_ACTION) : [action === null ? undefined : WALK_COMMANDS_BY_ACTION[action]]
+
+            released.forEach(command => {
+                if (command !== undefined) {
+                    walk.release(command)
+                }
+            })
+        },
         click,
         pressButton: isSideButton,
         releaseButton,

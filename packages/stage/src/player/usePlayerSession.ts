@@ -25,7 +25,7 @@ import type { PlayerProgress } from './useProgress'
 export interface SessionParts {
     progress: Pick<PlayerProgress, 'progress' | 'load' | 'recordStep' | 'recordHeldChange' | 'notePlayedNow'>
     cues: Pick<Cues, 'leaveStep' | 'playCues' | 'readAloud'>
-    input: Pick<PlayerInput, 'startListening' | 'pressKey' | 'pressButton' | 'releaseButton'>
+    input: Pick<PlayerInput, 'startListening' | 'pressKey' | 'releaseKey' | 'pressButton' | 'releaseButton'>
     playback: Pick<Playback, 'decide' | 'applyChange' | 'stopBy'>
     /** Readies the pictures of the steps ahead. */
     prepareAhead: () => void

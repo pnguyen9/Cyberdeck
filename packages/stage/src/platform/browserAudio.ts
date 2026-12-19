@@ -1,4 +1,5 @@
 import type { AudioPort } from '../player/audioPort'
+import { createMadeSounds } from './madeSounds'
 
 /** The browser's audio elements and speech synthesis behind the player's audio port. */
 export function createBrowserAudio(): AudioPort {
@@ -13,6 +14,7 @@ export function createBrowserAudio(): AudioPort {
             audio.play().catch(events.onRefused)
             return { pause: () => audio.pause() }
         },
+        playMade: createMadeSounds(),
         canSpeak,
         speak(text, language, onFinished) {
             const utterance = new SpeechSynthesisUtterance(text)

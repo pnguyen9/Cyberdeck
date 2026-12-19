@@ -31,6 +31,7 @@ function recordingAudio() {
             played.push(sound)
             return { pause: () => { sound.isPaused = true } }
         },
+        playMade: () => {},
         canSpeak: () => held.canSpeak,
         speak: (text, language, finish) => spoken.push({ text, language, finish }),
         stopSpeaking: () => { held.speechStops += 1 },

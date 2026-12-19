@@ -11,10 +11,15 @@ export interface AudioEvents {
     onRefused: () => void
 }
 
+/** The short sounds the engine makes itself, with no file: a footstep, a bump into a wall, a door opening. */
+export type MadeSound = 'step' | 'bump' | 'door'
+
 /** Sounds and speech: the browser's in the player, a record of what was asked in tests. */
 export interface AudioPort {
     /** Plays a sound file at a volume from 0 to 1. */
     play(url: string, volume: number, events: AudioEvents): PlayingAudio
+    /** Makes one of the engine's own sounds, at a volume from 0 to 1. */
+    playMade(sound: MadeSound, volume: number): void
     /** Whether the browser can read text aloud. */
     canSpeak(): boolean
     /** Reads text aloud in a language. `onFinished` is called once it is read, or reading it failed. */

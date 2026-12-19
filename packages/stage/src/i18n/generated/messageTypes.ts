@@ -494,6 +494,26 @@ export interface Messages {
         readonly walkMark: (parameters: { readonly square: string | number; readonly facing: "north" | "east" | "south" | "west" }) => string
         /** In the log, as the party leaves a dungeon; {wayOut} is the way out it took. */
         readonly walkLeft: (parameters: { readonly wayOut: string | number }) => string
+        /** Told to screen readers during a walk: the way the party faces; {facing} is north, east, south or west. */
+        readonly walkFacing: (parameters: { readonly facing: "north" | "east" | "south" | "west" }) => string
+        /** Told to screen readers during a walk: what ends the way ahead; {kind} is wall, door or open (the way goes on beyond sight), {distance} how many squares away. */
+        readonly walkAhead: (parameters: { readonly kind: "wall" | "door" | "open"; readonly distance: number }) => string
+        /** Told to screen readers during a walk: what stands on either side of the party; {left} and {right} are wall, door or open. */
+        readonly walkSides: (parameters: { readonly left: "wall" | "door" | "open"; readonly right: "wall" | "door" | "open" }) => string
+        /** Told to screen readers, and shown in the message box under the view, after a move during a walk; {outcome} says what happened. */
+        readonly walkOutcome: (parameters: { readonly outcome: "forward" | "back" | "turnLeft" | "turnRight" | "bumped" | "opened" | "locked" }) => string
+        /** The label of the group of movement buttons during a walk. */
+        readonly walkButtons: string
+        readonly walkCommands: {
+            /** The movement button that steps forward, for screen readers. */
+            readonly forward: string
+            /** The movement button that steps back, for screen readers. */
+            readonly back: string
+            /** The movement button that turns a quarter to the left, for screen readers. */
+            readonly turnLeft: string
+            /** The movement button that turns a quarter to the right, for screen readers. */
+            readonly turnRight: string
+        }
         /** Under the code field, past the longest code; {maximum} is how many characters a code has at most. */
         readonly codeTooLong: (parameters: { readonly maximum: number }) => string
         /** Under a number field: the numbers allowed; {minimum} and {maximum} are already written as the language writes numbers. */
@@ -637,6 +657,8 @@ export interface Messages {
         readonly motionHelp: string
         /** On the controls: what the mark-a-tile action does; its name is settings.actions.markTile. */
         readonly markTileHelp: string
+        /** On the controls: what the actions moving through a dungeon do. */
+        readonly walkHelp: string
         /** At the foot of the accessibility settings. */
         readonly accessibilityHelp: string
         /** The actions players bind keys and mouse buttons to, each with a row on the controls. */
@@ -671,6 +693,14 @@ export interface Messages {
             readonly leave: string
             /** Marking a tile of a game board. */
             readonly markTile: string
+            /** Stepping forward during a walk through a dungeon. */
+            readonly walkForward: string
+            /** Stepping back during a walk through a dungeon. */
+            readonly walkBack: string
+            /** Turning left during a walk through a dungeon. */
+            readonly turnLeft: string
+            /** Turning right during a walk through a dungeon. */
+            readonly turnRight: string
         }
         /** While the panel waits for an input; {action} is the action's name, {cancelKey} the key cancelling. */
         readonly pressInputFor: (parameters: { readonly action: string | number; readonly cancelKey: string | number }) => string

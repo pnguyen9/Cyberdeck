@@ -41,6 +41,7 @@ function screenOver(lines: string[] = STORY, options: { isMissingChapters?: bool
         },
         isVideoPlaying: () => isVideoPlaying.value,
         askedLabel: () => null,
+        walkDescription: () => 'Facing north.',
         isMissingChapters: () => options.isMissingChapters ?? false,
         endingIdsReached: () => endingIdsReached.value,
         screenMessages: () => options.isFrench === true ? messagesIn('fr').player : messagesIn('en').player,

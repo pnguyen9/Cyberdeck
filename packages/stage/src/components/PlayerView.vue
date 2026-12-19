@@ -18,6 +18,7 @@ import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
 import QuickMenu from './QuickMenu.vue'
 import AskForm from './AskForm.vue'
+import WalkView from './WalkView.vue'
 import EndScreen from './EndScreen.vue'
 import VideoScreen from './VideoScreen.vue'
 import TitleCard from './TitleCard.vue'
@@ -72,6 +73,7 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
 const { messages, panels, notice, endingsLine } = game
+const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption } = game.walk
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
 const {
@@ -234,6 +236,14 @@ const {
                 :touch-surroundings="gestures.touchSurroundings"
                 @pick="controls.pickCell"
                 @mark="controls.markCell"
+            />
+            <WalkView
+                v-if="walkScenes.length > 0 && isHudShown"
+                :scenes="walkScenes"
+                :motion="walkMotion"
+                :is-moving="isWalkMoving"
+                :caption="walkCaption"
+                @press="game.walk.press"
             />
             <AskForm
                 v-if="askedField !== null"

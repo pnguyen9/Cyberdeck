@@ -5,6 +5,8 @@ import type { KeyPress } from './usePlayerInput'
 export interface PageInputs {
     /** Whether the key was taken: its default is then cancelled. */
     pressKey: (press: KeyPress) => boolean
+    /** A key let go, or with null every key, the page losing the keyboard: a key held down that moved the party moves it no more. */
+    releaseKey?: (code: string | null) => void
     /** Whether the button was taken: its default is then cancelled. */
     pressButton: (button: number) => boolean
     /** Whether the button was taken: its default is then cancelled. */

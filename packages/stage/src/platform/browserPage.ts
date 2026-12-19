@@ -77,6 +77,9 @@ export const browserPlayerPage: PlayerPagePort = {
                 event.preventDefault()
             }
         }
+        const onKeyup = (event: KeyboardEvent) => inputs.releaseKey?.(event.code)
+        // A key held as the window loses the keyboard is never told let go.
+        const onBlur = () => inputs.releaseKey?.(null)
         const onMouseDown = (event: MouseEvent) => {
             if (inputs.pressButton(event.button)) {
                 event.preventDefault()
@@ -89,10 +92,14 @@ export const browserPlayerPage: PlayerPagePort = {
         }
 
         window.addEventListener('keydown', onKeydown)
+        window.addEventListener('keyup', onKeyup)
+        window.addEventListener('blur', onBlur)
         window.addEventListener('mousedown', onMouseDown)
         window.addEventListener('mouseup', onMouseUp)
         return () => {
             window.removeEventListener('keydown', onKeydown)
+            window.removeEventListener('keyup', onKeyup)
+            window.removeEventListener('blur', onBlur)
             window.removeEventListener('mousedown', onMouseDown)
             window.removeEventListener('mouseup', onMouseUp)
         }

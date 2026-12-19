@@ -1,5 +1,5 @@
 import type { Clock, ScheduledTask, Scheduler } from '../ports/timers'
-import { classifyTouch, LONG_PRESS_MILLISECONDS, staysInPlace, type TouchGesture } from './touchGestures'
+import { classifyTouch, LONG_PRESS_MILLISECONDS, staysInPlace, type SwipeGesture } from './touchGestures'
 
 /** How long after a long press or a swipe the browser's click may come. */
 const SWALLOW_MILLISECONDS = 600
@@ -71,7 +71,7 @@ export interface TouchSurroundings {
 export function createTouchTracker(handlers: {
     accepts: (event: PointerEvent) => boolean
     onLongPress: (target: EventTarget | null) => void
-    onSwipe?: (gesture: Extract<TouchGesture, 'swipeLeft' | 'swipeRight'>) => void
+    onSwipe?: (gesture: SwipeGesture) => void
 }, { scheduler, clicks }: TouchSurroundings) {
     let touch: { pointerId: number; x: number; y: number; time: number; target: EventTarget | null } | null = null
     let longPressTimer: ScheduledTask | undefined
@@ -150,7 +150,7 @@ export function createTouchTracker(handlers: {
                 durationMs: event.timeStamp - lifted.time,
             })
 
-            if (gesture === 'swipeLeft' || gesture === 'swipeRight') {
+            if (gesture !== 'tap' && gesture !== 'longPress' && gesture !== 'none') {
                 clicks.swallowNext()
                 handlers.onSwipe?.(gesture)
             }
