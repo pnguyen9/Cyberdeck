@@ -1727,6 +1727,8 @@ maintainer's answers:
   its edges, corners whole, like `text-box.png`) or an overlay (any transparent picture, animated or not, scaled to
   the character's box, in front of the sprite or behind it: glitter, glow, haze, shield, a target marker), turned on
   and off by a sentence (wording settled with task 11, e.g. `[overlay: Sparkles on Wisp]`). No particle engine.
+  Later, after the game is done: several overlays stacked on one character, and one played once then gone, so an
+  attack or a spell effect is an overlay too.
 
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
