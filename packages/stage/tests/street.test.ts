@@ -90,7 +90,7 @@ describe('the street presenter', () => {
         expect(streetOver({ startIndex: 2 }).street.building.value?.value).toBe('Cellar')
     })
 
-    it('goes in by forward, Enter or Space once armed, never by a key held down, and shakes on a step back', async () => {
+    it('goes in by forward or Enter once armed, never by Space or a key held down, and shakes on a step back', async () => {
         const { street, timers, chosen, pressKey, doors } = streetOver({ lessMotion: true })
 
         street.press('forward')
@@ -101,7 +101,8 @@ describe('the street presenter', () => {
         expect(pressKey('Enter', { focus: 'button' })).toEqual([false])
         expect(chosen).toEqual([])
         street.press('turnRight')
-        expect(pressKey('Space')).toEqual([true])
+        expect(pressKey('Space')).toEqual([false])
+        expect(pressKey('NumpadEnter')).toEqual([true])
         street.press('forward')
         expect([chosen, doors()]).toEqual([['Well', 'Well'], 2])
     })

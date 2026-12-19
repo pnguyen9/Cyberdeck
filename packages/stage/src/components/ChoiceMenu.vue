@@ -50,7 +50,7 @@ const choiceMenu = useChoiceMenu({
     text: () => messages.value.player,
     isHeld: () => props.isHeld,
 })
-const { listedOptions, cancelOption, isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, ariaLabelOf, choose } = choiceMenu
+const { listedOptions, cancelOption, targetPrompt, isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, ariaLabelOf, choose } = choiceMenu
 
 onMounted(choiceMenu.start)
 </script>
@@ -100,6 +100,12 @@ onMounted(choiceMenu.start)
                 />
             </span>
         </button>
+        <p
+            v-if="targetPrompt !== null"
+            class="target-prompt"
+        >
+            {{ targetPrompt }}
+        </p>
         <button
             v-if="cancelOption !== null"
             class="option cancel"
@@ -206,7 +212,7 @@ onMounted(choiceMenu.start)
   padding: 10px 32px;
 }
 
-/* At a choice picked on cards, the cards are the options: only the small button that backs out stays, low. */
+/* At a choice picked on cards, the cards are the options: only how to pick one and the small button that backs out stay, low. */
 .choice-menu.on-cards {
   align-content: end;
   pointer-events: none;
@@ -214,6 +220,15 @@ onMounted(choiceMenu.start)
 
 .on-cards .option.cancel {
   pointer-events: auto;
+}
+
+.target-prompt {
+  flex: 0 0 100%;
+  margin: 0;
+  font: calc(32px * var(--text-scale, 1))/1.3 Gelasio, Georgia, serif;
+  color: #f2f4f8;
+  text-align: center;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.8);
 }
 
 /* Where more options lie beyond the edge, the list fades out there. */

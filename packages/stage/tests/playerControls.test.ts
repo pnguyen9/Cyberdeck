@@ -41,6 +41,7 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
             viewport: ref(null),
             textBox: () => undefined,
             quickMenu: () => undefined,
+            leaveButton: () => undefined,
             stageLayers: () => null,
             partyRow: () => null,
             foesRow: () => null,
@@ -122,6 +123,45 @@ describe('the map', () => {
         await timers.pass(0)
         expect(game.playback.page.value?.text).toBe('Out.')
         expect(game.panels.openPanel.value).toBe('none')
+    })
+})
+
+describe('a scene a walk plays', () => {
+    const CAMP = [
+        '[party: Bryn]',
+        '[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]',
+        '[walk: Cellar from S facing east, menu Camp]', 'Out.',
+        '# Scene: Camp', 'The party rests.',
+    ]
+    const escape = { code: 'Escape', timeStamp: Number.POSITIVE_INFINITY, isRepeat: false, isPlain: true, focus: 'other' } as const
+
+    it('keeps the Map and Party buttons shown, dimmed until the walk comes back', async () => {
+        const { game, controls, timers } = await playerOver(CAMP)
+
+        expect(controls.shownWalkButtons.value).toEqual({ map: true, party: true })
+        expect([controls.isMapOffered.value, controls.isPartyOffered.value]).toEqual([true, true])
+        game.walk.openMenu()
+        await timers.pass(0)
+        expect(game.playback.page.value?.text).toBe('The party rests.')
+        expect(controls.shownWalkButtons.value).toEqual({ map: true, party: true })
+        expect([controls.isMapOffered.value, controls.isPartyOffered.value]).toEqual([false, false])
+    })
+
+    it('never leaves the game by Escape during the walk or its scenes, and leaves by it once the walk is over', async () => {
+        const { game, controls, timers, told } = await playerOver(CAMP)
+
+        controls.input.startListening()
+        controls.input.pressKey(escape)
+        game.walk.openMenu()
+        await timers.pass(0)
+        controls.input.pressKey(escape)
+        expect(told).toEqual([])
+        game.playback.advance()
+        game.walk.press('forward')
+        await timers.pass(0)
+        expect(game.playback.page.value?.text).toBe('Out.')
+        controls.input.pressKey(escape)
+        expect(told).toEqual(['leave'])
     })
 })
 

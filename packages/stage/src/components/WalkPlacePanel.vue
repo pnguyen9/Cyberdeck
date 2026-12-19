@@ -85,7 +85,7 @@ defineProps<{ place: WalkPlaceShown }>()
 }
 
 .compass-letter {
-  font: 700 19px Gelasio, Georgia, serif;
+  font: 700 16px Gelasio, Georgia, serif;
   fill: #8a7458;
   text-anchor: middle;
   dominant-baseline: central;

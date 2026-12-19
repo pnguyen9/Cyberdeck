@@ -1,4 +1,4 @@
-import { computed, ref, type ComputedRef } from 'vue'
+import { computed, ref, watch, type ComputedRef } from 'vue'
 import {
     dungeonSight,
     wholeCountIn,
@@ -70,7 +70,7 @@ export interface Walk extends SceneMotionPlayer<WalkScene> {
      * what lies ahead and on either side, and the pictures standing in the squares seen.
      */
     readonly description: ComputedRef<string>
-    /** The walk shown has a menu, `[walk: …, menu Camp]`, which its Menu button, its key, Enter and Space open. */
+    /** The walk shown has a menu, `[walk: …, menu Camp]`, which its Menu button and its key open. */
     readonly hasMenu: ComputedRef<boolean>
     /** Opens the walk's menu: nothing while a move plays. */
     openMenu: () => void
@@ -175,9 +175,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             }
             dependencies.hear(outcome, dungeon)
 
-            // A move onto a mark leaves the walk for its scene: coming back, the message box starts empty.
             if (walking.value === null) {
-                lastOutcome.value = null
                 return null
             }
             lastOutcome.value = outcomeWords(command, outcome)
@@ -187,6 +185,13 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             lastOutcome.value = null
         },
     })
+
+    // A scene the walk plays (a mark's, a step's draw, its menu's) takes over: coming back, the message box starts empty.
+    watch(() => walking.value === null, isAway => {
+        if (isAway) {
+            lastOutcome.value = null
+        }
+    }, { flush: 'sync' })
 
     const hasMenu = computed(() => {
         const step = dependencies.snapshot().step

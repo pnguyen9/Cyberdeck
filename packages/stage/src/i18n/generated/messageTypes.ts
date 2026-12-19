@@ -467,6 +467,8 @@ export interface Messages {
         readonly confirmNewGameToBeContinued: string
         /** The button answering no to a question. */
         readonly cancel: string
+        /** Under the view at a choice picked on the cards of the party or the foes, `[choice: Target on foes]`, whose cards are its options: how to pick one. */
+        readonly targetPrompt: string
         /** The menu button opening the settings. */
         readonly settings: string
         /** The name of the autosave, among the slots. */
@@ -542,6 +544,8 @@ export interface Messages {
         }
         /** The button beside the movement buttons that opens the walk's menu, `[walk: …, menu Camp]`. */
         readonly walkMenu: string
+        /** The tooltip of a movement button, or of the Menu button, beside a walk's or a street's view: {action} is what it does, such as “Step forward”, {key} the key that does it too. */
+        readonly padButtonTitle: (parameters: { readonly action: string | number; readonly key: string | number }) => string
         /** The label of the group of buttons beside a choice shown as a street, for screen readers. */
         readonly streetButtons: string
         readonly streetCommands: {
@@ -566,8 +570,8 @@ export interface Messages {
         readonly mapTabs: string
         /** The tab of the dungeon map that opens the map of the routes explored, the decisions reached. */
         readonly routesMap: string
-        /** Under the dungeon map, and told to screen readers: where the party stands; {square} is its column and row, such as 4,2, {facing} the way it faces. */
-        readonly dungeonMapWhere: (parameters: { readonly square: string | number; readonly facing: "north" | "east" | "south" | "west" }) => string
+        /** Under the dungeon map, and told to screen readers: the way the party faces; {facing} is north, east, south or west. */
+        readonly dungeonMapFacing: (parameters: { readonly facing: "north" | "east" | "south" | "west" }) => string
         /** Under the dungeon map, and told to screen readers: the ways on from the party's square; {count} is how many, {ways} their list, such as “north and a door to the east”. */
         readonly dungeonMapWays: (parameters: { readonly count: number; readonly ways: string | number }) => string
         /** In the list of ways on under the dungeon map: an open way toward a compass point; {facing} is north, east, south or west. */

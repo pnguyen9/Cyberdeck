@@ -17,11 +17,12 @@ export interface ShownScene<Scene> {
     motionClass: string | null
 }
 
-/** A movement button of the pad beside the view: the command it gives, its glyph, and its name for screen readers. */
+/** A movement button of the pad beside the view: the command it gives, its glyph, its name for screen readers, and its tooltip. */
 export interface PadButton {
     command: WalkCommand
     glyph: string
     label: string
+    title: string
 }
 
 export interface SceneMotionDependencies<Scene> {

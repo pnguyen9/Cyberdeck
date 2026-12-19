@@ -40,6 +40,8 @@ export interface PlayerScreenParts {
     viewport: Readonly<Ref<HTMLElement | null>>
     textBox: () => HTMLElement | undefined
     quickMenu: () => HTMLElement | undefined
+    /** The button leaving the game, over the viewport's top left corner, which the framed view's left column stays under. */
+    leaveButton: () => HTMLElement | undefined
     stageLayers: () => { animate: (target: StageEffectTarget, animation: StageAnimation) => void } | null
     /** The party's cards, whose member an effect aimed at its character moves too, and whose row the layout makes room for. */
     partyRow: () => CardRowPart | null

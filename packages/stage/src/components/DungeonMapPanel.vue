@@ -78,27 +78,24 @@ useDialogFocus(() => map.value)
 .map-tabs {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 32px;
 }
 
+/* The dungeon map's title, as plain as the other panels' titles; the routes map beside it, a button. */
 .tab {
   margin: 0;
-  padding: 8px 24px;
-  border: 1px solid rgb(120 220 255 / 0.35);
-  border-radius: 10px 10px 0 0;
-  background: transparent;
-  font: 600 32px/1.2 system-ui, sans-serif;
-  color: #7b8597;
-}
-
-.tab.current {
-  border-bottom-color: transparent;
-  background: rgb(14 42 54 / 0.8);
-  font-size: 40px;
+  font: 600 48px/1.2 system-ui, sans-serif;
   color: #9eeaff;
 }
 
 .routes-tab {
+  padding: 10px 24px;
+  border: 1px solid rgb(120 220 255 / 0.35);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 26px;
+  font-weight: 400;
+  color: #7b8597;
   cursor: pointer;
 }
 

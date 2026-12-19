@@ -1,12 +1,12 @@
 import { computed, type ComputedRef } from 'vue'
-import { mapSquares, squarePlaceText, type GaugePlace } from '@cyberdeck/core'
+import { mapSquares, type GaugePlace } from '@cyberdeck/core'
 import { scrollingKeyUse } from '../app/useDialogFocus'
 import type { Messages } from '../i18n/messages'
 import type { KeyUse } from '../input/keyUse'
 import type { Walking } from './useWalk'
 import { CORNER_MAP_WINDOW, dungeonMapDrawing, FULL_MAP_WINDOW, sidesOfParty, type DungeonMapDrawing } from './dungeonMapDrawing'
 
-export type DungeonMapMessages = Pick<Messages['player'], 'dungeonMapWhere' | 'dungeonMapWays' | 'compassPoint' | 'doorToward'>
+export type DungeonMapMessages = Pick<Messages['player'], 'dungeonMapFacing' | 'dungeonMapWays' | 'compassPoint' | 'doorToward'>
 
 export interface DungeonMapDependencies {
     /** The dungeon walked and where the party stands, during a walk. Null at any other stop. */
@@ -21,7 +21,7 @@ export interface DungeonMap {
     readonly full: ComputedRef<DungeonMapDrawing | null>
     /** The small map following the party in a corner of the stage, when the dungeon asks for one. */
     readonly corner: ComputedRef<{ drawing: DungeonMapDrawing; place: GaugePlace } | null>
-    /** The map in words, for screen readers: where the party stands, the way it faces, and the ways on around it. */
+    /** The map in words, shown under it and told to screen readers: the way the party faces, and the ways on around it. */
     readonly summary: ComputedRef<string>
     /** Nothing on the map is a control: the keys are the player's, Escape and the Map key closing it. */
     pressKey: (code: string) => KeyUse
@@ -59,7 +59,7 @@ export function useDungeonMap(dependencies: DungeonMapDependencies): DungeonMap 
             })
 
             return [
-                messages.dungeonMapWhere({ square: squarePlaceText(map.party.square), facing: map.party.facing }),
+                messages.dungeonMapFacing({ facing: map.party.facing }),
                 messages.dungeonMapWays({ count: ways.length, ways: dependencies.list(ways) }),
             ].join(' ')
         }),

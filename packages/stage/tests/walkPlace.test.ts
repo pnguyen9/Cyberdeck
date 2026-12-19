@@ -144,6 +144,13 @@ describe('the place panel of a walk', () => {
         expect(walkTheCellar({ lessMotion: true }).place.shown.value?.swings).toBe(false)
     })
 
+    it('stands the compass’s letters inside its ring, a letter’s half width clear of it', () => {
+        const points = walkTheCellar().place.shown.value?.points ?? []
+
+        expect(points.map(point => [Math.round(point.x), Math.round(point.y)])).toEqual([[50, 18], [82, 50], [50, 82], [18, 50]])
+        expect(points.every(point => Math.hypot(point.x - 50, point.y - 50) + 8 <= 47 - 1.5)).toBe(true)
+    })
+
     it('reads the compass’s letters in the language played', () => {
         expect(walkTheCellar({ language: 'fr' }).place.shown.value?.points.map(point => point.letter)).toEqual(['N', 'E', 'S', 'O'])
     })

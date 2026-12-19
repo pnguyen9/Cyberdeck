@@ -1,7 +1,6 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
 import type { StoredChoice, WalkCommand } from '@cyberdeck/core'
 import type { PlayerPagePort } from '../input/playerPage'
-import { BUTTON_KEYS } from '../input/keyUse'
 import type { KeyPress } from '../input/usePlayerInput'
 import type { Messages } from '../i18n/messages'
 import type { Scheduler } from '../ports/timers'
@@ -23,6 +22,9 @@ export interface StreetBuilding {
 }
 
 export type StreetMessages = Pick<Messages['player'], 'streetBuilding' | 'streetHelp'>
+
+/** The keys that go into the building faced. */
+const ENTERING_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter'])
 
 export interface StreetDependencies {
     /** The choice shown, null at any other stop. */
@@ -56,9 +58,10 @@ export interface Street extends SceneMotionPlayer<StreetBuilding> {
 
 /**
  * A choice shown as a street, one building at a time: left and right turn to the building beside, the street going
- * round from its last building to its first; forward, Enter or Space go into the building faced, which picks its
- * option. Going in waits a moment after the street appears, as a choice's options do, so that a key meant for the
- * page before never picks; a held key never goes in either. Stepping back only shakes the view.
+ * round from its last building to its first; forward or Enter go into the building faced, which picks its option,
+ * and Space, which moves on through the lines before, never does. Going in waits a moment after the street appears,
+ * as a choice's options do, so that a key meant for the page before never picks; a held key never goes in either.
+ * Stepping back only shakes the view.
  */
 export function useStreet(dependencies: StreetDependencies): Street {
     const streetChoice = computed(() => {
@@ -132,7 +135,7 @@ export function useStreet(dependencies: StreetDependencies): Street {
     }
 
     function pressKey(press: KeyPress): boolean {
-        if (building.value === null || !BUTTON_KEYS.has(press.code)) {
+        if (building.value === null || !ENTERING_KEYS.has(press.code)) {
             return false
         }
 

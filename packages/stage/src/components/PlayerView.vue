@@ -28,7 +28,8 @@ import TitleCard from './TitleCard.vue'
 import StageLayers from './StageLayers.vue'
 import StageNotice from './StageNotice.vue'
 import PartyPanel from './PartyPanel.vue'
-import { PAD_ROOM, SIDE_MARGIN, VIEW_BORDER } from '../player/framedLayout'
+import LeaveButton from './LeaveButton.vue'
+import { SIDE_MARGIN, VIEW_BORDER } from '../player/framedLayout'
 
 const props = defineProps<{
     story: PlayableStory
@@ -65,6 +66,7 @@ const cardRows = useTemplateRef<InstanceType<typeof CardRows>>('cardRows')
 const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
+const leaveButton = useTemplateRef<{ $el: HTMLElement }>('leaveButton')
 const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, scheduler, escapeKey } = usePlayer({
     props,
     settings,
@@ -73,6 +75,7 @@ const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, s
         viewport: useTemplateRef<HTMLElement>('viewport'),
         textBox: () => textBox.value?.$el,
         quickMenu: () => quickMenu.value?.$el,
+        leaveButton: () => leaveButton.value?.$el,
         stageLayers: () => stageLayers.value,
         partyRow: () => cardRows.value?.party() ?? null,
         foesRow: () => cardRows.value?.foes() ?? null,
@@ -104,7 +107,7 @@ const { isConfirmingNewGame, isToBeContinued } = controls.newGameQuestion
 const { menuFolding } = controls
 const { isMenuFolded, running } = menuFolding
 const {
-    bindings, isMapOffered, isPartyOffered, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex,
+    bindings, isMapOffered, isPartyOffered, shownWalkButtons, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex,
 } = controls
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom, framed } = layout
@@ -138,10 +141,12 @@ const {
                 '--view-width': `${framed.window.width}px`,
                 '--view-height': `${framed.window.height}px`,
                 '--view-border': `${VIEW_BORDER}px`,
-                '--pad-room': `${PAD_ROOM}px`,
+                '--pad-room': `${framed.padRoom}px`,
+                '--pad-button': `${framed.padButton}px`,
                 '--column-width': `${framed.columnWidth}px`,
                 '--column-side': `${SIDE_MARGIN}px`,
                 '--column-band-top': `${framed.bandTop}px`,
+                '--column-band-top-left': `${framed.leftBandTop}px`,
                 '--column-cards-top': `${framed.cardsTop}px`,
                 '--corner-map-width': `${framed.mapWidth}px`,
             }"
@@ -251,6 +256,9 @@ const {
                 :place="walkPlace"
                 :has-menu="hasWalkMenu"
                 :is-still="walking === null"
+                :bindings="bindings"
+                :box-classes="boxClasses"
+                :box-frame="boxFrame"
                 @press="game.walk.press"
                 @menu="game.walk.openMenu"
             />
@@ -271,6 +279,9 @@ const {
                 :motion="streetMotion"
                 :is-held="isStreetMoving || isChoiceHeld"
                 :caption="streetCaption"
+                :bindings="bindings"
+                :box-classes="boxClasses"
+                :box-frame="boxFrame"
                 @press="game.street.press"
             />
             <AskForm
@@ -287,6 +298,7 @@ const {
                 :note="askedField.note"
                 :is-taken="askedField.isTaken"
                 :confirm-label="messages.player.confirmAnswer"
+                :is-in-view="viewWindow !== null"
                 @answer="askedField.answer"
             />
             <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
@@ -306,6 +318,7 @@ const {
                 :is-journal-offered="isJournalOffered"
                 :is-map-offered="isMapOffered"
                 :is-party-offered="isPartyOffered"
+                :shown-walk-buttons="shownWalkButtons"
                 :can-inspect="canInspect"
                 :is-state-shown="isStateShown"
                 :is-auto="isAuto"
@@ -414,14 +427,12 @@ const {
                 @leave="controls.leave"
             />
         </div>
-        <button
-            class="leave-button stage-button"
-            :aria-label="leaveLabel"
-            @click="controls.leave"
-        >← <span class="leave-label">{{ leaveLabel }} <kbd
-            v-if="settings.showKeys"
-            class="stage-key"
-        >{{ escapeKey }}</kbd></span></button>
+        <LeaveButton
+            ref="leaveButton"
+            :label="leaveLabel"
+            :key-name="settings.showKeys ? escapeKey : null"
+            @leave="controls.leave"
+        />
     </div>
 </template>
 
@@ -465,6 +476,7 @@ const {
 
 /* Over a game's own looks too: a frame or a busy background gives way to a plain box. */
 .strong-contrast :deep(.textbox),
+.strong-contrast :deep(.walk-message),
 .strong-contrast :deep(.speaker),
 .strong-contrast :deep(.option),
 .strong-contrast :deep(.gauge) {
@@ -473,7 +485,8 @@ const {
   border: 2px solid rgb(158 234 255 / 0.9) !important;
 }
 
-.strong-contrast :deep(.textbox) {
+.strong-contrast :deep(.textbox),
+.strong-contrast :deep(.walk-message) {
   color: #fff !important;
 }
 
@@ -488,35 +501,5 @@ const {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.leave-button {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 6px 12px;
-  font: 14px/1.2 system-ui, sans-serif;
-  opacity: 0.6;
-}
-
-.leave-button:hover,
-.leave-button:focus-visible {
-  opacity: 1;
-}
-
-/* Only the arrow until pointed at, so that it hides little of the stage's corner, a gauge there. */
-.leave-button:not(:hover, :focus-visible) .leave-label {
-  display: none;
-}
-
-/* A screen without a mouse points at nothing: its labels are always shown, its key never. */
-@media (hover: none) {
-  .leave-button:not(:hover, :focus-visible) .leave-label {
-    display: inline;
-  }
-
-  .leave-button kbd {
-    display: none;
-  }
 }
 </style>

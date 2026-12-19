@@ -1,6 +1,6 @@
 import { computed, type ComputedRef, type Ref } from 'vue'
 import { useLocale, type Locale } from '../i18n/locale'
-import { describeInput } from './bindings'
+import { describeInput, menuKeys, type Bindings, type PlayerAction } from './bindings'
 import { useKeyboardLayout, type KeyboardLayout } from './keyboardLayout'
 
 /**
@@ -14,4 +14,12 @@ export function keyNameIn(code: string, locale: Readonly<Ref<Locale>>, layout: R
 /** The name of the key at `code`, as a screen of the application shows it: see `keyNameIn`. */
 export function useKeyName(code: string): ComputedRef<string> {
     return keyNameIn(code, useLocale(), useKeyboardLayout())
+}
+
+/** The first key of each action, named as a screen of the application shows it: see `keyNameIn`. Empty for an action without one. */
+export function useActionKeys(bindings: () => Bindings): ComputedRef<Record<PlayerAction, string>> {
+    const locale = useLocale()
+    const layout = useKeyboardLayout()
+
+    return computed(() => menuKeys(bindings(), true, input => describeInput(input, locale.value, layout.value)))
 }

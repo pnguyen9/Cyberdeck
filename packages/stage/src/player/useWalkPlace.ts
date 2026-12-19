@@ -43,8 +43,8 @@ export interface WalkPlace {
     readonly news: Readonly<Ref<string>>
 }
 
-/** How far from the rose's centre its letters stand, in a 100 × 100 box. */
-const LETTER_RADIUS = 36
+/** How far from the rose's centre its letters stand, in a 100 × 100 box: inside its ring, whose radius is 47. */
+const LETTER_RADIUS = 32
 const QUARTER = 90
 
 /** Where a point's letter stands, north at the top, turning right. */

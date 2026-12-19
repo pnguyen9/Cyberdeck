@@ -158,7 +158,7 @@ async function dungeonMap(page) {
             await page.evaluate(`document.querySelector('.dungeon-map g[data-square="5,2"]').getAttribute('class')`),
             await page.evaluate(`document.querySelector('#dungeon-map-summary').textContent.trim()`),
         ],
-        ['2,2 east', '2,1 2,2 2,3 3,1 3,2 3,3 4,1 4,2 4,3 5,1 5,2 5,3', 'doorClosed', 'You stand at 2,2, facing east. Ways on: east and south.'],
+        ['2,2 east', '2,1 2,2 2,3 3,1 3,2 3,3 4,1 4,2 4,3 5,1 5,2 5,3', 'doorClosed', 'You are facing east. Ways on: east and south.'],
     )
     await page.screenshot('dungeon-map')
     await page.press('ArrowUp')

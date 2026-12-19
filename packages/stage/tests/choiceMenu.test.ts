@@ -82,6 +82,17 @@ describe('a choice\'s options', () => {
     })
 })
 
+describe('a choice picked on cards', () => {
+    it('lists no option of its own, and says how to pick a card', () => {
+        const { menu, shownChoice } = menuOver(choiceOf(2, { onCards: 'foes' }))
+
+        expect(menu.listedOptions.value).toEqual([])
+        expect(menu.targetPrompt.value).toBe('Choose a target with the arrows and Enter, or click it.')
+        shownChoice.value = choiceOf(2)
+        expect(menu.targetPrompt.value).toBeNull()
+    })
+})
+
 describe('a timed choice', () => {
     it('shows the time left on the option waiting takes', () => {
         const options = [{ id: 'stay', text: 'Stay' }, { id: 'wait', text: 'Wait', timeout: true }]

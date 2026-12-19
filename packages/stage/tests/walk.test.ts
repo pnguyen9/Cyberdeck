@@ -282,6 +282,20 @@ describe('the sounds of a walk', () => {
         expect(walkSound('turned', dungeon)).toBeNull()
     })
 
+    it('comes back from the walk\'s menu with the message box empty', async () => {
+        const story = CELLAR.map(line => line === '[walk: Cellar from S facing east]' ? '[walk: Cellar from S facing east, menu Camp]' : line)
+        const { walk, timers, runtime, snapshot } = walkTheCellar({ story: [...story, '# Scene: Camp', 'The party rests.'] })
+
+        walk.press('forward')
+        await timers.pass(MOTION_MILLISECONDS)
+        expect(walk.caption.value).toBe('You step forward.')
+        walk.openMenu()
+        runtime.next()
+        snapshot.value = runtime.snapshot
+        expect(walk.walking.value).not.toBeNull()
+        expect(walk.caption.value).toBe('')
+    })
+
     it('opens the walk\'s menu where it has one, not while a move plays, and comes back where the party stood', async () => {
         const story = CELLAR.map(line => line === '[walk: Cellar from S facing east]' ? '[walk: Cellar from S facing east, menu Camp]' : line)
         const { walk, timers, runtime, snapshot, square } = walkTheCellar({ story: [...story, '# Scene: Camp', 'The party rests.'] })

@@ -27,6 +27,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         isPartyOffered: false,
         isAtEnd: false,
         canCancel: false,
+        keepsPlayerIn: false,
         ...shown,
     }
     const given: string[] = []
@@ -63,6 +64,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         isPartyOffered: () => flags.isPartyOffered,
         isAtEnd: () => flags.isAtEnd,
         canCancel: () => flags.canCancel,
+        keepsPlayerIn: () => flags.keepsPlayerIn,
     }
     const panels = usePanels()
     const { openPanel } = panels
@@ -84,7 +86,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         },
         targets: {
             isShown: () => place.hasTargets === true,
-            move: step => given.push(`move:${String(step)}`),
+            move: direction => given.push(`move:${direction}`),
             pick: record('pick'),
         },
     })
@@ -404,6 +406,20 @@ describe('choices that back out, cards to pick and a walk\'s menu', () => {
         expect(actions()).toEqual(['cancelChoice', 'cancelChoice', 'cancelChoice', 'leave'])
     })
 
+    it('never leaves by Escape during a walk, a street or a fight: it backs out where it can, and does nothing else', () => {
+        const { input, actions, flags } = playerInput({ keepsPlayerIn: true, canCancel: true })
+
+        expect(input.pressKey(key('Escape'))).toBe(true)
+        flags.canCancel = false
+        expect(input.pressKey(key('Escape'))).toBe(true)
+        expect(input.pressKey(key('Escape', { focus: 'textField' }))).toBe(true)
+        input.perform('leave')
+        expect(actions()).toEqual(['cancelChoice'])
+        flags.keepsPlayerIn = false
+        input.pressKey(key('Escape'))
+        expect(actions()).toEqual(['cancelChoice', 'leave'])
+    })
+
     it('moves over the cards with the arrows and picks with Enter, a focused button keeping its Enter', () => {
         const { input, actions } = playerInput({}, false, { hasTargets: true })
 
@@ -412,17 +428,17 @@ describe('choices that back out, cards to pick and a walk\'s menu', () => {
         input.pressKey(key('Enter'))
         input.pressKey(key('Enter', { isRepeat: true }))
         expect(input.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
-        expect(actions()).toEqual(['move:-1', 'move:1', 'pick'])
+        expect(actions()).toEqual(['move:left', 'move:down', 'pick'])
     })
 
-    it('opens a walk\'s menu with Enter, Space and its own key, and only where the walk has one', () => {
+    it('opens a walk\'s menu with its own key only, Enter and Space moving on as anywhere, and only where the walk has one', () => {
         const withMenu = playerInput({}, true, { hasMenu: true })
 
         withMenu.input.pressKey(key('Enter'))
         withMenu.input.pressKey(key('Space'))
         withMenu.input.pressKey(key('KeyE'))
         withMenu.input.pressKey(key('ArrowUp'))
-        expect(withMenu.actions()).toEqual(['openMenu', 'openMenu', 'openMenu', 'hold:forward'])
+        expect(withMenu.actions()).toEqual(['advance', 'advance', 'openMenu', 'hold:forward'])
 
         const withoutMenu = playerInput({}, true)
 

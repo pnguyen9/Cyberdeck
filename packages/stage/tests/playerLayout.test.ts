@@ -17,6 +17,8 @@ function layoutOver() {
         partyPlace: PartyPlace | null
         foesPlace: FoesPlace | null
     }>({ interfaceScale: 1, textScale: 1, isChoiceBelow: false, isMenuFolded: false, hasGauges: false, grid: null, partyPlace: null, foesPlace: null })
+    /** The stage filling a 1280 × 720 window by default, the leave button not measured yet, a mouse its pointer. */
+    const fit = ref({ scale: 2 / 3, width: 1920, height: 1080, leaveButtonHeight: 0, isTouchScreen: false })
     const layout = inScope(() => usePlayerLayout({
         settings: () => shown.value,
         isChoiceBelow: () => shown.value.isChoiceBelow,
@@ -27,9 +29,12 @@ function layoutOver() {
         foesPlace: () => shown.value.foesPlace,
         cornerMap: () => null,
         mapCorners: () => [],
+        stageFit: () => fit.value,
+        leaveButtonHeight: () => fit.value.leaveButtonHeight,
+        isTouchScreen: () => fit.value.isTouchScreen,
     }))
 
-    return { layout, shown }
+    return { layout, shown, fit }
 }
 
 describe('the player\'s layout', () => {
@@ -115,5 +120,24 @@ describe('the player\'s layout', () => {
         expect(layout.gridArea.value.top).toBe(126 + 106 + 40)
         shown.value = { ...shown.value, partyPlace: 'beside', foesPlace: 'overView' }
         expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, partyAbove: 0 })
+    })
+
+    it('keeps the framed view\'s left column under the leave button, wherever the stage stands in the window', () => {
+        const { layout, fit } = layoutOver()
+
+        expect(layout.framed.value.leftBandTop).toBe(32)
+        fit.value = { ...fit.value, leaveButtonHeight: 30 }
+        expect(layout.framed.value.leftBandTop).toBeCloseTo(42 * 1.5 + 8)
+        fit.value = { ...fit.value, height: 1080 + 2 * 60 }
+        expect(layout.framed.value.leftBandTop).toBeCloseTo(32)
+    })
+
+    it('draws the movement buttons a fingertip wide on a touch screen whose stage is drawn small', () => {
+        const { layout, fit } = layoutOver()
+
+        fit.value = { ...fit.value, scale: 0.36, isTouchScreen: true }
+        expect(layout.framed.value.padButton).toBeCloseTo(44 / 0.36)
+        fit.value = { ...fit.value, isTouchScreen: false }
+        expect(layout.framed.value.padButton).toBe(72)
     })
 })

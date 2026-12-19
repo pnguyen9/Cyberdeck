@@ -5,19 +5,18 @@
 
 import { computed, onMounted, provide, watch } from 'vue'
 import { dungeonsOf, type CardRow } from '@cyberdeck/core'
-import { useMediaQueries } from '../app/mediaQuery'
+import { TOUCH_SCREEN_QUERY, useMediaQueries, useMediaQuery } from '../app/mediaQuery'
 import { useObservedSize } from '../app/observedSize'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
 import type { PlayerOptions } from './playerOptions'
 import { useKeyName } from '../input/useKeyName'
 import { usePictureSurroundings } from './pictureSurroundings'
 import { usePlayerSurroundings } from './playerSurroundings'
-import { useFullscreen, useStageScale } from './stageWindow'
+import { useFilledStage, useFullscreen } from './stageWindow'
 import { usePlayerControls, type PlayerControls } from './usePlayerControls'
 import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
 import { useShownParts } from './useShownParts'
-import { PAD_ROOM } from './framedLayout'
 import { foesPlace, partyPlace, rowCards, type FoesPlace, type PartyPlace } from './partyCards'
 import { listText } from '../i18n/listText'
 import { useLocale } from '../i18n/locale'
@@ -44,6 +43,9 @@ function usePlayerLessMotion(settings: PlayerOptions['settings']) {
  */
 function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: PlayerControls, places: RowPlaces) {
     const { settings, parts } = options
+    const stageFit = useFilledStage(parts.viewport)
+    const leaveButtonSize = useObservedSize(parts.leaveButton)
+    const isTouchScreen = useMediaQuery(useMediaQueries(), TOUCH_SCREEN_QUERY)
     const layout = usePlayerLayout({
         settings: () => settings.value,
         isChoiceBelow: () => game.playback.choice.value !== null && (game.playback.choice.value.below === true || places.isViewFramed()),
@@ -58,6 +60,9 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
             return corner === null ? null : { place: corner.place, columns: corner.drawing.columns, rows: corner.drawing.rows }
         },
         mapCorners: () => dungeonsOf(options.props.story.project).flatMap(dungeon => dungeon.mapCorner === undefined ? [] : [dungeon.mapCorner]),
+        stageFit: () => stageFit.value,
+        leaveButtonHeight: () => leaveButtonSize.value?.height ?? 0,
+        isTouchScreen: () => isTouchScreen.value,
     })
     const textBoxSize = useObservedSize(parts.textBox)
     const quickMenuSize = useObservedSize(parts.quickMenu)
@@ -68,13 +73,16 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
     watch(quickMenuSize, size => layout.measureQuickMenu(size?.height ?? null))
     watch(partyRowSize, size => layout.measurePartyRow(size?.height ?? null))
     watch(foesRowSize, size => layout.measureFoesRow(size?.height ?? null))
-    return { layout, scale: useStageScale(parts.viewport) }
+    return { layout, scale: computed(() => stageFit.value.scale) }
 }
 
 /** Which of the player's parts show over the stage, from the game, the panels and the layout. */
 function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: ReturnType<typeof usePlayerLayout>, places: RowPlaces) {
-    /** The movement buttons show beside the menu's row, which leaves them their room: during a walk's moves, or along a street. */
-    const isPadShown = () => places.isViewFramed() && (game.walk.walking.value !== null || game.street.building.value !== null)
+    /**
+     * The menu's row leaves the movement buttons their room beside it: along a street, and during a walk, its moves and
+     * the scenes it plays alike, so that the row keeps its place.
+     */
+    const keepsPadRoom = () => places.isViewFramed() && (game.walk.underWay.value !== null || game.street.building.value !== null)
 
     const { playback, panels, screen } = game
     const locale = useLocale()
@@ -102,7 +110,7 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
         foes: () => cardsOf('foes'),
         foesPlace: places.foes,
         foesPresent: names => game.messages.value.player.foesPresent({ foes: listText(names, locale.value) }),
-        menuRight: () => isPadShown() ? Math.max(layout.menuRight.value, PAD_ROOM) : layout.menuRight.value,
+        menuRight: () => keepsPadRoom() ? Math.max(layout.menuRight.value, layout.framed.value.padRoom) : layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,
     })
 }
@@ -119,7 +127,7 @@ export function usePlayer(options: PlayerOptions) {
     const fullscreen = useFullscreen(() => game.showNotice(game.messages.value.player.fullscreenUnavailable))
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
     const isViewUnderWay = computed(() => game.walk.shownScenes.value.length > 0 || game.street.building.value !== null)
-    const isViewFramed = computed(() => isViewUnderWay.value && game.playback.isHudShown.value)
+    const { isViewFramed } = game
     const shownPartyPlace = computed(() => game.playback.isHudShown.value ? partyPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
     const shownFoesPlace = computed(() => game.playback.isHudShown.value ? foesPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
     const places: RowPlaces = { party: () => shownPartyPlace.value, foes: () => shownFoesPlace.value, isViewFramed: () => isViewFramed.value }

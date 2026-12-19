@@ -1,6 +1,8 @@
 <script setup lang="ts" generic="Scene extends { key: string }">
 import type { WalkCommand } from '@cyberdeck/core'
+import { computed } from 'vue'
 import { MOTION_MILLISECONDS, type PadButton, type SceneMotion, type ShownScene } from '../player/useSceneMotion'
+import { boxStyle as boxStyleOf } from '../player/textBoxStyles'
 
 /**
  * A view framed like a window above a message box, as a walk through a dungeon or along a street shows it, with the
@@ -10,9 +12,10 @@ import { MOTION_MILLISECONDS, type PadButton, type SceneMotion, type ShownScene 
  * message box, as a dungeon's place name and compass. The window stands where the layout puts it (`--view-left`,
  * `--view-top`, `--view-width`, `--view-height`), under the stage's characters, which are drawn inside it. While a
  * scene the walk plays goes on (`isStill`), the view stays, without its buttons or its message box: the text box and
- * the choices take the message box's place.
+ * the choices take the message box's place. The message box looks like the game's text box, where it stands, so that
+ * neither changes as a scene takes over from the walk; the movement buttons are `--pad-button` across.
  */
-defineProps<{
+const props = defineProps<{
     /** The view shown, and while a move plays, the one it left. */
     scenes: readonly ShownScene<Scene>[]
     motion: SceneMotion | null
@@ -25,12 +28,19 @@ defineProps<{
     padLabel: string
     /** The words of the Menu button in the pad's corner, for a walk with a menu (`, menu Camp`): none without. */
     menuLabel?: string | null
+    /** The Menu button's tooltip, naming its key. */
+    menuTitle?: string
+    /** The game's looks for its text box: classes of its styles and CSS, a picture frame. */
+    boxClasses?: readonly string[]
+    boxFrame?: string | null
     /** A scene the walk plays goes on: the view stays, without buttons or message box. */
     isStill?: boolean
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand]; menu: [] }>()
 
 defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknown; place?: () => unknown }>()
+
+const boxStyle = computed(() => boxStyleOf(props.boxFrame))
 </script>
 
 <template>
@@ -58,6 +68,8 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
         <div
             v-if="!isStill"
             class="walk-message"
+            :class="boxClasses"
+            :style="boxStyle"
             aria-hidden="true"
         >
             <slot name="place" />
@@ -75,6 +87,7 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
                 class="walk-button stage-button"
                 :class="[button.command, { held: isHeld }]"
                 :aria-label="button.label"
+                :title="button.title"
                 :aria-disabled="isHeld ? 'true' : undefined"
                 @click.stop="emit('press', button.command)"
             >{{ button.glyph }}</button>
@@ -82,6 +95,7 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
                 v-if="menuLabel != null"
                 class="walk-button menu stage-button"
                 :class="{ held: isHeld }"
+                :title="menuTitle"
                 :aria-disabled="isHeld ? 'true' : undefined"
                 @click.stop="emit('menu')"
             >{{ menuLabel }}</button>
@@ -199,20 +213,25 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
 
 /*
  * Under the view and the menu buttons, where the text box stands, the message box, headed by the place when there is
- * one: from the text box's left edge to the movement buttons' room.
+ * one: from the text box's left edge to the movement buttons' room, as high as the text box, its words as large.
  */
 .walk-message {
   position: absolute;
   bottom: 48px;
   left: calc((100% - var(--box-width)) / 2);
   right: max(var(--pad-room), (100% - var(--box-width)) / 2);
-  height: calc(var(--quick-menu-bottom, 310px) - 80px);
+  height: calc(var(--quick-menu-bottom, 310px) - 74px);
   box-sizing: border-box;
-  padding: 18px 32px;
-  border: 3px solid rgb(214 170 110 / 0.55);
-  border-radius: 10px;
-  background: rgb(8 10 16 / 0.9);
-  font: calc(34px * var(--text-scale, 1))/1.3 Gelasio, Georgia, serif;
+  padding: 24px 72px 40px;
+  font: calc(44px * var(--text-scale, 1))/1.5 Gelasio, Georgia, serif;
+}
+
+/* How the box looks, the text box's own look, below anything a game's CSS says of its text box. */
+:where(.walk-message) {
+  border-radius: 20px;
+  background: rgb(8 10 16 / 0.82);
+  border: 2px solid rgb(120 220 255 / 0.35);
+  box-shadow: 0 0 40px rgb(0 200 255 / 0.12);
   color: #f2f4f8;
 }
 
@@ -222,20 +241,20 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
 
 /*
  * The movement buttons, as a cross in the lower right corner beside the message box and the menu's row, which leave
- * it its room (`PAD_ROOM`): forward above, back below, the turns at the sides.
+ * it its room (`padRoom`): forward above, back below, the turns at the sides.
  */
 .walk-pad {
   position: absolute;
   right: 24px;
   bottom: 48px;
   display: grid;
-  grid-template: repeat(3, 72px) / repeat(3, 72px);
+  grid-template: repeat(3, var(--pad-button, 72px)) / repeat(3, var(--pad-button, 72px));
   gap: 8px;
   pointer-events: auto;
 }
 
 .walk-button {
-  font-size: 34px;
+  font-size: calc(var(--pad-button, 72px) * 0.47);
   border-radius: 14px;
 }
 
@@ -258,7 +277,8 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
 /* The Menu button, in the pad's lower right corner, beside the step back. */
 .walk-button.menu {
   grid-area: 3 / 3;
-  font-size: 18px;
+  padding: 0;
+  font-size: calc(var(--pad-button, 72px) * 0.3);
 }
 
 /* Held while a move plays: dimmed, the focus kept, as a choice's buttons that stay. */
