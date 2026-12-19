@@ -4249,3 +4249,10 @@ One line per task, added in the task's own commit.
   default (`useRememberedOption.ts`); one place for every choice (the last option picked; the last option when a
   choice has fewer), not per decision; held Enter or Space no longer presses an option; grids left out. Check
   `remembered-option`. The guide's Accessibility screenshot is retaken at the real release.
+- Crawler task 3, the dungeon in core, done (2026-12-19, 7d31667): `[dungeon: Name]` … `[end]` maps (`#` rock, `.`
+  floor, `+` door, capitals marks, spaces optional) and `[at X: play Scene, once | only if … | door, locked until … |
+  way out = Value]`, the `[at]` belonging to the last dungeon above it; `StoredDungeon` in `project.dungeons` with an
+  implicit decision named like the dungeon holding its ways out; `format/dungeons.ts` helpers for the walk; written
+  back with the definitions; 10 error and 4 warning reports (en, fr: « donjon », « repère », « exploration »);
+  completion knows `[dungeon]` and `[at]`; format rule 3.13. Left for task 4: no `markWithoutSentence` warning for a
+  letter a `[walk … from X]` names. Left for task 9: Index, unused names and scene deletion knowing marks.
