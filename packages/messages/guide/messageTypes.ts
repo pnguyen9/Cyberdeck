@@ -776,6 +776,24 @@ export interface Messages {
             /** Section 28, “Dungeons to walk”, under “What a square holds”: a paragraph following an example of story text, which stays in English. */
             readonly sceneComesBack: string
         }
+        /** The part of section 28, “Dungeons to walk”, headed “A camp on the way”. */
+        readonly camp: {
+            /** The heading of this part of the section. */
+            readonly heading: string
+            /** Section 28, “Dungeons to walk”, under “A camp on the way”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly menuScene: string
+            /** Section 28, “Dungeons to walk”, under “A camp on the way”: a paragraph following an example of story text, which stays in English. */
+            readonly walkComesBack: string
+        }
+        /** The part of section 28, “Dungeons to walk”, headed “Something to look at”. */
+        readonly observe: {
+            /** The heading of this part of the section. */
+            readonly heading: string
+            /** Section 28, “Dungeons to walk”, under “Something to look at”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly whenObserved: string
+            /** Section 28, “Dungeons to walk”, under “Something to look at”: a paragraph following an example of story text, which stays in English. */
+            readonly partySquare: string
+        }
         /** The part of section 28, “Dungeons to walk”, headed “A door that waits for its key”. */
         readonly lockedDoor: {
             /** The heading of this part of the section. */
@@ -839,6 +857,15 @@ export interface Messages {
             /** Section 28, “Dungeons to walk”, under “The map”: a paragraph following an example of story text, which stays in English. */
             readonly letterShown: string
         }
+        /** The part of section 28, “Dungeons to walk”, headed “Where the party stands”. */
+        readonly placeName: {
+            /** The heading of this part of the section. */
+            readonly heading: string
+            /** Section 28, “Dungeons to walk”, under “Where the party stands”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly overBox: string
+            /** Section 28, “Dungeons to walk”, under “Where the party stands”: a paragraph following an example of story text, which stays in English. */
+            readonly renames: string
+        }
         /** The part of section 28, “Dungeons to walk”, headed “Every step counts”. */
         readonly everyStep: {
             /** The heading of this part of the section. */
@@ -898,6 +925,15 @@ export interface Messages {
             /** Section 29, “Fights as scenes”, under “The party as cards”: a paragraph following an example of story text, which stays in English. */
             readonly whereRow: string
         }
+        /** The part of section 29, “Fights as scenes”, headed “The party beside the view”. */
+        readonly besideView: {
+            /** The heading of this part of the section. */
+            readonly heading: string
+            /** Section 29, “Fights as scenes”, under “The party beside the view”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly twoColumns: string
+            /** Section 29, “Fights as scenes”, under “The party beside the view”: a paragraph following an example of story text, which stays in English. */
+            readonly partyButton: string
+        }
         /** The part of section 29, “Fights as scenes”, headed “A hit on one card”. */
         readonly hit: {
             /** The heading of this part of the section. */
@@ -924,6 +960,24 @@ export interface Messages {
             readonly buttonsStay: string
             /** Section 29, “Fights as scenes”, under “A fight menu that stays”: a paragraph following an example of story text, which stays in English. */
             readonly rememberOption: string
+        }
+        /** The part of section 29, “Fights as scenes”, headed “Foes as cards”. */
+        readonly foes: {
+            /** The heading of this part of the section. */
+            readonly heading: string
+            /** Section 29, “Fights as scenes”, under “Foes as cards”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly rowOfCards: string
+            /** Section 29, “Fights as scenes”, under “Foes as cards”: a paragraph following an example of story text, which stays in English. */
+            readonly lettered: string
+        }
+        /** The part of section 29, “Fights as scenes”, headed “Picking a target”. */
+        readonly target: {
+            /** The heading of this part of the section. */
+            readonly heading: string
+            /** Section 29, “Fights as scenes”, under “Picking a target”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly onCards: string
+            /** Section 29, “Fights as scenes”, under “Picking a target”: a paragraph following an example of story text, which stays in English. */
+            readonly backOut: string
         }
     }
 }

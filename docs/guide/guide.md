@@ -924,6 +924,44 @@ An `[at]` sentence under the dungeon says what a lettered square does when the p
 
 `play` plays a scene, then the walk comes back; `once` plays it the first time only, and `only if` while a condition holds. A line between quotes is said in the message box, with no scene to write. `way out` ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.
 
+### A camp on the way
+
+`menu` on a walk names a scene the player can open at any time, with the Menu button beside the movement buttons or Enter: a camp, to rest, look the party over or use what it carries. It offers what you write in it:
+
+```text
+[walk: Crypt from S facing east, menu Camp]
+…
+# Scene: Camp
+You set the lamp down and rest a moment.
+[choice: Camp]
+> Look the party over = Party
+> Go on = On [cancel]
+[if: Camp is Party]
+[check party]
+[end]
+```
+
+Once the scene is over, the walk comes back where it was. `[check party]` shows the party's cards full screen, larger, every gauge on them, until the player closes them. The option marked `[cancel]` is the one Escape presses, as section 29 shows.
+
+### Something to look at
+
+A mark can wait for the party to look around, for what only a careful eye finds: with `when observed`, stepping on the square plays nothing until the camp looks around:
+
+```text
+[at E: play Old carving, once, when observed]
+[at H: "Someone has scratched a tally into the wall." when observed]
+…
+# Scene: Camp
+[choice: Camp]
+> Look around = Look
+> Go on = On [cancel]
+[if: Camp is Look]
+[observe: otherwise "Nothing here but dust."]
+[end]
+```
+
+`[observe]`, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said once the walk resumes. On a square with nothing to find, the `otherwise` line is said. A door or a way out is never observed, and squares that play on arrival stay the simple way.
+
 ### A door that waits for its key
 
 A `+` opens when the party walks into it, and stays open. A door drawn with a letter can wait for a condition:
@@ -991,6 +1029,18 @@ During a walk, the **Map** button opens the dungeon map: the squares seen so far
 ```
 
 `map top right` (or `top left`, `bottom left`, `bottom right`) puts the corner map there; `shown on the map` writes the square's letter on both maps once the party has seen it, so the way out is easy to find again.
+
+### Where the party stands
+
+During a walk, the place's name heads the message box, beside a compass pointing the way the party faces. It is the dungeon's name unless you give another, and a square can rename the place from the moment the party steps on it:
+
+```text
+[dungeon: Crypt, named The old crypt]
+…
+[at G: named The flooded chapel]
+```
+
+The name holds until another named square renames it: name the square inside a room's doorway after the room, and the one outside after the corridor, so the name follows the party in and back out, as the Cellar does. Keep names short: one over 40 characters is reported. Screen readers hear the name when it changes. Outside a walk, `[place: The crypt gate]` heads the text box the same way, without the compass, until `[place: none]`.
 
 ### Every step counts
 
@@ -1068,7 +1118,17 @@ With Bryn, Ash and Wren at speeds 7, 4 and 9, `Turns` holds 3, 1, 2: Wren acts f
 [gauge: Ash HP / 24 numbers on Ash = HP]
 ```
 
-The row runs along the bottom of the stage, under the text box, or along the top with `[party: Bryn, Ash, Wren at the top]`; during a walk or a street, it sits under the framed view. `[party: Bryn, Ash hurt, Wren]` shows Ash's hurt picture, and `[party: none]` takes the row away. Saves keep it.
+The row runs along the bottom of the stage, under the text box, or along the top with `[party: Bryn, Ash, Wren at the top]`. `[party: Bryn, Ash hurt, Wren]` shows Ash's hurt picture, and `[party: none]` takes the row away. Saves keep it.
+
+### The party beside the view
+
+During a walk or a street, the cards stand in two columns either side of the framed view, the first member on the left, the second on the right, two to a column; the empty places show a card's back. For a lone explorer, or to leave the view on its own, hide them while walking:
+
+```text
+[party: Wren, hidden while walking]
+```
+
+The cards come back in the scenes between walks. During a walk, the **Party** button beside **Map**, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as `[check party]` does from a camp.
 
 ### A hit on one card
 
@@ -1110,3 +1170,43 @@ A fight's menu comes back after each action. `below` sets its options side by si
 ```
 
 Players who turn on **Remember the option I picked**, in their accessibility settings, find the option they picked last already selected when the menu comes back, so Enter repeats the last action.
+
+### Foes as cards
+
+`[foes]` lines the foes up as cards, like the party's, along the top of the stage, or of the framed view during a walk. A character there twice is lettered, so each card can be singled out:
+
+```text
+[foes: Rat, Rat, Bat]
+…
+[flash: red on Rat B]
+[foes: remove Rat B]
+…
+[foes: none]
+```
+
+Gauges, flashes, frames and overlays take `on Rat A`, and a shake `[shake: Rat A]`. `remove` takes a foe away, the others keeping their letters, and `none` clears the row. Screen readers hear the foes present, and saves keep them.
+
+### Picking a target
+
+A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a red rectangle from card to card, and Enter or a click picks one. An option marked `[cancel]` backs out:
+
+```text
+[loop]
+[choice: Action below, buttons stay]
+> Strike = Strike
+> Run = Run
+[if: Action is Run]
+[break]
+[end]
+[choice: Target on foes]
+> Rat A = Rat A
+> Rat B = Rat B
+> Bat = Bat
+> Back = Back [cancel]
+[if: Target is not Back]
+…
+[end]
+[end]
+```
+
+Back shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.

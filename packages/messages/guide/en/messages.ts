@@ -429,6 +429,16 @@ export const messages: Messages = {
             letterSentence: "An <code>[at]</code> sentence under the dungeon says what a lettered square does when the party steps on it:",
             sceneComesBack: "<code>play</code> plays a scene, then the walk comes back; <code>once</code> plays it the first time only, and <code>only if</code> while a condition holds. A line between quotes is said in the message box, with no scene to write. <code>way out</code> ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.",
         },
+        camp: {
+            heading: "A camp on the way",
+            menuScene: "<code>menu</code> on a walk names a scene the player can open at any time, with the Menu button beside the movement buttons or Enter: a camp, to rest, look the party over or use what it carries. It offers what you write in it:",
+            walkComesBack: "Once the scene is over, the walk comes back where it was. <code>[check party]</code> shows the party's cards full screen, larger, every gauge on them, until the player closes them. The option marked <code>[cancel]</code> is the one Escape presses, as section 29 shows.",
+        },
+        observe: {
+            heading: "Something to look at",
+            whenObserved: "A mark can wait for the party to look around, for what only a careful eye finds: with <code>when observed</code>, stepping on the square plays nothing until the camp looks around:",
+            partySquare: "<code>[observe]</code>, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said once the walk resumes. On a square with nothing to find, the <code>otherwise</code> line is said. A door or a way out is never observed, and squares that play on arrival stay the simple way.",
+        },
         lockedDoor: {
             heading: "A door that waits for its key",
             doorOpens: "A <code>+</code> opens when the party walks into it, and stays open. A door drawn with a letter can wait for a condition:",
@@ -464,6 +474,11 @@ export const messages: Messages = {
             mapButton: "During a walk, the <strong>Map</strong> button opens the dungeon map: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:",
             letterShown: "<code>map top right</code> (or <code>top left</code>, <code>bottom left</code>, <code>bottom right</code>) puts the corner map there; <code>shown on the map</code> writes the square's letter on both maps once the party has seen it, so the way out is easy to find again.",
         },
+        placeName: {
+            heading: "Where the party stands",
+            overBox: "During a walk, the place's name heads the message box, beside a compass pointing the way the party faces. It is the dungeon's name unless you give another, and a square can rename the place from the moment the party steps on it:",
+            renames: "The name holds until another named square renames it: name the square inside a room's doorway after the room, and the one outside after the corridor, so the name follows the party in and back out, as the Cellar does. Keep names short: one over 40 characters is reported. Screen readers hear the name when it changes. Outside a walk, <code>[place: The crypt gate]</code> heads the text box the same way, without the compass, until <code>[place: none]</code>.",
+        },
         everyStep: {
             heading: "Every step counts",
             counterDraw: "<code>[every step]</code> under the dungeon changes counters on each step, then may play a scene or a line. A step counter, and a wandering foe met about one step in twelve:",
@@ -495,7 +510,12 @@ export const messages: Messages = {
         partyCards: {
             heading: "The party as cards",
             cardEach: "<code>[party]</code> shows a card per member, with its name and its picture; a gauge written <code>on</code> a member stands on its card rather than in a corner:",
-            whereRow: "The row runs along the bottom of the stage, under the text box, or along the top with <code>[party: Bryn, Ash, Wren at the top]</code>; during a walk or a street, it sits under the framed view. <code>[party: Bryn, Ash hurt, Wren]</code> shows Ash's hurt picture, and <code>[party: none]</code> takes the row away. Saves keep it.",
+            whereRow: "The row runs along the bottom of the stage, under the text box, or along the top with <code>[party: Bryn, Ash, Wren at the top]</code>. <code>[party: Bryn, Ash hurt, Wren]</code> shows Ash's hurt picture, and <code>[party: none]</code> takes the row away. Saves keep it.",
+        },
+        besideView: {
+            heading: "The party beside the view",
+            twoColumns: "During a walk or a street, the cards stand in two columns either side of the framed view, the first member on the left, the second on the right, two to a column; the empty places show a card's back. For a lone explorer, or to leave the view on its own, hide them while walking:",
+            partyButton: "The cards come back in the scenes between walks. During a walk, the <strong>Party</strong> button beside <strong>Map</strong>, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as <code>[check party]</code> does from a camp.",
         },
         hit: {
             heading: "A hit on one card",
@@ -511,6 +531,16 @@ export const messages: Messages = {
             heading: "A fight menu that stays",
             buttonsStay: "A fight's menu comes back after each action. <code>below</code> sets its options side by side at the bottom, and with <code>, buttons stay</code> they stay on screen while the flourish in between plays, as section 24 shows:",
             rememberOption: "Players who turn on <strong>Remember the option I picked</strong>, in their accessibility settings, find the option they picked last already selected when the menu comes back, so Enter repeats the last action.",
+        },
+        foes: {
+            heading: "Foes as cards",
+            rowOfCards: "<code>[foes]</code> lines the foes up as cards, like the party's, along the top of the stage, or of the framed view during a walk. A character there twice is lettered, so each card can be singled out:",
+            lettered: "Gauges, flashes, frames and overlays take <code>on Rat A</code>, and a shake <code>[shake: Rat A]</code>. <code>remove</code> takes a foe away, the others keeping their letters, and <code>none</code> clears the row. Screen readers hear the foes present, and saves keep them.",
+        },
+        target: {
+            heading: "Picking a target",
+            onCards: "A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a red rectangle from card to card, and Enter or a click picks one. An option marked <code>[cancel]</code> backs out:",
+            backOut: "Back shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.",
         },
     },
 }

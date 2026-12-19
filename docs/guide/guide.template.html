@@ -879,7 +879,34 @@ You climb out into the cold night air.
 [at W: "Water has worn the steps smooth here."]
 [at X: way out = Ladder]</pre>
 <p>{{ dungeons.squares.sceneComesBack }}</p>
-<!-- Placeholder for later, once merged: observe (a mark that plays only when observed, and the [observe] sentence a camp menu offers). -->
+
+<h3>{{ dungeons.camp.heading }}</h3>
+<p>{{ dungeons.camp.menuScene }}</p>
+<pre>[walk: Crypt from S facing east, menu Camp]
+…
+# Scene: Camp
+You set the lamp down and rest a moment.
+[choice: Camp]
+> Look the party over = Party
+> Go on = On [cancel]
+[if: Camp is Party]
+[check party]
+[end]</pre>
+<p>{{ dungeons.camp.walkComesBack }}</p>
+
+<h3>{{ dungeons.observe.heading }}</h3>
+<p>{{ dungeons.observe.whenObserved }}</p>
+<pre>[at E: play Old carving, once, when observed]
+[at H: "Someone has scratched a tally into the wall." when observed]
+…
+# Scene: Camp
+[choice: Camp]
+> Look around = Look
+> Go on = On [cancel]
+[if: Camp is Look]
+[observe: otherwise "Nothing here but dust."]
+[end]</pre>
+<p>{{ dungeons.observe.partySquare }}</p>
 
 <h3>{{ dungeons.lockedDoor.heading }}</h3>
 <p>{{ dungeons.lockedDoor.doorOpens }}</p>
@@ -922,7 +949,13 @@ A cold draught bends the flame low.
 …
 [at X: way out = Ladder, shown on the map]</pre>
 <p>{{ dungeons.theMap.letterShown }}</p>
-<!-- Placeholder for later, once merged: place name and compass (the panel under the view with the dungeon's name, or a name per floor or area, and a compass for the facing). -->
+
+<h3>{{ dungeons.placeName.heading }}</h3>
+<p>{{ dungeons.placeName.overBox }}</p>
+<pre>[dungeon: Crypt, named The old crypt]
+…
+[at G: named The flooded chapel]</pre>
+<p>{{ dungeons.placeName.renames }}</p>
 
 <h3>{{ dungeons.everyStep.heading }}</h3>
 <p>{{ dungeons.everyStep.counterDraw }}</p>
@@ -971,7 +1004,11 @@ The floor gives way. You slide down into the dark.
 [party: Bryn, Ash, Wren]
 [gauge: Ash HP / 24 numbers on Ash = HP]</pre>
 <p>{{ fights.partyCards.whereRow }}</p>
-<!-- Placeholder for later, once merged: the party beside the view (two columns of cards left and right of the framed view during walks and streets). -->
+
+<h3>{{ fights.besideView.heading }}</h3>
+<p>{{ fights.besideView.twoColumns }}</p>
+<pre>[party: Wren, hidden while walking]</pre>
+<p>{{ fights.besideView.partyButton }}</p>
 
 <h3>{{ fights.hit.heading }}</h3>
 <p>{{ fights.hit.aimed }}</p>
@@ -998,7 +1035,36 @@ The floor gives way. You slide down into the dark.
 > Guard = Guard
 > Run = Run</pre>
 <p>{{ fights.menu.rememberOption }}</p>
-<!-- Placeholder for later, once merged: RPG menus (the foes row, a choice of targets with a cancel option, the camp menu during a walk). -->
+
+<h3>{{ fights.foes.heading }}</h3>
+<p>{{ fights.foes.rowOfCards }}</p>
+<pre>[foes: Rat, Rat, Bat]
+…
+[flash: red on Rat B]
+[foes: remove Rat B]
+…
+[foes: none]</pre>
+<p>{{ fights.foes.lettered }}</p>
+
+<h3>{{ fights.target.heading }}</h3>
+<p>{{ fights.target.onCards }}</p>
+<pre>[loop]
+[choice: Action below, buttons stay]
+> Strike = Strike
+> Run = Run
+[if: Action is Run]
+[break]
+[end]
+[choice: Target on foes]
+> Rat A = Rat A
+> Rat B = Rat B
+> Bat = Bat
+> Back = Back [cancel]
+[if: Target is not Back]
+…
+[end]
+[end]</pre>
+<p>{{ fights.target.backOut }}</p>
 
 </main>
 </body>
