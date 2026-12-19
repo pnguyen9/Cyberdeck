@@ -22,6 +22,9 @@
   the story's language. Under the language menu of a game's settings, Datajack says the story stays
   in its language until a new game (or, outside `[game mode]`, a loaded save, resumed at the start
   of its chapter), in the language its card sets under **Play in**.
+- In a dungeon too dark to see (`seeing {Candle} squares` with the candle below 1), the map marks
+  only the squares the party stands on, as the dark view shows nothing: a turn revealed the square
+  ahead on the map. Back from a scene that lights the candle, the map marks at once what the view shows.
 
 ### Samples
 - **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,

@@ -235,6 +235,46 @@ describe('the dungeon map', () => {
         expect(row4.every(square => square === 'unseen')).toBe(true)
     })
 
+    /** The cellar seen by a candle holding `candle`, a count with decimals as the Candlewick Undercroft's; the rats light it to 3. */
+    const byCandle = (candle: string) => walking(storyFromText([
+        `[counter: Candle = ${candle}]`,
+        '[dungeon: Cellar, seeing {Candle} squares]',
+        ...CELLAR.slice(1, CELLAR.indexOf('Rats!')),
+        '[set: Candle = 3]',
+        ...CELLAR.slice(CELLAR.indexOf('Rats!')),
+    ]))
+    /** The squares of the cellar's map seen, `2,2`, row by row. */
+    const seenOnMap = (runtime: StoryRuntime) => mapOf(runtime).flatMap((row, rowIndex) =>
+        row.flatMap((square, columnIndex) => square === 'unseen' ? [] : [`${String(columnIndex + 1)},${String(rowIndex + 1)}`]))
+
+    it('draws only the party’s own squares in the dark, a candle below 1 lighting nothing, however the party turns', () => {
+        const runtime = byCandle('0.40')
+
+        expect(runtime.snapshot.step).toMatchObject({ type: 'walk', sight: 0 })
+        expect(seenOnMap(runtime)).toEqual(['2,2'])
+
+        for (const turn of ['turnRight', 'turnRight', 'turnLeft', 'turnLeft', 'turnLeft'] as const) {
+            runtime.walk(turn)
+            expect(seenOnMap(runtime)).toEqual(['2,2'])
+        }
+        runtime.walk('turnRight')
+        runtime.walk('forward')
+        expect(seenOnMap(runtime)).toEqual(['2,2', '3,2'])
+    })
+
+    it('draws the squares beside the party and one ahead by a candle of 1, and more once a scene lights it', () => {
+        const runtime = byCandle('1.90')
+
+        expect(runtime.snapshot.step).toMatchObject({ type: 'walk', sight: 1 })
+        expect(seenOnMap(runtime)).toEqual(['2,1', '3,1', '2,2', '3,2', '2,3', '3,3'])
+        runtime.walk('forward')
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('Rats!')
+        runtime.next()
+        expect(runtime.snapshot.step).toMatchObject({ type: 'walk', sight: 3 })
+        expect(seenOnMap(runtime)).toContain('6,2')
+    })
+
     it('draws a door with a lock as locked until the party opens it, then open', () => {
         const story = storyFromText(CELLAR)
         const runtime = walking(story)
