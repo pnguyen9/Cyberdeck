@@ -46,6 +46,26 @@ const arrow = page => page.evaluate(`(() => {
   const party = document.querySelector('.viewport .corner-map .party')
   return party === null ? null : party.dataset.square + ' ' + party.dataset.facing
 })()`)
+/** Whether a picture stands in the view, drawn from its file rather than named on a plate. */
+const standsInView = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child .walk-standing img').length > 0`)
+
+/** Turns the party round, the view taking its time to turn and draw. */
+async function turnAround(page) {
+    for (const key of ['ArrowLeft', 'ArrowLeft']) {
+        await page.press(key)
+        await pause(500)
+    }
+    await pause(400)
+}
+
+/** Turns round to look back, checks the stairs up stand in the view and on the map, screenshots them, and turns back. */
+async function lookBackAtStairs(page, label, shot) {
+    await turnAround(page)
+    page.check(label, [await standsInView(page), await mapLetters(page)], [true, ['U']])
+    await page.screenshot(shot)
+    await turnAround(page)
+}
+
 /** The letters of the marks the corner map shows. */
 const mapLetters = page => page.evaluate(`[...document.querySelectorAll('.viewport .corner-map text.letter')].map(letter => letter.textContent.trim())`)
 const composed = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
@@ -340,11 +360,14 @@ export default async function check(page, { url }) {
         [await isWalking(page), await page.evaluate(`!!document.querySelector('.viewport [role=dialog]')`)],
         [true, false],
     )
+    await lookBackAtStairs(page, 'turned round at the start, the steps up stand right behind, marked on the map', 'undercroft-upstairs-1')
     await putOnSabre(page, seen)
-    await walk(page, UNDERCROFT_ROUTE.slice(0, 6), seen)
+    await walk(page, UNDERCROFT_ROUTE.slice(0, 1), seen)
+    await lookBackAtStairs(page, 'a square on, the steps up still stand behind, smaller', 'undercroft-upstairs-2')
+    await walk(page, UNDERCROFT_ROUTE.slice(1, 6), seen)
     page.check('in the 3 × 3 room, its walls composed too', [await arrow(page), await composed(page)], ['4,5 east', true])
     await page.screenshot('room')
-    await walk(page, UNDERCROFT_ROUTE.slice(6), seen)
+    await walk(page, UNDERCROFT_ROUTE.slice(6), seen, Object.fromEntries([8, 9, 10].map(index => [index, `undercroft-downstairs-${String(index)}`])))
     page.check(
         'the moth in the room is a fight: each member picks a move, then its target on the foes\' cards, a gold frame around the one picking',
         seen.picks.map(pick => ({ options: pick.options, targets: pick.targets ?? [], framed: pick.framed })),
@@ -375,17 +398,10 @@ export default async function check(page, { url }) {
         '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
     ), true)
     page.check('the stairs lead down to the second floor', await arrow(page), '3,2 east')
-    await page.press('ArrowLeft')
-    await page.press('ArrowLeft')
-    await pause(600)
-    page.check('turned around on arriving, the stairs up stand right behind, marked on the map', [await arrow(page), await mapLetters(page)], [
-        '3,2 west', ['U'],
-    ])
-    await page.screenshot('deep-way-up')
-    await page.press('ArrowRight')
-    await page.press('ArrowRight')
-    await pause(600)
-    await walk(page, DEEP_ROUTE, seen, { 5: 'deep-corridor' })
+    await lookBackAtStairs(page, 'turned round on arriving, the steps up stand right behind, marked on the map', 'deep-upstairs-1')
+    await walk(page, DEEP_ROUTE.slice(0, 1), seen)
+    await lookBackAtStairs(page, 'a square on, the steps up still stand behind', 'deep-upstairs-2')
+    await walk(page, DEEP_ROUTE.slice(1), seen, { 4: 'deep-corridor', 7: 'deep-corner-upstairs-3', 8: 'deep-corner-upstairs-2', 9: 'deep-corner-upstairs-1' })
 
     for (let press = 0; press < 10 && !await isEnded(page); press++) {
         await page.press(' ')

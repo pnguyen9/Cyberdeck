@@ -26,14 +26,14 @@
 # . . E . L # D #
 # # # # # # # # #
 [end]
-[at U: way out = Up, shown on the map]
+[at U: way out = Up, show Upstairs, shown on the map]
 [at C: play Sealed crate, once]
 [at M: play Wax moth, only if Moth is not Beaten]
 [at E: play Old carving, once]
 [at L: play Silk cocoon, only if Lamplighter is not Freed]
 [at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
-[at D: way out = Down, shown on the map]
+[at D: way out = Down, show Downstairs, shown on the map]
 [every step: add Candle -0.06, set Danger = random 1 12, play Wandering rat, only if Danger is 1]
 [view: Undercroft 8,6 facing south = carved-door]
 
@@ -50,7 +50,7 @@
 [end]
 [at P: play Rotten floor, once]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
-[at U: way out = Up, shown on the map]
+[at U: way out = Up, show Upstairs, shown on the map]
 [every step: add Candle -0.06, set Danger = random 1 10, play Wandering foe, only if Danger is 1]
 
 # La ruelle des Mèches

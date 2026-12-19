@@ -7,7 +7,8 @@ three rooms the party walk into, the chandlery (`chandlery.svg`), Maud's smithy 
 from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its backdrop
 `brick-backdrop.svg`) and `vault` for the older stone of the deep, as far as a fresh candle lights (four squares); the
 carved door that asks the riddle is a view drawn whole (`carved-door.svg`), and so are the stairs between the floors
-(`stairs.svg`). A fight plays in the view of the floor it happens on.
+(`stairs.svg`); the steps standing in the ways out, up (`upstairs.svg`) and down (`downstairs.svg`), are drawn in
+`candlewick_steps.py`. A fight plays in the view of the floor it happens on.
 
 The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
@@ -24,6 +25,7 @@ import numpy
 
 from candlewick_people import foes, party
 from candlewick_smithy import smithy, smithy_front
+from candlewick_steps import stair_pictures
 from dungeon_views import (HEIGHT, WIDTH, along, candle_glow, door_inside, front_corners, full_stage, glow_layer, left_side_corners, polygon, section,
                            shaded, wall_set)
 from candlewick_music import PIECES
@@ -360,6 +362,7 @@ def main():
         **wall_set('vault', 4, piece_of(VAULT)),
         'carved-door.svg': carved_door(),
         'stairs.svg': stairs(),
+        **stair_pictures(),
         **party(),
         **foes(),
         'border.svg': frame('#8a5a2a', '#e0b070', '#3a2410'),

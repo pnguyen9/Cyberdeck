@@ -268,6 +268,9 @@ describe('the Candlewick Undercroft sample', () => {
         expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Back'])
     })
 
+})
+
+describe('the Candlewick Undercroft sample’s ways out, levels and guard', () => {
     it.each([
         ['behind the arrival from the stairs', ['turnLeft', 'turnLeft', 'forward'] as WalkCommand[]],
         ['at the end of the east corridor', [...DEEP_ROUTE.slice(0, 11), 'forward'] as WalkCommand[]],
