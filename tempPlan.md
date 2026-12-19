@@ -1803,6 +1803,20 @@ maintainer's answers:
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
+### Progress shared across a story's languages (asked 2026-12-19, after 3.13.1)
+
+Played in Sakura Week: switching the story's language makes its map blank, as if it were another game. A
+translation's nodes have ids of their own (`chapter-chapter-1-monday-02b9f7d8` in English,
+`chapter-chapter-1-monday-fr-02b9f7d8` in French; random UUIDs for a translation imported in the editor), while
+the map's points, the options taken, `readPageIds` and a save's `nodeId` all key on node ids. So the map and "skip
+read text only" show nothing of the other language, and a save falls back to its chapter's start. Endings and
+memories use project-level ids and should carry over (to confirm in a browser).
+
+The fix: a translation's import reuses the first language's node ids by matching structure (chapters, scenes,
+choices, options, pages), with a fallback for a translation that does not line up, and a migration remapping the
+progress and saves already kept. Medium to large: tests for matching, fallback and migration, and a browser check
+playing Sakura Week in one language, then its map, read text and a save in the other.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
