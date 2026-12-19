@@ -1,6 +1,17 @@
 [import: story fr]
 
 [decision: Foe = Rat as le rat de cire | Moth as la teigne de cire | Mother as la Mère-Teigne]
+[decision: Wren wields = Knife as couteau à mèches | Snuffer as crochet à moucher | Taper as fer à cierges]
+[decision: Wren wears = Apron as tablier de toile | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli]
+[decision: Bryn wields = Sword as épée du guet | Sabre as sabre de ronde | Blackened as épée d’armes noircie]
+[decision: Bryn wears = Tabard as tabard du guet | Studded as justaucorps clouté | Mail as chemise de mailles]
+[decision: Garran wields = Axe as vieille hache de guerre | Honed as hache de guerre réaffûtée | Bearded as hache barbue]
+[decision: Garran wears = Gambeson as vieux gambison | Brigandine as brigandine | Breastplate as cuirasse de sergent]
+[decision: Corin wields = Pole as perche d’allumeur | Shod as perche ferrée | Pike as pique d’allumeur]
+[decision: Corin wears = Coat as long manteau | Oilskin as manteau ciré | Leathers as cuirs ignifugés]
+[decision multi: Gear = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs ignifugés]
+[decision: Ware = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs ignifugés | Back]
+[shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Wren wields as Arme de Wren, Wren wears as Protection de Wren, Bryn wields as Arme de Bryn, Bryn wears as Protection de Bryn, Garran wields as Arme de Garran, Garran wears as Protection de Garran, Corin wields as Arme de Corin, Corin wears as Protection de Corin, Gear as Équipement acheté]
 [character: Moth as Teigne]
 [character: Mother as Mère-Teigne]
 
@@ -44,12 +55,19 @@
 
 # La ruelle des Mèches
 [game mode]
+[set: Wren wields = Knife]
+[set: Wren wears = Apron]
+[set: Bryn wields = Sword]
+[set: Bryn wears = Tabard]
+[set: Garran wields = Axe]
+[set: Garran wears = Gambeson]
 [bg: lane]
 [music: lane]
 [party: Wren, Bryn, Garran]
-[gauge: Wren HP / 18 numbers on Wren = PV]
-[gauge: Bryn HP / 30 numbers on Bryn = PV]
-[gauge: Garran HP / 28 numbers on Garran = PV]
+[gauge: Wren HP / {Wren max} numbers on Wren = PV]
+[gauge: Bryn HP / {Bryn max} numbers on Bryn = PV]
+[gauge: Garran HP / {Garran max} numbers on Garran = PV]
+[gauge: XP / {Next XP} blue numbers on Wren = Niveau {Level}]
 [gauge: Candle / 4 top left gold = Bougie]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
 Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
@@ -57,10 +75,13 @@ En bas, les flèches vous font avancer dans les caves, et la touche E ou le bout
 [loop]
 [choice: Visit as a street of shopfront]
 > Chez Hesper, chandelière = Chandler
+> La forge de Maud = Smithy
 > L’auberge de la Lanterne = Inn
 > La porte des caves = Door
 [if: Visit is Chandler]
 [play: At the chandlery]
+[else if: Visit is Smithy]
+[play: At the smithy]
 [else if: Visit is Inn]
 [play: At the inn]
 [else if: Quest is not Given]
@@ -112,6 +133,8 @@ Le long de la ruelle, un à un, les réverbères se rallument.
 — Hesper : Il y a une trappe derrière la boutique. Les caves de ma grand-mère courent sous toute la ruelle, et plus bas que personne ne s’en souvient.
 — Hesper : La nuit, quelque chose en remonte et emporte ma cire. Je veux savoir quoi. Prenez cette bougie, et revenez sains et saufs.
 — Hesper : Et si vous croisez Corin là-dessous, ramenez-le. C’est notre allumeur de réverbères : il les allume par en dessous, en passant par ces caves, et il n’est pas remonté depuis une semaine.
+[add: Pennies 12]
+— Hesper : Et tenez : douze sous de cire, pour votre peine. Toute la ruelle les accepte. La forge de Maud est trois portes plus bas, si vous voulez plus tranchant qu’un couteau à mèches.
 [end]
 [set: Candle = 4.00]
 Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant, moins à mesure qu’elle se consume.
@@ -119,12 +142,114 @@ Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant,
 [set: Oil = 3]
 Hesper remplit d’huile à lampe les trois flacons de Corin, et sa bouilloire d’un thé qu’il oubliera de boire chaud.
 [end]
+[loop]
+[choice: Purchase]
+> Un pot d’onguent : 6 sous de cire (bourse : {Pennies}) = Salve [if: Salve < 5]
+> Remercier Hesper et partir = Leave [cancel]
+[if: Purchase is Leave]
+[break]
+[end]
+[if: Pennies >= 6]
+[add: Pennies -6]
+[add: Salve]
+[sound: chime]
+— Hesper : Un pot. Étale-le en couche fine : il va plus loin qu’on ne croit.
+Garran le range dans sa trousse. Pots d’onguent : {Salve}. Sous de cire restants : {Pennies}.
+[else]
+— Hesper : Six sous le pot, mon grand, et ta bourse en contient {Pennies}. Les caves paient mieux que moi.
+[end]
+[end]
 [bg: lane]
+
+# Scene: At the smithy
+[bg: smithy]
+[if: Forge is not Met]
+[set: Forge = Met]
+— Maud : La bande à Hesper, qui descend dans les caves ? Alors il vous faudra mieux que des couteaux de cuisine et de vieux manteaux.
+— Maud : Je prends les sous de cire, comme toute la ruelle. Rapportez-moi ce que ces bestioles amassent, et je vous équipe.
+[else]
+— Maud : Revenus entiers. Voyons ce que les caves vous ont payé.
+[end]
+Sous de cire en poche : {Pennies}. Ce que vous achetez s’enfile à la halte : passez le groupe en revue, puis choisissez qui le porte.
+[loop]
+[choice: Fitting]
+> Pour Wren = Wren
+> Pour Bryn = Bryn
+> Pour Garran = Garran
+> Pour Corin = Corin [if: Lamplighter is Freed]
+> Retour à la ruelle = Leave [cancel]
+[if: Fitting is Leave]
+[break]
+[end]
+[if: Fitting is Wren]
+[choice: Ware]
+> Crochet à moucher, frappe +2 : 12 sous = Snuffer [if: Gear is not Snuffer and Gear is not Taper]
+> Fer à cierges, frappe +4 : 30 sous = Taper [if: Gear is not Taper]
+> Tablier de cuir ciré, armure 1 : 10 sous = Waxed [if: Gear is not Waxed and Gear is not Boiled]
+> Pourpoint de cuir bouilli, armure 2 : 25 sous = Boiled [if: Gear is not Boiled]
+> Quelqu’un d’autre = Back [cancel]
+[else if: Fitting is Bryn]
+[choice: Ware]
+> Sabre de ronde, frappe +2 : 12 sous = Sabre [if: Gear is not Sabre and Gear is not Blackened]
+> Épée d’armes noircie, frappe +4 : 30 sous = Blackened [if: Gear is not Blackened]
+> Justaucorps clouté, armure 1 : 10 sous = Studded [if: Gear is not Studded and Gear is not Mail]
+> Chemise de mailles, armure 2 : 25 sous = Mail [if: Gear is not Mail]
+> Quelqu’un d’autre = Back [cancel]
+[else if: Fitting is Garran]
+[choice: Ware]
+> Hache de guerre réaffûtée, frappe +2 : 12 sous = Honed [if: Gear is not Honed and Gear is not Bearded]
+> Hache barbue, frappe +4 : 30 sous = Bearded [if: Gear is not Bearded]
+> Brigandine, armure 1 : 10 sous = Brigandine [if: Gear is not Brigandine and Gear is not Breastplate]
+> Cuirasse de sergent, armure 2 : 25 sous = Breastplate [if: Gear is not Breastplate]
+> Quelqu’un d’autre = Back [cancel]
+[else]
+[choice: Ware]
+> Perche ferrée, frappe +2 : 12 sous = Shod [if: Gear is not Shod and Gear is not Pike]
+> Pique d’allumeur, frappe +4 : 30 sous = Pike [if: Gear is not Pike]
+> Manteau ciré, armure 1 : 10 sous = Oilskin [if: Gear is not Oilskin and Gear is not Leathers]
+> Cuirs ignifugés, armure 2 : 25 sous = Leathers [if: Gear is not Leathers]
+> Quelqu’un d’autre = Back [cancel]
+[end]
+[if: Ware is not Back]
+[play: Buy ware]
+[end]
+[end]
+[bg: lane]
+
+# Scene: Buy ware
+[play: Ware stats]
+[if: Pennies >= {Price}]
+[add: Pennies -{Price}]
+[set: Gear = {Ware}]
+[sound: chime]
+— Maud : Marché conclu : {Ware}. Prenez-en l’habitude avant de vous y fier.
+Sous de cire restants : {Pennies}.
+[else]
+— Maud : C’est {Price} sous, et votre bourse en contient {Pennies}. Allez voir ce que les caves vous doivent.
+[end]
+
+# Scene: Ware stats
+[if: Ware is Snuffer or Ware is Sabre or Ware is Honed or Ware is Shod]
+[set: Slot = Weapon]
+[set: Bonus = 2]
+[set: Price = 12]
+[else if: Ware is Taper or Ware is Blackened or Ware is Bearded or Ware is Pike]
+[set: Slot = Weapon]
+[set: Bonus = 4]
+[set: Price = 30]
+[else if: Ware is Waxed or Ware is Studded or Ware is Brigandine or Ware is Oilskin]
+[set: Slot = Armour]
+[set: Bonus = 1]
+[set: Price = 10]
+[else]
+[set: Slot = Armour]
+[set: Bonus = 2]
+[set: Price = 25]
+[end]
 
 # Scene: At the inn
 [bg: taproom]
-[music: stop]
-[sound: inn]
+[music: inn, once]
 [play: Rest]
 À la Lanterne, le feu est chaud et le ragoût fumant. Vous dormez quelques heures, et vous vous réveillez prêts.
 [music: lane]
@@ -140,9 +265,9 @@ Vous vous réveillez à l’auberge de la Lanterne. Hesper vous a trouvés au pi
 [bg: lane]
 
 # Scene: Rest
-[set: Wren HP = 18]
-[set: Bryn HP = 30]
-[set: Garran HP = 28]
+[set: Wren HP = {Wren max}]
+[set: Bryn HP = {Bryn max}]
+[set: Garran HP = {Garran max}]
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
 [set: Garran poison = 0]
@@ -150,7 +275,7 @@ Vous vous réveillez à l’auberge de la Lanterne. Hesper vous a trouvés au pi
 [bryn: normal]
 [garran: normal]
 [if: Lamplighter is Freed]
-[set: Corin HP = 20]
+[set: Corin HP = {Corin max}]
 [set: Corin poison = 0]
 [corin: normal]
 [end]
@@ -160,6 +285,8 @@ Vous vous réveillez à l’auberge de la Lanterne. Hesper vous a trouvés au pi
 Une caisse scellée à la cire rouge, la marque des chandeliers imprimée dessus. À l’intérieur, dans la paille, des pots d’onguent.
 [add: Salve 2]
 Garran glisse deux pots dans sa trousse, pour la prochaine fois que vous reprendrez votre souffle.
+[add: Pennies 8]
+Sous la paille, un cornet de papier renferme 8 sous de cire.
 
 # Scene: Old carving
 Des mots sont gravés dans le mur, en vieilles lettres carrées : « Ce que nous faisons donne de la lumière, et raccourcit à la tâche. » La marque des chandeliers est taillée dessous.
@@ -194,13 +321,15 @@ Bryn tranche la soie, et il en roule un homme maigre en long manteau, qui serre 
 Il boit une gorgée au bec de la bouilloire, grimace en trouvant le thé tout froid, et se range derrière Bryn.
 [exit: corin fade]
 [set: Lamplighter = Freed]
-[set: Corin HP = 12]
+[set: Corin wields = Pole]
+[set: Corin wears = Coat]
+[set: Corin HP = {Corin max} * 0.6]
 [set: Corin poison = 0]
 [set: Oil = 3]
 [party: Wren, Bryn, Garran, Corin]
-[gauge: Corin HP / 20 numbers on Corin = PV]
+[gauge: Corin HP / {Corin max} numbers on Corin = PV]
 [play: Party layers]
-Corin rejoint le groupe, affaibli par ses jours dans la soie : 12 PV sur 20. Il porte trois flacons d’huile à lampe ; Hesper les remplira.
+Corin rejoint le groupe, affaibli par ses jours dans la soie : {Corin HP} PV sur {Corin max}. Il porte trois flacons d’huile à lampe ; Hesper les remplira.
 
 # Scene: Wax trail
 Garran s’agenouille, les genoux craquant, près d’une traînée de gouttes de cire, encore molles. Elles quittent la salle par l’est, vers le passage du fond.
@@ -317,7 +446,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [frame: border on moth]
 [gauge: Foe HP / {Foe max} numbers on Moth = PV]
 [else]
-[set: Foe HP = 60]
+[set: Foe HP = 100]
 [set: Foe speed = 6]
 [foes: Mother]
 [enter: mother center fade]
@@ -335,7 +464,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [else if: Foe is Moth]
 [add: Foe HP 4]
 [else]
-[add: Foe HP 12]
+[add: Foe HP 20]
 [end]
 
 # Scene: Pick actions
@@ -353,8 +482,8 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [if: Aiming is 0]
 [choice: Action below, buttons stay]
 > {Picking} frappe = Strike
-> Bryn protège les autres = Guard [if: Picker is 2]
 > Wren ravive la bougie = Flare [if: Picker is 1 and Candle > 1]
+> Bryn protège les autres = Guard [if: Picker is 2]
 > Garran panse une blessure = Bind [if: Picker is 3]
 > Corin lance de l’huile à lampe (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
@@ -470,6 +599,8 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [play: Foe acts]
 [else if: Who is 5 and Corin HP > 0]
 [play: Corin acts]
+[else if: Who is 6 and Foe is Mother]
+[play: Foe acts]
 [end]
 [play: Check fight]
 [if: Result is not Going]
@@ -507,8 +638,10 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 Wren lève haut la lanterne, et la flamme jaillit, toute blanche. La lumière éblouit {Foe}, qui recule.
 [else]
 [set: Damage = random 3 6]
+[add: Damage {Might}]
+[add: Damage {Wren edge}]
 [play: Hit foe]
-Wren se fend avec son couteau : {Foe} perd {Damage} PV.
+Wren se fend, {Wren wields} au poing : {Foe} perd {Damage} PV.
 [end]
 [wren: normal]
 
@@ -519,8 +652,10 @@ Wren se fend avec son couteau : {Foe} perd {Damage} PV.
 Bryn plante son bouclier devant les autres. Les coups qui les visent le rencontreront à leur place, deux fois moins forts.
 [else]
 [set: Damage = random 4 8]
+[add: Damage {Might}]
+[add: Damage {Bryn edge}]
 [play: Hit foe]
-Bryn abat son épée : {Foe} perd {Damage} PV.
+Bryn frappe, {Bryn wields} au poing : {Foe} perd {Damage} PV.
 [end]
 [bryn: normal]
 
@@ -528,13 +663,16 @@ Bryn abat son épée : {Foe} perd {Damage} PV.
 [garran: attack]
 [if: Garran action is Bind]
 [set: Damage = 8]
+[add: Damage {Might}]
 [sound: chime]
 [play: Mend one]
-Garran ouvre sa vieille trousse et panse {Mended}, vite et serré : 8 PV de plus, et plus de poison.
+Garran ouvre sa vieille trousse et panse {Mended}, vite et serré : {Damage} PV de plus, et plus de poison.
 [else]
 [set: Damage = random 5 8]
+[add: Damage {Might}]
+[add: Damage {Garran edge}]
 [play: Hit foe]
-Garran abat sa hache de guerre sur {Foe}, qui perd {Damage} PV.
+Garran abat sa {Garran wields} sur {Foe}, qui perd {Damage} PV.
 [end]
 [garran: normal]
 
@@ -549,8 +687,10 @@ Garran abat sa hache de guerre sur {Foe}, qui perd {Damage} PV.
 Corin lance un flacon d’huile à lampe, et la cire s’embrase : {Foe} perd {Damage} PV et se met à brûler.
 [else]
 [set: Damage = random 2 5]
+[add: Damage {Might}]
+[add: Damage {Corin edge}]
 [play: Hit foe]
-Corin pique de sa perche, tout en s’excusant : {Foe} perd {Damage} PV.
+Corin pique avec sa {Corin wields}, tout en s’excusant : {Foe} perd {Damage} PV.
 [end]
 [corin: normal]
 
@@ -612,10 +752,10 @@ La teigne bat {Target name} de ses ailes : {Damage} PV en moins.
 [if: Storm > 2]
 [set: Storm = 0]
 [play: Dust storm]
-La Mère-Teigne bat de ses grandes ailes, et une tempête de poussière emplit la salle. Tous ceux qui tiennent debout sont empoisonnés.
+La Mère-Teigne bat de ses grandes ailes, et une tempête de poussière emplit la salle. Tous ceux qui tiennent debout perdent 2 PV et sont empoisonnés.
 [else]
 [play: Pick target]
-[set: Damage = random 4 7]
+[set: Damage = random 6 9]
 [play: Hurt target]
 La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Damage} PV en moins.
 [end]
@@ -645,21 +785,37 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [end]
 [if: Target is 1]
 [set: Target name = Wren]
+[add: Damage -{Wren ward}]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [add: Wren HP -{Damage}]
 [shake: Wren]
 [flash: red on Wren]
 [else if: Target is 2]
 [set: Target name = Bryn]
+[add: Damage -{Bryn ward}]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [add: Bryn HP -{Damage}]
 [shake: Bryn]
 [flash: red on Bryn]
 [else if: Target is 3]
 [set: Target name = Garran]
+[add: Damage -{Garran ward}]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [add: Garran HP -{Damage}]
 [shake: Garran]
 [flash: red on Garran]
 [else]
 [set: Target name = Corin]
+[add: Damage -{Corin ward}]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [add: Corin HP -{Damage}]
 [shake: Corin]
 [flash: red on Corin]
@@ -681,15 +837,19 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 # Scene: Dust storm
 [if: Wren HP > 0]
 [set: Wren poison = 1]
+[add: Wren HP -2]
 [end]
 [if: Bryn HP > 0]
 [set: Bryn poison = 1]
+[add: Bryn HP -2]
 [end]
 [if: Garran HP > 0]
 [set: Garran poison = 1]
+[add: Garran HP -2]
 [end]
 [if: Corin HP > 0]
 [set: Corin poison = 1]
+[add: Corin HP -2]
 [end]
 [play: Party layers]
 
@@ -723,13 +883,13 @@ La poussière brûle dans la gorge des empoisonnés : 1 PV en moins chacun. La
 
 # Scene: Camp
 [if: Lamplighter is Freed]
-Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wren HP} PV sur 18, Bryn {Bryn HP} sur 30, Garran {Garran HP} sur 28, Corin {Corin HP} sur 20.
+Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau {Level} ; sous de cire en poche : {Pennies}. Wren a {Wren HP} PV sur {Wren max}, Bryn {Bryn HP} sur {Bryn max}, Garran {Garran HP} sur {Garran max}, Corin {Corin HP} sur {Corin max}.
 [else]
-Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wren HP} PV sur 18, Bryn {Bryn HP} sur 30, Garran {Garran HP} sur 28.
+Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau {Level} ; sous de cire en poche : {Pennies}. Wren a {Wren HP} PV sur {Wren max}, Bryn {Bryn HP} sur {Bryn max}, Garran {Garran HP} sur {Garran max}.
 [end]
 [loop]
 [choice: Camp]
-> Passer le groupe en revue = Party
+> Passer le groupe en revue, changer d’équipement = Party
 > Partager un pot d’onguent (encore {Salve}) = Salve [if: Salve > 0]
 > Regarder autour de soi = Look
 > Repartir = On [cancel]
@@ -738,6 +898,7 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wr
 [end]
 [if: Camp is Party]
 [check party]
+[play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise « Rien ici que de la poussière et de la vieille cire. »]
 [break]
@@ -789,18 +950,109 @@ L’onguent pique, puis apaise. Chacun encore debout regagne 8 PV : Wren en a 
 [end]
 [play: Cap health]
 
+# Scene: Outfitting
+Choisissez de qui changer l’équipement.
+[loop]
+[choice: Outfit on party]
+> Wren = Wren
+> Bryn = Bryn
+> Garran = Garran
+> Corin = Corin [if: Lamplighter is Freed]
+> Retour à la halte = Back [cancel]
+[if: Outfit is Back]
+[break]
+[end]
+[play: Kit]
+[end]
+
+# Scene: Kit
+[if: Outfit is Wren]
+Équipement de Wren : {Wren wields}, frappe +{Wren edge} ; {Wren wears}, armure {Wren ward}.
+[else if: Outfit is Bryn]
+Équipement de Bryn : {Bryn wields}, frappe +{Bryn edge} ; {Bryn wears}, armure {Bryn ward}.
+[else if: Outfit is Garran]
+Équipement de Garran : {Garran wields}, frappe +{Garran edge} ; {Garran wears}, armure {Garran ward}.
+[else]
+Équipement de Corin : {Corin wields}, frappe +{Corin edge} ; {Corin wears}, armure {Corin ward}.
+[end]
+[loop]
+[if: Outfit is Wren]
+[choice: Ware]
+> Prendre le crochet à moucher (frappe +2) = Snuffer [if: Gear is Snuffer and Wren wields is Knife]
+> Prendre le fer à cierges (frappe +4) = Taper [if: Gear is Taper and Wren wields is not Taper]
+> Enfiler le tablier de cuir ciré (armure 1) = Waxed [if: Gear is Waxed and Wren wears is Apron]
+> Enfiler le pourpoint de cuir bouilli (armure 2) = Boiled [if: Gear is Boiled and Wren wears is not Boiled]
+> C’est bon = Back [cancel]
+[else if: Outfit is Bryn]
+[choice: Ware]
+> Prendre le sabre de ronde (frappe +2) = Sabre [if: Gear is Sabre and Bryn wields is Sword]
+> Prendre l’épée d’armes noircie (frappe +4) = Blackened [if: Gear is Blackened and Bryn wields is not Blackened]
+> Enfiler le justaucorps clouté (armure 1) = Studded [if: Gear is Studded and Bryn wears is Tabard]
+> Enfiler la chemise de mailles (armure 2) = Mail [if: Gear is Mail and Bryn wears is not Mail]
+> C’est bon = Back [cancel]
+[else if: Outfit is Garran]
+[choice: Ware]
+> Prendre la hache de guerre réaffûtée (frappe +2) = Honed [if: Gear is Honed and Garran wields is Axe]
+> Prendre la hache barbue (frappe +4) = Bearded [if: Gear is Bearded and Garran wields is not Bearded]
+> Enfiler la brigandine (armure 1) = Brigandine [if: Gear is Brigandine and Garran wears is Gambeson]
+> Enfiler la cuirasse de sergent (armure 2) = Breastplate [if: Gear is Breastplate and Garran wears is not Breastplate]
+> C’est bon = Back [cancel]
+[else]
+[choice: Ware]
+> Prendre la perche ferrée (frappe +2) = Shod [if: Gear is Shod and Corin wields is Pole]
+> Prendre la pique d’allumeur (frappe +4) = Pike [if: Gear is Pike and Corin wields is not Pike]
+> Enfiler le manteau ciré (armure 1) = Oilskin [if: Gear is Oilskin and Corin wears is Coat]
+> Enfiler les cuirs ignifugés (armure 2) = Leathers [if: Gear is Leathers and Corin wears is not Leathers]
+> C’est bon = Back [cancel]
+[end]
+[if: Ware is Back]
+[break]
+[end]
+[play: Equip]
+[end]
+
+# Scene: Equip
+[play: Ware stats]
+[if: Outfit is Wren and Slot is Weapon]
+[set: Wren wields = {Ware}]
+[set: Wren edge = {Bonus}]
+[else if: Outfit is Wren]
+[set: Wren wears = {Ware}]
+[set: Wren ward = {Bonus}]
+[else if: Outfit is Bryn and Slot is Weapon]
+[set: Bryn wields = {Ware}]
+[set: Bryn edge = {Bonus}]
+[else if: Outfit is Bryn]
+[set: Bryn wears = {Ware}]
+[set: Bryn ward = {Bonus}]
+[else if: Outfit is Garran and Slot is Weapon]
+[set: Garran wields = {Ware}]
+[set: Garran edge = {Bonus}]
+[else if: Outfit is Garran]
+[set: Garran wears = {Ware}]
+[set: Garran ward = {Bonus}]
+[else if: Slot is Weapon]
+[set: Corin wields = {Ware}]
+[set: Corin edge = {Bonus}]
+[else]
+[set: Corin wears = {Ware}]
+[set: Corin ward = {Bonus}]
+[end]
+[sound: guard]
+{Outfit} s’équipe : {Ware}.
+
 # Scene: Cap health
-[if: Wren HP > 18]
-[set: Wren HP = 18]
+[if: Wren HP > {Wren max}]
+[set: Wren HP = {Wren max}]
 [end]
-[if: Bryn HP > 30]
-[set: Bryn HP = 30]
+[if: Bryn HP > {Bryn max}]
+[set: Bryn HP = {Bryn max}]
 [end]
-[if: Garran HP > 28]
-[set: Garran HP = 28]
+[if: Garran HP > {Garran max}]
+[set: Garran HP = {Garran max}]
 [end]
-[if: Corin HP > 20]
-[set: Corin HP = 20]
+[if: Corin HP > {Corin max}]
+[set: Corin HP = {Corin max}]
 [end]
 [play: Party layers]
 
@@ -852,8 +1104,7 @@ L’onguent pique, puis apaise. Chacun encore debout regagne 8 PV : Wren en a 
 [end]
 
 # Scene: Foe beaten
-[music: stop]
-[sound: victory]
+[music: victory, once]
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
 [set: Garran poison = 0]
@@ -872,10 +1123,59 @@ La teigne tombe au sol, et ses ailes s’effritent en poussière. Garran en épo
 [foes: none]
 La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
 [end]
+[play: Spoils]
+
+# Scene: Spoils
+[if: Foe is Rat]
+[set: Gained = 4]
+[set: Loot = random 2 4]
+[else if: Foe is Moth]
+[set: Gained = 9]
+[set: Loot = random 4 7]
+[else]
+[set: Gained = 0]
+[end]
+[if: Gained > 0]
+[add: XP {Gained}]
+[add: Pennies {Loot}]
+Dans la cire restée à terre : {Loot} sous de cire, frappés du sceau des chandeliers. {Gained} points d’expérience.
+[play: Level up]
+[end]
+
+# Scene: Level up
+[loop]
+[if: Level >= 5 or XP < {Next XP}]
+[break]
+[end]
+[add: Level]
+[add: Might]
+[add: Next XP {Level} * 5]
+[add: Next XP 5]
+[add: Wren max 3]
+[add: Bryn max 5]
+[add: Garran max 4]
+[add: Corin max 3]
+[if: Wren HP > 0]
+[add: Wren HP 3]
+[end]
+[if: Bryn HP > 0]
+[add: Bryn HP 5]
+[end]
+[if: Garran HP > 0]
+[add: Garran HP 4]
+[end]
+[if: Corin HP > 0]
+[add: Corin HP 3]
+[end]
+[sound: chime]
+Niveau {Level} ! Chacun se tient un peu plus droit : plus de PV, et des coups plus rudes.
+[end]
+[if: Level is 5]
+[gauge: XP / {Next XP} blue on Wren = Niveau {Level}]
+[end]
 
 # Scene: Party fallen
-[music: stop]
-[sound: fallen]
+[music: fallen, once]
 [if: Foe is Rat]
 [exit: rat fade]
 [foes: none]

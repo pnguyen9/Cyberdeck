@@ -8,7 +8,7 @@ played by the browser in any picture) and its `attack` pose.
 PORTRAIT = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="480" viewBox="0 0 400 480">{0}</svg>'
 # Where each foe is drawn, as left, top, width and height, the idle and attack poses alike: close around the creature,
 # so that the frame laid on it and the target's rectangle hug it.
-RAT_BOX = (-20, 220, 660, 590)
+RAT_BOX = (-50, 200, 760, 610)
 MOTH_BOX = (0, 150, 640, 510)
 MOTHER_BOX = (-30, 120, 700, 580)
 GREY = ('<defs><filter id="grey"><feColorMatrix type="saturate" values="0.1"/></filter></defs>')

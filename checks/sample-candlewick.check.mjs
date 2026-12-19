@@ -1,16 +1,19 @@
 // The Candlewick Undercroft sample played in Datajack, along one route the seed `Math.random` pinned to 0.5 makes the
-// same each run (the sample's core test plays the same route from it). Candlewick Lane is a street of three buildings:
-// the chandlery gives the quest and a candle, the inn, gone into with Enter, rests the party, the undercroft door leads
-// down. The first floor is walked from the stairs, its views composed of the brick wall set, the party shown as cards with their health in the columns beside
-// the view, both columns' cards starting level and staying there in fights; the Party key shows them full screen. Its
-// 3 × 3 room holds a wax moth, a fight played inside the view: the moth's card over the view, each member of the party
-// picking a move from buttons that stay under it, then its target on the foes' cards, a red rectangle around the
-// moth's picture inside the view, a gold frame around the one picking, the quickest acting first, the struck card
-// shaking. The carved door asks its riddle, answered `candle`, and opens; the stairs lead to the second floor, where
-// the Moth Mother waits in her chamber; beaten, she ends the game, won by three. Played again in French by another profile, the foes'
-// cards, the cards a target is picked on and the fight's lines name the moth in French. Before that, a new game takes
-// the west corridor to its dead end, where Corin the lamplighter hangs in a silk cocoon: freed from the moth guarding
-// it, he joins as a fourth card, filling the right column, and in the room's fight he strikes or throws lamp oil.
+// same each run (the sample's core test plays the same route from it). Candlewick Lane is a street of four buildings:
+// the chandlery gives the quest, a candle and twelve wax pennies, the inn, gone into with Enter, rests the party, Maud's
+// smithy sells Bryn a sabre, and the undercroft door leads down, where the sabre is put on at the first camp. The first
+// floor is walked from the stairs, its views composed of the brick wall set, the party shown as cards with their health
+// in the columns beside the view, both columns' cards starting level and staying there in fights; the Party key shows
+// them full screen. Its 3 × 3 room holds a wax moth, a fight played inside the view: the moth's card over the view,
+// each member of the party picking a move from buttons that stay under it, then its target on the foes' cards, a red
+// rectangle around the moth's picture inside the view, a gold frame around the one picking, the quickest acting first,
+// the struck card shaking. The carved door asks its riddle, answered `candle`, and opens; the stairs lead to the second
+// floor, where the Moth Mother waits in her chamber; beaten, she ends the game, won by three. The moths beaten leave wax
+// pennies and experience, and the party reaches level 2, its experience shown on Wren's card. Played again in French by
+// another profile, Maud's wares are sold in French, and the foes' cards, the cards a target is picked on and the
+// fight's lines name the moth in French. Before that, a new game takes the west corridor to its dead end, where Corin
+// the lamplighter hangs in a silk cocoon: freed from the moth guarding it, he joins as a fourth card, filling the right
+// column, and in the room's fight he strikes or throws lamp oil.
 import { addSample, createProfile, isEnded, newProfile, openGame, pause, shownStep, switchProfile } from './harness.mjs'
 import { isWalking, withPinnedRandom } from './walking.mjs'
 
@@ -81,11 +84,30 @@ const targetMarkInsideView = page => page.evaluate(`(() => {
 const placeName = page => page.evaluate(`document.querySelector('.viewport .walk-place .walk-place-name')?.textContent.trim() ?? null`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
 
-/** The pages photographed as they are read, by their first words: the stairs' own picture, the riddle's quotation marks, the party's cards in a haze. */
-const PAGE_SHOTS = [['The stairs wind down', 'stairs'], ['“I am tall', 'riddle'], ['The Moth Mother beats her great wings', 'poisoned']]
+/**
+ * The pages photographed as they are read, by their first words: the stairs' own picture, the riddle's quotation marks,
+ * the party's cards in a haze, the level reached on Wren's card, its line written out whole.
+ */
+const PAGE_SHOTS = [
+    ['The stairs wind down', 'stairs'], ['“I am tall', 'riddle'], ['The Moth Mother beats her great wings', 'poisoned'], ['Level 2!', 'level-up', 2500],
+]
+
+/** The options that leave a shop's or the camp's loop, picked whenever offered while playing on. */
+const LEAVING = ['Thank Hesper and go', 'Back to the lane', 'Remercier Hesper et partir', 'Retour à la ruelle']
 
 /** The names on the foes' cards. */
 const foeCards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .card .plate')].map(plate => plate.textContent.trim())`)
+
+/** Whether a choice's options are shown. */
+const hasOptions = async page => (await options(page)).length > 0
+/** Whether a choice on the party's cards is shown. */
+const hasTargets = async page => (await targets(page)).length > 0
+
+/** Clicks the option of that text. */
+async function clickOption(page, text) {
+    await page.clickButton(text, '.viewport .option')
+    await pause(400)
+}
 
 /** Turns along the street until the building of that sign is faced, each turn's swing over. */
 async function face(page, wanted) {
@@ -120,10 +142,10 @@ async function noteTargets(page, seen, cardsOffered) {
 /** Keeps a page read, photographed when the game's `pageShots` name it. */
 async function notePage(page, seen, text) {
     seen.pages.push(text)
-    const shot = seen.pageShots?.find(([start]) => text?.startsWith(start))?.[1]
+    const [, shot, wait = 600] = seen.pageShots?.find(([start]) => text?.startsWith(start)) ?? []
 
     if (shot !== undefined) {
-        await pause(600)
+        await pause(wait)
         await page.screenshot(shot)
     }
 }
@@ -182,36 +204,7 @@ async function playOn(page, seen, isReached = isWalking) {
         }
 
         if (offered.length > 0) {
-            if (await page.evaluate(`!!document.querySelector('.viewport .option:not([aria-disabled=true])')`)) {
-                if (seen.cocoon === null && offered.includes('Cut him free')) {
-                    await pause(600)
-                    seen.cocoon = offered
-                    await page.screenshot('cocoon')
-                }
-
-                if (seen.corinOptions === null && offered.some(option => option.startsWith('Corin '))) {
-                    await pause(300)
-                    seen.corinOptions = offered
-                    await page.screenshot('fight-four')
-                }
-
-                if (seen.picks.length < 3) {
-                    await pause(seen.picks.length === 0 ? 800 : 200)
-                    seen.picks.push({ options: offered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })
-
-                    if (seen.picks.length === 1) {
-                        seen.fightColumnTops = await columnTops(page)
-                        await page.screenshot('fight')
-                    }
-                }
-                await pickMove(page, seen, offered)
-
-                if (seen.held === null && seen.picks.length === 3) {
-                    seen.held = await page.evaluate(`document.querySelector('.viewport .choice-menu')?.classList.contains('held') === true
-  && [...document.querySelectorAll('.viewport .option')].every(option => option.getAttribute('aria-disabled') === 'true')`)
-                }
-            }
-            await pause(250)
+            await answerOptions(page, seen, offered)
             continue
         }
         const text = await shownStep(page)
@@ -230,12 +223,57 @@ async function playOn(page, seen, isReached = isWalking) {
     }
 }
 
+/**
+ * Answers the options shown: a shop's or the camp's left, the cocoon's first noted, a fight's move picked as `pickMove`
+ * does, the first picks and the held buttons recorded.
+ */
+async function answerOptions(page, seen, offered) {
+    const leaving = offered.find(option => LEAVING.includes(option))
+
+    if (leaving !== undefined) {
+        await clickOption(page, leaving)
+        return
+    }
+
+    if (await page.evaluate(`!!document.querySelector('.viewport .option:not([aria-disabled=true])')`)) {
+        if (seen.cocoon === null && offered.includes('Cut him free')) {
+            await pause(600)
+            seen.cocoon = offered
+            await page.screenshot('cocoon')
+        }
+
+        if (seen.corinOptions === null && offered.some(option => option.startsWith('Corin '))) {
+            await pause(300)
+            seen.corinOptions = offered
+            await page.screenshot('fight-four')
+        }
+
+        if (seen.picks.length < 3) {
+            await pause(seen.picks.length === 0 ? 800 : 200)
+            seen.picks.push({ options: offered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })
+
+            if (seen.picks.length === 1) {
+                seen.fightColumnTops = await columnTops(page)
+                await page.screenshot('fight')
+            }
+        }
+        await pickMove(page, seen, offered)
+
+        if (seen.held === null && seen.picks.length === 3) {
+            seen.held = await page.evaluate(`document.querySelector('.viewport .choice-menu')?.classList.contains('held') === true
+  && [...document.querySelectorAll('.viewport .option')].every(option => option.getAttribute('aria-disabled') === 'true')`)
+        }
+    }
+    await pause(250)
+}
+
 /** Presses the arrows of a route one after another, each move's slide over, playing what each step meets. */
 async function walk(page, route, seen, shots = {}) {
     for (const [index, key] of route.entries()) {
         await page.press(key)
         await pause(300)
         await playOn(page, seen)
+        await lookAtLevel(page, seen)
 
         if (shots[index] !== undefined) {
             await pause(500)
@@ -253,7 +291,7 @@ export default async function check(page, { url }) {
     await pause(600)
     const seen = {
         pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null,
-        corinOptions: null, targetsMet: new Set(), pageShots: PAGE_SHOTS,
+        corinOptions: null, targetsMet: new Set(), pageShots: PAGE_SHOTS, levelCard: null,
     }
 
     await playOn(page, seen, isOnStreet)
@@ -273,9 +311,8 @@ export default async function check(page, { url }) {
         'The Lantern\'s fire is warm and its stew is hot. You sleep a few hours, and wake ready.',
     ])
     await playOn(page, seen, isOnStreet)
-    await face(page, 'Hesper\'s chandlery')
-    await page.press('ArrowLeft')
-    await pause(400)
+    await buySabre(page, seen)
+    await face(page, 'The undercroft door')
     page.check('the lane turns round to the undercroft door', await sign(page), 'The undercroft door')
     await page.press('ArrowUp')
     await pause(400)
@@ -301,6 +338,7 @@ export default async function check(page, { url }) {
         [await isWalking(page), await page.evaluate(`!!document.querySelector('.viewport [role=dialog]')`)],
         [true, false],
     )
+    await putOnSabre(page, seen)
     await walk(page, UNDERCROFT_ROUTE.slice(0, 6), seen)
     page.check('in the 3 × 3 room, its walls composed too', [await arrow(page), await composed(page)], ['4,5 east', true])
     await page.screenshot('room')
@@ -327,9 +365,9 @@ export default async function check(page, { url }) {
         seen.pages.indexOf('Shield up, Bryn. Elbow in. Good.') + 5,
     ), seen.struck], [[
         'The moth batters Bryn with its wings: 4 damage.',
-        'Wren darts in with his knife: 5 damage.',
+        'Wren darts in with his wick knife: 5 damage.',
         'Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
-        'Garran brings his war-axe down on the wax moth: 6 damage.',
+        'Garran brings his old war-axe down on the wax moth: 6 damage.',
     ], true])
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(
         '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
@@ -342,6 +380,12 @@ export default async function check(page, { url }) {
         await pause(500)
     }
     page.check('the Moth Mother\'s card, a target picked on, is named in full', seen.targetsMet.has('Moth Mother ◻'), true)
+    page.check('the moths beaten leave wax pennies and experience, and bring the party to level 2, shown on Wren\'s card', [
+        seen.pages.some(text => /^Stuck in the wax it leaves behind: \d wax pennies, stamped with the chandlers' mark\. 9 experience\.$/.test(text)),
+        seen.pages.includes('Level 2! Everyone stands a little taller: more HP, and every blow lands harder.'),
+        seen.levelCard,
+    ], [true, true, true])
+    page.check('Bryn strikes with the sabre she bought', seen.pages.some(text => text.startsWith('Bryn swings her night-watch sabre: ')), true)
     page.check('the Moth Mother beaten, the party climbs out to the ending', [
         seen.pages.includes('The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.'),
         await isEnded(page),
@@ -395,8 +439,21 @@ async function playInFrench(page, url) {
     await page.press('ArrowUp')
     await pause(800)
     await playOn(page, seen, isOnStreet)
-    await page.press('ArrowLeft')
-    await pause(400)
+    await face(page, 'La forge de Maud')
+    await page.press('ArrowUp')
+    await pause(800)
+    await playOn(page, seen, hasOptions)
+    await clickOption(page, 'Pour Bryn')
+    // Spaces of every kind read alike, the non-breaking ones before colons included.
+    page.check('in French, Maud sells Bryn her wares', (await options(page)).map(option => option.replace(/\s/gu, ' ')), [
+        'Sabre de ronde, frappe +2 : 12 sous', 'Épée d’armes noircie, frappe +4 : 30 sous', 'Justaucorps clouté, armure 1 : 10 sous',
+        'Chemise de mailles, armure 2 : 25 sous', 'Quelqu’un d’autre',
+    ])
+    await pause(600)
+    await page.screenshot('smithy-fr')
+    await clickOption(page, 'Quelqu’un d’autre')
+    await playOn(page, seen, isOnStreet)
+    await face(page, 'La porte des caves')
     await page.press('ArrowUp')
     await pause(400)
     await playOn(page, seen)
@@ -424,15 +481,15 @@ async function freeCorin(page) {
     await page.press('ArrowUp')
     await pause(800)
     await playOn(page, freeing, isOnStreet)
-    await page.press('ArrowLeft')
-    await pause(400)
+    await face(page, 'The undercroft door')
     await page.press('ArrowUp')
     await pause(400)
     await playOn(page, freeing)
     await walk(page, COCOON_ROUTE, freeing)
     page.check('at the west corridor\'s dead end, the lamplighter hangs in a cocoon, to free or leave', freeing.cocoon, ['Cut him free', 'Leave him for now'])
     page.check('freed from the moth guarding him, Corin joins as a fourth card, filling the right column, weak from the silk', [
-        freeing.pages.includes(
+        // The line, long, is read over two pages.
+        freeing.pages.join(' ').includes(
             'Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.',
         ),
         (await cards(page)).map(card => card[0]),
@@ -446,4 +503,91 @@ async function freeCorin(page) {
         freeing.corinOptions,
         ['Corin strikes', 'Corin throws lamp oil (3 left)'],
     )
+}
+
+/**
+ * Maud's smithy, next on the lane: its shopfront, then inside, Hesper's twelve pennies buying Bryn a night-watch sabre.
+ */
+async function buySabre(page, seen) {
+    await face(page, 'Maud\'s smithy')
+    page.check('the lane has a fourth building, Maud\'s smithy', await sign(page), 'Maud\'s smithy')
+    await page.screenshot('street-smithy')
+    await page.press('ArrowUp')
+    await pause(800)
+    await playOn(page, seen, hasOptions)
+    page.check('Maud greets the party and offers to fit out each member', [seen.pages.at(-1), await options(page)], [
+        'Wax pennies in the purse: 12. What you buy is put on at camp: look the party over, then pick who wears it.',
+        ['Something for Wren', 'Something for Bryn', 'Something for Garran', 'Back to the lane'],
+    ])
+    await clickOption(page, 'Something for Bryn')
+    page.check('Maud sells Bryn two weapons and two armours, each with its price', await options(page), [
+        'Night-watch sabre, strike +2: 12 pennies', 'Blackened arming sword, strike +4: 30 pennies', 'Studded jerkin, armour 1: 10 pennies',
+        'Mail shirt, armour 2: 25 pennies', 'Someone else',
+    ])
+    await pause(600)
+    await page.screenshot('smithy-buy')
+    await clickOption(page, 'Night-watch sabre, strike +2: 12 pennies')
+    await playOn(page, seen, isOnStreet)
+    page.check('the sabre costs Hesper\'s twelve pennies', seen.pages.slice(-2), [
+        'The night-watch sabre, then. Wear it in before you trust it.', 'Wax pennies left: 0.',
+    ])
+}
+
+/** The first camp: the party looked over, then Bryn picked on the cards and the sabre she bought put on. */
+async function putOnSabre(page, seen) {
+    await page.press('e')
+    await pause(600)
+    await playOn(page, seen, hasOptions)
+    page.check(
+        'the camp tells the level and the purse',
+        seen.pages.slice(-2).join(' '),
+        'You set the lantern down and stop to catch your breath. Level 1; wax pennies in the purse: 0. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
+    )
+    await clickOption(page, 'Look the party over, change gear')
+    await pause(400)
+    page.check(
+        'looking the party over shows it full screen first',
+        await page.evaluate(`!!document.querySelector('.viewport [role=dialog][aria-label="Party"]')`),
+        true,
+    )
+    await page.press('Escape')
+    await pause(400)
+    await playOn(page, seen, hasTargets)
+    page.check(
+        'then each member\'s gear is changed, the member picked on the cards',
+        [seen.pages.at(-1), await targets(page)],
+        ['Pick whose gear to change.', ['Wren ◻', 'Garran', 'Bryn']],
+    )
+    await page.screenshot('camp-outfit')
+    await page.evaluate(`document.querySelector('.viewport .party .card .target[aria-label="Bryn"]').click()`)
+    await pause(400)
+    await playOn(page, seen, hasOptions)
+    page.check('Bryn\'s gear is told, and the sabre bought offered', [seen.pages.at(-1), await options(page)], [
+        'Bryn\'s gear: watch sword, strike +0; watch tabard, armour 0.', ['Take up the night-watch sabre (strike +2)', 'Done'],
+    ])
+    await pause(600)
+    await page.screenshot('camp-kit')
+    await clickOption(page, 'Take up the night-watch sabre (strike +2)')
+    await playOn(page, seen, hasOptions)
+    page.check('Bryn takes up the sabre', seen.pages.at(-1), 'Bryn is fitted out: night-watch sabre.')
+    await clickOption(page, 'Done')
+    await playOn(page, seen, hasTargets)
+    await clickOption(page, 'Back to camp')
+    await playOn(page, seen, hasOptions)
+    await clickOption(page, 'Go on')
+    await playOn(page, seen)
+}
+
+/** Once the party has levelled up, the Party key once: Wren's card shows the experience gauge under the level reached. */
+async function lookAtLevel(page, seen) {
+    if (seen.levelCard !== null || !seen.pages.some(text => text?.startsWith('Level 2!')) || !await isWalking(page)) {
+        return
+    }
+    await page.press('p')
+    await pause(500)
+    seen.levelCard = await page.evaluate(`[...document.querySelectorAll('.viewport [role=dialog][aria-label="Party"] .card')]
+  .find(card => card.querySelector('.plate').textContent.trim() === 'Wren')?.textContent.includes('Level 2') === true`)
+    await page.screenshot('party-check-level')
+    await page.press('Escape')
+    await pause(400)
 }

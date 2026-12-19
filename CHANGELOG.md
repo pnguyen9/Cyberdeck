@@ -17,6 +17,10 @@
 - **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,
   back to the lane on the way out; the opening names Wren as Hesper's apprentice; in a fight, Bryn's
   moves offer her strike first, like everyone's.
+- **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, wax pennies they leave, salve
+  sold by Hesper, Maud's smithy on the lane selling two better weapons and armours per member, put on at camp; a
+  harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once, cut by the next music;
+  the rat's tail drawn whole.
 
 ## 3.13.0 — 2026-12-19
 

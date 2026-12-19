@@ -45,19 +45,25 @@ interface Played {
     pages: string[]
     /** The background each page was read over, by the page's text. */
     backgrounds?: Map<string, string | null>
+    /** The music each page was read over, by the page's text: the track's name, `once` after it for a track played once. */
+    music?: Map<string, string | null>
     /** How many moves the party's members picked in fights. */
     moves: number
-    /** What to answer the lamplighter's cocoon, in turn: `Free` or `Leave`. */
-    cocoon?: string[]
+    /** The values to pick, in turn, by the name of the choice's decision: the cocoon's `Free` or `Leave`, Hesper's `Salve`… */
+    answers?: Record<string, string[]>
 }
+
+/** The shops' and the camp's choices, which loop until left: their last option, leaving, is picked unless answered. */
+const LEFT_BY_DEFAULT: ReadonlySet<string> = new Set(['Purchase', 'Fitting', 'Ware', 'Outfit', 'Camp'])
 
 /**
  * Plays every stop that is not a walk as the check does: pages read on, a fight's first option picked (each member
- * strikes), the riddle answered `candle`, the street's next building gone into. Stops at a walk, at the end, or at the
- * street once no building is left to go into.
+ * strikes), the shops left, the riddle answered `candle`, the street's next building gone into, a choice the answers
+ * name answered. Stops at a walk, at the end, or at the street once no building is left to go into.
  */
 function playOn(runtime: StoryRuntime, played: Played) {
     const valueNames = new Map(played.story.project.decisions.flatMap(decision => decision.values.map(value => [value.id, value.name])))
+    const decisionNames = new Map(played.story.project.decisions.map(decision => [decision.id, decision.name]))
 
     for (let step = runtime.snapshot.step; step.type !== 'walk' && step.type !== 'end'; step = runtime.snapshot.step) {
         if (played.pages.length > 400) {
@@ -69,6 +75,7 @@ function playOn(runtime: StoryRuntime, played: Played) {
 
             played.pages.push(runtime.withValues(step.page.text))
             played.backgrounds?.set(step.page.text, played.story.project.backgrounds.find(background => background.id === backgroundId)?.name ?? null)
+            played.music?.set(step.page.text, musicOf(runtime, played.story))
             runtime.next()
         } else if (step.type === 'askCode') {
             runtime.answerCode('candle')
@@ -80,21 +87,58 @@ function playOn(runtime: StoryRuntime, played: Played) {
             }
 
             runtime.choose(required(step.choice.options.find(option => valueNames.get(option.valueId) === building)).id)
-        } else if (step.type === 'choice' && step.choice.options.some(option => valueNames.get(option.valueId) === 'Leave')) {
-            const answer = required(played.cocoon?.shift())
-
-            runtime.choose(required(step.choice.options.find(option => valueNames.get(option.valueId) === answer)).id)
         } else if (step.type === 'choice') {
-            played.moves += valueNames.get(step.choice.options[0]?.valueId ?? '') === 'Strike' ? 1 : 0
-            runtime.choose(required(step.choice.options[0]).id)
+            const decisionName = decisionNames.get(step.choice.decisionId) ?? ''
+            const answer = played.answers?.[decisionName]?.shift()
+            const option = answer !== undefined
+                ? step.choice.options.find(each => valueNames.get(each.valueId) === answer)
+                : step.choice.options.at(LEFT_BY_DEFAULT.has(decisionName) ? -1 : 0)
+
+            played.moves += answer === undefined && valueNames.get(option?.valueId ?? '') === 'Strike' ? 1 : 0
+            runtime.choose(required(option).id)
         } else {
             throw new Error(`Unexpected stop ${step.type}`)
         }
     }
 }
 
+/** The music playing, by its name, `once` after it for a track played once. */
+function musicOf(runtime: StoryRuntime, story: PlayableStory) {
+    const { musicId, musicOnce } = runtime.snapshot.stage
+    const name = story.project.music.find(track => track.id === musicId)?.name
+
+    return name === undefined ? null : `${name}${(musicOnce ?? 0) > 0 ? ' once' : ''}`
+}
+
 /** The sight of the walk shown, how many squares the candle lights. */
 const sightOf = (runtime: StoryRuntime) => runtime.snapshot.step.type === 'walk' ? runtime.snapshot.step.sight : null
+
+/** The values the choice shown offers, by name, and a pick of one of them by its name. */
+function chooser(runtime: StoryRuntime, story: PlayableStory) {
+    const valueNames = new Map(story.project.decisions.flatMap(decision => decision.values.map(value => [value.id, value.name])))
+    const offered = () => runtime.snapshot.step.type === 'choice'
+        ? runtime.snapshot.step.choice.options.map(option => valueNames.get(option.valueId))
+        : []
+    const pick = (value: string) => {
+        const step = runtime.snapshot.step
+
+        runtime.choose(required(step.type === 'choice' ? step.choice.options.find(option => valueNames.get(option.valueId) === value) : undefined).id)
+    }
+
+    return { offered, pick }
+}
+
+/** Reads on the pages shown, their values filled in, up to the next stop that is not a page. */
+function readOn(runtime: StoryRuntime, pages: string[]) {
+    for (let step = runtime.snapshot.step; step.type === 'page'; step = runtime.snapshot.step) {
+        pages.push(runtime.withValues(step.page.text))
+        runtime.next()
+    }
+}
+
+/** What a counter of the story holds, by its name. */
+const counterOf = (runtime: StoryRuntime, story: PlayableStory, name: string) =>
+    runtime.snapshot.counters[required(story.project.counters.find(counter => counter.name === name)).id]
 
 /** Sets a counter of the story by its name, as the preview's State panel does. */
 function setCounter(runtime: StoryRuntime, story: PlayableStory, name: string, units: number) {
@@ -105,7 +149,7 @@ describe('the Candlewick Undercroft sample', () => {
     it('plays the check’s route from the street, through both floors, the moth, the riddle and the Moth Mother, to its ending', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
-        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map() }
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map(), music: new Map() }
         const sights: Array<number | null> = []
 
         runtime.start(CHECK_SEED)
@@ -118,6 +162,18 @@ describe('the Candlewick Undercroft sample', () => {
             playOn(runtime, played)
         }
         expect(runtime.snapshot.step.type).toBe('end')
+        // Each moth beaten leaves wax pennies and experience: the second and the third bring a level each.
+        expect(played.pages.filter(page => page.startsWith('Stuck in the wax') || page.startsWith('Level '))).toEqual([
+            'Stuck in the wax it leaves behind: 6 wax pennies, stamped with the chandlers\' mark. 9 experience.',
+            'Stuck in the wax it leaves behind: 4 wax pennies, stamped with the chandlers\' mark. 9 experience.',
+            'Level 2! Everyone stands a little taller: more HP, and every blow lands harder.',
+            'Stuck in the wax it leaves behind: 5 wax pennies, stamped with the chandlers\' mark. 9 experience.',
+            'Level 3! Everyone stands a little taller: more HP, and every blow lands harder.',
+        ])
+        // Level 3 adds 2 to every strike: Wren's wick knife, 3 to 6 at level 1, hits for 8 on the Moth Mother.
+        expect(played.pages).toContain('Wren darts in with his wick knife: 8 damage.')
+        // Hesper's twelve pennies and the moths' fifteen; 27 experience, the next level at 45; Wren's HP grown by 3 a level.
+        expect(['Level', 'XP', 'Next XP', 'Pennies', 'Wren max'].map(name => counterOf(runtime, story, name))).toEqual([3, 27, 45, 27, 24])
         expect(played.pages).toEqual(expect.arrayContaining([
             'The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.',
             '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
@@ -133,19 +189,34 @@ describe('the Candlewick Undercroft sample', () => {
 
         expect([backgroundOf('There\'s a trapdoor behind the shop'), backgroundOf('You lift the trapdoor'), backgroundOf('The stairs wind down')])
             .toEqual(['chandlery', 'shopfront-door', 'stairs'])
+        // A fight won plays the victory once, over the moth's last lines; the floor's own music comes back for the walk.
+        const musicOf = (start: string) => [...played.music ?? []].find(([text]) => text.startsWith(start))?.[1]
+
+        expect([musicOf('The moth drops to the floor'), musicOf('Stuck in the wax'), musicOf('“I am tall'), musicOf('The stairs wind down')])
+            .toEqual(['victory once', 'victory once', 'undercroft', 'deep'])
     })
 
-    it('finds the lamplighter at the dead end, left once, then freed from a guarding moth, and wins with four', () => {
+    it('finds the lamplighter at the dead end, left once, then freed from a guarding moth, and wins with four and a sabre', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
-        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, cocoon: ['Leave', 'Free'] }
-        const counter = (name: string) => runtime.snapshot.counters[required(story.project.counters.find(each => each.name === name)).id]
+        // Hesper's twelve pennies buy Bryn a sabre at the smithy, put on at the first camp: the four win, where her watch
+        // sword alone leaves the Moth Mother a few HP from beaten.
+        const played: Played = {
+            story,
+            buildings: ['Chandler', 'Smithy', 'Door'],
+            pages: [],
+            moves: 0,
+            answers: { Cocoon: ['Leave', 'Free'], Fitting: ['Bryn'], Ware: ['Sabre', 'Sabre'], Camp: ['Party'], Outfit: ['Bryn'] },
+        }
+        const counter = (name: string) => counterOf(runtime, story, name)
         const firstFloor: WalkCommand[] = [
             ...COCOON_DETOUR, 'turnLeft', 'turnLeft', 'forward', 'turnLeft', 'turnLeft', 'forward',
             ...BACK_FROM_COCOON, ...UNDERCROFT_ROUTE.slice(3),
         ]
 
         runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+        expect(runtime.openWalkMenu()).toBe(true)
         playOn(runtime, played)
 
         for (const command of [...firstFloor, ...DEEP_ROUTE]) {
@@ -162,32 +233,28 @@ describe('the Candlewick Undercroft sample', () => {
             'The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.',
             'And Corin! We thought the cellars had you for good. Come in, all four of you. Breakfast is on the house, and so is every candle you will ever need.',
         ]))
-        expect(played.cocoon).toEqual([])
+        expect(played.answers).toEqual({ Cocoon: [], Fitting: [], Ware: [], Camp: [], Outfit: [] })
+        expect(played.pages).toEqual(expect.arrayContaining([
+            'The night-watch sabre, then. Wear it in before you trust it.',
+            'Bryn\'s gear: watch sword, strike +0; watch tabard, armour 0.',
+            'Bryn is fitted out: night-watch sabre.',
+        ]))
+        expect(played.pages.some(page => page.startsWith('Bryn swings her night-watch sabre'))).toBe(true)
         expect(played.pages.some(page => page.startsWith('Corin jabs with his lamp pole'))).toBe(true)
-        expect(counter('Corin HP')).toBe(20)
+        // Rested at the end, to his maximum, grown with the levels reached.
+        expect([counter('Level'), counter('Corin HP'), counter('Corin max')]).toEqual([3, 26, 26])
     })
 
     it('asks each member for a move, then for its target, Back returning to the moves', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
         const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
-        const valueNames = new Map(story.project.decisions.flatMap(decision => decision.values.map(value => [value.id, value.name])))
-        const offered = () => runtime.snapshot.step.type === 'choice'
-            ? runtime.snapshot.step.choice.options.map(option => valueNames.get(option.valueId))
-            : []
-        const pick = (value: string) => {
-            const step = runtime.snapshot.step
-
-            runtime.choose(required(step.type === 'choice' ? step.choice.options.find(option => valueNames.get(option.valueId) === value) : undefined).id)
-        }
+        const { offered, pick } = chooser(runtime, story)
 
         runtime.start(CHECK_SEED)
         playOn(runtime, played)
         UNDERCROFT_ROUTE.slice(0, 7).forEach(command => runtime.walk(command))
-
-        while (runtime.snapshot.step.type === 'page') {
-            runtime.next()
-        }
+        readOn(runtime, [])
         expect(offered()).toEqual(['Strike', 'Flare'])
         pick('Strike')
         expect(offered()).toEqual(['At foe', 'Back'])
@@ -202,10 +269,107 @@ describe('the Candlewick Undercroft sample', () => {
         expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Back'])
     })
 
+})
+
+describe('the Candlewick Undercroft sample’s shops and inn', () => {
+    it('sells wares at the smithy, every ware bought kept, the purse paying for them, and puts them on at camp', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const pages: string[] = []
+        const { offered, pick } = chooser(runtime, story)
+        const gear = () => runtime.snapshot.decisions[required(story.project.decisions.find(decision => decision.name === 'Gear')).id]
+            ?.map(valueId => story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name)
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, { story, buildings: [], pages, moves: 0 })
+        setCounter(runtime, story, 'Pennies', 50)
+        pick('Smithy')
+        readOn(runtime, pages)
+        expect(pages.slice(-3)).toEqual([
+            'Hesper\'s lot, going down the cellars? Then you\'ll want better than kitchen knives and old coats.',
+            'Wax pennies, same as everyone on the lane. Bring me what those creatures hoard, and I\'ll fit you out.',
+            'Wax pennies in the purse: 50. What you buy is put on at camp: look the party over, then pick who wears it.',
+        ])
+        // Corin's wares wait until he is freed.
+        expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Leave'])
+        pick('Wren')
+        expect(offered()).toEqual(['Snuffer', 'Taper', 'Waxed', 'Boiled', 'Back'])
+        pick('Snuffer')
+        readOn(runtime, pages)
+        expect(pages.slice(-2)).toEqual(['The snuffer hook, then. Wear it in before you trust it.', 'Wax pennies left: 38.'])
+        pick('Wren')
+        // The snuffer hook bought is no longer sold; the taper-iron above it still is.
+        expect(offered()).toEqual(['Taper', 'Waxed', 'Boiled', 'Back'])
+        pick('Boiled')
+        readOn(runtime, pages)
+        pick('Wren')
+        expect(offered()).toEqual(['Taper', 'Back'])
+        pick('Taper')
+        readOn(runtime, pages)
+        expect(pages.slice(-1)).toEqual(['That\'s 30 pennies, and your purse holds 13. Go and see what the cellars owe you.'])
+        expect(gear()).toEqual(['Snuffer', 'Boiled'])
+        pick('Leave')
+        expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
+
+        playOn(runtime, { story, buildings: ['Chandler', 'Door'], pages, moves: 0 })
+        expect(runtime.openWalkMenu()).toBe(true)
+        readOn(runtime, pages)
+        expect(pages.at(-1)).toBe(
+            'You set the lantern down and stop to catch your breath. Level 1; wax pennies in the purse: 25. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
+        )
+        pick('Party')
+        readOn(runtime, pages)
+        expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Back'])
+        pick('Wren')
+        readOn(runtime, pages)
+        expect(pages.at(-1)).toBe('Wren\'s gear: wick knife, strike +0; canvas apron, armour 0.')
+        expect(offered()).toEqual(['Snuffer', 'Boiled', 'Back'])
+        pick('Snuffer')
+        readOn(runtime, pages)
+        expect(pages.at(-1)).toBe('Wren is fitted out: snuffer hook.')
+        expect(offered()).toEqual(['Boiled', 'Back'])
+        pick('Boiled')
+        readOn(runtime, pages)
+        expect(offered()).toEqual(['Back'])
+        pick('Back')
+        pick('Wren')
+        readOn(runtime, pages)
+        expect(pages.at(-1)).toBe('Wren\'s gear: snuffer hook, strike +2; boiled-leather jerkin, armour 2.')
+        expect(['Wren edge', 'Wren ward'].map(name => counterOf(runtime, story, name))).toEqual([2, 2])
+    })
+
+    it('sells jars of salve at the chandlery while the purse holds six pennies', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = { story, buildings: ['Chandler'], pages: [], moves: 0, answers: { Purchase: ['Salve', 'Salve', 'Salve'] } }
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+        expect(played.pages.slice(-5)).toEqual([
+            'One jar. Spread it thin: it goes further than you\'d think.',
+            'Garran tucks it into his kit. Salve jars: 1. Wax pennies left: 6.',
+            'One jar. Spread it thin: it goes further than you\'d think.',
+            'Garran tucks it into his kit. Salve jars: 2. Wax pennies left: 0.',
+            'Six pennies a jar, love, and your purse holds 0. The cellars pay better than I do.',
+        ])
+        expect(counterOf(runtime, story, 'Salve')).toBe(2)
+    })
+
+    it('plays the inn’s music once for a night at the inn, cut by the lane’s on the way out', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = { story, buildings: ['Inn'], pages: [], moves: 0, music: new Map() }
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+        expect(played.music?.get('The Lantern\'s fire is warm and its stew is hot. You sleep a few hours, and wake ready.')).toBe('inn once')
+        expect(musicOf(runtime, story)).toBe('lane')
+    })
+
     it('carries a party that falls back to the inn, healed in its taproom, and out onto the lane again', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
-        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map() }
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map(), music: new Map() }
 
         runtime.start(CHECK_SEED)
         playOn(runtime, played)
@@ -226,6 +390,9 @@ describe('the Candlewick Undercroft sample', () => {
             'You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, and the innkeeper carried you up one at a time.',
         ]))
         expect([...played.backgrounds ?? []].find(([text]) => text.startsWith('You wake in the Lantern inn'))?.[1]).toBe('taproom')
+        // The fall plays its music once, cut by the lane's at the inn.
+        expect(['The last of you falls', 'You wake in the Lantern inn'].map(start => [...played.music ?? []].find(([text]) => text.startsWith(start))?.[1]))
+            .toEqual(['fallen once', 'lane'])
         expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
         expect(runtime.snapshot.counters[required(story.project.counters.find(counter => counter.name === 'Bryn HP')).id]).toBe(30)
     })

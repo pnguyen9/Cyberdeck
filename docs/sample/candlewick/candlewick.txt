@@ -22,6 +22,21 @@
 [decision: Garran action = Strike | Bind]
 [decision: Corin action = Strike | Oil]
 [decision: Target name = Wren | Bryn | Garran | Corin]
+[decision: Wren wields = Knife as wick knife | Snuffer as snuffer hook | Taper as taper-iron]
+[decision: Wren wears = Apron as canvas apron | Waxed as waxed leather apron | Boiled as boiled-leather jerkin]
+[decision: Bryn wields = Sword as watch sword | Sabre as night-watch sabre | Blackened as blackened arming sword]
+[decision: Bryn wears = Tabard as watch tabard | Studded as studded jerkin | Mail as mail shirt]
+[decision: Garran wields = Axe as old war-axe | Honed as re-honed war-axe | Bearded as bearded axe]
+[decision: Garran wears = Gambeson as old gambeson | Brigandine as brigandine | Breastplate as sergeant's breastplate]
+[decision: Corin wields = Pole as lamp pole | Shod as iron-shod pole | Pike as lamplighter's pike]
+[decision: Corin wears = Coat as long coat | Oilskin as oilskin coat | Leathers as fireproof leathers]
+[decision multi: Gear = Snuffer as snuffer hook | Taper as taper-iron | Waxed as waxed leather apron | Boiled as boiled-leather jerkin | Sabre as night-watch sabre | Blackened as blackened arming sword | Studded as studded jerkin | Mail as mail shirt | Honed as re-honed war-axe | Bearded as bearded axe | Brigandine as brigandine | Breastplate as sergeant's breastplate | Shod as iron-shod pole | Pike as lamplighter's pike | Oilskin as oilskin coat | Leathers as fireproof leathers]
+[decision: Ware = Snuffer as snuffer hook | Taper as taper-iron | Waxed as waxed leather apron | Boiled as boiled-leather jerkin | Sabre as night-watch sabre | Blackened as blackened arming sword | Studded as studded jerkin | Mail as mail shirt | Honed as re-honed war-axe | Bearded as bearded axe | Brigandine as brigandine | Breastplate as sergeant's breastplate | Shod as iron-shod pole | Pike as lamplighter's pike | Oilskin as oilskin coat | Leathers as fireproof leathers | Back]
+[decision: Slot = Weapon | Armour]
+[decision: Fitting = Wren | Bryn | Garran | Corin | Leave]
+[decision: Outfit = Wren | Bryn | Garran | Corin | Back]
+[decision: Purchase = Salve | Leave]
+[decision: Forge = Met]
 
 [counter: Candle = 4.00]
 [counter: Wren HP = 18]
@@ -51,8 +66,31 @@
 [counter: Danger = 0]
 [counter: Oil = 0]
 [counter: Burning = 0]
+[counter: Level = 1]
+[counter: XP = 0]
+[counter: Next XP = 10]
+[counter: Might = 0]
+[counter: Pennies = 0]
+[counter: Loot = 0]
+[counter: Gained = 0]
+[counter: Price = 0]
+[counter: Bonus = 0]
+[counter: Wren max = 18]
+[counter: Bryn max = 30]
+[counter: Garran max = 28]
+[counter: Corin max = 20]
+[counter: Wren edge = 0]
+[counter: Bryn edge = 0]
+[counter: Garran edge = 0]
+[counter: Corin edge = 0]
+[counter: Wren ward = 0]
+[counter: Bryn ward = 0]
+[counter: Garran ward = 0]
+[counter: Corin ward = 0]
 
-[list: Speed = 7 | 3 | 1 | 0 | 2]
+[shown: Level, XP as Experience, Pennies as Wax pennies, Salve as Salve jars, Wren wields as Wren's weapon, Wren wears as Wren's armour, Bryn wields as Bryn's weapon, Bryn wears as Bryn's armour, Garran wields as Garran's weapon, Garran wears as Garran's armour, Corin wields as Corin's weapon, Corin wears as Corin's armour, Gear as Gear bought]
+
+[list: Speed = 7 | 3 | 1 | 0 | 2 | 0]
 [list: Turns]
 
 [dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right, named The undercroft]
@@ -95,23 +133,33 @@
 
 # Candlewick Lane
 [game mode]
+[set: Wren wields = Knife]
+[set: Wren wears = Apron]
+[set: Bryn wields = Sword]
+[set: Bryn wears = Tabard]
+[set: Garran wields = Axe]
+[set: Garran wears = Gambeson]
 [bg: lane]
 [music: lane]
 [party: Wren, Bryn, Garran]
-[gauge: Wren HP / 18 numbers on Wren = HP]
-[gauge: Bryn HP / 30 numbers on Bryn = HP]
-[gauge: Garran HP / 28 numbers on Garran = HP]
+[gauge: Wren HP / {Wren max} numbers on Wren = HP]
+[gauge: Bryn HP / {Bryn max} numbers on Bryn = HP]
+[gauge: Garran HP / {Garran max} numbers on Garran = HP]
+[gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]
 [gauge: Candle / 4 top left gold = Candle]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
-Tonight Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
+Tonight, Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
 Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first.
 [loop]
 [choice: Visit as a street of shopfront]
 > Hesper's chandlery = Chandler
+> Maud's smithy = Smithy
 > The Lantern inn = Inn
 > The undercroft door = Door
 [if: Visit is Chandler]
 [play: At the chandlery]
+[else if: Visit is Smithy]
+[play: At the smithy]
 [else if: Visit is Inn]
 [play: At the inn]
 [else if: Quest is not Given]
@@ -163,6 +211,8 @@ Down the lane, one by one, the lamps come back to life.
 — Hesper: There's a trapdoor behind the shop. My grandmother's cellars run under the whole lane, and further down than anyone remembers.
 — Hesper: Something comes up from there at night and takes my wax. I want to know what. Take this candle, and come back safe.
 — Hesper: And if you see Corin down there, bring him home. He's our lamplighter: he lights the lane's lamps from below, through those cellars, and he hasn't come up in a week.
+[add: Pennies 12]
+— Hesper: And here: twelve wax pennies, for your trouble. Everyone on the lane takes them. Maud's smithy is three doors down, if you want something sharper than a wick knife.
 [end]
 [set: Candle = 4.00]
 Wren sets a fresh candle in his lantern. It lights four squares ahead, fewer as it burns down.
@@ -170,12 +220,114 @@ Wren sets a fresh candle in his lantern. It lights four squares ahead, fewer as 
 [set: Oil = 3]
 Hesper fills Corin's three flasks with lamp oil, and his kettle with tea he will forget to drink while it's hot.
 [end]
+[loop]
+[choice: Purchase]
+> A jar of salve: 6 wax pennies (purse: {Pennies}) = Salve [if: Salve < 5]
+> Thank Hesper and go = Leave [cancel]
+[if: Purchase is Leave]
+[break]
+[end]
+[if: Pennies >= 6]
+[add: Pennies -6]
+[add: Salve]
+[sound: chime]
+— Hesper: One jar. Spread it thin: it goes further than you'd think.
+Garran tucks it into his kit. Salve jars: {Salve}. Wax pennies left: {Pennies}.
+[else]
+— Hesper: Six pennies a jar, love, and your purse holds {Pennies}. The cellars pay better than I do.
+[end]
+[end]
 [bg: lane]
+
+# Scene: At the smithy
+[bg: smithy]
+[if: Forge is not Met]
+[set: Forge = Met]
+— Maud: Hesper's lot, going down the cellars? Then you'll want better than kitchen knives and old coats.
+— Maud: Wax pennies, same as everyone on the lane. Bring me what those creatures hoard, and I'll fit you out.
+[else]
+— Maud: Back in one piece. Let's see what the cellars paid you.
+[end]
+Wax pennies in the purse: {Pennies}. What you buy is put on at camp: look the party over, then pick who wears it.
+[loop]
+[choice: Fitting]
+> Something for Wren = Wren
+> Something for Bryn = Bryn
+> Something for Garran = Garran
+> Something for Corin = Corin [if: Lamplighter is Freed]
+> Back to the lane = Leave [cancel]
+[if: Fitting is Leave]
+[break]
+[end]
+[if: Fitting is Wren]
+[choice: Ware]
+> Snuffer hook, strike +2: 12 pennies = Snuffer [if: Gear is not Snuffer and Gear is not Taper]
+> Taper-iron, strike +4: 30 pennies = Taper [if: Gear is not Taper]
+> Waxed leather apron, armour 1: 10 pennies = Waxed [if: Gear is not Waxed and Gear is not Boiled]
+> Boiled-leather jerkin, armour 2: 25 pennies = Boiled [if: Gear is not Boiled]
+> Someone else = Back [cancel]
+[else if: Fitting is Bryn]
+[choice: Ware]
+> Night-watch sabre, strike +2: 12 pennies = Sabre [if: Gear is not Sabre and Gear is not Blackened]
+> Blackened arming sword, strike +4: 30 pennies = Blackened [if: Gear is not Blackened]
+> Studded jerkin, armour 1: 10 pennies = Studded [if: Gear is not Studded and Gear is not Mail]
+> Mail shirt, armour 2: 25 pennies = Mail [if: Gear is not Mail]
+> Someone else = Back [cancel]
+[else if: Fitting is Garran]
+[choice: Ware]
+> Re-honed war-axe, strike +2: 12 pennies = Honed [if: Gear is not Honed and Gear is not Bearded]
+> Bearded axe, strike +4: 30 pennies = Bearded [if: Gear is not Bearded]
+> Brigandine, armour 1: 10 pennies = Brigandine [if: Gear is not Brigandine and Gear is not Breastplate]
+> Sergeant's breastplate, armour 2: 25 pennies = Breastplate [if: Gear is not Breastplate]
+> Someone else = Back [cancel]
+[else]
+[choice: Ware]
+> Iron-shod pole, strike +2: 12 pennies = Shod [if: Gear is not Shod and Gear is not Pike]
+> Lamplighter's pike, strike +4: 30 pennies = Pike [if: Gear is not Pike]
+> Oilskin coat, armour 1: 10 pennies = Oilskin [if: Gear is not Oilskin and Gear is not Leathers]
+> Fireproof leathers, armour 2: 25 pennies = Leathers [if: Gear is not Leathers]
+> Someone else = Back [cancel]
+[end]
+[if: Ware is not Back]
+[play: Buy ware]
+[end]
+[end]
+[bg: lane]
+
+# Scene: Buy ware
+[play: Ware stats]
+[if: Pennies >= {Price}]
+[add: Pennies -{Price}]
+[set: Gear = {Ware}]
+[sound: chime]
+— Maud: The {Ware}, then. Wear it in before you trust it.
+Wax pennies left: {Pennies}.
+[else]
+— Maud: That's {Price} pennies, and your purse holds {Pennies}. Go and see what the cellars owe you.
+[end]
+
+# Scene: Ware stats
+[if: Ware is Snuffer or Ware is Sabre or Ware is Honed or Ware is Shod]
+[set: Slot = Weapon]
+[set: Bonus = 2]
+[set: Price = 12]
+[else if: Ware is Taper or Ware is Blackened or Ware is Bearded or Ware is Pike]
+[set: Slot = Weapon]
+[set: Bonus = 4]
+[set: Price = 30]
+[else if: Ware is Waxed or Ware is Studded or Ware is Brigandine or Ware is Oilskin]
+[set: Slot = Armour]
+[set: Bonus = 1]
+[set: Price = 10]
+[else]
+[set: Slot = Armour]
+[set: Bonus = 2]
+[set: Price = 25]
+[end]
 
 # Scene: At the inn
 [bg: taproom]
-[music: stop]
-[sound: inn]
+[music: inn, once]
 [play: Rest]
 The Lantern's fire is warm and its stew is hot. You sleep a few hours, and wake ready.
 [music: lane]
@@ -191,9 +343,9 @@ You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, a
 [bg: lane]
 
 # Scene: Rest
-[set: Wren HP = 18]
-[set: Bryn HP = 30]
-[set: Garran HP = 28]
+[set: Wren HP = {Wren max}]
+[set: Bryn HP = {Bryn max}]
+[set: Garran HP = {Garran max}]
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
 [set: Garran poison = 0]
@@ -201,7 +353,7 @@ You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, a
 [bryn: normal]
 [garran: normal]
 [if: Lamplighter is Freed]
-[set: Corin HP = 20]
+[set: Corin HP = {Corin max}]
 [set: Corin poison = 0]
 [corin: normal]
 [end]
@@ -211,6 +363,8 @@ You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, a
 A crate sealed with red wax, the chandlers' mark pressed into it. Inside, packed in straw, are jars of salve.
 [add: Salve 2]
 Garran tucks two jars into his kit, for when you next stop to catch your breath.
+[add: Pennies 8]
+Under the straw, a twist of paper holds 8 wax pennies.
 
 # Scene: Old carving
 Words are carved into the wall in old, square letters: “What we make gives light, and grows shorter for it.” The chandlers' mark is cut beneath them.
@@ -245,13 +399,15 @@ Bryn cuts the silk away, and out tumbles a thin man in a long coat, holding the 
 He takes a sip from the kettle, winces at how cold the tea has gone, and falls in behind Bryn.
 [exit: corin fade]
 [set: Lamplighter = Freed]
-[set: Corin HP = 12]
+[set: Corin wields = Pole]
+[set: Corin wears = Coat]
+[set: Corin HP = {Corin max} * 0.6]
 [set: Corin poison = 0]
 [set: Oil = 3]
 [party: Wren, Bryn, Garran, Corin]
-[gauge: Corin HP / 20 numbers on Corin = HP]
+[gauge: Corin HP / {Corin max} numbers on Corin = HP]
 [play: Party layers]
-Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.
+Corin joins the party, weak from his days in the silk: {Corin HP} of {Corin max} HP. He carries three flasks of lamp oil; Hesper will fill them again.
 
 # Scene: Wax trail
 Garran kneels, knees creaking, by a trail of wax drips, still soft. They lead out of the room to the east, toward the far passage.
@@ -368,7 +524,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [frame: border on moth]
 [gauge: Foe HP / {Foe max} numbers on Moth = HP]
 [else]
-[set: Foe HP = 60]
+[set: Foe HP = 100]
 [set: Foe speed = 6]
 [foes: Mother]
 [enter: mother center fade]
@@ -386,7 +542,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [else if: Foe is Moth]
 [add: Foe HP 4]
 [else]
-[add: Foe HP 12]
+[add: Foe HP 20]
 [end]
 
 # Scene: Pick actions
@@ -404,8 +560,8 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [if: Aiming is 0]
 [choice: Action below, buttons stay]
 > {Picking} strikes = Strike
-> Bryn shields the others = Guard [if: Picker is 2]
 > Wren flares the candle = Flare [if: Picker is 1 and Candle > 1]
+> Bryn shields the others = Guard [if: Picker is 2]
 > Garran binds a wound = Bind [if: Picker is 3]
 > Corin throws lamp oil ({Oil} left) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
@@ -521,6 +677,8 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [play: Foe acts]
 [else if: Who is 5 and Corin HP > 0]
 [play: Corin acts]
+[else if: Who is 6 and Foe is Mother]
+[play: Foe acts]
 [end]
 [play: Check fight]
 [if: Result is not Going]
@@ -558,8 +716,10 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 Wren lifts the lantern high and the flame flares white. Dazzled, {Foe} reels back.
 [else]
 [set: Damage = random 3 6]
+[add: Damage {Might}]
+[add: Damage {Wren edge}]
 [play: Hit foe]
-Wren darts in with his knife: {Damage} damage.
+Wren darts in with his {Wren wields}: {Damage} damage.
 [end]
 [wren: normal]
 
@@ -570,8 +730,10 @@ Wren darts in with his knife: {Damage} damage.
 Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.
 [else]
 [set: Damage = random 4 8]
+[add: Damage {Might}]
+[add: Damage {Bryn edge}]
 [play: Hit foe]
-Bryn swings her sword: {Damage} damage.
+Bryn swings her {Bryn wields}: {Damage} damage.
 [end]
 [bryn: normal]
 
@@ -579,13 +741,16 @@ Bryn swings her sword: {Damage} damage.
 [garran: attack]
 [if: Garran action is Bind]
 [set: Damage = 8]
+[add: Damage {Might}]
 [sound: chime]
 [play: Mend one]
-Garran opens his old field kit and binds up {Mended}, quick and tight: 8 HP back, and no more poison.
+Garran opens his old field kit and binds up {Mended}, quick and tight: {Damage} HP back, and no more poison.
 [else]
 [set: Damage = random 5 8]
+[add: Damage {Might}]
+[add: Damage {Garran edge}]
 [play: Hit foe]
-Garran brings his war-axe down on {Foe}: {Damage} damage.
+Garran brings his {Garran wields} down on {Foe}: {Damage} damage.
 [end]
 [garran: normal]
 
@@ -600,8 +765,10 @@ Garran brings his war-axe down on {Foe}: {Damage} damage.
 Corin flings a flask of lamp oil, and the wax catches: {Damage} damage, and {Foe} burns.
 [else]
 [set: Damage = random 2 5]
+[add: Damage {Might}]
+[add: Damage {Corin edge}]
 [play: Hit foe]
-Corin jabs with his lamp pole, apologising as he does: {Damage} damage.
+Corin jabs with his {Corin wields}, apologising as he does: {Damage} damage.
 [end]
 [corin: normal]
 
@@ -663,10 +830,10 @@ The moth batters {Target name} with its wings: {Damage} damage.
 [if: Storm > 2]
 [set: Storm = 0]
 [play: Dust storm]
-The Moth Mother beats her great wings, and a storm of dust fills the chamber. Everyone standing is poisoned.
+The Moth Mother beats her great wings, and a storm of dust fills the chamber. Everyone standing loses 2 HP and is poisoned.
 [else]
 [play: Pick target]
-[set: Damage = random 4 7]
+[set: Damage = random 6 9]
 [play: Hurt target]
 The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [end]
@@ -696,21 +863,37 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [end]
 [if: Target is 1]
 [set: Target name = Wren]
+[add: Damage -{Wren ward}]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [add: Wren HP -{Damage}]
 [shake: Wren]
 [flash: red on Wren]
 [else if: Target is 2]
 [set: Target name = Bryn]
+[add: Damage -{Bryn ward}]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [add: Bryn HP -{Damage}]
 [shake: Bryn]
 [flash: red on Bryn]
 [else if: Target is 3]
 [set: Target name = Garran]
+[add: Damage -{Garran ward}]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [add: Garran HP -{Damage}]
 [shake: Garran]
 [flash: red on Garran]
 [else]
 [set: Target name = Corin]
+[add: Damage -{Corin ward}]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [add: Corin HP -{Damage}]
 [shake: Corin]
 [flash: red on Corin]
@@ -732,15 +915,19 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 # Scene: Dust storm
 [if: Wren HP > 0]
 [set: Wren poison = 1]
+[add: Wren HP -2]
 [end]
 [if: Bryn HP > 0]
 [set: Bryn poison = 1]
+[add: Bryn HP -2]
 [end]
 [if: Garran HP > 0]
 [set: Garran poison = 1]
+[add: Garran HP -2]
 [end]
 [if: Corin HP > 0]
 [set: Corin poison = 1]
+[add: Corin HP -2]
 [end]
 [play: Party layers]
 
@@ -790,13 +977,13 @@ The dust burns in the lungs of the poisoned: 1 damage each. Garran's field kit c
 
 # Scene: Camp
 [if: Lamplighter is Freed]
-You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Garran {Garran HP} of 28, Corin {Corin HP} of 20.
+You set the lantern down and stop to catch your breath. Level {Level}; wax pennies in the purse: {Pennies}. Wren has {Wren HP} of {Wren max} HP, Bryn {Bryn HP} of {Bryn max}, Garran {Garran HP} of {Garran max}, Corin {Corin HP} of {Corin max}.
 [else]
-You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Garran {Garran HP} of 28.
+You set the lantern down and stop to catch your breath. Level {Level}; wax pennies in the purse: {Pennies}. Wren has {Wren HP} of {Wren max} HP, Bryn {Bryn HP} of {Bryn max}, Garran {Garran HP} of {Garran max}.
 [end]
 [loop]
 [choice: Camp]
-> Look the party over = Party
+> Look the party over, change gear = Party
 > Share a jar of salve ({Salve} left) = Salve [if: Salve > 0]
 > Look around = Look
 > Go on = On [cancel]
@@ -805,6 +992,7 @@ You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18
 [end]
 [if: Camp is Party]
 [check party]
+[play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise "Nothing here but dust and old wax."]
 [break]
@@ -840,18 +1028,109 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [end]
 [play: Cap health]
 
+# Scene: Outfitting
+Pick whose gear to change.
+[loop]
+[choice: Outfit on party]
+> Wren = Wren
+> Bryn = Bryn
+> Garran = Garran
+> Corin = Corin [if: Lamplighter is Freed]
+> Back to camp = Back [cancel]
+[if: Outfit is Back]
+[break]
+[end]
+[play: Kit]
+[end]
+
+# Scene: Kit
+[if: Outfit is Wren]
+Wren's gear: {Wren wields}, strike +{Wren edge}; {Wren wears}, armour {Wren ward}.
+[else if: Outfit is Bryn]
+Bryn's gear: {Bryn wields}, strike +{Bryn edge}; {Bryn wears}, armour {Bryn ward}.
+[else if: Outfit is Garran]
+Garran's gear: {Garran wields}, strike +{Garran edge}; {Garran wears}, armour {Garran ward}.
+[else]
+Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin ward}.
+[end]
+[loop]
+[if: Outfit is Wren]
+[choice: Ware]
+> Take up the snuffer hook (strike +2) = Snuffer [if: Gear is Snuffer and Wren wields is Knife]
+> Take up the taper-iron (strike +4) = Taper [if: Gear is Taper and Wren wields is not Taper]
+> Put on the waxed leather apron (armour 1) = Waxed [if: Gear is Waxed and Wren wears is Apron]
+> Put on the boiled-leather jerkin (armour 2) = Boiled [if: Gear is Boiled and Wren wears is not Boiled]
+> Done = Back [cancel]
+[else if: Outfit is Bryn]
+[choice: Ware]
+> Take up the night-watch sabre (strike +2) = Sabre [if: Gear is Sabre and Bryn wields is Sword]
+> Take up the blackened arming sword (strike +4) = Blackened [if: Gear is Blackened and Bryn wields is not Blackened]
+> Put on the studded jerkin (armour 1) = Studded [if: Gear is Studded and Bryn wears is Tabard]
+> Put on the mail shirt (armour 2) = Mail [if: Gear is Mail and Bryn wears is not Mail]
+> Done = Back [cancel]
+[else if: Outfit is Garran]
+[choice: Ware]
+> Take up the re-honed war-axe (strike +2) = Honed [if: Gear is Honed and Garran wields is Axe]
+> Take up the bearded axe (strike +4) = Bearded [if: Gear is Bearded and Garran wields is not Bearded]
+> Put on the brigandine (armour 1) = Brigandine [if: Gear is Brigandine and Garran wears is Gambeson]
+> Put on the sergeant's breastplate (armour 2) = Breastplate [if: Gear is Breastplate and Garran wears is not Breastplate]
+> Done = Back [cancel]
+[else]
+[choice: Ware]
+> Take up the iron-shod pole (strike +2) = Shod [if: Gear is Shod and Corin wields is Pole]
+> Take up the lamplighter's pike (strike +4) = Pike [if: Gear is Pike and Corin wields is not Pike]
+> Put on the oilskin coat (armour 1) = Oilskin [if: Gear is Oilskin and Corin wears is Coat]
+> Put on the fireproof leathers (armour 2) = Leathers [if: Gear is Leathers and Corin wears is not Leathers]
+> Done = Back [cancel]
+[end]
+[if: Ware is Back]
+[break]
+[end]
+[play: Equip]
+[end]
+
+# Scene: Equip
+[play: Ware stats]
+[if: Outfit is Wren and Slot is Weapon]
+[set: Wren wields = {Ware}]
+[set: Wren edge = {Bonus}]
+[else if: Outfit is Wren]
+[set: Wren wears = {Ware}]
+[set: Wren ward = {Bonus}]
+[else if: Outfit is Bryn and Slot is Weapon]
+[set: Bryn wields = {Ware}]
+[set: Bryn edge = {Bonus}]
+[else if: Outfit is Bryn]
+[set: Bryn wears = {Ware}]
+[set: Bryn ward = {Bonus}]
+[else if: Outfit is Garran and Slot is Weapon]
+[set: Garran wields = {Ware}]
+[set: Garran edge = {Bonus}]
+[else if: Outfit is Garran]
+[set: Garran wears = {Ware}]
+[set: Garran ward = {Bonus}]
+[else if: Slot is Weapon]
+[set: Corin wields = {Ware}]
+[set: Corin edge = {Bonus}]
+[else]
+[set: Corin wears = {Ware}]
+[set: Corin ward = {Bonus}]
+[end]
+[sound: guard]
+{Outfit} is fitted out: {Ware}.
+
 # Scene: Cap health
-[if: Wren HP > 18]
-[set: Wren HP = 18]
+[if: Wren HP > {Wren max}]
+[set: Wren HP = {Wren max}]
 [end]
-[if: Bryn HP > 30]
-[set: Bryn HP = 30]
+[if: Bryn HP > {Bryn max}]
+[set: Bryn HP = {Bryn max}]
 [end]
-[if: Garran HP > 28]
-[set: Garran HP = 28]
+[if: Garran HP > {Garran max}]
+[set: Garran HP = {Garran max}]
 [end]
-[if: Corin HP > 20]
-[set: Corin HP = 20]
+[if: Corin HP > {Corin max}]
+[set: Corin HP = {Corin max}]
 [end]
 [play: Party layers]
 
@@ -903,8 +1182,7 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [end]
 
 # Scene: Foe beaten
-[music: stop]
-[sound: victory]
+[music: victory, once]
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
 [set: Garran poison = 0]
@@ -923,10 +1201,59 @@ The moth drops to the floor, and its wings crumble to dust. Garran brushes the l
 [foes: none]
 The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.
 [end]
+[play: Spoils]
+
+# Scene: Spoils
+[if: Foe is Rat]
+[set: Gained = 4]
+[set: Loot = random 2 4]
+[else if: Foe is Moth]
+[set: Gained = 9]
+[set: Loot = random 4 7]
+[else]
+[set: Gained = 0]
+[end]
+[if: Gained > 0]
+[add: XP {Gained}]
+[add: Pennies {Loot}]
+Stuck in the wax it leaves behind: {Loot} wax pennies, stamped with the chandlers' mark. {Gained} experience.
+[play: Level up]
+[end]
+
+# Scene: Level up
+[loop]
+[if: Level >= 5 or XP < {Next XP}]
+[break]
+[end]
+[add: Level]
+[add: Might]
+[add: Next XP {Level} * 5]
+[add: Next XP 5]
+[add: Wren max 3]
+[add: Bryn max 5]
+[add: Garran max 4]
+[add: Corin max 3]
+[if: Wren HP > 0]
+[add: Wren HP 3]
+[end]
+[if: Bryn HP > 0]
+[add: Bryn HP 5]
+[end]
+[if: Garran HP > 0]
+[add: Garran HP 4]
+[end]
+[if: Corin HP > 0]
+[add: Corin HP 3]
+[end]
+[sound: chime]
+Level {Level}! Everyone stands a little taller: more HP, and every blow lands harder.
+[end]
+[if: Level is 5]
+[gauge: XP / {Next XP} blue on Wren = Level {Level}]
+[end]
 
 # Scene: Party fallen
-[music: stop]
-[sound: fallen]
+[music: fallen, once]
 [if: Foe is Rat]
 [exit: rat fade]
 [foes: none]

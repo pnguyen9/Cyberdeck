@@ -1454,9 +1454,13 @@ imports each sample the normal way and compares every page's end.
   wax goes. A fourth may join them (`[party: Wren, Bryn, Garran, Corin]`, the party's four places
   filled): Corin the lamplighter, hanging in a silk cocoon at the end of a dead-end corridor, freed
   after a fight with the moth guarding him or left there; three are enough to win, and with four the
-  foes have more health. The lane is a street of three
-  buildings (`as a street of shopfront`): the chandlery gives the quest and a fresh candle, the
-  inn heals, the door leads down. Two floors, each a dungeon of corridors and a 3 × 3 room with its
+  foes have more health. The lane is a street of four
+  buildings (`as a street of shopfront`): the chandlery gives the quest, a fresh candle and twelve wax pennies, and
+  sells jars of salve, Maud's smithy sells a better weapon and armour for each member, two of each (picked by member,
+  then ware, the wares bought kept in a `decision multi` filled by copying the ware picked, `[set: Gear = {Ware}]`),
+  the inn heals, the door leads down. The party shares a level, 1 to 5, reached with the experience of the foes beaten,
+  who also leave wax pennies; each level adds health to every member and strength to every blow, Wren's card showing
+  the experience under the level reached (`[gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]`). Two floors, each a dungeon of corridors and a 3 × 3 room with its
   own wall set (`walls of brick`, `walls of vault`) and a corner map; the candle burns with every
   step (`[every step: add Candle -0.06, …]`), a counter with decimals, and the party sees as many
   squares as it holds (`seeing {Candle} squares`), four when fresh. Every step may also draw a
@@ -1471,12 +1475,14 @@ imports each sample the normal way and compares every page's end.
   stay (`, buttons stay`), then its target on the cards (`[choice: Action on foes]`, Garran's binding
   `on party`), with *Back* returning to the moves (`[cancel]`), a gold frame around
   the one picking (`[frame: chosen on Wren]`), then all act fastest first (`[sort: Turns = places of Speed, highest first]`, `[take]`), the foe
-  by simple rules, named in the lines by its own words (`[decision: Foe = Rat as the wax rat | …]`, `{Foe}`): a rat bites, a moth batters or poisons with its dust, the Moth Mother sends a
-  storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle the
+  by simple rules, named in the lines by its own words (`[decision: Foe = Rat as the wax rat | …]`, `{Foe}`): a rat bites, a moth batters or poisons with its dust, the Moth Mother strikes twice a round
+  (a sixth place in the speed list) and sends a storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle the
   foe at the cost of some wax, Garran swings a heavy war-axe, last in the turn, or binds one
   member's wounds, and Corin strikes with his pole or throws lamp oil, a smaller hit that sets the
-  foe burning for two rounds, from three flasks the chandlery fills again; a crate holds jars of salve, shared at camp, which E or the Menu button
-  makes during the walk (`menu Camp`), the party looked over full screen there (`[check party]`), and the square
+  foe burning for two rounds, from three flasks the chandlery fills again; a crate holds jars of salve and pennies; jars are shared at camp, which E or the Menu button
+  makes during the walk (`menu Camp`), the party looked over full screen there (`[check party]`), then the gear bought
+  put on, the member picked on the cards (`[choice: Outfit on party]`), weapons adding to strikes, armour taking off
+  blows; and the square
   looked around (`[observe]`): in the first floor's room, a trail of wax drips (`when observed`); the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a
   bronze frame (`[frame: border on rat]`), breathe and flap in a loop, SVG animations, and lunge in
@@ -1486,8 +1492,8 @@ imports each sample the normal way and compares every page's end.
   manner of the 16-bit role-playing games, scored bar by bar in `candlewick_music.py` and played by
   `sample_music.py`, a small band of pulse lead, counter-melody, pad, triangle bass and noise drums with an echo
   and a room: a town theme for the lane, a loop per floor, a fight and a boss theme (`[music: battle]`,
-  `[music: boss]`, the floor's loop coming back after a win), and short pieces played once, the music stopped,
-  for a victory, a night at the inn and a fallen party (`[sound: victory]`).
+  `[music: boss]`, the floor's loop coming back after a win), and short pieces played once,
+  for a victory, a night at the inn and a fallen party (`[music: victory, once]`), cut by the next music.
 - **Rock, paper, scissors** (`rock-paper-scissors/`): three choices against a random pick, text on a
   black screen, the score of this game and of every game played kept in the journal.
 - **Riddles** (`riddles/`): a sphinx asks two riddles, the answers typed (`[ask code]`), several
