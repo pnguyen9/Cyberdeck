@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useId } from 'vue'
 import { type LanguageChoice } from '../i18n/locale'
 import { AUTO_SPEED_RANGE, TEXT_SPEED_RANGE } from '../settings/playerSettings'
 import { useProvidedSettingsPanel } from '../settings/useSettingsPanel'
@@ -18,6 +19,8 @@ const languageChoice = defineModel<LanguageChoice | undefined>('languageChoice')
 const emit = defineEmits<{ toggleFullscreen: [] }>()
 
 const messages = useStageMessages()
+const languageMenuId = useId()
+const languageNoteId = useId()
 const {
     settings,
     update,
@@ -109,18 +112,18 @@ const {
     >
         <label
             class="setting-name"
-            for="language-menu"
+            :for="languageMenuId"
         >{{ messages.settings.language }}</label>
         <LanguageSelect
-            id="language-menu"
+            :id="languageMenuId"
             v-model="languageChoice"
             class="language"
-            :aria-describedby="languageNote === null ? undefined : 'language-note'"
+            :aria-describedby="languageNote === null ? undefined : languageNoteId"
         />
         <span
             v-if="languageNote !== null"
-            id="language-note"
-            class="setting-value"
+            :id="languageNoteId"
+            class="setting-value language-note"
         >{{ languageNote }}</span>
     </div>
 </template>
