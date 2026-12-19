@@ -6,12 +6,12 @@
 
 [shown: Key]
 
-[dungeon: Cellar, map top right]
+[dungeon: Cellar, walls of stone, map top right]
 # # # # # # #
 # S . . + . #
 # . # # # K #
 # R # X # . #
-# . # L # . #
+# . # L # B #
 # . . . . . #
 # # # # # # #
 [end]
@@ -19,6 +19,7 @@
 [at R: play Rats, once]
 [at L: door, locked until Key is Found]
 [at X: way out = Stairs]
+[at B: show barrel]
 [view: Cellar 2,2 facing east = cellar-corridor]
 [view: Cellar 4,6 facing north = iron-door]
 

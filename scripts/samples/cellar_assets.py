@@ -1,9 +1,11 @@
 """Makes the pictures of the Cellar sample, from code alone: python3 cellar_assets.py <folder>.
 
 Two views drawn for the walk, a cellar corridor lit by a candle (`cellar-corridor.svg`) and the iron door
-in front of the stairs (`iron-door.svg`), and a cover. Every other view is the engine's own sketch. Above the cellar,
-the street's buildings, one picture of `shopfront` per value (`shopfront-chandler.svg`, `shopfront-well.svg`); the
-cellar door has none, so the engine draws its own.
+in front of the stairs (`iron-door.svg`), and a cover. Every other view is composed by the engine from the
+wall set `stone`: a piece per place of a view (`stone-front-1.svg`, `stone-left-0.svg`, `stone-door-front-2.svg`…,
+the right-hand ones mirrored by the engine) and the backdrop (`stone-backdrop.svg`). The barrel standing in a
+square is `barrel.svg`. Above the cellar, the street's buildings, one picture of `shopfront` per value
+(`shopfront-chandler.svg`, `shopfront-well.svg`); the cellar door has none, so the engine draws its own.
 """
 import sys
 import zipfile
@@ -16,12 +18,12 @@ MORTAR = '#21190f'
 CANDLE = '#ffcf7a'
 
 
-def section(depth):
-    """The corridor's cross-section at a depth, as the engine's sketch draws it: left, right, top, bottom."""
+def section(depth, lane=0):
+    """A lane's cross-section at a depth, as the engine places the pieces: left, right, top, bottom."""
     scale = 1 / (1 + depth * 0.85)
-    half_width = WIDTH / 2 * scale
-    half_height = HEIGHT / 2 * scale
-    return WIDTH / 2 - half_width, WIDTH / 2 + half_width, HEIGHT / 2 - half_height, HEIGHT / 2 + half_height
+    width = WIDTH * scale
+    left = WIDTH / 2 - width / 2 + lane * width
+    return left, left + width, HEIGHT / 2 * (1 - scale), HEIGHT / 2 * (1 + scale)
 
 
 def polygon(points, fill, extra=''):
@@ -122,6 +124,91 @@ def cover():
     return picture(walls(3) + wooden_door(3)).replace('</svg>', title + '</svg>')
 
 
+def shaded(colour, depth):
+    """A colour darkened with distance, as candlelight fades."""
+    shade = max(0.25, 1 - depth * 0.2)
+    return '#{0:02x}{1:02x}{2:02x}'.format(*(int(int(colour[index:index + 2], 16) * shade) for index in (1, 3, 5)))
+
+
+def courses(corners, depth):
+    """Rows of stones across a wall seen in perspective, `corners` its top left, top right, bottom right, bottom left."""
+    (top_left, top_right, bottom_right, bottom_left) = corners
+    lines = []
+    for row in range(1, 6):
+        share = row / 6
+        start = (top_left[0] + (bottom_left[0] - top_left[0]) * share, top_left[1] + (bottom_left[1] - top_left[1]) * share)
+        end = (top_right[0] + (bottom_right[0] - top_right[0]) * share, top_right[1] + (bottom_right[1] - top_right[1]) * share)
+        lines.append('<line x1="{0:.1f}" y1="{1:.1f}" x2="{2:.1f}" y2="{3:.1f}" stroke="{4}" stroke-width="{5:.1f}"/>'.format(
+            start[0], start[1], end[0], end[1], MORTAR, max(1.5, 5 - depth)))
+    return ''.join(lines)
+
+
+def door_inside(corners):
+    """A wooden door standing on a wall's foot, half its width, as the engine draws a door into a wall."""
+    (top_left, top_right, bottom_right, bottom_left) = corners
+
+    def along(start, end, share):
+        return (start[0] + (end[0] - start[0]) * share, start[1] + (end[1] - start[1]) * share)
+    foot_left = along(bottom_left, bottom_right, 0.25)
+    foot_right = along(bottom_left, bottom_right, 0.75)
+    head_left = along(along(top_left, top_right, 0.25), foot_left, 0.25)
+    head_right = along(along(top_left, top_right, 0.75), foot_right, 0.25)
+    return [head_left, head_right, foot_right, foot_left]
+
+
+def wall_piece(corners, depth, is_door):
+    """A piece of stone wall, with a door in it for a door piece."""
+    body = polygon(corners, shaded('#6b5744', depth), 'stroke="{0}" stroke-width="4"'.format(MORTAR)) + courses(corners, depth)
+    if is_door:
+        body += polygon(door_inside(corners), shaded('#7a4a24', depth), 'stroke="#2a1708" stroke-width="5"')
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">{2}</svg>'.format(WIDTH, HEIGHT, body)
+
+
+def front_corners(depth, lane):
+    left, right, top, bottom = section(depth, lane)
+    return [(left, top), (right, top), (right, bottom), (left, bottom)]
+
+
+def left_side_corners(depth):
+    near_left, _, near_top, near_bottom = section(depth)
+    far_left, _, far_top, far_bottom = section(depth + 1)
+    return [(near_left, near_top), (far_left, far_top), (far_left, far_bottom), (near_left, near_bottom)]
+
+
+def wall_set(sight):
+    """The left-hand and middle pieces of the stone wall set, as far as `sight` squares, walls and doors alike."""
+    pieces = {}
+    for prefix, is_door in (('', False), ('door-', True)):
+        for depth in range(1, sight + 1):
+            pieces['{0}front-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, 0), depth, is_door)
+            pieces['{0}front-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -1), depth, is_door)
+            if depth >= 2:
+                pieces['{0}front-far-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -2), depth, is_door)
+        for depth in range(sight):
+            pieces['{0}left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth), depth + 0.5, is_door)
+    return {'stone-{0}.svg'.format(name): content for name, content in pieces.items()}
+
+
+def backdrop():
+    """The floor of flagstones and the low ceiling behind every piece, sinking into the dark far ahead."""
+    flags = ''.join('<line x1="0" y1="{0:.1f}" x2="{1}" y2="{0:.1f}" stroke="{2}" stroke-width="3"/>'.format(
+        HEIGHT / 2 * (1 + 1 / (1 + depth * 0.85)), WIDTH, MORTAR) for depth in (0.5, 1.5, 2.5))
+    gloom = ('<defs><radialGradient id="gloom" cx="50%" cy="50%" r="30%">'
+             '<stop offset="0.4" stop-color="#050302"/><stop offset="1" stop-color="#050302" stop-opacity="0"/></radialGradient></defs>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">{2}'
+            '<rect width="{0}" height="{3}" fill="#120d09"/><rect y="{3}" width="{0}" height="{3}" fill="{4}"/>{5}'
+            '<rect width="{0}" height="{1}" fill="url(#gloom)"/></svg>').format(WIDTH, HEIGHT, gloom, HEIGHT / 2, STONE, flags)
+
+
+def barrel():
+    """An oak barrel bound in iron, standing on its foot at the bottom of a square picture."""
+    hoops = ''.join('<rect x="70" y="{0}" width="260" height="16" rx="6" fill="#3a3a3a"/>'.format(top) for top in (130, 230, 330))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="450" viewBox="0 0 400 450">'
+            '<path d="M90 120 Q60 280 90 440 L310 440 Q340 280 310 120 Z" fill="#7a4a24" stroke="#2a1708" stroke-width="6"/>'
+            '<ellipse cx="200" cy="120" rx="110" ry="26" fill="#5c3818" stroke="#2a1708" stroke-width="6"/>'
+            '{0}</svg>').format(hoops)
+
+
 def main():
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
@@ -131,6 +218,9 @@ def main():
         'cover.svg': cover(),
         'shopfront-chandler.svg': chandler(),
         'shopfront-well.svg': well(),
+        'stone-backdrop.svg': backdrop(),
+        'barrel.svg': barrel(),
+        **wall_set(3),
     }
     with zipfile.ZipFile(folder / 'cellar-assets.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(zipfile.ZipInfo('cellar-assets/', date_time=(2026, 12, 19, 12, 0, 0)), '')

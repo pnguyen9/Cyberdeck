@@ -1,10 +1,11 @@
 // The Cellar sample walked in Datajack: the framed view above its message box, the author's drawn view where
-// there is one and the engine's sketch elsewhere, steps and turns by the arrows and the buttons, a bump, a door
-// opened, a mark's scene played and the walk back after it. The walk is played as a game: no going back,
-// saving or loading there, with the usual reason; leaving and continuing finds the party where it stood, facing
-// the same way, the door it opened still open and the key's mark played. Leaving by the way out ends the game.
-// Cyberdeck's preview, which lets the author go back anyway, goes back to where the walk began; its State panel
-// shows the party's square and facing and moves the party.
+// there is one and elsewhere the view composed of its stone wall set, a barrel standing in a corridor; steps and
+// turns by the arrows and the buttons, a bump, a door opened, a mark's scene played and the walk back after it.
+// The walk is played as a game: no going back, saving or loading there, with the usual reason, its notice under
+// the view; leaving and continuing finds the party where it stood, facing the same way, the door it opened still
+// open and the key's mark played. Leaving by the way out ends the game. Cyberdeck's preview, which lets the
+// author go back anyway, goes back to where the walk began; its State panel shows the party's square and facing
+// and moves the party.
 // The Map key opens the dungeon map over the walk: the squares seen only, the party's arrow on its square, the same in
 // words; the corner map follows the party. Reloading the page mid-walk and continuing finds the party where it stood.
 import { addSample, createProfile, isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
@@ -23,6 +24,13 @@ const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .wa
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
 const caption = page => page.evaluate(`document.querySelector('.viewport .walk-message')?.textContent.trim() ?? ''`)
 const drawnView = page => page.evaluate(`document.querySelector('.viewport .walk-scene:first-child .walk-picture') !== null`)
+/** Whether the notice stands under the view's frame, leaving the view clear. */
+const isNoticeBelowView = page => page.evaluate(`(() => {
+  const notice = document.querySelector('.viewport .notice')?.getBoundingClientRect()
+  return notice !== undefined && notice.top >= document.querySelector('.viewport .walk-frame').getBoundingClientRect().bottom
+})()`)
+const composedPieces = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
+  && document.querySelector('.viewport .walk-scene:first-child .walk-standing img') !== null`)
 const quickButton = (page, label) => page.evaluate(`(() => {
   const button = [...document.querySelectorAll('.viewport .quick-button')]
     .find(candidate => candidate.textContent.trim().startsWith(${JSON.stringify(label)}))
@@ -63,10 +71,14 @@ async function walkToTheKey(page) {
     for (const key of ['Backspace', 'k', 'd']) {
         await page.press(key)
         await pause(300)
-        refusals.push([await notice(page), await page.evaluate(`!!document.querySelector('.viewport .slots')`)])
+        refusals.push([await notice(page), await page.evaluate(`!!document.querySelector('.viewport .slots')`), await isNoticeBelowView(page)])
         await pause(1500)
     }
-    page.check('the keys going back, saving and loading say why they do nothing', refusals, [[LOCKED, false], [LOCKED, false], [LOCKED, false]])
+    page.check(
+        'the keys going back, saving and loading say why they do nothing, under the view',
+        refusals,
+        [[LOCKED, false, true], [LOCKED, false, true], [LOCKED, false, true]],
+    )
     await pause(3000)
     await page.screenshot('walk-start')
     await dungeonMap(page)
@@ -87,6 +99,16 @@ async function walkToTheKey(page) {
     ])
     await untilWalking(page)
     page.check('then the walk comes back, on the key’s square', await isWalking(page), true)
+    page.check(
+        'the view down the corridor past the key is composed of the stone wall set, a barrel standing in it, said in words',
+        [
+            await drawnView(page),
+            await composedPieces(page),
+            (await announced(page)).endsWith('The way goes on as far as you can see. A wall on the left, a wall on the right. 2 squares ahead: barrel.'),
+        ],
+        [false, true, true],
+    )
+    await page.screenshot('walk-barrel')
     await walk(page, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp')
     page.check('a step into the wall bumps', await caption(page), 'You bump into the wall.')
 }

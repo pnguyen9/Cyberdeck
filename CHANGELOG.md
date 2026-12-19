@@ -26,6 +26,14 @@
   `[dungeon: Cellar, map top right]` keeps a small one in that corner during the walk. In
   Cyberdeck's preview, the **State** panel shows the party's square and facing and moves it there.
   Coming back from a mark's scene, the walk's message box starts empty.
+- **Views composed from a wall set**: `[dungeon: Cellar, walls of stone]` composes every view not
+  drawn from pieces of wall found by their file names (`stone-front-1.png`, `stone-left-0.png`,
+  `stone-door-front-2.png`, `stone-backdrop.png`), a right-hand piece mirrored from the left one and
+  any missing piece sketched by the player in the colours of stone. `seeing 2 squares` or `seeing
+  {Candle} squares` sets how far the party sees (3 unless told), so a burning candle can narrow it;
+  `[at B: show barrel]` stands a picture in a square, smaller with distance. Screen readers hear
+  the pictures standing in the squares seen. During a walk, a notice shows under the view. The
+  Cellar draws its walls in stone and a barrel. Needs Datajack 3.13.
 - A timed choice whose buttons stay waits for the staging after a pick to end before its time runs
   again.
 - **Buttons that stay**: `[choice: Action below, buttons stay]` keeps a choice's buttons on screen
