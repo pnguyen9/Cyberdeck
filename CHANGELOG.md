@@ -3,6 +3,10 @@
 ## 3.13.0 — unreleased
 
 ### Both applications
+- **Remember the option I picked**, a new setting in Accessibility, off by default: each choice
+  opens on the option at the place the player picked last (the last option when there are fewer),
+  as some role-playing games do, so that Enter repeats the last action. A held Enter or Space no
+  longer presses an option as it repeats.
 - While the player types a code, the page that asks for it (a riddle, a door's clue) stays in the
   text box with its speaker. The field asks for "your answer", and the Log says "right answer"
   or "wrong answer".

@@ -37,6 +37,7 @@ const ACCESSIBILITY_SETTINGS = [
     'namePlatePlace',
     'motion',
     'showKeys',
+    'rememberOption',
 ] as const
 
 const VOLUMES = ['musicVolume', 'soundVolume', 'voiceVolume'] as const

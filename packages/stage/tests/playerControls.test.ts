@@ -60,7 +60,7 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
         }
         expect(pageText()).toBe(text)
     }
-    return { timers, game, controls, told, pageText, readUntil }
+    return { timers, game, controls, told, pageText, readUntil, settings: options.settings }
 }
 
 describe('the map', () => {
@@ -174,5 +174,29 @@ describe('the settings scope', () => {
 
     it('is not offered where the application does not say', async () => {
         expect((await playerOver(STORY)).controls.settingsScope.value).toBeNull()
+    })
+})
+
+describe('the option picked last', () => {
+    const TWO_CHOICES = ['[choice: Door]', '> Left = Left', '> Middle = Middle', '> Right = Right', '[choice: Path]', '> Up = Up', '> Down = Down']
+
+    it('is selected at its place in the next choice once the player asks for it, the last option where fewer show', async () => {
+        const { game, controls, settings, timers } = await playerOver(TWO_CHOICES)
+
+        settings.value = { ...settings.value, rememberOption: true }
+        expect(controls.selectedOptionIndex.value).toBeNull()
+        controls.chooseOption(game.playback.choice.value?.options[2]?.id ?? '')
+        await timers.pass(0)
+        expect(game.playback.choice.value?.options.map(option => option.text)).toEqual(['Up', 'Down'])
+        expect(controls.selectedOptionIndex.value).toBe(1)
+    })
+
+    it('selects nothing while the setting is off, as by default', async () => {
+        const { game, controls, timers } = await playerOver(TWO_CHOICES)
+
+        controls.chooseOption(game.playback.choice.value?.options[1]?.id ?? '')
+        await timers.pass(0)
+        expect(game.playback.choice.value).not.toBeNull()
+        expect(controls.selectedOptionIndex.value).toBeNull()
     })
 })

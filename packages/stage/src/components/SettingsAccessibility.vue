@@ -4,7 +4,7 @@ import SettingCheck from './SettingCheck.vue'
 import SettingChoices from './SettingChoices.vue'
 import { useStageMessages } from '../i18n/messages'
 
-/** The accessibility settings: sizes, font, contrast, reading aloud, time, captions, keys, name plates and motion. */
+/** The accessibility settings: sizes, font, contrast, reading aloud, time, captions, keys, the option picked last, name plates and motion. */
 const messages = useStageMessages()
 const {
     settings,
@@ -75,6 +75,12 @@ const {
         v-if="showsKeyPositionsHint"
         class="setting-value hint"
     >{{ messages.settings.keyPositions }}</p>
+    <SettingCheck
+        :label="messages.settings.rememberOption"
+        :checked="settings.rememberOption"
+        @change="update({ rememberOption: $event })"
+    />
+    <p class="setting-value hint">{{ messages.settings.rememberOptionHelp }}</p>
     <div class="setting">
         <span class="setting-name">{{ messages.settings.namePlate }}</span>
         <SettingChoices

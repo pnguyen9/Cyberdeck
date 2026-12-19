@@ -313,6 +313,8 @@ export const messages: Messages = {
         captions: "Sous-titres des vidéos, quand il y en a",
         untimedChoices: "Les choix m’attendent, même ceux qui sont minutés",
         showKeys: "Afficher les touches sur les boutons",
+        rememberOption: "Retenir l’option choisie",
+        rememberOptionHelp: "Chaque choix s’ouvre sur l’option à la place choisie la dernière fois, ou sur sa dernière option s’il en a moins, et Entrée la choisit.",
         namePlate: "Le nom au-dessus de la zone de texte",
         namePlatePlace: "Position du nom",
         namePlateMotions: {

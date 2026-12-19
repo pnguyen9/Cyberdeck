@@ -3,7 +3,7 @@ import type { StoredChoice } from '@cyberdeck/core'
 import { onMounted, useTemplateRef } from 'vue'
 import type { Scheduler } from '../ports/timers'
 import { useFocusedElement } from '../app/focusedElement'
-import { stepFocus } from '../app/useDialogFocus'
+import { focusAndReveal, stepFocus } from '../app/useDialogFocus'
 import { useScrollEdges } from '../app/useScrollEdges'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { useChoiceMenu, type ChoiceTime } from '../player/useChoiceMenu'
@@ -14,6 +14,8 @@ const props = defineProps<{
     /** For a timed choice: the time left and the whole time, which the bar shows running out. */
     time?: ChoiceTime | null
     scheduler: Scheduler
+    /** The place of the option focused once the options take clicks: the one picked last, where the player asked for it. */
+    selectedIndex?: number | null
 }>()
 const messages = useStageMessages()
 const emit = defineEmits<{ choose: [optionId: string] }>()
@@ -40,6 +42,8 @@ const choiceMenu = useChoiceMenu({
     scheduler: props.scheduler,
     page,
     stepOptionFocus: move => stepFocus(optionButtons.value ?? [], focusedElement(), move),
+    selectedIndex: () => props.selectedIndex ?? null,
+    focusOption: index => focusAndReveal(optionButtons.value?.[index]),
     choose: optionId => emit('choose', optionId),
     text: () => messages.value.player,
 })

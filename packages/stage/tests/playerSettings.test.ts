@@ -20,6 +20,7 @@ describe('player settings', () => {
             readAloud: true,
             untimedChoices: true,
             showKeys: true,
+            rememberOption: true,
             bindings: { ...DEFAULT_BINDINGS, skip: [{ type: 'key', code: 'Tab' }] },
         }
 
@@ -37,7 +38,8 @@ describe('player settings', () => {
         expect(settings.soundVolume).toBe(defaults.soundVolume)
         // Settings kept before voices and accessibility existed.
         expect(settings.voiceVolume).toBe(defaults.voiceVolume)
-        expect(parsePlayerSettings({ textScale: 3, readAloud: 'yes' }, null)).toMatchObject({ textScale: 1, readAloud: false })
+        expect(parsePlayerSettings({ textScale: 3, readAloud: 'yes', rememberOption: 'yes' }, null))
+            .toMatchObject({ textScale: 1, readAloud: false, rememberOption: false })
         expect(settings.bindings.advance).toEqual([{ type: 'key', code: 'KeyX' }])
         expect(settings.bindings.hideText).toEqual(DEFAULT_BINDINGS.hideText)
         expect(parsePlayerSettings('nonsense', null)).toEqual(defaults)

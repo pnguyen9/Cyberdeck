@@ -86,7 +86,7 @@ const { slotSummaries, saveFile } = game.saves
 const { isConfirmingNewGame, isToBeContinued } = controls.newGameQuestion
 const { menuFolding } = controls
 const { isMenuFolded, running } = menuFolding
-const { bindings, isMapOffered, isJournalOffered, backlogLines, gestures, settingsScope } = controls
+const { bindings, isMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex } = controls
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
 const {
@@ -217,7 +217,8 @@ const {
                 :choice="choice"
                 :time="choiceTime"
                 :scheduler="scheduler"
-                @choose="game.playback.choose"
+                :selected-index="selectedOptionIndex"
+                @choose="controls.chooseOption"
             />
             <GridMenu
                 v-if="grid !== null"

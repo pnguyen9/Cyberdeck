@@ -313,6 +313,8 @@ export const messages: Messages = {
         captions: "Captions on videos that have them",
         untimedChoices: "Choices wait for me, even timed ones",
         showKeys: "Show the keys on the buttons",
+        rememberOption: "Remember the option I picked",
+        rememberOptionHelp: "Each choice opens on the option at the place picked last time, or on its last option if it has fewer, so that Enter picks it.",
         namePlate: "The name over the text box",
         namePlatePlace: "Where the name stays",
         namePlateMotions: {

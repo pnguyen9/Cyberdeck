@@ -1,0 +1,98 @@
+// The option picked last, remembered at the player's request: off by default, a choice's options open unfocused;
+// turned on in Accessibility, the next choice opens on the option at the place picked, Enter picking it again, and
+// a choice with fewer options opens on its last.
+import { createProjectWithStory, pause } from './harness.mjs'
+
+const STORY = `Morning.
+[choice: Breakfast]
+> Tea = Tea
+> Coffee = Coffee
+> Juice = Juice
+> Water = Water
+Breakfast is over.
+[choice: Lunch]
+> Soup = Soup
+> Salad = Salad
+> Pasta = Pasta
+> Bread = Bread
+Lunch is over.
+[choice: Dinner]
+> Fish = Fish
+> Rice = Rice
+> Stew = Stew
+Dinner is over.
+[choice: Night]
+> Sleep = Sleep
+> Read = Read
+The end.`
+
+/** The text of the option that has the focus, and whether it shows it as a keyboard's focus; null when none has it. */
+const FOCUSED_OPTION = `(() => {
+  const focused = document.activeElement
+  return focused?.classList.contains('option') ? [focused.textContent.trim(), focused.matches(':focus-visible')] : null
+})()`
+
+const shownText = page => page.evaluate(`document.querySelector('.viewport .text')?.textContent`)
+
+const hasOptions = page => page.evaluate(`document.querySelectorAll('.viewport .option').length > 0`)
+
+/** Moves on to the next choice, then waits for its options to take clicks. */
+async function reachChoice(page) {
+    for (let press = 0; press < 6 && !await hasOptions(page); press++) {
+        await page.press(' ')
+    }
+    await pause(700)
+}
+
+/** Picks the third option from the keyboard: down three times, then Enter. */
+async function pickThirdByKeys(page) {
+    for (let press = 0; press < 3; press++) {
+        await page.press('ArrowDown')
+    }
+    await page.press('Enter', { text: '\r' })
+    await pause(300)
+}
+
+export default async function check(page, { url }) {
+    await createProjectWithStory(page, url, 'Meals', STORY)
+    await page.clickButton('Preview ▶', '.button')
+    await page.waitFor('.viewport .text')
+    await pause(600)
+
+    await reachChoice(page)
+    page.check('the first choice opens with no option focused', await page.evaluate(FOCUSED_OPTION), null)
+    await pickThirdByKeys(page)
+    page.check('the third option is picked from the keyboard', await shownText(page), 'Breakfast is over.')
+    await reachChoice(page)
+    page.check('off by default, the next choice opens with no option focused', await page.evaluate(FOCUSED_OPTION), null)
+
+    await page.press('o')
+    await page.evaluate(
+        `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+    )
+    await pause(100)
+    const rememberCheck = `[...document.querySelectorAll('.overlay .check')]
+    .find(label => label.textContent.includes('Remember the option'))
+    .querySelector('input')`
+
+    page.check('the setting is offered in Accessibility, off', await page.evaluate(`${rememberCheck}.checked`), false)
+    await page.evaluate(`${rememberCheck}.click()`)
+    await pause(100)
+    await page.screenshot('setting')
+    await page.press('Escape')
+    await pause(300)
+    // Closing the settings leaves the focus on an option: blurred, the arrows start from none, as before the panel opened.
+    await page.evaluate(`document.activeElement?.blur()`)
+
+    await pickThirdByKeys(page)
+    page.check('the third option of the next choice is picked', await shownText(page), 'Lunch is over.')
+    await reachChoice(page)
+    page.check('turned on, the next choice opens on its third option, shown as focused', await page.evaluate(FOCUSED_OPTION), ['Stew', true])
+    await page.screenshot('remembered')
+
+    await page.press('Enter', { text: '\r' })
+    await pause(300)
+    page.check('Enter picks it again', await shownText(page), 'Dinner is over.')
+    await reachChoice(page)
+    page.check('a choice of two opens on its last option', await page.evaluate(FOCUSED_OPTION), ['Read', true])
+}

@@ -54,6 +54,8 @@ export interface PlayerSettings {
     motion: MotionChoice
     /** Each button of the menu shows its action's first key beside its name, and buttons that close or go back show Escape. */
     showKeys: boolean
+    /** When a choice's options appear, the one at the place picked last is selected, so that Enter picks it again. */
+    rememberOption: boolean
     /**
      * How the menu's buttons show: always, folded and unfolded by the player with the menu's button
      * ☰ (`menuFolded`), or folded until ☰ unfolds them for one use.
@@ -124,6 +126,7 @@ export const DEFAULT_CHOICES: Readonly<Omit<PlayerSettings, 'bindings'>> = {
     namePlatePlace: 'left',
     motion: 'system',
     showKeys: false,
+    rememberOption: false,
     menuButtons: 'byHand',
     menuFolded: false,
     keysOnLayout: true,
@@ -161,6 +164,7 @@ export function parsePlayerSettings(value: unknown, layout: KeyboardLayout | nul
         namePlatePlace: isOneOf(NAME_PLATE_PLACES, fields.namePlatePlace) ? fields.namePlatePlace : defaults.namePlatePlace,
         motion: isOneOf(MOTION_CHOICES, fields.motion) ? fields.motion : defaults.motion,
         showKeys: fields.showKeys === true,
+        rememberOption: fields.rememberOption === true,
         menuButtons: isOneOf(MENU_BUTTONS, fields.menuButtons) ? fields.menuButtons : defaults.menuButtons,
         menuFolded: fields.menuFolded === true,
         keysOnLayout: true,

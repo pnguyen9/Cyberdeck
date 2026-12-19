@@ -15,6 +15,9 @@ export const ARMING_DELAY_MILLISECONDS = 400
 /** From five options on, they are drawn smaller and closer, so that more fit above the text box. */
 const COMPACT_FROM = 5
 
+/** The keys that press a focused button. */
+const ACTIVATING_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter', 'Space'])
+
 /** For a timed choice: the time left and the whole time, which the bar shows running out. */
 export interface ChoiceTime {
     leftMs: number
@@ -28,6 +31,10 @@ export interface ChoiceMenuDependencies {
     page: Pick<PlayerPagePort, 'listenToInputs'>
     /** Moves the keyboard focus through the option buttons drawn. */
     stepOptionFocus: (move: FocusStep) => void
+    /** The place of the option to select once the options take clicks (`useRememberedOption`), null for none. */
+    selectedIndex: () => number | null
+    /** Gives the keyboard focus to the option button at this place. */
+    focusOption: (index: number) => void
     choose: (optionId: string) => void
     text: () => Messages['player']
 }
@@ -52,11 +59,14 @@ export interface ChoiceMenu {
     choose: (optionId: string) => void
     /**
      * Up and down arrows focus the options, and the first press enters the menu. Enter or Space then
-     * picks, as on any button. Left and right stay free for going back and forward. Whether the key was
-     * taken: its default is then cancelled.
+     * picks, as on any button, but not as it repeats, held down. Left and right stay free for going back
+     * and forward. Whether the key was taken: its default is then cancelled.
      */
     pressKey: (press: KeyPress) => boolean
-    /** Starts the arming delay and listens to the page's keys, both stopped with the scope. */
+    /**
+     * Starts the arming delay and listens to the page's keys, both stopped with the scope. Once armed,
+     * the selected option takes the focus, unless the arrows already moved it.
+     */
     start: () => void
 }
 
@@ -76,22 +86,35 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
         timeBarStyle.value === undefined ? null : (choice().options.find(option => option.timeout === true)?.id ?? null))
     let armingTimer: ScheduledTask | undefined
     let stopListening = () => {}
+    let hasMovedFocus = false
 
     function pressKey(press: KeyPress): boolean {
+        // A key held down from the pages before would otherwise press the selected option as it repeats.
+        if (press.isRepeat && press.focus === 'button' && ACTIVATING_KEYS.has(press.code)) {
+            return true
+        }
         const step = { ArrowDown: 1, ArrowUp: -1 }[press.code]
         const count = choice().options.length
 
         if (step === undefined || count === 0) {
             return false
         }
+        hasMovedFocus = true
         dependencies.stepOptionFocus({ step, enteringIndex: step > 0 ? 0 : count - 1, wraps: true })
         return true
     }
 
+    function arm() {
+        isArmed.value = true
+        const selectedIndex = dependencies.selectedIndex()
+
+        if (!hasMovedFocus && selectedIndex !== null) {
+            dependencies.focusOption(selectedIndex)
+        }
+    }
+
     function start() {
-        armingTimer = dependencies.scheduler.start(() => {
-            isArmed.value = true
-        }, ARMING_DELAY_MILLISECONDS)
+        armingTimer = dependencies.scheduler.start(arm, ARMING_DELAY_MILLISECONDS)
         // The menu listens to keys only: the player's view has the mouse buttons.
         stopListening = dependencies.page.listenToInputs({ pressKey, pressButton: () => false, releaseButton: () => false })
     }

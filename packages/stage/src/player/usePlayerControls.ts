@@ -7,6 +7,7 @@ import type { PlayerOptions } from './playerOptions'
 import type { PlayerSurroundings } from './playerSurroundings'
 import { useMenuFolding } from './useMenuFolding'
 import { useNewGameQuestion } from './useNewGameQuestion'
+import { useRememberedOption } from './useRememberedOption'
 import type { PlayerGame } from './usePlayerGame'
 
 /**
@@ -52,6 +53,7 @@ export function usePlayerControls(
         toggleAuto,
         takeOverFromAuto,
     })
+    const rememberedOption = useRememberedOption({ isOn: () => settings.value.rememberOption })
     const { toggleFullscreen } = fullscreen
     const backlogLines = ref<BacklogLine[]>([])
 
@@ -74,6 +76,16 @@ export function usePlayerControls(
     function openLog() {
         backlogLines.value = screen.logLines()
         panels.open('log')
+    }
+
+    /** An option the player picked, by a click, a tap or a key: its place is remembered, and the story goes on. */
+    function chooseOption(optionId: string) {
+        const shownChoice = playback.choice.value
+
+        if (shownChoice !== null) {
+            rememberedOption.remember(shownChoice, optionId)
+        }
+        playback.choose(optionId)
     }
 
     /** A stop of the log picked: the story goes back there, and the log closes, unless a lock holds it. */
@@ -126,7 +138,13 @@ export function usePlayerControls(
 
     return {
         bindings, newGameQuestion, isMapOffered, isJournalOffered, settingsScope, menuFolding, backlogLines,
-        openMap, leave, openLog, goBackTo, input, gestures,
+        openMap, leave, openLog, goBackTo, input, gestures, chooseOption,
+        /** The place of the option selected as the choice shown appears, where the player asked for it. */
+        selectedOptionIndex: computed(() => {
+            const shownChoice = playback.choice.value
+
+            return shownChoice === null ? null : rememberedOption.selectedIndexOf(shownChoice)
+        }),
         /** A tile of the grid picked: its counter takes its number. */
         pickCell: (number: number) => decide(() => runtime.pickCell(number)),
         /** A tile of a grid that marks, right-clicked or F: its marking counter takes its number. */

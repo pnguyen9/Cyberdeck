@@ -29,6 +29,7 @@ const CHANGED: PlayerSettings = {
     namePlatePlace: 'right',
     motion: 'less',
     showKeys: true,
+    rememberOption: true,
     menuButtons: 'always',
     bindings: { ...DEFAULT_BINDINGS, log: [] },
 }

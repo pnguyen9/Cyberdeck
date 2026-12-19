@@ -590,6 +590,10 @@ export interface Messages {
         readonly untimedChoices: string
         /** A checkbox: each menu button shows its key. */
         readonly showKeys: string
+        /** A checkbox: a choice's options open on the one at the place picked last. */
+        readonly rememberOption: string
+        /** Under the checkbox of settings.rememberOption: what it does. */
+        readonly rememberOptionHelp: string
         /** The label of how the speaker's name moves over the text box. */
         readonly namePlate: string
         /** The label of where the speaker's name stays. */

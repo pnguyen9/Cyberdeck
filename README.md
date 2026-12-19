@@ -199,6 +199,7 @@ a new notion gets its word here before it gets code.
 | Interface size | How much larger a game's text box, menu, choices, gauges and panels are drawn, and Datajack's own screens; the stage's pictures keep their size. The text is drawn at this size or the text size, whichever is larger. | `PlayerSettings.interfaceScale` |
 | Menu | The row of buttons over the text box while a story plays: Back, Log, Journal, Save, Load, Auto, Skip, Map, Settings, and ☰ at its end, which folds and unfolds them unless they are always shown. | `PlayerView` |
 | Menu buttons | How the menu shows its buttons: always shown; shown or folded by hand (the default), ☰ at the end of the row folding and unfolding them, as the player leaves them; or shown when needed, folded until ☰ unfolds them for one use. Folded, only ☰ is left, glowing while auto mode or skipping runs, and every key still works. | `PlayerSettings.menuButtons`, `menuFolded` |
+| Remembered option | With *Remember the option I picked* on, the option at the place the player picked last, focused as a choice's options appear (the last option when there are fewer), so that Enter repeats the last action. | `PlayerSettings.rememberOption`, `useRememberedOption` |
 | Keyboard layout | What the player's keyboard prints on each key, where the browser tells it: default letters and key names follow it. | `KeyboardLayout` |
 | Tap, long press, swipe | What a finger does on a touch screen: a left click, a right click, going back (to the right) or moving on (to the left). | `TouchGesture` |
 | Landscape request | On a phone or a tablet, the request to turn the device sideways, or the offer of full screen. | `LandscapeAsk` |
@@ -1163,7 +1164,13 @@ action still on the US defaults of an earlier version moves to those of the play
 Firefox and Safari do not tell the layout: there, keys are placed and named as on a US keyboard,
 and on another layout a name may differ from the letter printed on the key. *Show the keys on the
 buttons*, in **Accessibility**, writes each menu button's first key beside its name, and Esc on
-the buttons that close a panel or go back; without it, buttons show no keys, as on a phone. Keys act
+the buttons that close a panel or go back; without it, buttons show no keys, as on a phone. *Remember the
+option I picked*, also in **Accessibility** and off by default, opens each choice on the option at the place
+the player picked last, as some role-playing games do: the third picked, the next choice opens on its third,
+or on its last when it has fewer, so that Enter repeats the last action. Only the player's own picks count
+(a timed choice running out does not), the very first choice opens as usual, and the place is kept while the
+game plays, never in a save. The option gets the keyboard's focus once the options take clicks, unless the
+arrows already moved it; a mouse or a finger sees nothing change. Grid choices keep their own starting tile. Keys act
 alone: with Ctrl, Alt or ⌘ held they stay the browser's shortcuts, and a key held down repeats only
 moving on and going back. A default key another action already holds, the player's own choice, is
 left to it. Datajack keeps the settings per

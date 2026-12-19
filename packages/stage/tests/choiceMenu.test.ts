@@ -17,12 +17,13 @@ function choiceOf(count: number, fields: Partial<StoredChoice> = {}): StoredChoi
 }
 
 /** A choice's menu over fake timers and a page whose listening is kept, with the focus steps and picks it asked for. */
-function menuOver(choice: StoredChoice, time: ChoiceTime | null = null) {
+function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selectedIndex: number | null = null) {
     const timers = createFakeTimers()
     const shownChoice = ref(choice)
     const listening: PageInputs[] = []
     const focusSteps: FocusStep[] = []
     const chosen: string[] = []
+    const focusedIndexes: number[] = []
     const menu = inScope(() => useChoiceMenu({
         choice: () => shownChoice.value,
         time: () => time,
@@ -34,15 +35,17 @@ function menuOver(choice: StoredChoice, time: ChoiceTime | null = null) {
             },
         },
         stepOptionFocus: move => focusSteps.push(move),
+        selectedIndex: () => selectedIndex,
+        focusOption: index => focusedIndexes.push(index),
         choose: optionId => chosen.push(optionId),
         text: () => messagesIn('en').player,
     }))
 
-    return { timers, menu, shownChoice, listening, focusSteps, chosen }
+    return { timers, menu, shownChoice, listening, focusSteps, chosen, focusedIndexes }
 }
 
-function key(code: string) {
-    return { code, timeStamp: 0, isRepeat: false, isPlain: true, focus: 'other' as const }
+function key(code: string, fields: { isRepeat?: boolean; focus?: 'button' | 'other' } = {}) {
+    return { code, timeStamp: 0, isRepeat: false, isPlain: true, focus: 'other' as const, ...fields }
 }
 
 describe('a choice\'s options', () => {
@@ -126,5 +129,42 @@ describe('the keys of a choice', () => {
         stopScopes()
         expect(listening).toHaveLength(0)
         expect(timers.waitingCount()).toBe(0)
+    })
+})
+
+describe('the option selected as a choice appears', () => {
+    it('takes the focus once the options are armed, not before', async () => {
+        const { timers, menu, focusedIndexes } = menuOver(choiceOf(3), null, 2)
+
+        menu.start()
+        await timers.pass(ARMING_DELAY_MILLISECONDS - 1)
+        expect(focusedIndexes).toEqual([])
+        await timers.pass(1)
+        expect(focusedIndexes).toEqual([2])
+    })
+
+    it('leaves the focus where the arrows moved it during the arming delay', async () => {
+        const { timers, menu, focusedIndexes } = menuOver(choiceOf(3), null, 2)
+
+        menu.start()
+        menu.pressKey(key('ArrowDown'))
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        expect(focusedIndexes).toEqual([])
+    })
+
+    it('leaves the options unfocused when none is selected', async () => {
+        const { timers, menu, focusedIndexes } = menuOver(choiceOf(3))
+
+        menu.start()
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        expect(focusedIndexes).toEqual([])
+    })
+
+    it('is not pressed by Enter or Space held down, which a fresh press still does', () => {
+        const { menu } = menuOver(choiceOf(3), null, 0)
+
+        expect(menu.pressKey(key('Enter', { isRepeat: true, focus: 'button' }))).toBe(true)
+        expect(menu.pressKey(key('Space', { isRepeat: true, focus: 'button' }))).toBe(true)
+        expect(menu.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
     })
 })
