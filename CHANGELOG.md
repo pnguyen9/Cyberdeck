@@ -57,8 +57,7 @@
 - **Fight pieces**: `[party: Bryn, Ash hurt, Wren]` shows a party row, a card per character along
   the bottom edge of the stage, under the text box and the menu, with its picture and the gauges
   shown `on` it (`[gauge: HP / 30 numbers on Bryn = HP]`), off unless asked for;
-  `[party: Bryn, Ash, Wren at the top]` runs it along the top edge instead, and during a walk or a
-  street it stands under the framed view, above the message box. `[shake: Bryn]` and
+  `[party: Bryn, Ash, Wren at the top]` runs it along the top edge instead. `[shake: Bryn]` and
   `[flash: red on Bryn]` aim the effect at one character's picture or card, the scene still, with a
   softer flash and no shake for players who ask for less motion. `[frame: Gilded on Wisp]` lays a
   picture around a character as a border and `[overlay: Sparkles on Wisp]` (or `behind Wisp`) one
@@ -78,6 +77,19 @@
   Space and its own key, plays a camp scene and comes back to the walk. Cyberdeck suggests and
   reports them. In the **Cellar**, Wren fights the rats on their cards and makes camp. Needs
   Datajack 3.13.
+- **The crawler's screen**: during a walk or a street, the party's cards stand in two columns
+  beside the framed view, two per side, empty places showing a card's back, or stay out of sight
+  with `[party: Bryn, Ash, hidden while walking]`; the gauges of the top corners and the corner
+  map stay clear of the frame. The Party button beside Map (P unless rebound) and `[check party]`,
+  from a camp menu say, show the party full screen, larger, with every gauge, until closed. A scene
+  played from the walk, a fight say, plays inside the frame: the characters it brings in and the
+  foes' cards stand over the view, its choices under it. `[bg]` waits for the walk or the street to
+  end, the view standing on a plain surround. A frame laid on a character hugs what its picture
+  draws, and the compass is larger. The **Cellar**'s camp checks the party. Needs Datajack 3.13.
+- **Place heading**: `[place: School rooftop]` names where the scene happens over the text box's
+  first line, until `[place: none]`; during a walk, the dungeon's place name heads it. Screen
+  readers hear it when it changes, saves keep it, and a translation names places in its own words.
+  Needs Datajack 3.13.
 - A timed choice whose buttons stay waits for the staging after a pick to end before its time runs
   again.
 - **Buttons that stay**: `[choice: Action below, buttons stay]` keeps a choice's buttons on screen
@@ -231,11 +243,13 @@
   candles, an inn to rest, the door down); two floors below, walls of brick then old stone, each
   with corridors and a room, walked by the light of a candle that burns with every step and lights
   less and less far. Wandering rats and moths on the way, a moth in a room and the Moth Mother in
-  her chamber: fights in which each member picks a move, then its target, from buttons that stay, the quickest acting
-  first (`[sort]`), the struck card shaking and flashing, a ward shimmering over the party and moth
-  dust hazing the poisoned. A carved door asks a riddle, a rotten floor drops the party into a
-  chamber, jars of salve found on the way are shared on the stairs between the floors, and a
-  party that falls wakes at the inn. Its pictures and sounds are made by
+  her chamber: fights inside the view, in which each member picks a move from buttons that stay,
+  then its target on the foes' cards (`[foes]`, `[choice: Action on foes]`, Back to back out), the
+  quickest acting first (`[sort]`), the struck card shaking and flashing, a ward shimmering over the
+  party and moth dust hazing the poisoned. A carved door asks a riddle, a rotten floor drops the
+  party into a chamber, and a party that falls wakes at the inn. The party's cards stand beside the
+  view; Enter or the Menu button makes camp, where jars of salve found on the way are shared and
+  the party is looked over full screen. Its pictures and sounds are made by
   `scripts/samples/candlewick_assets.py`, its foes breathing and flapping in a loop. Needs Datajack
   3.13.
 - **The Candlewick's music**, original and in the manner of the 16-bit role-playing games: a cheerful
@@ -247,7 +261,8 @@
   triangle bass and noise drums, with an echo and a small room, its loops joining without a gap.
 - **Sakura Week** in French too: its whole story, the players picking the language on the game's
   card. Its Journal names the bonds in French too (*Complicité avec Mika*…), and the Candlewick's
-  foes have French words for `{Foe}`.
+  foes have French words for `{Foe}`. Each scene names its place over the text box, in each
+  language's own words.
 - The samples shelf of Datajack and Cyberdeck's samples list describe Sakura Week and The Candlewick
   Undercroft in French when the application speaks French, the latter as *Les Caves de la ruelle des
   Mèches*; the other samples keep their English words. A project made from a sample keeps its English name,

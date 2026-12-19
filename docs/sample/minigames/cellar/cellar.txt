@@ -118,7 +118,7 @@ You set the candle down on a flagstone and rest a moment.
 > Look around = Look
 > Close = Close [cancel]
 [if: Camp menu is Party]
-Wren, candle-bearer: {Wren HP} HP of 12.
+[check party]
 [else if: Camp menu is Look]
 [observe: otherwise "Nothing here but dust and old wax drips."]
 [break]

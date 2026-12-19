@@ -36,6 +36,7 @@
 # Chapter 1 — Monday
 
 [bg: bedroom]
+[place: My room]
 [music: calm]
 [text: full]
 The first week of April.
@@ -49,6 +50,7 @@ Downstairs, a pan clatters. Someone is calling for you.
 You untangle yourself and shuffle toward the smell of toast.
 [transition: fade]
 [bg: kitchen]
+[place: Kitchen]
 Mom is already at the stove, humming along to the radio.
 [choice: Breakfast]
 > Toast with strawberry jam = Toast
@@ -68,6 +70,7 @@ She presses a foil-wrapped rice ball into your hands. It is still warm.
 [play: Forecast]
 [transition: fade]
 [bg: street]
+[place: On the way to school]
 Outside, the whole street has turned pink.
 Petals drift down like slow snow, and the air smells faintly sweet.
 [illustration: Blossoms]
@@ -87,6 +90,7 @@ Mika laughs, and you laugh too, and somehow the walk to school takes no time at 
 [exit: mika]
 [transition: fade]
 [bg: classroom]
+[place: Class 2-B]
 [sound: bell]
 Homeroom. The windows are open, and a single petal has landed on someone's desk.
 — Sensei: Quiet, everyone. Class 2-B will run a goldfish-scooping stall on Saturday, so I need volunteers for three jobs.
@@ -108,6 +112,7 @@ School is out. Two free hours before dinner, and a whole town to spend them in.
 [play: Afternoon]
 [transition: fade]
 [bg: bedroom]
+[place: My room]
 [tint: night]
 [music: dusk]
 By the time you get home, the sky has turned the colour of persimmons.
@@ -125,12 +130,14 @@ Outside the window, one last petal drifts past the glass.
 [tint: none]
 [music: calm]
 [bg: bedroom]
+[place: My room]
 Tuesday.
 [fade in: 1.5s]
 [play: Forecast]
 [transition: fade]
 [if: Raining is Yes]
 [bg: streetrain]
+[place: On the way to school]
 You stand in the doorway, watching the rain, until a bright yellow umbrella blooms at the end of the street.
 [enter: mika center smile]
 — Mika: Under here! Quick! I have exactly one umbrella and exactly one friend!
@@ -138,6 +145,7 @@ You squeeze in together. Rain drums on the umbrella, and for a while neither of 
 [add: MikaBond]
 [else]
 [bg: street]
+[place: On the way to school]
 Clear skies again. Petals pile up in the gutters in soft pink drifts.
 [enter: mika center smile]
 — Mika: You're on time! I'm so proud I might cry.
@@ -155,9 +163,11 @@ Clear skies again. Petals pile up in the gutters in soft pink drifts.
 [transition: fade]
 [if: Raining is Yes]
 [bg: classroom]
+[place: Class 2-B]
 Lunchtime. With the rain outside, the whole class eats at their desks while the windows fog up gently.
 [else]
 [bg: rooftop]
+[place: School rooftop]
 Lunchtime on the rooftop. The fence rattles in the warm wind, and the whole town is spread out below you, pink and gold.
 [end]
 [enter: mika center normal]
@@ -185,6 +195,7 @@ The afternoon bell rings, and the day finally belongs to you.
 [play: Afternoon]
 [transition: fade]
 [bg: bedroom]
+[place: My room]
 [tint: night]
 [music: dusk]
 Homework spreads across your desk like a slow flood.
@@ -210,15 +221,18 @@ You finish the last problem, turn off the lamp, and let the night settle in.
 [tint: none]
 [music: calm]
 [bg: bedroom]
+[place: My room]
 Wednesday. The middle of the week, when everyone secretly wishes it were Saturday already.
 [fade in: 1.5s]
 [play: Forecast]
 [transition: fade]
 [if: Raining is Yes]
 [bg: streetrain]
+[place: On the way to school]
 Today you walk alone, boots splashing, blossoms plastered to the pavement like a pink mosaic.
 [else]
 [bg: street]
+[place: On the way to school]
 Today you walk alone, taking your time. Petals curl around your shoes.
 [end]
 [if: HayashiBond >= 1]
@@ -232,6 +246,7 @@ At a library window, a pair of round glasses catches the light. Someone is alrea
 [end]
 [transition: fade]
 [bg: classroom]
+[place: Class 2-B]
 [sound: bell]
 — Sensei: Surprise! A pop quiz on last week's reading. Pens up, please.
 Groans ripple through the room like wind through reeds.
@@ -259,6 +274,7 @@ The afternoon is yours again.
 [play: Afternoon]
 [transition: fade]
 [bg: kitchen]
+[place: Kitchen]
 [tint: night]
 [music: dusk]
 Dinner is curry, which is the correct answer to every question.
@@ -286,15 +302,18 @@ You do not mention the cat. Some friendships deserve to stay private.
 [tint: none]
 [music: calm]
 [bg: bedroom]
+[place: My room]
 Thursday. Two days to go.
 [fade in: 1.5s]
 [play: Forecast]
 [transition: fade]
 [if: Raining is Yes]
 [bg: streetrain]
+[place: On the way to school]
 The street is a river of puddles. You leap over three of them and fall dramatically into the fourth.
 [else]
 [bg: street]
+[place: On the way to school]
 The street is quiet and golden, and every window seems to be open to let the spring in.
 [end]
 [enter: mika center surprised]
@@ -306,6 +325,7 @@ The street is quiet and golden, and every window seems to be open to let the spr
 [exit: mika]
 [transition: fade]
 [bg: classroom]
+[place: Class 2-B]
 Desks are pushed against the walls. Class 2-B has become a workshop: plastic tubs for goldfish, rolls of tape, rivers of paper streamers.
 [sound: paper]
 [enter: mika center normal]
@@ -331,6 +351,7 @@ The bell rings. The glitter, regrettably, will never leave you.
 [play: Afternoon]
 [transition: fade]
 [bg: bedroom]
+[place: My room]
 [tint: night]
 [music: dusk]
 There is glitter on your pillow. There is glitter, you suspect, on your soul.
@@ -356,11 +377,13 @@ You lie back and listen to the night. Tomorrow is nearly here.
 [tint: none]
 [music: calm]
 [bg: bedroom]
+[place: My room]
 Friday. The eve of the Sakura Festival.
 [fade in: 1.5s]
 [play: Forecast]
 [transition: fade]
 [bg: classroom]
+[place: Class 2-B]
 The whole school hums like a beehive. Nobody is listening to anything. Nobody is even pretending to.
 — Sensei: Settle down. Tomorrow, I want to see yukata, smiles, and nobody bringing a live fish home in their pocket.
 — Sensei: Today, you may enjoy the last afternoon of peace. Go. Be young.
@@ -370,6 +393,7 @@ The final bell of the week rings, bright and clear.
 [play: Afternoon]
 [transition: fade]
 [bg: bedroom]
+[place: My room]
 [tint: night]
 [music: dusk]
 The last evening before the festival.
@@ -400,6 +424,7 @@ You close your eyes. Somewhere, very far away, a firework test goes off, a soft 
 [tint: none]
 [music: festival]
 [bg: bedroom]
+[place: My room]
 Saturday.
 [fade in: 1.5s]
 Not a single cloud. The weather itself seems to have been told about the festival.
@@ -408,6 +433,7 @@ Mom ties your obi with the speed of someone who has done this a thousand times.
 — Mom: There. You look like a person who is going to have a wonderful day.
 [transition: fade]
 [bg: festival]
+[place: Sakura Festival]
 The school grounds have been transformed. Paper lanterns hang between the trees, striped awnings line the path, and the smell of grilled everything drifts on the breeze.
 [enter: mika center smile]
 [if: MikaBond >= 2]
@@ -507,6 +533,7 @@ She grabs your sleeve and drags you through the crowd to do both, one after the 
 Time passes the way it always does at festivals: far too quickly, and all of it delicious.
 [transition: fade]
 [bg: festivalnight]
+[place: Sakura Festival]
 [music: dusk]
 [illustration: Lanterns]
 The sun slips behind the hills, and the festival lights up.
@@ -527,6 +554,7 @@ A voice crackles over the loudspeaker: the fireworks will begin in ten minutes.
 [if: Evening is Mika]
 [transition: fade]
 [bg: hilltop]
+[place: The hill]
 [enter: mika center smile]
 Mika has found the best spot on the hill, naturally, because she has been planning this since Monday.
 — Mika: Sit! Sit! You're going to miss it!
@@ -543,6 +571,7 @@ The first firework blooms over the town, gold and green and then silver, and the
 [else if: Evening is Sota]
 [transition: fade]
 [bg: library]
+[place: Library]
 [enter: sota center smile]
 The library is empty and glowing, and Sota leads you up a narrow staircase to a window you never knew existed.
 — Sota: The best view in town. I don't tell anyone. The books would gossip.
@@ -558,6 +587,7 @@ Neither of you says anything more. The fireworks say it for you.
 [else if: Evening is Hayashi]
 [transition: fade]
 [bg: shop]
+[place: Hayashi Sweets]
 [enter: hayashi center smile]
 The stall is closed for the night. Hayashi has pulled out two stools and a small iron kettle, and the steam smells of roasted tea.
 — Hayashi: Sit. You've worked hard. Don't argue, I have candy.
@@ -578,6 +608,7 @@ Behind the shop, on the little wooden porch, you watch the fireworks over the ro
 [else if: Evening is Mochi]
 [transition: fade]
 [bg: riverbank]
+[place: Riverbank]
 [enter: mochi center happy]
 Mochi leads you away from the crowd, tail high, down the path to the riverbank.
 The river is full of floating lights tonight, tiny paper lanterns drifting on the water like stars that have decided to take a day off.
@@ -591,6 +622,7 @@ The cat purrs. The river glitters. The night goes on forever, just a little bit.
 [else if: Evening is Everyone]
 [transition: fade]
 [bg: hilltop]
+[place: The hill]
 [enter: mika left smile]
 [enter: sota right smile]
 [enter: hayashi far-right smile]
@@ -611,6 +643,7 @@ The sky explodes with light, and everyone is quiet, and everyone is smiling.
 [else]
 [transition: fade]
 [bg: festivalnight]
+[place: Sakura Festival]
 You wander the stalls by yourself, buying a small bag of candied fruit and a paper fan you don't need.
 It is lovely, in a quiet way. Strangers smile at you, children run past with goldfish, and the lanterns follow wherever you go.
 [sound: firework]
@@ -681,6 +714,7 @@ You look at the sky. It is turning gold at the edges, and your stomach has opini
 
 [transition: fade]
 [bg: library]
+[place: Library]
 [sound: door]
 [if: SotaBond is 0]
 The library is so quiet you can hear the dust settling.
@@ -770,6 +804,7 @@ Sota reads you a very short poem he wrote about cranes. It is terrible. It is wo
 
 [transition: fade]
 [bg: clubroom]
+[place: Art Club room]
 [sound: door]
 [if: MikaBond is 0]
 The Art Club room smells like turpentine and poster paint. Easels crowd every corner, and in the middle of the floor, a banner ten metres long lies spread out like a sleeping dragon.
@@ -841,6 +876,7 @@ You carefully take the brush away and put a jacket over her. When she wakes up, 
 
 [transition: fade]
 [bg: shop]
+[place: Hayashi Sweets]
 [sound: chime]
 [if: HayashiBond is 0]
 Hayashi Sweets has stood on the corner for longer than anyone can remember: wooden shelves, glass jars of candy, and a calendar from years ago still hanging by the register.
@@ -908,6 +944,7 @@ Hayashi shows you how to pour tea properly: slowly, with two hands, with respect
 
 [transition: fade]
 [bg: riverbank]
+[place: Riverbank]
 [if: MochiBond is 0]
 The river runs low and slow, glittering between rows of cherry trees.
 On the low stone wall, a round orange and black and white cat is pretending to be a loaf of bread.

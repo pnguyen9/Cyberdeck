@@ -1,6 +1,6 @@
 // Both applications in French: Cyberdeck once its language is chosen, the editor's own words around
 // the story syntax, which stays as written; then Datajack, its screens in the player's language and
-// the game's own words in the story's; its samples shelf in French, and Sakura Week played in its French text.
+// the game's own words in the story's; its samples shelf in French, and Sakura Week played in its French text, its places named in French.
 import { addSample, createProfile, exportGame, installGame, openChapterBoard, openGame, pause, shownStep } from './harness.mjs'
 
 const STORY = `# Chapitre 1
@@ -147,5 +147,12 @@ export default async function check(page, { url, serve }) {
         await page.evaluate(`document.querySelector('.viewport').innerText.includes('La première semaine d’avril.')`),
         true,
     )
+    const heading = () => page.evaluate(`document.querySelector('.viewport .place-heading')?.textContent.trim() ?? null`)
+
+    for (let press = 0; press < 8 && await heading() === null; press++) {
+        await page.press(' ')
+        await pause(400)
+    }
+    page.check('its text box headed by the place’s French name', await heading(), 'Ma chambre')
     await page.screenshot('sakura-week')
 }

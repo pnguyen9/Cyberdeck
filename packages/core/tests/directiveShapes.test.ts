@@ -9,7 +9,7 @@ const isKnown = (name: string) => STAGE_KEYWORDS.includes(name) || CONTROL_DIREC
 
 describe('the shapes of the directives', () => {
     it('name the bare directives, the other spellings, the refused ones and those about a character', () => {
-        expect([...BARE_DIRECTIVE_NAMES]).toEqual(['else', 'end', 'loop', 'break', 'clear', 'timeout'])
+        expect([...BARE_DIRECTIVE_NAMES]).toEqual(['else', 'end', 'loop', 'break', 'clear', 'timeout', 'check party'])
         expect(DIRECTIVE_ALIASES).toEqual({ background: 'bg', cg: 'illustration', 'end if': 'end' })
         expect([...REFUSED_DIRECTIVE_NAMES]).toEqual(['label', 'jump'])
         expect([...CHARACTER_DIRECTIVE_NAMES]).toEqual(['enter', 'exit', 'move'])

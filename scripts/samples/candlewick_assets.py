@@ -4,8 +4,8 @@ Above ground, Candlewick Lane at dusk (`lane.svg`) and its three buildings, one 
 the street (`shopfront-chandler.svg`, `shopfront-inn.svg`, `shopfront-door.svg`). Below, two floors, each composed by
 the engine from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its
 backdrop `brick-backdrop.svg`) and `vault` for the older stone of the deep, as far as a fresh candle lights (four
-squares); the carved door that asks the riddle is a view drawn whole (`carved-door.svg`). A fight's background is
-the floor it happens on (`undercroft.svg`, `deep.svg`).
+squares); the carved door that asks the riddle is a view drawn whole (`carved-door.svg`). A fight plays in the view
+of the floor it happens on.
 
 The party are three cards: Wren, Bryn and Ilse, each a portrait (`wren.svg`), striking (`wren-attack.svg`) and
 knocked down (`wren-down.svg`). The foes breathe, flap and hover in a loop, SVG animations a browser plays in any
@@ -117,10 +117,10 @@ def corridor(kind, depth, end):
     return inner(backdrop(kind)) + sides + mirrored(sides) + end
 
 
-def candle_glow(identifier='glow'):
+def candle_glow():
     return ('<defs><radialGradient id="{0}" cx="50%" cy="90%" r="80%">'
             '<stop offset="0" stop-color="{1}" stop-opacity="0.3"/><stop offset="1" stop-color="#000" stop-opacity="0"/>'
-            '</radialGradient></defs><rect width="{2}" height="{3}" fill="url(#{0})"/>').format(identifier, CANDLE, WIDTH, HEIGHT)
+            '</radialGradient></defs><rect width="{2}" height="{3}" fill="url(#{0})"/>').format('glow', CANDLE, WIDTH, HEIGHT)
 
 
 def carved_door():
@@ -146,11 +146,6 @@ def carved_door():
         middle, face_y, middle - 120, face_y - 70, middle + 20, middle - 60, face_y - 30, CANDLE, middle + 60, middle, face_y - 10, middle - 60, face_y + 90)
     ring = '<circle cx="{0:.1f}" cy="{1:.1f}" r="30" fill="none" stroke="#9a8a6a" stroke-width="9"/>'.format(door_right - 90, bottom - 260)
     return full_stage(corridor(BRICK, 1, wall + door + planks + face + ring) + candle_glow())
-
-
-def fight_ground(kind, identifier):
-    """A fight's background: a corridor of the floor's walls, three squares long and then dark, lit low by the candle."""
-    return full_stage(corridor(kind, 3, '') + candle_glow(identifier))
 
 
 def lane_sky():
@@ -302,8 +297,6 @@ def main():
         'vault-backdrop.svg': backdrop(VAULT),
         **wall_set('vault', 4, piece_of(VAULT)),
         'carved-door.svg': carved_door(),
-        'undercroft.svg': fight_ground(BRICK, 'undercroft-glow'),
-        'deep.svg': fight_ground(VAULT, 'deep-glow'),
         **party(),
         **foes(),
         'border.svg': frame('#8a5a2a', '#e0b070', '#3a2410'),

@@ -1,10 +1,12 @@
 // The Candlewick Undercroft sample played in Datajack, along one route the seed `Math.random` pinned to 0.5 makes the
 // same each run (the sample's core test plays the same route from it). Candlewick Lane is a street of three buildings:
 // the chandlery gives the quest and a candle, the undercroft door leads down. The first floor is walked from the
-// stairs, its views composed of the brick wall set, the party shown as cards with their health; its 3 × 3 room holds
-// a wax moth, a fight in which each member of the party picks a move, then its target, from buttons that stay, a gold frame around the
-// one picking, the quickest acting first, the struck card shaking. The carved door asks its riddle, answered `candle`,
-// and opens; the stairs lead to the second floor, where the Moth Mother waits in her chamber; beaten, she ends the game.
+// stairs, its views composed of the brick wall set, the party shown as cards with their health in the columns beside
+// the view; the Party key shows them full screen. Its 3 × 3 room holds a wax moth, a fight played inside the view: the
+// moth's card over the view, each member of the party picking a move from buttons that stay under it, then its target
+// on the foes' cards, a gold frame around the one picking, the quickest acting first, the struck card shaking. The
+// carved door asks its riddle, answered `candle`, and opens; the stairs lead to the second floor, where the Moth
+// Mother waits in her chamber; beaten, she ends the game.
 import { addSample, createProfile, isEnded, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
@@ -19,11 +21,12 @@ const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Arro
     'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 
 const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
-const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk')`)
+/** Whether the walk waits for a move: its buttons show, which a scene played from the walk hides. */
+const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk-pad')`)
 const isAsked = page => page.evaluate(`!!document.querySelector('.viewport #asked-code')`)
 const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
-/** The party's cards: name, HP numbers, whether a frame is laid on it and which overlay, held or not. */
-const cards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party .card')].map(card => [
+/** The party's cards, the left column's then the right's: name, HP numbers, whether a frame is laid on it. */
+const cards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party:not(.foes) .card:not(.card-back)')].map(card => [
   card.querySelector('.plate').textContent.trim(),
   card.querySelector('.numbers')?.textContent.trim() ?? null,
   card.querySelector('.frame') !== null,
@@ -34,6 +37,22 @@ const arrow = page => page.evaluate(`(() => {
 })()`)
 const composed = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
   && document.querySelectorAll('.viewport .walk-scene:first-child .walk-sketch').length === 0`)
+/** The cards a choice on cards offers, by name, the one highlighted marked. */
+const targets = page => page.evaluate(`[...document.querySelectorAll('.viewport .party .card .target')]
+  .map(target => target.getAttribute('aria-label') + (target.closest('.card').classList.contains('targeted') ? ' ◻' : ''))`)
+/** Whether every card of the foes' row stands inside the framed view's window. */
+const foesInsideView = page => page.evaluate(`(() => {
+  const view = document.querySelector('.viewport .walk-frame').getBoundingClientRect()
+  const foes = [...document.querySelectorAll('.viewport .party.foes .card')].map(card => card.getBoundingClientRect())
+  return foes.length > 0 && foes.every(card => card.left >= view.left && card.right <= view.right && card.top >= view.top && card.bottom <= view.bottom)
+})()`)
+/** Whether the party's columns stand beside the framed view, clear of it. */
+const partyBesideView = page => page.evaluate(`(() => {
+  const view = document.querySelector('.viewport .walk-frame').getBoundingClientRect()
+  const left = document.querySelector('.viewport .party.beside.left').getBoundingClientRect()
+  const right = document.querySelector('.viewport .party.beside.right').getBoundingClientRect()
+  return left.right <= view.left && right.left >= view.right
+})()`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
 
 /** Clicks Play, the game started from it taking the seed of `Math.random` pinned to 0.5. */
@@ -64,6 +83,23 @@ async function playOn(page, seen, isReached = isWalking) {
             continue
         }
         const offered = await options(page)
+        const cardsOffered = await targets(page)
+
+        if (cardsOffered.length > 0) {
+            await pause(200)
+
+            if (seen.picks.length < 3) {
+                seen.picks.push({ options: offered, targets: cardsOffered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })
+
+                if (seen.picks.length === 2) {
+                    seen.foesInside = await foesInsideView(page)
+                    await page.screenshot('fight-target')
+                }
+            }
+            await page.press('Enter')
+            await pause(250)
+            continue
+        }
 
         if (offered.length > 0) {
             if (await page.evaluate(`!!document.querySelector('.viewport .option:not([aria-disabled=true])')`)) {
@@ -123,7 +159,7 @@ export default async function check(page, { url }) {
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
-    const seen = { pages: [], picks: [], held: null, struck: null }
+    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null }
 
     await playOn(page, seen, isOnStreet)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
@@ -141,24 +177,38 @@ export default async function check(page, { url }) {
     await pause(400)
     await playOn(page, seen)
     page.check(
-        'the first floor is walked from the stairs, its view composed of the brick wall set, the party as cards with their health',
-        [await arrow(page), await composed(page), await cards(page)],
-        ['2,3 south', true, [['Wren', '18 / 18', false], ['Bryn', '30 / 30', false], ['Ilse', '22 / 22', false]]],
+        'the first floor is walked from the stairs, its view composed of the brick wall set, the party as cards with their health beside it',
+        [await arrow(page), await composed(page), await cards(page), await partyBesideView(page)],
+        ['2,3 south', true, [['Wren', '18 / 18', false], ['Ilse', '22 / 22', false], ['Bryn', '30 / 30', false]], true],
     )
     await page.screenshot('corridor')
+    await page.press('p')
+    await pause(500)
+    page.check('the Party key shows the party full screen, every card with its health', await page.evaluate(`[
+  ...document.querySelectorAll('.viewport [role=dialog][aria-label="Party"] .card'),
+].map(card => card.querySelector('.plate').textContent.trim())`), ['Wren', 'Bryn', 'Ilse'])
+    await page.screenshot('party-check')
+    await page.press('Escape')
+    await pause(400)
+    page.check(
+        'Escape closes it, back to the walk',
+        [await isWalking(page), await page.evaluate(`!!document.querySelector('.viewport [role=dialog]')`)],
+        [true, false],
+    )
     await walk(page, UNDERCROFT_ROUTE.slice(0, 6), seen)
     page.check('in the 3 × 3 room, its walls composed too', [await arrow(page), await composed(page)], ['4,5 east', true])
     await page.screenshot('room')
     await walk(page, UNDERCROFT_ROUTE.slice(6), seen)
     page.check(
-        'the moth in the room is a fight: each member picks a move, then its target, a gold frame around the one picking',
-        seen.picks,
+        'the moth in the room is a fight: each member picks a move, then its target on the foes\' cards, a gold frame around the one picking',
+        seen.picks.map(pick => ({ options: pick.options, targets: pick.targets ?? [], framed: pick.framed })),
         [
-            { options: ['Wren strikes', 'Wren flares the candle'], framed: ['Wren'] },
-            { options: ['At the wax moth', 'Back'], framed: ['Wren'] },
-            { options: ['Bryn shields the others', 'Bryn strikes'], framed: ['Bryn'] },
+            { options: ['Wren strikes', 'Wren flares the candle'], targets: [], framed: ['Wren'] },
+            { options: ['Back'], targets: ['Moth ◻'], framed: ['Wren'] },
+            { options: ['Bryn shields the others', 'Bryn strikes'], targets: [], framed: ['Bryn'] },
         ],
     )
+    page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)
     page.check('the buttons stay between one member’s pick and the next', seen.held, true)
     page.check('the quickest acts first: the moth, then Wren, Ilse and Bryn, the struck card shaking', [seen.pages.slice(
         seen.pages.indexOf('Stay behind me.') + 1,

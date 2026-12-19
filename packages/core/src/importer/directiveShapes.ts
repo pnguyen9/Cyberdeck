@@ -1,8 +1,8 @@
 import { TAG_KEYWORDS } from '../format/tags'
 import { CHARACTER_HANDLERS } from './stageCharacters'
 
-/** Directives written with nothing after them, closing at once: `[else]`, `[end]`, `[clear]`. */
-export const BARE_DIRECTIVE_NAMES: ReadonlySet<string> = new Set(['else', TAG_KEYWORDS.end, 'loop', 'break', 'clear', 'timeout'])
+/** Directives written with nothing after them, closing at once: `[else]`, `[end]`, `[clear]`, `[check party]`. */
+export const BARE_DIRECTIVE_NAMES: ReadonlySet<string> = new Set(['else', TAG_KEYWORDS.end, 'loop', 'break', 'clear', 'timeout', 'check party'])
 
 /** Other spellings the import reads as the same directive, each with the spelling it stands for. */
 export const DIRECTIVE_ALIASES: Readonly<Record<string, string>> = {

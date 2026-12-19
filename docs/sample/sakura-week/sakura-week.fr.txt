@@ -5,6 +5,7 @@
 # Chapitre 1 — Lundi
 
 [bg: bedroom]
+[place: Ma chambre]
 [music: calm]
 [text: full]
 La première semaine d’avril.
@@ -18,6 +19,7 @@ En bas, une poêle cliquette. Quelqu’un t’appelle.
 Tu t’extirpes des draps et te traînes vers l’odeur du pain grillé.
 [transition: fade]
 [bg: kitchen]
+[place: Cuisine]
 Maman est déjà aux fourneaux, à fredonner avec la radio.
 [choice: Breakfast]
 > Des tartines à la confiture de fraises = Toast
@@ -37,6 +39,7 @@ Elle te glisse dans les mains une boulette de riz enveloppée de papier alu. Ell
 [play: Forecast]
 [transition: fade]
 [bg: street]
+[place: Sur le chemin du lycée]
 Dehors, toute la rue est devenue rose.
 Les pétales tombent comme une neige lente, et l’air sent vaguement le sucre.
 [illustration: Blossoms]
@@ -56,6 +59,7 @@ Mika éclate de rire, tu ris aussi, et le trajet jusqu’au lycée passe en un c
 [exit: mika]
 [transition: fade]
 [bg: classroom]
+[place: Classe de 2-B]
 [sound: bell]
 L’appel du matin. Les fenêtres sont ouvertes, et un pétale solitaire s’est posé sur un bureau.
 — Sensei : Silence, tout le monde. La 2-B tiendra un stand de pêche aux poissons rouges samedi, alors il me faut des volontaires pour trois postes.
@@ -77,6 +81,7 @@ Fin des cours. Deux heures de libres avant le dîner, et toute une ville où les
 [play: Afternoon]
 [transition: fade]
 [bg: bedroom]
+[place: Ma chambre]
 [tint: night]
 [music: dusk]
 Quand tu rentres, le ciel a pris la couleur des kakis.
@@ -94,12 +99,14 @@ Derrière la fenêtre, un dernier pétale glisse contre la vitre.
 [tint: none]
 [music: calm]
 [bg: bedroom]
+[place: Ma chambre]
 Mardi.
 [fade in: 1.5s]
 [play: Forecast]
 [transition: fade]
 [if: Raining is Yes]
 [bg: streetrain]
+[place: Sur le chemin du lycée]
 Sur le pas de la porte, tu regardes tomber la pluie, jusqu’à ce qu’un parapluie jaune vif éclose au bout de la rue.
 [enter: mika center smile]
 — Mika : Viens là-dessous ! Vite ! J’ai exactement un parapluie et exactement une personne avec qui le partager !
@@ -107,6 +114,7 @@ Vous vous serrez dessous. La pluie tambourine sur la toile, et pendant un moment
 [add: MikaBond]
 [else]
 [bg: street]
+[place: Sur le chemin du lycée]
 Encore un ciel dégagé. Les pétales s’entassent dans les caniveaux en douces congères roses.
 [enter: mika center smile]
 — Mika : Tu es à l’heure ! Je suis tellement fière que je pourrais pleurer.
@@ -124,9 +132,11 @@ Encore un ciel dégagé. Les pétales s’entassent dans les caniveaux en douces
 [transition: fade]
 [if: Raining is Yes]
 [bg: classroom]
+[place: Classe de 2-B]
 L’heure du déjeuner. Avec la pluie dehors, toute la classe mange à son bureau pendant que les vitres s’embuent doucement.
 [else]
 [bg: rooftop]
+[place: Toit du lycée]
 Déjeuner sur le toit. Le grillage cliquette dans le vent tiède, et toute la ville s’étale en contrebas, rose et dorée.
 [end]
 [enter: mika center normal]
@@ -154,6 +164,7 @@ La sonnerie de l’après-midi retentit, et la journée t’appartient enfin.
 [play: Afternoon]
 [transition: fade]
 [bg: bedroom]
+[place: Ma chambre]
 [tint: night]
 [music: dusk]
 Les devoirs s’étalent sur ton bureau comme une lente inondation.
@@ -179,15 +190,18 @@ Tu finis le dernier exercice, éteins la lampe, et laisses la nuit s’installer
 [tint: none]
 [music: calm]
 [bg: bedroom]
+[place: Ma chambre]
 Mercredi. Le milieu de la semaine, quand tout le monde voudrait en secret qu’on soit déjà samedi.
 [fade in: 1.5s]
 [play: Forecast]
 [transition: fade]
 [if: Raining is Yes]
 [bg: streetrain]
+[place: Sur le chemin du lycée]
 Aujourd’hui, tu marches sans personne, les bottes dans les flaques, les pétales plaqués sur le trottoir comme une mosaïque rose.
 [else]
 [bg: street]
+[place: Sur le chemin du lycée]
 Aujourd’hui, tu marches sans personne, sans te presser. Les pétales s’enroulent autour de tes chaussures.
 [end]
 [if: HayashiBond >= 1]
@@ -201,6 +215,7 @@ Sur le muret de la rivière, une silhouette en forme de pain de mie te regarde p
 [end]
 [transition: fade]
 [bg: classroom]
+[place: Classe de 2-B]
 [sound: bell]
 — Sensei : Surprise ! Une interrogation surprise sur la lecture de la semaine dernière. Stylos en main, s’il vous plaît.
 Des grognements parcourent la salle comme le vent dans les roseaux.
@@ -228,6 +243,7 @@ L’après-midi est à toi, encore une fois.
 [play: Afternoon]
 [transition: fade]
 [bg: kitchen]
+[place: Cuisine]
 [tint: night]
 [music: dusk]
 Au dîner, il y a du curry, qui est la bonne réponse à toutes les questions.
@@ -255,15 +271,18 @@ Tu ne parles pas du chat. Certaines amitiés méritent de rester privées.
 [tint: none]
 [music: calm]
 [bg: bedroom]
+[place: Ma chambre]
 Jeudi. Plus que deux jours.
 [fade in: 1.5s]
 [play: Forecast]
 [transition: fade]
 [if: Raining is Yes]
 [bg: streetrain]
+[place: Sur le chemin du lycée]
 La rue n’est plus qu’une rivière de flaques. Tu en enjambes trois et atterris de façon spectaculaire dans la quatrième.
 [else]
 [bg: street]
+[place: Sur le chemin du lycée]
 La rue est calme et dorée, et chaque fenêtre semble ouverte pour laisser entrer le printemps.
 [end]
 [enter: mika center surprised]
@@ -275,6 +294,7 @@ La rue est calme et dorée, et chaque fenêtre semble ouverte pour laisser entre
 [exit: mika]
 [transition: fade]
 [bg: classroom]
+[place: Classe de 2-B]
 Les bureaux sont poussés contre les murs. La 2-B est devenue un atelier : des bacs en plastique pour les poissons rouges, des rouleaux de scotch, des fleuves de guirlandes en papier.
 [sound: paper]
 [enter: mika center normal]
@@ -300,6 +320,7 @@ La sonnerie retentit. Les paillettes, hélas, ne te quitteront jamais.
 [play: Afternoon]
 [transition: fade]
 [bg: bedroom]
+[place: Ma chambre]
 [tint: night]
 [music: dusk]
 Il y a des paillettes sur ton oreiller. Il y a des paillettes, tu le soupçonnes, jusque dans ton âme.
@@ -325,11 +346,13 @@ Tu t’allonges et écoutes la nuit. Demain est presque là.
 [tint: none]
 [music: calm]
 [bg: bedroom]
+[place: Ma chambre]
 Vendredi. La veille du festival des cerisiers.
 [fade in: 1.5s]
 [play: Forecast]
 [transition: fade]
 [bg: classroom]
+[place: Classe de 2-B]
 Tout le lycée bourdonne comme une ruche. Personne n’écoute rien. Personne ne fait même semblant.
 — Sensei : Du calme. Demain, je veux voir des yukatas, des sourires, et personne qui rentre avec un poisson vivant dans la poche.
 — Sensei : Aujourd’hui, profitez du dernier après-midi de paix. Allez. Soyez jeunes.
@@ -339,6 +362,7 @@ La dernière sonnerie de la semaine retentit, claire et joyeuse.
 [play: Afternoon]
 [transition: fade]
 [bg: bedroom]
+[place: Ma chambre]
 [tint: night]
 [music: dusk]
 La dernière soirée avant le festival.
@@ -369,6 +393,7 @@ Tu fermes les yeux. Quelque part, très loin, on essaie un feu d’artifice : u
 [tint: none]
 [music: festival]
 [bg: bedroom]
+[place: Ma chambre]
 Samedi.
 [fade in: 1.5s]
 Pas un seul nuage. On dirait que quelqu’un a prévenu la météo pour le festival.
@@ -377,6 +402,7 @@ Maman noue ton obi avec la vitesse de quelqu’un qui l’a fait mille fois.
 — Maman : Voilà. Tu as l’air de quelqu’un qui va passer une journée merveilleuse.
 [transition: fade]
 [bg: festival]
+[place: Festival des cerisiers]
 La cour du lycée est méconnaissable. Des lanternes en papier pendent entre les arbres, des auvents rayés bordent l’allée, et une odeur de tout-ce-qui-se-grille flotte dans la brise.
 [enter: mika center smile]
 [if: MikaBond >= 2]
@@ -476,6 +502,7 @@ Elle t’attrape par la manche et te traîne à travers la foule pour faire les 
 Le temps passe comme toujours pendant les festivals : bien trop vite, et délicieusement.
 [transition: fade]
 [bg: festivalnight]
+[place: Festival des cerisiers]
 [music: dusk]
 [illustration: Lanterns]
 Le soleil glisse derrière les collines, et le festival s’illumine.
@@ -496,6 +523,7 @@ Une voix grésille dans le haut-parleur : le feu d’artifice commencera dans d
 [if: Evening is Mika]
 [transition: fade]
 [bg: hilltop]
+[place: La colline]
 [enter: mika center smile]
 Mika a trouvé la meilleure place sur la colline, évidemment, puisqu’elle prépare ça depuis lundi.
 — Mika : Assieds-toi ! Assieds-toi ! Tu vas le rater !
@@ -512,6 +540,7 @@ La première fusée éclot au-dessus de la ville, or puis vert puis argent, et l
 [else if: Evening is Sota]
 [transition: fade]
 [bg: library]
+[place: Bibliothèque]
 [enter: sota center smile]
 La bibliothèque est vide et lumineuse, et Sota te fait monter un escalier étroit jusqu’à une fenêtre dont tu ignorais l’existence.
 — Sota : La plus belle vue de la ville. Je ne le dis à personne. Les livres feraient des commérages.
@@ -527,6 +556,7 @@ Vous ne dites plus rien. Le feu d’artifice parle pour vous.
 [else if: Evening is Hayashi]
 [transition: fade]
 [bg: shop]
+[place: Confiserie Hayashi]
 [enter: hayashi center smile]
 Le stand est fermé pour la nuit. Hayashi a sorti deux tabourets et une petite bouilloire en fonte, et la vapeur sent le thé torréfié.
 — Hayashi : Assieds-toi. Tu as bien travaillé. Ne discute pas, j’ai des bonbons.
@@ -547,6 +577,7 @@ Derrière la boutique, sur la petite véranda en bois, vous regardez le feu d’
 [else if: Evening is Mochi]
 [transition: fade]
 [bg: riverbank]
+[place: Bord de la rivière]
 [enter: mochi center happy]
 Mochi t’emmène loin de la foule, la queue bien haute, par le sentier qui descend vers la rivière.
 Ce soir, la rivière est pleine de lumières flottantes, de minuscules lanternes en papier qui dérivent sur l’eau comme des étoiles qui auraient décidé de prendre un jour de congé.
@@ -560,6 +591,7 @@ Mochi ronronne. La rivière scintille. La nuit dure une éternité, juste un pet
 [else if: Evening is Everyone]
 [transition: fade]
 [bg: hilltop]
+[place: La colline]
 [enter: mika left smile]
 [enter: sota right smile]
 [enter: hayashi far-right smile]
@@ -580,6 +612,7 @@ Le ciel explose de lumière, tout le monde se tait, et tout le monde sourit.
 [else]
 [transition: fade]
 [bg: festivalnight]
+[place: Festival des cerisiers]
 Tu flânes entre les stands sans personne, et t’achètes un petit sachet de fruits confits et un éventail en papier dont tu n’as pas besoin.
 C’est joli, d’une façon tranquille. Des inconnus te sourient, des enfants passent en courant avec leurs poissons rouges, et les lanternes te suivent où que tu ailles.
 [sound: firework]
@@ -650,6 +683,7 @@ Tu regardes le ciel. Il se dore sur les bords, et ton estomac a des choses à di
 
 [transition: fade]
 [bg: library]
+[place: Bibliothèque]
 [sound: door]
 [if: SotaBond is 0]
 La bibliothèque est si calme qu’on entend la poussière se poser.
@@ -739,6 +773,7 @@ Sota te lit un très court poème qu’il a écrit sur les grues. Il est affreux
 
 [transition: fade]
 [bg: clubroom]
+[place: Salle du club d’arts plastiques]
 [sound: door]
 [if: MikaBond is 0]
 La salle du club d’arts plastiques sent la térébenthine et la gouache. Des chevalets encombrent tous les coins, et au milieu du sol, une banderole de dix mètres de long est étalée comme un dragon endormi.
@@ -810,6 +845,7 @@ Tu lui retires doucement le pinceau et poses une veste sur elle. À son réveil,
 
 [transition: fade]
 [bg: shop]
+[place: Confiserie Hayashi]
 [sound: chime]
 [if: HayashiBond is 0]
 La confiserie Hayashi se tient au coin de la rue depuis plus longtemps que tout le monde ne s’en souvient : des étagères en bois, des bocaux de bonbons en verre, et un calendrier d’il y a des années encore accroché près de la caisse.
@@ -877,6 +913,7 @@ Hayashi te montre comment bien servir le thé : lentement, à deux mains, avec 
 
 [transition: fade]
 [bg: riverbank]
+[place: Bord de la rivière]
 [if: MochiBond is 0]
 La rivière coule, basse et lente, et scintille entre deux rangées de cerisiers.
 Sur le muret de pierre, un chat tout rond, orange, noir et blanc, fait semblant d’être un pain de mie.

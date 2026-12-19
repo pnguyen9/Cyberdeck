@@ -3,7 +3,9 @@
 // `[gauge: … on Bryn]`, while a gauge of its own stays in its corner; a frame drawn around a character on the stage
 // and on a card; `[sort]` orders the turns by speed; a shake and a flash aimed at one member move its card alone,
 // never the scene; a save and a load keep the row; `[party: none]` takes it away. `at the top` runs the row along the
-// top edge, the gauges under it; in a walk, the row stands under the framed view, above the menu and the message box.
+// top edge, the gauges under it; in a walk, the cards stand in two columns beside the framed view, clear of the view,
+// the menu, the message box and the corner gauge at 100 %, 150 % and on a phone, and the Party key shows them full
+// screen until Escape.
 import { advanceUntil, createProjectWithStory, pause, shownStep } from './harness.mjs'
 
 const STORY = `[dungeon: Hall]
@@ -57,17 +59,20 @@ const rowPlace = page => page.evaluate(`(() => {
     }
   })()`)
 
-/** Whether the row keeps within the stage, clear of the text box, the menu, the gauges and a walk's view, box and buttons. */
+/**
+ * Whether the row, or each column of cards beside a walk's view, keeps within the stage, clear of the text box, the
+ * menu, the gauges and a walk's view, box and buttons.
+ */
 const rowIsClear = page => page.evaluate(`(() => {
     const box = element => element.getBoundingClientRect()
-    const row = box(document.querySelector('.viewport .party'))
+    const rows = [...document.querySelectorAll('.viewport .party')].map(box)
     const screen = box(document.querySelector('.viewport .screen'))
     const others = [...document.querySelectorAll(
       '.viewport :is(.textbox, .quick-menu, .gauges .corner, .walk-frame, .walk-message, .walk-pad)'
     )].map(box)
-    const overlaps = other => row.left < other.right - 1 && other.left < row.right - 1 && row.top < other.bottom - 1 && other.top < row.bottom - 1
-    const within = row.left >= screen.left - 1 && row.right <= screen.right + 1 && row.top >= screen.top - 1 && row.bottom <= screen.bottom + 1
-    return within && others.length > 1 && !others.some(overlaps)
+    const overlaps = (row, other) => row.left < other.right - 1 && other.left < row.right - 1 && row.top < other.bottom - 1 && other.top < row.bottom - 1
+    const within = row => row.left >= screen.left - 1 && row.right <= screen.right + 1 && row.top >= screen.top - 1 && row.bottom <= screen.bottom + 1
+    return rows.length > 0 && others.length > 1 && rows.every(row => within(row) && !others.some(other => overlaps(row, other)))
   })()`)
 
 /** Sets the interface's size in the Settings panel's Accessibility category. */
@@ -167,7 +172,7 @@ export default async function check(page, { url }) {
     await pause(900)
     page.check('a save keeps the row, as it stood', (await cards(page)).map(card => card.name), ['Bryn', 'Ash', 'Wren'])
     await atTheTop(page)
-    await underTheView(page)
+    await besideTheView(page)
 }
 
 /** `at the top`: the row runs along the top edge, the gauge of the corner under it, the text box and the menu clear. */
@@ -190,22 +195,39 @@ async function atTheTop(page) {
     await staysClear(page, 'at the top', 'party-row-top')
 }
 
-/** In a walk, the row stands between the framed view and the menu over the message box, never over the view. */
-async function underTheView(page) {
+/** In a walk, the cards stand in two columns beside the framed view, never over it; the Party key shows them full screen. */
+async function besideTheView(page) {
     await advanceUntil(page, step => step === 'Down into the hall.')
     await advanceUntil(page, step => step !== 'Down into the hall.')
     await page.waitFor('.viewport .walk-frame')
     await pause(900)
-    page.check('in a walk, the row stands under the framed view, above the menu and the message box', await page.evaluate(`(() => {
+    page.check('in a walk, the cards stand in two columns beside the framed view, above the menu', await page.evaluate(`(() => {
     const box = selector => document.querySelector('.viewport ' + selector).getBoundingClientRect()
-    const row = box('.party')
+    const left = box('.party.beside.left')
+    const right = box('.party.beside.right')
     const frame = box('.walk-frame')
     const menu = box('.quick-menu')
-    const message = box('.walk-message')
-    const pad = box('.walk-pad')
-    const apart = (one, other) => one.right <= other.left || other.right <= one.left || one.bottom <= other.top || other.bottom <= one.top
-    return [row.top >= frame.bottom, row.bottom <= menu.top + 1, row.bottom <= message.top, apart(row, pad)]
-  })()`), [true, true, true, true])
+    const names = side => [...document.querySelectorAll('.viewport .party.beside.' + side + ' .card:not(.card-back) .plate')]
+      .map(plate => plate.textContent.trim())
+    return [left.right <= frame.left, right.left >= frame.right, Math.max(left.bottom, right.bottom) <= menu.top + 1, names('left'), names('right'),
+      document.querySelectorAll('.viewport .party.beside .card-back').length]
+  })()`), [true, true, true, ['Bryn', 'Wren'], ['Ash'], 1])
     await page.screenshot('party-row-walk')
     await staysClear(page, 'in a walk', 'party-row-walk')
+    await page.press('p')
+    await pause(500)
+    page.check('the Party key shows the cards full screen, larger, every gauge on them', await page.evaluate(`[
+  ...document.querySelectorAll('.viewport [role=dialog][aria-label="Party"] .card'),
+].map(card => [card.querySelector('.plate').textContent.trim(), card.querySelectorAll('.card-gauge').length, card.getBoundingClientRect().width > 200])`), [
+        ['Bryn', 1, true],
+        ['Ash', 1, true],
+        ['Wren', 1, true],
+    ])
+    await page.screenshot('party-check')
+    await page.press('Escape')
+    await pause(400)
+    page.check('Escape closes it, back to the walk', await page.evaluate(`[
+  !!document.querySelector('.viewport [role=dialog]'),
+  !!document.querySelector('.viewport .walk-pad'),
+]`), [false, true])
 }

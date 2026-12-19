@@ -115,7 +115,8 @@ export function usePlayer(options: PlayerOptions) {
     const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input, () => lessMotion.value)
     const fullscreen = useFullscreen(() => game.showNotice(game.messages.value.player.fullscreenUnavailable))
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
-    const isViewFramed = computed(() => (game.walk.shownScenes.value.length > 0 || game.street.building.value !== null) && game.playback.isHudShown.value)
+    const isViewUnderWay = computed(() => game.walk.shownScenes.value.length > 0 || game.street.building.value !== null)
+    const isViewFramed = computed(() => isViewUnderWay.value && game.playback.isHudShown.value)
     const shownPartyPlace = computed(() => game.playback.isHudShown.value ? partyPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
     const shownFoesPlace = computed(() => game.playback.isHudShown.value ? foesPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
     const places: RowPlaces = { party: () => shownPartyPlace.value, foes: () => shownFoesPlace.value, isViewFramed: () => isViewFramed.value }
@@ -126,12 +127,13 @@ export function usePlayer(options: PlayerOptions) {
         viewWindow: computed(() => isViewFramed.value ? layout.framed.value.window : null),
         /**
          * The stage as drawn: during a walk or a street, without its background, the view standing in its place and a
-         * plain surround around the frame; the background comes back once the view goes.
+         * plain surround around the frame, and nothing behind a panel hiding them; the background comes back once the
+         * walk or the street ends.
          */
         drawnStage: computed(() => {
             const drawn = game.playback.drawnStage.value
 
-            return isViewFramed.value && drawn.backgroundId !== null ? { ...drawn, backgroundId: null } : drawn
+            return isViewUnderWay.value && drawn.backgroundId !== null ? { ...drawn, backgroundId: null } : drawn
         }),
     }
 

@@ -13,7 +13,7 @@
 [gauge: Candle / 4 top left gold = Bougie]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé.
 Ce soir, Wren, son apprentie, compte bien découvrir où elle s’en va. Bryn, du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Ilse l’herboriste avec ses protections et ses remèdes.
-En bas, les flèches vous font avancer dans les caves. Au combat, chacune choisit son action, et la plus rapide agit la première.
+En bas, les flèches vous font avancer dans les caves, et Entrée ou le bouton Menu permet de faire halte. Au combat, chacune choisit son action, et la plus rapide agit la première.
 [loop]
 [choice: Visit as a street of shopfront]
 > Chez Hesper, chandelière = Chandler
@@ -27,17 +27,14 @@ En bas, les flèches vous font avancer dans les caves. Au combat, chacune choisi
 La trappe derrière la chandellerie est verrouillée. C’est Hesper qui garde la clé.
 [else]
 [set: Floor = Undercroft]
-[bg: undercroft]
 [music: undercroft]
 Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant elle.
-[walk: Undercroft from S facing south]
+[walk: Undercroft from S facing south, menu Camp]
 [if: Undercroft is Down]
 [set: Floor = Deep]
-[bg: deep]
 [music: deep]
-[play: Camp]
 L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
-[walk: Deep from S facing east]
+[walk: Deep from S facing east, menu Camp]
 [end]
 [if: Fallen is Yes]
 [play: Carried home]
@@ -156,7 +153,6 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 
 # Scene: Fight
-[bg: {Floor}]
 [if: Foe is Mother]
 [music: boss]
 [else]
@@ -169,7 +165,6 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [set: Warded = 0]
 [set: Dazzled = 0]
 [play: Foe stats]
-[gauge: Foe HP / {Foe max} top right numbers = Ennemi]
 [loop]
 [add: Round]
 [play: Pick actions]
@@ -199,18 +194,24 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [if: Foe is Rat]
 [set: Foe HP = 10]
 [set: Foe speed = 4]
+[foes: Rat]
 [enter: rat center fade]
 [frame: border on rat]
+[gauge: Foe HP / {Foe max} numbers on Rat = PV]
 [else if: Foe is Moth]
 [set: Foe HP = 14]
 [set: Foe speed = 8]
+[foes: Moth]
 [enter: moth center fade]
 [frame: border on moth]
+[gauge: Foe HP / {Foe max} numbers on Moth = PV]
 [else]
 [set: Foe HP = 46]
 [set: Foe speed = 6]
+[foes: Mother]
 [enter: mother center fade]
 [frame: border on mother]
+[gauge: Foe HP / {Foe max} numbers on Mother = PV]
 [end]
 [set: Foe max = {Foe HP}]
 
@@ -234,17 +235,17 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 > Ilse trace une protection = Ward [if: Picker is 3]
 > Ilse soigne une blessure = Mend [if: Picker is 3]
 [else if: Aiming is 1]
-[choice: Action below, buttons stay]
-> Sur le rat de cire = At foe [if: Foe is Rat]
-> Sur la teigne de cire = At foe [if: Foe is Moth]
-> Sur la Mère-Teigne = At foe [if: Foe is Mother]
-> Retour = Back
+[choice: Action on foes]
+> Rat = At foe
+> Moth = At foe
+> Mother = At foe
+> Retour = Back [cancel]
 [else]
-[choice: Action below, buttons stay]
+[choice: Action on party]
 > Wren = Wren [if: Wren HP > 0]
 > Bryn = Bryn [if: Bryn HP > 0]
 > Ilse = Ilse [if: Ilse HP > 0]
-> Retour = Back
+> Retour = Back [cancel]
 [end]
 [play: Keep action]
 [if: Picked is 1]
@@ -546,19 +547,24 @@ La poussière brûle dans la gorge des empoisonnées : 1 PV en moins chacune. 
 [end]
 
 # Scene: Camp
-Au pied de l’escalier, vous vous arrêtez pour reprendre votre souffle. Wren a {Wren HP} PV sur 18, Bryn {Bryn HP} sur 30, Ilse {Ilse HP} sur 22.
+Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wren HP} PV sur 18, Bryn {Bryn HP} sur 30, Ilse {Ilse HP} sur 22.
 [loop]
 [choice: Camp]
+> Passer l’équipe en revue = Party
 > Partager un pot d’onguent (encore {Salve}) = Salve [if: Salve > 0]
-> Repartir = On
+> Repartir = On [cancel]
 [if: Camp is On]
 [break]
 [end]
+[if: Camp is Party]
+[check party]
+[else]
 [add: Salve -1]
 [set: Damage = 8]
 [sound: chime]
 [play: Heal]
 L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}.
+[end]
 [end]
 
 # Scene: Mend one
@@ -648,12 +654,15 @@ L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a
 [play: Party layers]
 [if: Foe is Rat]
 [exit: rat fade]
+[foes: none]
 Le rat couine et file dans une fente du mur. La voie est libre.
 [else if: Foe is Moth]
 [exit: moth fade]
+[foes: none]
 La teigne tombe au sol, et ses ailes s’effritent en poussière. Ilse en époussette les dernières traces sur vos manches.
 [else]
 [exit: mother fade]
+[foes: none]
 La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
 [end]
 
@@ -662,10 +671,13 @@ La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, 
 [sound: fallen]
 [if: Foe is Rat]
 [exit: rat fade]
+[foes: none]
 [else if: Foe is Moth]
 [exit: moth fade]
+[foes: none]
 [else]
 [exit: mother fade]
+[foes: none]
 [end]
 [set: Fallen = Yes]
 La dernière d’entre vous tombe. La lanterne roule sur le sol, et sa flamme s’éteint.

@@ -12,7 +12,7 @@
 [decision: Picking = Wren | Bryn | Ilse]
 [decision: Action = Strike | Flare | Guard | Ward | Mend | At foe | Wren | Bryn | Ilse | Back]
 [decision: Mended = Wren | Bryn | Ilse]
-[decision: Camp = Salve | On]
+[decision: Camp = Party | Salve | On]
 [decision: Wren action = Strike | Flare]
 [decision: Bryn action = Strike | Guard]
 [decision: Ilse action = Strike | Ward | Mend]
@@ -96,7 +96,7 @@
 [gauge: Candle / 4 top left gold = Candle]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop.
 Tonight her apprentice Wren means to find out where it goes. Bryn of the lane watch has come with her sword and shield, and Ilse the herbalist with her wards and remedies.
-Below, the arrows walk the cellars. In a fight, each of you picks a move, and the quickest acts first.
+Below, the arrows walk the cellars, and Enter or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first.
 [loop]
 [choice: Visit as a street of shopfront]
 > Hesper's chandlery = Chandler
@@ -110,17 +110,14 @@ Below, the arrows walk the cellars. In a fight, each of you picks a move, and th
 The trapdoor behind the chandlery is bolted. Hesper keeps the key.
 [else]
 [set: Floor = Undercroft]
-[bg: undercroft]
 [music: undercroft]
 You lift the trapdoor behind the chandlery and go down the old steps, Wren's candle held out in front.
-[walk: Undercroft from S facing south]
+[walk: Undercroft from S facing south, menu Camp]
 [if: Undercroft is Down]
 [set: Floor = Deep]
-[bg: deep]
 [music: deep]
-[play: Camp]
 The stairs wind down a long way, into older stone. The air smells of smoke and dust, and somewhere ahead, something rustles.
-[walk: Deep from S facing east]
+[walk: Deep from S facing east, menu Camp]
 [end]
 [if: Fallen is Yes]
 [play: Carried home]
@@ -239,7 +236,6 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 
 # Scene: Fight
-[bg: {Floor}]
 [if: Foe is Mother]
 [music: boss]
 [else]
@@ -252,7 +248,6 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Warded = 0]
 [set: Dazzled = 0]
 [play: Foe stats]
-[gauge: Foe HP / {Foe max} top right numbers = Foe]
 [loop]
 [add: Round]
 [play: Pick actions]
@@ -282,18 +277,24 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [if: Foe is Rat]
 [set: Foe HP = 10]
 [set: Foe speed = 4]
+[foes: Rat]
 [enter: rat center fade]
 [frame: border on rat]
+[gauge: Foe HP / {Foe max} numbers on Rat = HP]
 [else if: Foe is Moth]
 [set: Foe HP = 14]
 [set: Foe speed = 8]
+[foes: Moth]
 [enter: moth center fade]
 [frame: border on moth]
+[gauge: Foe HP / {Foe max} numbers on Moth = HP]
 [else]
 [set: Foe HP = 46]
 [set: Foe speed = 6]
+[foes: Mother]
 [enter: mother center fade]
 [frame: border on mother]
+[gauge: Foe HP / {Foe max} numbers on Mother = HP]
 [end]
 [set: Foe max = {Foe HP}]
 
@@ -317,17 +318,17 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 > Ilse casts a ward = Ward [if: Picker is 3]
 > Ilse mends a wound = Mend [if: Picker is 3]
 [else if: Aiming is 1]
-[choice: Action below, buttons stay]
-> At the wax rat = At foe [if: Foe is Rat]
-> At the wax moth = At foe [if: Foe is Moth]
-> At the Moth Mother = At foe [if: Foe is Mother]
-> Back = Back
+[choice: Action on foes]
+> Rat = At foe
+> Moth = At foe
+> Mother = At foe
+> Back = Back [cancel]
 [else]
-[choice: Action below, buttons stay]
+[choice: Action on party]
 > Wren = Wren [if: Wren HP > 0]
 > Bryn = Bryn [if: Bryn HP > 0]
 > Ilse = Ilse [if: Ilse HP > 0]
-> Back = Back
+> Back = Back [cancel]
 [end]
 [play: Keep action]
 [if: Picked is 1]
@@ -642,19 +643,24 @@ The dust burns in the lungs of the poisoned: 1 damage each. Ilse's remedies can 
 [play: Cap health]
 
 # Scene: Camp
-At the foot of the stairs, you stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Ilse {Ilse HP} of 22.
+You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Ilse {Ilse HP} of 22.
 [loop]
 [choice: Camp]
+> Look the party over = Party
 > Share a jar of salve ({Salve} left) = Salve [if: Salve > 0]
-> Go on = On
+> Go on = On [cancel]
 [if: Camp is On]
 [break]
 [end]
+[if: Camp is Party]
+[check party]
+[else]
 [add: Salve -1]
 [set: Damage = 8]
 [sound: chime]
 [play: Heal]
 The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}.
+[end]
 [end]
 
 # Scene: Heal
@@ -731,12 +737,15 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [play: Party layers]
 [if: Foe is Rat]
 [exit: rat fade]
+[foes: none]
 The rat squeals and bolts into a crack in the wall. The way is clear.
 [else if: Foe is Moth]
 [exit: moth fade]
+[foes: none]
 The moth drops to the floor, and its wings crumble to dust. Ilse brushes the last of it off your sleeves.
 [else]
 [exit: mother fade]
+[foes: none]
 The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.
 [end]
 
@@ -745,10 +754,13 @@ The Moth Mother folds her wings and sinks into the silk. Around her, the stolen 
 [sound: fallen]
 [if: Foe is Rat]
 [exit: rat fade]
+[foes: none]
 [else if: Foe is Moth]
 [exit: moth fade]
+[foes: none]
 [else]
 [exit: mother fade]
+[foes: none]
 [end]
 [set: Fallen = Yes]
 The last of you falls. The lantern rolls across the floor, and its flame gutters out.

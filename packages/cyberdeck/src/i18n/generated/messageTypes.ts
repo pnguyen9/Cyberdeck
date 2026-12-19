@@ -952,6 +952,10 @@ export interface Messages {
             readonly "no-going-back": string
             /** What [party: …] does, beside it in the suggestions. */
             readonly party: string
+            /** What [check party] does, beside it in the suggestions. */
+            readonly "check-party": string
+            /** What [place: …] does, beside it in the suggestions. */
+            readonly place: string
             /** What [foes: …] does, beside it in the suggestions. */
             readonly foes: string
             /** What [frame: …] does, beside it in the suggestions. */
@@ -2114,7 +2118,7 @@ export interface Messages {
         readonly invalidDungeon: string
         /** A dungeon's small map placed in a corner that is none; {subject} is what was written after “map”. */
         readonly invalidMapCorner: (parameters: { readonly subject: string | number }) => string
-        /** A place’s name, after named in [dungeon] or [at], longer than the panel over the message box shows; {subject} is the name, {maximumLength} the most characters. */
+        /** A place’s name, after named in [dungeon] or [at] or in [place], longer than the heading over the text or message box shows; {subject} is the name, {maximumLength} the most characters. */
         readonly placeNameTooLong: (parameters: { readonly subject: string | number; readonly maximumLength: string | number }) => string
         /** A phrase after a dungeon’s name that cannot be read; {subject} is the phrase as written. */
         readonly invalidDungeonPhrase: (parameters: { readonly subject: string | number }) => string
