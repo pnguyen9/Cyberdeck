@@ -42,6 +42,7 @@
   sold by Hesper, Maud's smithy on the lane selling two better weapons and armours per member, put on at camp; a
   harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once, cut by the next music;
   the rat's tail drawn whole.
+- **Sakura Week**: its French speaks of the player character as a woman throughout.
 
 ## 3.13.0 — 2026-12-19
 

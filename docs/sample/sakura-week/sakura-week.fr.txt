@@ -456,7 +456,7 @@ Il a l’air parfaitement heureux.
 [if: HayashiBond >= 2]
 Le stand de dango tenu par Hayashi a une file plus longue que les stands voisins.
 [enter: hayashi center smile]
-— Hayashi : Hé, toi ! Reste pas planté là. Contrôle qualité.
+— Hayashi : Hé, toi ! Reste pas plantée là. Contrôle qualité.
 Tu reçois la première brochette de la journée, encore tiède.
 [if: Dango is Sweet]
 Elle est plus sucrée que les autres. Elle s’en est souvenue.
@@ -816,7 +816,7 @@ La banderole est presque finie. Elle traverse toute la salle, éclatante, un peu
 — Mika : Promis ? Plus fort que le haut-parleur ?
 — {Hero} : Plus fort que le haut-parleur.
 [illustration: Banner]
-Vous enroulez la banderole ensemble, chacun à un bout, et vous la portez comme un très long et très précieux dragon endormi.
+Vous enroulez la banderole ensemble, chacune à un bout, et vous la portez comme un très long et très précieux dragon endormi.
 [illustration: none]
 [add: MikaBond]
 [else]
@@ -865,7 +865,7 @@ Avant que tu puisses protester, elle te dépose dans la paume une brochette de d
 — Hayashi : Hm. Un palais délicat. C’est rare. C’est noté.
 [else]
 [hayashi: smile]
-— Hayashi : De la flatterie, et de la part d’un enfant. Je laisse passer. C’est noté.
+— Hayashi : De la flatterie, et de la part d’une enfant. Je laisse passer. C’est noté.
 [end]
 [add: HayashiBond]
 [else if: HayashiBond is 1]
@@ -925,7 +925,7 @@ Le chat ouvre un œil. Puis, contre toute attente, il trottine jusqu’à toi co
 [else]
 Le chat ouvre un œil, te juge de la tête aux pieds, et le referme.
 [end]
-Tu t’assois dans l’herbe, à une distance polie. Aucun de vous deux ne dit rien. C’est la meilleure conversation de ta journée.
+Tu t’assois dans l’herbe, à une distance polie. Aucune de vous deux ne dit rien. C’est la meilleure conversation de ta journée.
 [add: MochiBond]
 [else if: MochiBond is 1]
 Mochi est sur la même pierre, le ventre au soleil, et ne bouge pas quand tu approches.
