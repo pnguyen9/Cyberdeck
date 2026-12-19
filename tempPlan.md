@@ -1784,6 +1784,10 @@ maintainer's answers:
   - seen squares use the sight after the step's every-step changes; the page-cut width table knows `\u00a0`.
   The Candlewick then switches to the RPG menus (its agent listed where).
 
+- **French samples** (decided 2026-12-20): Sakura Week gets a French translation (`sakura-week.fr.txt`), and
+  Sakura Week and the Candlewick get French shelf descriptions; Knee-Deep, the minigames and the Cellar stay English
+  (Knee-Deep's jokes would not survive).
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
