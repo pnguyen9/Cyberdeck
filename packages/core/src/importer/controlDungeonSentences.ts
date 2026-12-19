@@ -1,7 +1,7 @@
 import { DUNGEON_SOUND_KINDS, WALK_FACINGS, type DungeonSoundKind } from '../format/storyFormat'
 import { isOneOf } from '../shared/isOneOf'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
-import { playedPhrases, playsTogether, readPhrases, type SentencePhrase } from './controlDungeons'
+import { playedPhrases, playsTogether, quotedLineIn, readPhrases, type SentencePhrase } from './controlDungeons'
 import type { DungeonDeclaration, EveryStepSentence } from './importTypes'
 import { asInTags, readAddition, readAssignment } from './readControl'
 
@@ -112,6 +112,19 @@ function readStopWalking({ text, line }: WrittenControl, context: ControlContext
     context.addNodeAfterStage({ type: 'stopWalking', sourceLine: line, value })
 }
 
+/** `[observe]`, `[observe: otherwise "Nothing here."]`: the party observes its square, the line said where there is nothing to. */
+function readObserve({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const written = (directive.written ?? text).trim()
+    const otherwise = /^otherwise\s+(\S.*)$/i.exec(written)?.[1]
+    const said = otherwise === undefined ? null : quotedLineIn(otherwise)
+
+    if (written !== '' && (said === null || said === '')) {
+        context.addProblem('error', 'invalidObserve', line, subjectOf(written))
+        return
+    }
+    context.addNodeAfterStage({ type: 'observe', sourceLine: line, ...(said === null ? {} : { otherwise: said }) })
+}
+
 /** `[place party: Undercroft 6,2 facing west]`: the dungeon, the square and, when given, the facing. */
 function readPlaceParty({ directive, text, line }: WrittenControl, context: ControlContext) {
     const written = directive.written ?? text
@@ -146,4 +159,5 @@ export const DUNGEON_SENTENCE_HANDLERS: Readonly<Record<string, ControlHandler>>
     ...Object.fromEntries(DUNGEON_SOUND_KINDS.map(kind => [DUNGEON_SOUND_DIRECTIVES[kind], readDungeonSound(kind)])),
     'stop walking': readStopWalking,
     'place party': readPlaceParty,
+    observe: readObserve,
 }

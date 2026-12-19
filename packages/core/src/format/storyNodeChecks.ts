@@ -361,6 +361,7 @@ const STORY_NODES: { [Type in StoredNode['type']]: NodeCheck<Type> } = {
         object({ type: oneOf('walk'), id: string, dungeonId: string }),
     )),
     stopWalking: object({ type: oneOf('stopWalking'), id: string, value: string }),
+    observe: withOptional('otherwise', string, object({ type: oneOf('observe'), id: string })),
     placeParty: withOptional('facing', oneOf(...WALK_FACINGS), object({ type: oneOf('placeParty'), id: string, dungeonId: string, square: string })),
     set: object({ type: oneOf('set'), id: string, decisionId: string, valueId: string }),
     unset: object({ type: oneOf('unset'), id: string, decisionId: string, valueId: nullable(string) }),

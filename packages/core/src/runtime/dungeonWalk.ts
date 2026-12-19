@@ -31,6 +31,8 @@ export interface DungeonWalkState {
     walkId?: string
     /** The letter of the last named square the party stepped onto, whose name players read as the place's (`placeNameOf`). */
     area?: string
+    /** A line `[observe]` found, its values filled in, which the walk says in the box under the view as it resumes. */
+    said?: string
 }
 
 /** What the party holds of each dungeon walked in this playthrough, by dungeon identifier. */
@@ -172,13 +174,30 @@ export function arrivalAt(
     }
     const isOver = mark.once === true && hasPlayed(state, square)
 
-    if ((mark.door !== undefined) !== isBump || isOver) {
+    // A mark played only when observed plays nothing on arrival: `observedAt` plays it.
+    if ((mark.door !== undefined) !== isBump || isOver || mark.observed === true) {
         return null
     }
     const once = mark.once === true
 
     return mark.sceneId !== undefined ? { type: 'scene', sceneId: mark.sceneId, square, once }
         : mark.line === undefined ? null : { type: 'line', line: mark.line, square, once }
+}
+
+/**
+ * What observing the party's square does, `[observe]`: the scene or the line of a mark there played only when observed,
+ * while its condition holds, a once mark's the first time only. Null when there is nothing to observe.
+ */
+export function observedAt(dungeon: StoredDungeon, state: DungeonWalkState, holds: (condition: StoredCondition) => boolean): Arrival | null {
+    const mark = dungeonSquare(dungeon, state.square).mark
+
+    if (mark?.observed !== true || (mark.condition !== undefined && !holds(mark.condition)) || (mark.once === true && hasPlayed(state, state.square))) {
+        return null
+    }
+    const once = mark.once === true
+
+    return mark.sceneId !== undefined ? { type: 'scene', sceneId: mark.sceneId, square: state.square, once }
+        : mark.line === undefined ? null : { type: 'line', line: mark.line, square: state.square, once }
 }
 
 /**

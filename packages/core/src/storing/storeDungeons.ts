@@ -129,5 +129,6 @@ function storeMark(mark: MarkSentence, storing: NodeStoring, wayOutValueId: (way
         ...(mark.wayOut === undefined ? {} : { wayOutValueId: wayOutValueId(mark.wayOut) }),
         ...(mark.show === undefined ? {} : { showCharacterId: shownCharacter(mark.show, storing) }),
         ...(mark.onMap === undefined ? {} : { onMap: true }),
+        ...(mark.observed === undefined ? {} : { observed: true }),
     }
 }

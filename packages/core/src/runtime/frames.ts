@@ -69,7 +69,7 @@ export function framesAlong(
             return null
         }
 
-        if (play.type === 'play' || (play.type === 'walk' && isWalkOver(play.id))) {
+        if (play.type === 'play' || play.type === 'observe' || (play.type === 'walk' && isWalkOver(play.id))) {
             playFrame.index++
         }
         required(sceneFrames[0]).playId = play.id
@@ -89,7 +89,7 @@ function sceneFramesLeadingTo(
         ? [node.sceneId]
         : node.type === 'walk'
             ? walkSceneIds(dungeons.find(dungeon => dungeon.id === node.dungeonId), node.menuSceneId)
-            : []
+            : node.type === 'observe' ? observedSceneIds(dungeons) : []
 
     for (const sceneId of sceneIds) {
         const scene = scenes.get(sceneId)
@@ -102,13 +102,31 @@ function sceneFramesLeadingTo(
     return null
 }
 
+/** The scenes an `[observe]` may play: those of every dungeon's marks played only when observed. */
+function observedSceneIds(dungeons: readonly StoredDungeon[]): string[] {
+    return dungeons.flatMap(dungeon => dungeon.marks.flatMap(mark => mark.observed === true && mark.sceneId !== undefined ? [mark.sceneId] : []))
+}
+
+/** The index of the frame of the innermost scene a walk plays, among the walks the parties are in. -1 outside a walk. */
+function walkSceneIndex(frames: readonly Frame[], parties: DungeonStates): number {
+    const walkIds = new Set(Object.values(parties).flatMap(party => party.walkId ?? []))
+
+    return frames.findLastIndex(frame => frame.playId !== undefined && walkIds.has(frame.playId))
+}
+
+/** The innermost walk whose scene is playing, among the walks the parties are in: its identifier, or null outside a walk. */
+export function walkPlaying(frames: readonly Frame[], parties: DungeonStates = {}): string | null {
+    const sceneIndex = walkSceneIndex(frames, parties)
+
+    return sceneIndex < 1 ? null : frames[sceneIndex]?.playId ?? null
+}
+
 /**
  * `[stop walking]`: the innermost walk whose scene is playing, among the walks the parties are in, is passed, so that once
  * the scene is over the story goes on after it. Its identifier, or null outside a walk.
  */
 export function passWalkPlaying(frames: readonly Frame[], parties: DungeonStates = {}): string | null {
-    const walkIds = new Set(Object.values(parties).flatMap(party => party.walkId ?? []))
-    const sceneIndex = frames.findLastIndex(frame => frame.playId !== undefined && walkIds.has(frame.playId))
+    const sceneIndex = walkSceneIndex(frames, parties)
     const walkFrame = frames[sceneIndex - 1]
 
     if (walkFrame === undefined) {
@@ -116,6 +134,13 @@ export function passWalkPlaying(frames: readonly Frame[], parties: DungeonStates
     }
     walkFrame.index++
     return frames[sceneIndex]?.playId ?? null
+}
+
+/** Plays a scene an `[observe]` plays, as a `[play]` would: the scene it was in goes on once it is over. */
+export function playObservedScene(frames: Frame[], scene: ChapterDocument | undefined, observeId: string) {
+    if (scene !== undefined) {
+        frames.push({ nodes: scene.nodes, index: 0, playId: observeId })
+    }
 }
 
 /** The scenes a walk of a dungeon may play: its marks', then its every step's, then its Menu button's. */

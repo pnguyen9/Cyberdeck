@@ -2,7 +2,16 @@ import { dungeonSquare, dungeonsOf, type SquarePlace } from '../format/dungeons'
 import { dungeonSight } from '../format/wallSets'
 import { normalizeName } from '../format/names'
 import { wordsIn } from '../format/wordsByLanguage'
-import type { ProjectDocument, StoredCondition, StoredDungeon, StoredPlaceParty, StoredStopWalking, StoredWalk, WalkFacing } from '../format/storyFormat'
+import type {
+    ProjectDocument,
+    StoredCondition,
+    StoredDungeon,
+    StoredObserve,
+    StoredPlaceParty,
+    StoredStopWalking,
+    StoredWalk,
+    WalkFacing,
+} from '../format/storyFormat'
 import type { PlaythroughValues } from './playthroughValues'
 import { playValueNodes } from './valueNodes'
 import { omit } from '../shared/omit'
@@ -13,6 +22,7 @@ import {
     markReached,
     marksOffered,
     moveParty,
+    observedAt,
     placedParty,
     startingState,
     withPlayed,
@@ -38,8 +48,13 @@ export interface WalkHost {
     playMarkScene(sceneId: string, walkId: string): void
     /** A text with the values it shows, `{Candle}`, as they stand. */
     withValues(text: string): string
-    /** Passes the innermost walk whose scene is playing, so that the story goes on after it: its identifier, null outside a walk. */
-    passWalkPlaying(): string | null
+    /**
+     * The innermost walk whose scene is playing: its identifier, null outside a walk. With `passes`, the walk is passed, so
+     * that the story goes on after it once the scene is over.
+     */
+    walkPlaying(passes: boolean): string | null
+    /** Plays a scene `[observe]` found, as `[play]` would, the scene it is in going on once it is over. */
+    playObservedScene(sceneId: string, observeId: string): void
     /** The player acted: what follows plays its cues. */
     moveOn(): void
     /** Plays on to the next stop. */
@@ -61,14 +76,16 @@ export class WalkPlay {
             return false
         }
         const previous = this.host.snapshot().dungeons?.[dungeon.id]
-        const party = previous?.walkId === walk.id ? previous : startingState(dungeon, walk, previous, this.sightIn(dungeon))
+        const party = previous?.walkId === walk.id ? omit(previous, 'said') : startingState(dungeon, walk, previous, this.sightIn(dungeon))
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.holds(condition))
 
         const sight = this.sightIn(dungeon)
 
-        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight }, party === previous ? undefined : 'enter')
+        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight }, previous?.walkId === walk.id ? undefined : 'enter')
+        // A line `[observe]` found in the scene the walk comes back from.
+        this.say(previous?.walkId === walk.id ? previous.said : undefined)
         return true
     }
 
@@ -127,11 +144,16 @@ export class WalkPlay {
      * Plays a node of walks: a walk, entered as `enter` does, or what a scene moves the party with, `[stop walking]` and
      * `[place party]`. Whether the story stops there.
      */
-    play(node: StoredWalk | StoredStopWalking | StoredPlaceParty): boolean {
+    play(node: StoredWalk | StoredStopWalking | StoredPlaceParty | StoredObserve): boolean {
         if (node.type === 'walk') {
             return this.enter(node)
         }
-        const walkId = node.type === 'stopWalking' ? this.host.passWalkPlaying() : null
+
+        if (node.type === 'observe') {
+            this.observe(node)
+            return false
+        }
+        const walkId = node.type === 'stopWalking' ? this.host.walkPlaying(true) : null
 
         if (node.type === 'placeParty') {
             this.placeParty(node)
@@ -139,6 +161,32 @@ export class WalkPlay {
             this.stop(walkId, node.value)
         }
         return false
+    }
+
+    /**
+     * `[observe]`, in a scene a walk plays: the party observes its square. A mark there played only when observed plays
+     * its scene now, or has its line said once the walk resumes; elsewhere the walk says the `otherwise` line, when there is
+     * one. Nothing happens outside a walk.
+     */
+    private observe(node: StoredObserve) {
+        const walkId = this.host.walkPlaying(false)
+        const snapshot = this.host.snapshot()
+        const dungeon = dungeonsOf(this.host.project).find(candidate => walkId !== null && snapshot.dungeons?.[candidate.id]?.walkId === walkId)
+        const party = dungeon === undefined ? undefined : snapshot.dungeons?.[dungeon.id]
+
+        if (dungeon === undefined || party === undefined) {
+            return
+        }
+        const observed = observedAt(dungeon, party, condition => this.holds(condition))
+        const played = observed?.type === 'scene' || observed?.type === 'line' ? observed : null
+        const kept = played?.once === true ? withPlayed(party, party.square) : party
+        const line = played?.type === 'line' ? wordsIn(played.line, this.host.project) : played === null ? node.otherwise : undefined
+
+        this.withParty(dungeon, line === undefined ? omit(kept, 'said') : { ...kept, said: this.host.withValues(line) })
+
+        if (played?.type === 'scene') {
+            this.host.playObservedScene(played.sceneId, node.id)
+        }
     }
 
     /** Whether a condition holds, as the playthrough stands. */

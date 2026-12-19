@@ -108,6 +108,13 @@ interface PlayedParts {
 /** `"Something has been gnawing the candles."`: a line between straight or curly quotation marks, or guillemets. */
 const LINE_PATTERN = /^(?:"([^"]+)"|“([^”]+)”|«([^»]+)»)$/
 
+/** The line between quotation marks, trimmed. Null when the text is not one. */
+export function quotedLineIn(written: string): string | null {
+    const quoted = LINE_PATTERN.exec(written.trim())
+
+    return quoted === null ? null : (quoted[1] ?? quoted[2] ?? quoted[3] ?? '').trim()
+}
+
 /** What plays, and when: a scene, a line in place of one, and the condition both wait for. */
 export function playedPhrases<Parts extends PlayedParts>(): SentencePhrase<Parts>[] {
     return [
@@ -119,8 +126,7 @@ export function playedPhrases<Parts extends PlayedParts>(): SentencePhrase<Parts
         {
             pattern: /^(.*)$/,
             read: (written, parts) => {
-                const quoted = LINE_PATTERN.exec(written)
-                const line = (quoted?.[1] ?? quoted?.[2] ?? quoted?.[3] ?? '').trim()
+                const line = quotedLineIn(written) ?? ''
 
                 return parts.line === undefined && line !== '' ? { ...parts, line } : null
             },
@@ -139,6 +145,7 @@ const PHRASES: readonly SentencePhrase<MarkParts>[] = [
     { pattern: /^way\s+out\s*=\s*(\S.*)$/i, read: (value, parts) => parts.wayOut === undefined ? { ...parts, wayOut: asInTags(value) } : null },
     { pattern: /^show(?:n\s+on\s+the\s+map$|\s+(\S.*)$)/i, read: (picture, parts) => readShown(picture, parts) },
     { pattern: /^named\s+(\S.*)$/i, read: (named, parts) => parts.named === undefined ? { ...parts, named } : null },
+    { pattern: /^when\s+observed$/i, read: (_said, parts) => parts.observed === undefined ? { ...parts, observed: true } : null },
     ...playedPhrases<MarkParts>(),
 ]
 
@@ -190,7 +197,8 @@ export function playsTogether(parts: PlayedParts): boolean {
 
 /** The phrases of a sentence, read in order. Null when one does not read, or when they do not go together. */
 function readMarkParts(sentence: string): MarkParts | null {
-    const parts = readPhrases(sentence, PHRASES, {})
+    // `play Old carving when observed` reads as the phrases `play Old carving` and `when observed`.
+    const parts = readPhrases(sentence.replace(/(?<=[^,\s])\s+when\s+observed\s*(?=,|$)/gi, ', when observed'), PHRASES, {})
 
     if (parts === null) {
         return null
@@ -199,7 +207,10 @@ function readMarkParts(sentence: string): MarkParts | null {
         || parts.show !== undefined || parts.onMap === true || parts.named !== undefined
     // `once` tells how often a scene or a line plays, and `locked until` when a door opens: neither stands alone.
     const isPlayed = parts.play !== undefined || parts.line !== undefined
+    // `when observed` tells when a scene or a line plays, never a door's.
+    const isObservable = parts.observed === undefined || (isPlayed && parts.door === undefined)
     const goesTogether = (parts.once === undefined || isPlayed) && (parts.lockedUntil === undefined || parts.door === true) && playsTogether(parts)
+        && isObservable
 
     return doesSomething && goesTogether ? parts : null
 }

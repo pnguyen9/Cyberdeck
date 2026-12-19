@@ -206,6 +206,17 @@ export interface StopWalkingNode {
     value: string
 }
 
+/**
+ * `[observe]`, `[observe: otherwise "Nothing here."]`, in a scene a walk plays (its Menu button's, most often): the party
+ * observes its square, playing what a mark there plays only when observed, else saying the line written after
+ * `otherwise`.
+ */
+export interface ObserveNode {
+    type: 'observe'
+    sourceLine: number
+    otherwise?: string
+}
+
 /** `[place party: Undercroft 6,2 facing west]`: the party moved onto a square of a dungeon, facing that way or as it faced. */
 export interface PlacePartyNode {
     type: 'placeParty'
@@ -364,6 +375,7 @@ export type StoryNode =
     | WalkNode
     | StopWalkingNode
     | PlacePartyNode
+    | ObserveNode
     | GaugeNode
     | UnsetNode
     | DefinitionNode
@@ -506,6 +518,7 @@ export type ImportProblemCode =
     | 'invalidDungeonSound'
     | 'invalidStopWalking'
     | 'invalidPlaceParty'
+    | 'invalidObserve'
     | 'placePartyNotOnFloor'
     | 'unclosedDungeon'
     | 'duplicateDungeon'
@@ -658,4 +671,6 @@ export interface MarkSentence {
     line?: string
     /** `shown on the map`. */
     onMap?: true
+    /** `when observed`, after its scene or its line: they play only when the party observes the square, `[observe]`. */
+    observed?: true
 }

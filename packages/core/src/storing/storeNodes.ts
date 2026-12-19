@@ -2,7 +2,19 @@ import { normalizeName } from '../format/names'
 import { required } from '../shared/required'
 import { CODE_VALUES } from '../format/codes'
 import type { StoredNode } from '../format/storyFormat'
-import type { AskCodeNode, ChoiceNode, ConditionNode, DefinitionNode, PageNode, PlayNode, StoryNode } from '../importer/importTypes'
+import type {
+    AskCodeNode,
+    ChoiceNode,
+    ConditionNode,
+    DefinitionNode,
+    ObserveNode,
+    PageNode,
+    PlacePartyNode,
+    PlayNode,
+    StopWalkingNode,
+    StoryNode,
+    WalkNode,
+} from '../importer/importTypes'
 import type { NodeStoring } from './importRegistries'
 import { stageCommandOf } from './stageOfImport'
 import { storeCondition } from './storeCondition'
@@ -52,23 +64,10 @@ function storeNode(node: StoryNode, storing: NodeStoring): StoredNode {
         case 'askCode':
             return storeAskCodeNode(node, id, storing)
         case 'walk':
-            return {
-                type: 'walk',
-                id,
-                dungeonId: required(storing.dungeonIds.get(normalizeName(node.dungeon)), `dungeon ${node.dungeon}`),
-                ...(node.from === undefined ? {} : { from: node.from }),
-                ...(node.menu === undefined ? {} : { menuSceneId: required(storing.sceneIds.get(normalizeName(node.menu)), `scene ${node.menu}`) }),
-            }
         case 'stopWalking':
-            return { type: 'stopWalking', id, value: node.value }
+        case 'observe':
         case 'placeParty':
-            return {
-                type: 'placeParty',
-                id,
-                dungeonId: required(storing.dungeonIds.get(normalizeName(node.dungeon)), `dungeon ${node.dungeon}`),
-                square: node.square,
-                ...(node.facing === undefined ? {} : { facing: node.facing }),
-            }
+            return storeWalkingNode(node, id, storing)
         case 'gauge':
             return storeGaugeNode(node, id, storing)
         case 'add':
@@ -176,5 +175,33 @@ function definedIdOf(node: DefinitionNode, { decisions, counters, styles }: Node
             return counters.find(node.name).id
         default:
             return styles.idOf(node.name)
+    }
+}
+
+/** A node of walks: a walk, and what a scene moves the party with or observes. */
+function storeWalkingNode(node: WalkNode | StopWalkingNode | ObserveNode | PlacePartyNode, id: string, storing: NodeStoring): StoredNode {
+    const dungeonId = (dungeon: string) => required(storing.dungeonIds.get(normalizeName(dungeon)), `dungeon ${dungeon}`)
+
+    switch (node.type) {
+        case 'walk':
+            return {
+                type: 'walk',
+                id,
+                dungeonId: dungeonId(node.dungeon),
+                ...(node.from === undefined ? {} : { from: node.from }),
+                ...(node.menu === undefined ? {} : { menuSceneId: required(storing.sceneIds.get(normalizeName(node.menu)), `scene ${node.menu}`) }),
+            }
+        case 'stopWalking':
+            return { type: 'stopWalking', id, value: node.value }
+        case 'observe':
+            return { type: 'observe', id, ...(node.otherwise === undefined ? {} : { otherwise: node.otherwise }) }
+        case 'placeParty':
+            return {
+                type: 'placeParty',
+                id,
+                dungeonId: dungeonId(node.dungeon),
+                square: node.square,
+                ...(node.facing === undefined ? {} : { facing: node.facing }),
+            }
     }
 }

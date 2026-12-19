@@ -16,6 +16,7 @@ import {
     type StoredGauge,
     type StoredGrid,
     type StoredListChange,
+    type StoredObserve,
     type StoredPlaceParty,
     type StoredStopWalking,
     type StoredTake,
@@ -164,6 +165,16 @@ export function describeWalk(node: StoredWalk, project: ProjectDocument, scenes:
 /** `stop walking: Fled`, as the tag is written. */
 export function describeStopWalking(node: StoredStopWalking): string {
     return `stop walking: ${node.value}`
+}
+
+/** `observe`, `observe: otherwise "Nothing here."`, as the tag is written. */
+export function describeObserve(node: StoredObserve): string {
+    return node.otherwise === undefined ? 'observe' : `observe: otherwise ${quotedLine(node.otherwise)}`
+}
+
+/** A line between quotation marks, as dungeon sentences write it: curly ones when it holds a straight one. */
+export function quotedLine(line: string): string {
+    return line.includes('"') ? `“${line}”` : `"${line}"`
 }
 
 /** `place party: Undercroft 6,2 facing west`, as the tag is written. */

@@ -13,6 +13,7 @@ import type {
     StoredGauge,
     StoredGrid,
     StoredListChange,
+    StoredObserve,
     StoredPlaceParty,
     StoredPlay,
     StoredRemember,
@@ -35,6 +36,7 @@ import {
     describeGauge,
     describeGrid,
     describeListNode,
+    describeObserve,
     describePlaceParty,
     describeStopWalking,
     describeUnset,
@@ -58,6 +60,7 @@ export type MarkerNode =
     | StoredWalk
     | StoredStopWalking
     | StoredPlaceParty
+    | StoredObserve
     | StoredGauge
     | StoredUnset
     | StoredDefinition
@@ -94,6 +97,7 @@ const MARKER_TEXTS: { [Type in MarkerNode['type']]: MarkerText<Type> } = {
     walk: (node, { project, sceneNames }) => describeWalk(node, project, [...sceneNames ?? []].map(([id, title]) => ({ id, title }))),
     stopWalking: node => describeStopWalking(node),
     placeParty: (node, { project }) => describePlaceParty(node, project),
+    observe: node => describeObserve(node),
     gauge: (node, { project }) => describeGauge(node, project),
     draw: (node, { project }) => describeDraw(node, project),
     copy: (node, { project }) => describeCopy(node, project),

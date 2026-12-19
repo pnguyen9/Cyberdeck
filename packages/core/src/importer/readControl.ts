@@ -75,6 +75,7 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'door sound',
     'stop walking',
     'place party',
+    'observe',
     ...Object.keys(SHOWN_DIRECTIVES),
 ])
 

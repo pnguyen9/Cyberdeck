@@ -159,6 +159,10 @@ function stopWalkingCompletion(argument: TagArgument): Completion | null {
     return completingArgument(argument, closing([...new Set(values)], argument.details.value))
 }
 
+/** `[observe: otherwise "Nothing here."]`: `otherwise`, then the line, which nothing suggests. */
+const observeCompletion: ArgumentCompleter = argument =>
+    argument.previousWords.length === 0 ? completingArgument(argument, words(['otherwise'], argument.details.observeOtherwise)) : null
+
 /** A dungeon's sound, `[step sound: footstep]`: one of the project's sounds closes the tag. */
 const soundCompletion: ArgumentCompleter = argument => completingArgument(argument, closing(argument.vocabulary.sounds, argument.details.sound))
 
@@ -168,7 +172,7 @@ export const DUNGEON_COMPLETERS: readonly (readonly [string, ArgumentCompleter])
     [
         'at',
         phrasesCompletion(
-            ['play', 'once', 'only if', 'door', 'locked until', 'way out =', 'show', 'shown on the map', 'named'],
+            ['play', 'once', 'only if', 'door', 'locked until', 'way out =', 'show', 'shown on the map', 'named', 'when observed'],
             MARK_GOES_ON,
             'markPhrase',
         ),
@@ -179,6 +183,7 @@ export const DUNGEON_COMPLETERS: readonly (readonly [string, ArgumentCompleter])
     ['door sound', soundCompletion],
     ['stop walking', stopWalkingCompletion],
     ['place party', placePartyCompletion],
+    ['observe', observeCompletion],
     ['walk', walkCompletion],
 ]
 

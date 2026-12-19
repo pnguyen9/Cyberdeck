@@ -8,7 +8,7 @@ import {
     type StoredDungeon,
 } from '../format/storyFormat'
 import { TAG_KEYWORDS, tagText } from '../format/tags'
-import { countTagText, describeAssignment, describeCopy, describeDraw } from '../storyboard/describeNodes'
+import { countTagText, describeAssignment, describeCopy, describeDraw, quotedLine } from '../storyboard/describeNodes'
 import { conditionText } from './conditionText'
 import { firstLanguageOf } from '../format/languages'
 
@@ -79,7 +79,7 @@ export function markPhrases(
         ...(shown === undefined ? [] : [`show ${shown.name}`]),
         ...(mark.onMap === undefined ? [] : ['shown on the map']),
         ...namedPhrase(mark.named, language),
-        ...playedPhrases(mark, project, documents, language),
+        ...playedPhrases(mark, project, documents, language).map(phrase => mark.observed === true ? `${phrase} when observed` : phrase),
         ...(mark.once === undefined ? [] : ['once']),
         ...(mark.condition === undefined ? [] : [`only if ${conditionText(mark.condition, project)}`]),
     ]
@@ -95,13 +95,9 @@ function playedPhrases(
     const scene = documents.find(document => document.id === played.sceneId)
     const line = played.line?.[language]
 
-    return [...(scene === undefined ? [] : [`play ${scene.title ?? ''}`]), ...(line === undefined ? [] : [lineText(line)])]
+    return [...(scene === undefined ? [] : [`play ${scene.title ?? ''}`]), ...(line === undefined ? [] : [quotedLine(line)])]
 }
 
-/** A line between quotation marks, curly ones when it holds a straight one. */
-function lineText(line: string): string {
-    return line.includes('"') ? `“${line}”` : `"${line}"`
-}
 
 /** What each step does, in the order it plays: its changes, as the tags making them read, then what it plays, and when. */
 function everyStepPhrases(everyStep: DungeonEveryStep, project: ProjectDocument, documents: readonly ChapterDocument[], language: string): string[] {

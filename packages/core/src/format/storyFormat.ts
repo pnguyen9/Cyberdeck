@@ -231,6 +231,8 @@ export interface DungeonMark {
     line?: Record<string, string>
     /** `shown on the map`: once seen, the square shows its letter on the dungeon map. */
     onMap?: true
+    /** `when observed`: the scene or the line plays only when the party observes the square, `[observe]`, never on arrival. */
+    observed?: true
     /**
      * `named The wax store`: from the moment the party steps onto the square, players read this as the place's name, by
      * language code, until another named square renames it.
@@ -280,6 +282,19 @@ export interface StoredPlaceParty {
     /** The square as authors write it, `6,2`. */
     square: string
     facing?: WalkFacing
+}
+
+/**
+ * `[observe]`, `[observe: otherwise "Nothing here."]`, in a scene a walk plays (its Menu button's, most often): the party
+ * observes its square. A mark there playing only when observed plays its scene now, as `[play]` would, or has its line
+ * said in the box under the view once the walk resumes; on any other square the walk says `otherwise`, when written.
+ * Nothing happens outside a walk. Since 3.13.
+ */
+export interface StoredObserve {
+    type: 'observe'
+    id: string
+    /** `otherwise "Nothing here."`: the line said where nothing is to be observed. */
+    otherwise?: string
 }
 
 /** The largest grid: Minesweeper's expert board. */
@@ -811,6 +826,7 @@ export type StoredNode =
     | StoredWalk
     | StoredStopWalking
     | StoredPlaceParty
+    | StoredObserve
     | StoredGauge
     | StoredDefinition
     | StoredEnding

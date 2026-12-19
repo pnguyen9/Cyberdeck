@@ -20,7 +20,7 @@ import {
 import { CUE_TYPES, splitAtFirstWait, type Cue } from './cues'
 import { withHeldChange, type HeldChange } from './heldChanges'
 import { holdsStagingBack, nothingHeld, StagingRecorder, stayingChoiceAfter } from './heldStaging'
-import { passWalkPlaying, playWalkScene, type Frame } from './frames'
+import { passWalkPlaying, playObservedScene, playWalkScene, walkPlaying, type Frame } from './frames'
 import { cardNamesOf } from './foeCards'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
 import { RuntimeHistory, type BacklogEntry, type WalkEvent } from './runtimeHistory'
@@ -127,7 +127,8 @@ export class StoryRuntime {
             stopAt: (step, walkEvent) => { this.setStep(step, walkEvent) },
             playMarkScene: (sceneId, walkId) => { playWalkScene(this.frames, this.scenes.get(sceneId), walkId) },
             withValues: text => this.withValues(text),
-            passWalkPlaying: () => passWalkPlaying(this.frames, this.currentSnapshot.dungeons),
+            walkPlaying: passes => (passes ? passWalkPlaying : walkPlaying)(this.frames, this.currentSnapshot.dungeons),
+            playObservedScene: (sceneId, observeId) => { playObservedScene(this.frames, this.scenes.get(sceneId), observeId) },
             moveOn: () => { this.isReplaying = false },
             playUntilStop: () => { this.playUntilStop() },
         })
@@ -622,7 +623,7 @@ export class StoryRuntime {
             return false
         }
 
-        if (node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty') {
+        if (node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty' || node.type === 'observe') {
             return this.walks.play(node)
         }
 

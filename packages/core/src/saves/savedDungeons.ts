@@ -17,10 +17,14 @@ export interface SavedDungeon {
     walk?: string
     /** The letter of the named square whose name players read as the place's. */
     area?: string
+    /** A line `[observe]` found, which the walk says as it resumes. */
+    said?: string
 }
 
 /** Far more squares than a dungeon has: a save holding more played or opened is refused. */
 const MAXIMUM_SAVED_SQUARES = 10_000
+/** Far longer than a line a dungeon says: a save holding a longer one is refused. */
+const MAXIMUM_SAID_LENGTH = 10_000
 const SQUARE_TEXT = /^[1-9]\d{0,4},[1-9]\d{0,4}$/
 
 /** The dungeons walked, by name, for a save. Dungeons the story no longer has are left out. */
@@ -36,6 +40,7 @@ export function savedDungeons(project: ProjectDocument, states: DungeonStates): 
             ...(state.opened === undefined ? {} : { opened: [...state.opened] }),
             ...(state.walkId === undefined ? {} : { walk: state.walkId }),
             ...(state.area === undefined ? {} : { area: state.area }),
+            ...(state.said === undefined ? {} : { said: state.said }),
         } satisfies SavedDungeon] as const]
     }))
 }
@@ -52,6 +57,7 @@ export function dungeonStatesFromSave(project: ProjectDocument, saved: Readonly<
             ...(dungeon.opened === undefined ? {} : { opened: dungeon.opened }),
             ...(dungeon.walk === undefined ? {} : { walkId: dungeon.walk }),
             ...(dungeon.area === undefined ? {} : { area: dungeon.area }),
+            ...(dungeon.said === undefined ? {} : { said: dungeon.said }),
         }
 
         return stored === undefined ? [] : [[stored.id, state] as const]
@@ -75,5 +81,6 @@ export function isSavedDungeons(value: unknown): boolean {
         && isString(dungeon.seen) && dungeon.seen.length <= MAXIMUM_SAVED_SQUARES && isSeenText(dungeon.seen)
         && isSquares(dungeon.played) && isSquares(dungeon.opened)
         && (dungeon.walk === undefined || isString(dungeon.walk))
-        && (dungeon.area === undefined || (isString(dungeon.area) && isMarkLetter(dungeon.area))))
+        && (dungeon.area === undefined || (isString(dungeon.area) && isMarkLetter(dungeon.area)))
+        && (dungeon.said === undefined || (isString(dungeon.said) && dungeon.said.length <= MAXIMUM_SAID_LENGTH)))
 }

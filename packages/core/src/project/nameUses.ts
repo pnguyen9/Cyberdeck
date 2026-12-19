@@ -336,6 +336,7 @@ const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
     },
     stopWalking: (node, recorder) => { recorder.stoppedWalking(node.value) },
     placeParty: (node, recorder) => { recorder.use('dungeon', node.dungeonId, 'used') },
+    observe: () => undefined,
     ask: NOTHING_USED,
     loop: NOTHING_USED,
     break: NOTHING_USED,

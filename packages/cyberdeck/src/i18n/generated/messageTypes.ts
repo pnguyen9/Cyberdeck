@@ -524,6 +524,8 @@ export interface Messages {
             readonly stopWalking: string
             /** A [place party] moving the party in a dungeon. */
             readonly placeParty: string
+            /** An [observe] playing what the party's square holds when observed. */
+            readonly observe: string
             /** A [gauge]. */
             readonly gauge: string
             /** A number drawn at random. */
@@ -1049,6 +1051,8 @@ export interface Messages {
             readonly "stop-walking": string
             /** What [place party] does, beside it in the suggestions. */
             readonly "place-party": string
+            /** What [observe] does, beside it in the suggestions. */
+            readonly observe: string
             /** What [shuffle] does, beside it in the suggestions. */
             readonly shuffle: string
             /** What [sort] does, beside it in the suggestions. */
@@ -1128,6 +1132,8 @@ export interface Messages {
             readonly removeFoes: string
             /** Beside the suggestion menu, in a walk. */
             readonly walkMenu: string
+            /** Beside the suggestion menu, in an [observe]. */
+            readonly observeOtherwise: string
             /** Beside a suggestion that is the picture of a frame or an overlay. */
             readonly picture: string
             /** Beside the suggestions on and behind, in a frame or an overlay. */
@@ -2180,6 +2186,8 @@ export interface Messages {
         readonly invalidDungeonSound: (parameters: { readonly subject: string | number }) => string
         /** [stop walking] written without a value. */
         readonly invalidStopWalking: string
+        /** [observe] written with something else than otherwise and a line between quotation marks; {subject} is what was written. */
+        readonly invalidObserve: (parameters: { readonly subject: string | number }) => string
         /** [place party …] that cannot be read. */
         readonly invalidPlaceParty: {
             /** Nothing written after place party. */

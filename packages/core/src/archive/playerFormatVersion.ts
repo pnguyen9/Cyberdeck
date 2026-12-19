@@ -83,7 +83,7 @@ const FORMAT_RULES: readonly FormatRule[] = [
         format: '3.13',
         needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || hasWordsByLanguage(project)
             || nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true)
-                || node.type === 'askCode' || node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty'
+                || node.type === 'askCode' || node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty' || node.type === 'observe'
                 || (node.type === 'choice' && (node.buttonsStay === true || node.streetCharacterId !== undefined || node.onCards !== undefined
                     || node.options.some(option => option.cancel === true)))
                 || (node.type === 'list' && node.change.type === 'places')

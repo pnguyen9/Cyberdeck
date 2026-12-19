@@ -89,21 +89,24 @@ const decisionValue: Check<DecisionValue> = withOptional('shownAs', byLanguage(s
 const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
 
 /** What a dungeon's letter stands for: each part kept only when the mark has it. */
-const dungeonMark: Check<DungeonMark> = withOptional('named', byLanguage(string), withOptional('line', byLanguage(string), withFlag('onMap', withOptional(
-    'sceneId',
-    string,
-    withFlag(
-        'once',
-        withOptional(
-            'condition',
-            storedCondition,
+const dungeonMark: Check<DungeonMark> = withFlag('observed', withOptional('named', byLanguage(string), withOptional('line', byLanguage(string), withFlag(
+    'onMap',
+    withOptional(
+        'sceneId',
+        string,
+        withFlag(
+            'once',
             withOptional(
-                'door',
-                withOptional('lockedUntil', storedCondition, object({})),
-                withOptional('wayOutValueId', string, withOptional('showCharacterId', string, object({ letter: string }))),
+                'condition',
+                storedCondition,
+                withOptional(
+                    'door',
+                    withOptional('lockedUntil', storedCondition, object({})),
+                    withOptional('wayOutValueId', string, withOptional('showCharacterId', string, object({ letter: string }))),
+                ),
             ),
         ),
-    ),
+    )
 ))))
 
 /** What each step does in a dungeon: its changes, then a scene or a line, and the condition they wait for. */

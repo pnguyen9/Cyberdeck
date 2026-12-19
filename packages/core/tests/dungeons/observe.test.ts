@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest'
+import {
+    checkReferences,
+    exportText,
+    importText,
+    parseSave,
+    playerFormatVersion,
+    stateFromSave,
+    StoryRuntime,
+    toSave,
+    type PlayableStory,
+} from '../../src/index'
+import { required } from '../../src/shared/required'
+import { monospaceLayout } from '../monospaceLayout'
+import { storyFromText } from '../runtime/storyFromText'
+
+/**
+ * A corridor: a carving at C seen only when observed, once, and a line at L said only when observed. The Menu button's
+ * Camp observes, then rests.
+ *
+ *   column 1 2 3 4 5
+ *   row 2  # S C L #
+ */
+const CORRIDOR = [
+    '[dungeon: Corridor]',
+    '# # # # #',
+    '# S C L #',
+    '# # # # #',
+    '[end]',
+    '[at C: play Carving when observed, once]',
+    '[at L: "Wax runs down the wall." when observed]',
+    '# Down',
+    '[walk: Corridor from S facing east, menu Camp]',
+    '# Scene: Carving',
+    'Old words are carved in the stone.',
+    '# Scene: Camp',
+    '[observe: otherwise "Nothing here."]',
+    'You rest a moment.',
+]
+
+const importLines = (lines: readonly string[]) => importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
+
+/** Each error about reading a mark or an observation, as `line code subject`. */
+const problemsOf = (lines: readonly string[]) => {
+    const result = importLines(lines)
+
+    return [...result.problems, ...checkReferences(result)]
+        .filter(problem => problem.severity === 'error')
+        .map(problem => `${String(problem.line)} ${problem.code} ${problem.subject ?? ''}`.trim())
+}
+
+function walking(story: PlayableStory = storyFromText(CORRIDOR)): StoryRuntime {
+    const runtime = new StoryRuntime(story)
+
+    runtime.start(0)
+    return runtime
+}
+
+/** What the player sees: a page's text, or the walk's square and the line it says. */
+function shown(runtime: StoryRuntime): string {
+    const step = runtime.snapshot.step
+
+    if (step.type === 'page') {
+        return step.page.text
+    }
+    const square = step.type === 'walk' ? runtime.snapshot.dungeons?.[step.dungeon.id]?.square : undefined
+
+    return step.type === 'walk' ? `walk ${String(square?.column)},${String(square?.row)}${step.line === undefined ? '' : ` "${step.line}"`}` : step.type
+}
+
+/** Opens the walk's menu, and reads every page of it up to the walk. */
+function camp(runtime: StoryRuntime): string[] {
+    const seen: string[] = []
+
+    runtime.openWalkMenu()
+
+    while (runtime.snapshot.step.type === 'page') {
+        seen.push(shown(runtime))
+        runtime.next()
+    }
+    return [...seen, shown(runtime)]
+}
+
+describe('marks played only when observed', () => {
+    it('reads `when observed` after a scene or a line, and `[observe]` with or without the line said otherwise', () => {
+        const dungeon = required(importLines(CORRIDOR).dungeons?.[0])
+
+        expect(dungeon.marks.map(mark => [mark.letter, mark.observed])).toEqual([['C', true], ['L', true]])
+        expect(problemsOf(CORRIDOR)).toEqual([])
+        expect(problemsOf([...CORRIDOR.slice(0, 5), '[at C: play Carving, when observed]', '[observe]', ...CORRIDOR.slice(9, 11)])).toEqual([])
+    })
+
+    it('refuses `when observed` with nothing it plays, or on a door, and an `[observe]` that does not read', () => {
+        expect(problemsOf([...CORRIDOR.slice(0, 5), '[at C: when observed, named The hall]'])).toEqual(['6 invalidMark C: when observed, named The hall'])
+        expect(problemsOf([...CORRIDOR.slice(0, 5), '[at C: door, play Carving when observed]', '# Scene: Carving', 'Words.']))
+            .toEqual(['6 invalidMark C: door, play Carving when observed'])
+        expect(problemsOf(['[observe: Nothing here]', 'Hello.'])).toEqual(['1 invalidObserve Nothing here'])
+    })
+
+    it('plays nothing on arrival, and plays the scene or says the line when the party observes its square', () => {
+        const runtime = walking()
+
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('walk 3,2')
+        expect(camp(runtime)).toEqual(['Old words are carved in the stone.', 'You rest a moment.', 'walk 3,2'])
+        // Once: observed again, there is nothing more to see.
+        expect(camp(runtime)).toEqual(['You rest a moment.', 'walk 3,2 "Nothing here."'])
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('walk 4,2')
+        expect(camp(runtime)).toEqual(['You rest a moment.', 'walk 4,2 "Wax runs down the wall."'])
+        runtime.walk('back')
+        expect(shown(runtime)).toBe('walk 3,2')
+    })
+
+    it('keeps the line to say through a save', () => {
+        const story = storyFromText(CORRIDOR)
+        const runtime = walking(story)
+
+        runtime.walk('forward')
+        runtime.walk('forward')
+        runtime.openWalkMenu()
+        expect(shown(runtime)).toBe('You rest a moment.')
+        const save = required(parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-12-20T10:00:00.000Z')))))
+
+        expect(save.dungeons?.Corridor?.said).toBe('Wax runs down the wall.')
+        const resumed = new StoryRuntime(story)
+
+        resumed.restoreState(stateFromSave(story, save, () => 0))
+        resumed.next()
+        expect(shown(resumed)).toBe('walk 4,2 "Wax runs down the wall."')
+    })
+
+    it('does nothing outside a walk', () => {
+        const runtime = walking(storyFromText(['[observe: otherwise "Nothing here."]', 'Hello.']))
+
+        expect(shown(runtime)).toBe('Hello.')
+    })
+
+    it('writes the marks and `[observe]` back as written, and needs Datajack 3.13', () => {
+        const story = storyFromText(CORRIDOR)
+        const written = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        expect(written).toContain('[at C: play Carving when observed, once]')
+        expect(written).toContain('[at L: "Wax runs down the wall." when observed]')
+        expect(written).toContain('[observe: otherwise "Nothing here."]')
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
+    })
+})
