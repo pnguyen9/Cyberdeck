@@ -682,7 +682,8 @@ export class StoryRuntime {
         }
     }
 
-    private holds(condition: StoredCondition): boolean {
+    /** Whether a condition holds, as the playthrough stands. */
+    holds(condition: StoredCondition): boolean {
         return this.values.holds(this.currentSnapshot, condition)
     }
 

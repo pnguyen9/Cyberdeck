@@ -222,6 +222,7 @@ export function usePlayerGame(
             }
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
+        holds: condition => runtime.holds(condition),
         readyPicture,
         // Read once called, as the place is built from the walk.
         placeNews: () => walkPlace.news.value,

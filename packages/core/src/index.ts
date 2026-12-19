@@ -101,6 +101,7 @@ export type { ShownGauge } from './runtime/shownGauges'
 export type { CharacterLayers } from './runtime/characterLayers'
 export type { BacklogEntry } from './runtime/runtimeHistory'
 export {
+    isLockedDoor,
     isSquareSeen,
     moveParty,
     squareSight,
