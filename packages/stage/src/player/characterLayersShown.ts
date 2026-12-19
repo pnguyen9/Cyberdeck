@@ -23,13 +23,31 @@ export const NO_LAYERS: CharacterLayersShown = { frame: null, overlay: null }
 /** A frame picture's corners: the share of its width and height kept whole, as the text box's frame keeps them. */
 const FRAME_SLICE = '30%'
 
+/**
+ * A box around the one a picture's drawing fills, `outside` past its edges, kept inside the picture's own box: a
+ * drawing that reaches an edge of its picture (a shadow at its feet, on the stage's bottom edge) keeps the box's
+ * edge in sight there.
+ */
+function aroundDrawing(drawn: DrawnBox, outside: string): Record<string, string> {
+    const edge = (share: number) => `max(0px, calc(${String(Math.round(share * 1000) / 10)}% - ${outside}))`
+
+    return { top: edge(drawn.top), left: edge(drawn.left), right: edge(1 - drawn.right), bottom: edge(1 - drawn.bottom) }
+}
+
 /** Where a frame stands around the box a picture's drawing fills, its edges just outside the drawing. */
 function hugging(drawn: DrawnBox, width: string): Record<string, string> {
-    const outside = (share: number) => `calc(${String(Math.round(share * 1000) / 10)}% - ${width})`
+    return drawn === WHOLE_PICTURE ? {} : aroundDrawing(drawn, width)
+}
 
-    return drawn === WHOLE_PICTURE
-        ? {}
-        : { top: outside(drawn.top), left: outside(drawn.left), right: outside(1 - drawn.right), bottom: outside(1 - drawn.bottom) }
+/** Between the drawing, or the frame around it, and the rectangle around the foe a choice on cards highlights. */
+const TARGET_MARK_GAP = 12
+
+/**
+ * Where the rectangle around a targeted character stands: around the box its picture's drawing fills, outside the
+ * frame laid on it (`frameWidth` its edges' width, 0 without), never past the picture's own box.
+ */
+export function targetMarkStyle(drawn: DrawnBox, frameWidth: number): Record<string, string> {
+    return aroundDrawing(drawn, `${String(frameWidth + TARGET_MARK_GAP)}px`)
 }
 
 /**

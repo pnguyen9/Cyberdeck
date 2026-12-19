@@ -228,10 +228,31 @@ describe('the feet of a full-body sprite', () => {
         await nextTick()
         await nextTick()
         expect(view.characters.value[0]?.layers.frame?.style).toMatchObject({
-            top: 'calc(25% - 48px)',
-            left: 'calc(10% - 48px)',
-            right: 'calc(10% - 48px)',
-            bottom: 'calc(20% - 48px)',
+            top: 'max(0px, calc(25% - 48px))',
+            left: 'max(0px, calc(10% - 48px))',
+            right: 'max(0px, calc(10% - 48px))',
+            bottom: 'max(0px, calc(20% - 48px))',
+        })
+        expect(view.characters.value[0]?.targetStyle).toEqual({
+            top: 'max(0px, calc(25% - 60px))',
+            left: 'max(0px, calc(10% - 60px))',
+            right: 'max(0px, calc(10% - 60px))',
+            bottom: 'max(0px, calc(20% - 60px))',
+        })
+    })
+
+    it('give the rectangle around a targeted character the box its drawing fills, kept inside its picture', async () => {
+        const { feet, settles } = feetOf()
+        const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [character()] }, { catalog, feet })
+
+        settles.get(SPRITE)?.(1, { top: 0.4, left: 0.3, right: 0.7 })
+        await nextTick()
+        await nextTick()
+        expect(view.characters.value[0]?.targetStyle).toEqual({
+            top: 'max(0px, calc(40% - 12px))',
+            left: 'max(0px, calc(30% - 12px))',
+            right: 'max(0px, calc(30% - 12px))',
+            bottom: 'max(0px, calc(0% - 12px))',
         })
     })
 

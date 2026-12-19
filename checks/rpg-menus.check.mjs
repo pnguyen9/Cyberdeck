@@ -63,7 +63,7 @@ async function foesInAWalk(page, url) {
     await page.press('ArrowRight')
     page.check('the arrows move the red rectangle to the bat, around its picture on the stage too', [
         await foeCards(page),
-        await page.evaluate(`document.querySelector('.viewport .character .layered').classList.contains('targeted')`),
+        await page.evaluate(`document.querySelector('.viewport .character .layered .target-mark') !== null`),
     ], [['Rat A', 'Rat B', 'Bat ◻'], true])
     await page.screenshot('rpg-target')
     await page.evaluate(`document.querySelector('.viewport .screen')

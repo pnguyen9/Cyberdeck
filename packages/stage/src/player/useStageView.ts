@@ -11,7 +11,7 @@ import { WHOLE_PICTURE, type DrawnBox, type SpriteFeet } from './spriteFeet'
 import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, tintFilter, UPPER_BODY } from './stageDrawing'
 import { musicUrlOf } from './stageLayers'
 import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
-import { characterLayersShown, type CharacterLayersShown } from './characterLayersShown'
+import { characterLayersShown, targetMarkStyle, type CharacterLayersShown } from './characterLayersShown'
 
 export interface StageViewDependencies {
     stage: () => StageState
@@ -48,6 +48,8 @@ export interface CharacterShown {
     style: Record<string, string | number>
     /** The frame and the overlay laid on the character, `[frame]` and `[overlay]`. */
     layers: CharacterLayersShown
+    /** Where the rectangle around the character stands while a choice on cards highlights it: around its drawing and its frame. */
+    targetStyle: Record<string, string>
 }
 
 export interface TransitionShown {
@@ -269,6 +271,8 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
         const imageUrl = catalog().expressionUrl(onStage.characterId, expressionId)
         const name = catalog().characterName(onStage.characterId)
         const expression = catalog().expressionName(onStage.characterId, expressionId)
+        const drawn = isInUpperBody ? WHOLE_PICTURE : drawnBoxOf(imageUrl)
+        const layers = stage().layers[onStage.characterId]
 
         return {
             characterId: onStage.characterId,
@@ -281,13 +285,9 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
             facingArrow: facing === 'left' ? '←' : facing === 'right' ? '→' : '',
             isMirrored: isDrawnMirrored(onStage, catalog()),
             isUpperBody: isInUpperBody,
-            style: placementOf(onStage, isInUpperBody, isInUpperBody ? 1 : drawnBoxOf(imageUrl).bottom),
-            layers: characterLayersShown(
-                stage().layers[onStage.characterId],
-                catalog(),
-                STAGE_FRAME_WIDTH,
-                isInUpperBody ? WHOLE_PICTURE : drawnBoxOf(imageUrl),
-            ),
+            style: placementOf(onStage, isInUpperBody, drawn.bottom),
+            layers: characterLayersShown(layers, catalog(), STAGE_FRAME_WIDTH, drawn),
+            targetStyle: targetMarkStyle(drawn, layers?.frame === undefined ? 0 : STAGE_FRAME_WIDTH),
         }
     }))
 

@@ -116,10 +116,7 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                     :class="character.turnClass"
                     :style="character.turnStyle"
                 >
-                    <CharacterLayers
-                        :layers="character.layers"
-                        :class="{ targeted: character.characterId === targetedCharacterId }"
-                    >
+                    <CharacterLayers :layers="character.layers">
                         <StagePicture
                             v-if="character.imageUrl !== null"
                             class="sprite"
@@ -133,6 +130,11 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                                 {{ character.initial }}<span class="facing">{{ character.facingArrow }}</span>
                             </div>
                         </template>
+                        <div
+                            v-if="character.characterId === targetedCharacterId"
+                            class="target-mark"
+                            :style="character.targetStyle"
+                        />
                     </CharacterLayers>
                 </div>
             </div>
@@ -239,11 +241,13 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
   max-height: none;
 }
 
-/* The foe a choice on cards highlights: a red rectangle around its picture. */
-.targeted {
-  outline: 6px solid #ff3b3b;
-  outline-offset: 4px;
-  border-radius: 4px;
+/* The foe a choice on cards highlights: a red rectangle around its drawing and its frame, inside its picture's box. */
+.target-mark {
+  position: absolute;
+  box-sizing: border-box;
+  border: 6px solid #ff3b3b;
+  border-radius: 6px;
+  pointer-events: none;
 }
 
 /* A picture turning over: narrowing to its edge, then widening as the new one. */
