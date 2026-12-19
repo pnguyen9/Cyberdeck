@@ -31,7 +31,7 @@ const COCOON_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Ar
 const BACK_TO_ROOM = ['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp',
     'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 /** The second floor: along the top corridor, down the east side, into the Moth Mother's chamber. */
-const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight',
+const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight',
     'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 
 const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
@@ -47,6 +47,28 @@ const arrow = page => page.evaluate(`(() => {
   const party = document.querySelector('.viewport .corner-map .party')
   return party === null ? null : party.dataset.square + ' ' + party.dataset.facing
 })()`)
+/** Whether a picture stands in the view, drawn from its file: one without a file shows only its name on a plate. */
+const standsInView = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child .walk-standing img').length > 0`)
+
+/** Turns the party round, the view taking its time to turn and draw. */
+async function turnAround(page) {
+    for (const key of ['ArrowLeft', 'ArrowLeft']) {
+        await page.press(key)
+        await pause(500)
+    }
+    await pause(400)
+}
+
+/** Turns round to look back, checks the stairs up stand in the view and on the map, screenshots them, and turns back. */
+async function lookBackAtStairs(page, label, shot) {
+    await turnAround(page)
+    page.check(label, [await standsInView(page), await mapLetters(page)], [true, ['U']])
+    await page.screenshot(shot)
+    await turnAround(page)
+}
+
+/** The letters of the marks the corner map shows. */
+const mapLetters = page => page.evaluate(`[...document.querySelectorAll('.viewport .corner-map text.letter')].map(letter => letter.textContent.trim())`)
 const composed = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
   && document.querySelectorAll('.viewport .walk-scene:first-child .walk-sketch').length === 0`)
 /** The cards a choice on cards offers, by name, the one highlighted marked. */
@@ -339,11 +361,14 @@ export default async function check(page, { url }) {
         [await isWalking(page), await page.evaluate(`!!document.querySelector('.viewport [role=dialog]')`)],
         [true, false],
     )
+    await lookBackAtStairs(page, 'turned round at the start, the steps up stand right behind, marked on the map', 'undercroft-upstairs-1')
     await putOnSabre(page, seen)
-    await walk(page, UNDERCROFT_ROUTE.slice(0, 6), seen)
+    await walk(page, UNDERCROFT_ROUTE.slice(0, 1), seen)
+    await lookBackAtStairs(page, 'a square on, the steps up still stand behind, smaller', 'undercroft-upstairs-2')
+    await walk(page, UNDERCROFT_ROUTE.slice(1, 6), seen)
     page.check('in the 3 × 3 room, its walls composed too', [await arrow(page), await composed(page)], ['4,5 east', true])
     await page.screenshot('room')
-    await walk(page, UNDERCROFT_ROUTE.slice(6), seen)
+    await walk(page, UNDERCROFT_ROUTE.slice(6), seen, Object.fromEntries([8, 9, 10].map(index => [index, `undercroft-downstairs-${String(index)}`])))
     page.check(
         'the moth in the room is a fight: each member picks a move, then its target on the foes\' cards, a gold frame around the one picking',
         seen.picks.map(pick => ({ options: pick.options, targets: pick.targets ?? [], framed: pick.framed })),
@@ -361,20 +386,23 @@ export default async function check(page, { url }) {
         [true, walkColumnTops],
     )
     page.check('the buttons stay between one member’s pick and the next', seen.held, true)
-    page.check('the quickest acts first: the moth, then Wren, Bryn and Garran, the struck card shaking', [seen.pages.slice(
+    page.check('a guard goes up before anyone moves, then the quickest acts first: the moth, then Wren and Garran, the struck card shaking', [seen.pages.slice(
         seen.pages.indexOf('Shield up, Bryn. Elbow in. Good.') + 1,
         seen.pages.indexOf('Shield up, Bryn. Elbow in. Good.') + 5,
     ), seen.struck], [[
+        'Before anyone else can move, Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
         'The moth batters Bryn with its wings: 4 damage.',
         'Wren darts in with his wick knife: 5 damage.',
-        'Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
         'Garran brings his old war-axe down on the wax moth: 6 damage.',
     ], true])
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(
         '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
     ), true)
-    page.check('the stairs lead down to the second floor', await arrow(page), '2,2 east')
-    await walk(page, DEEP_ROUTE, seen, { 5: 'deep-corridor' })
+    page.check('the stairs lead down to the second floor', await arrow(page), '3,2 east')
+    await lookBackAtStairs(page, 'turned round on arriving, the steps up stand right behind, marked on the map', 'deep-upstairs-1')
+    await walk(page, DEEP_ROUTE.slice(0, 1), seen)
+    await lookBackAtStairs(page, 'a square on, the steps up still stand behind', 'deep-upstairs-2')
+    await walk(page, DEEP_ROUTE.slice(1), seen, { 4: 'deep-corridor', 7: 'deep-corner-upstairs-3', 8: 'deep-corner-upstairs-2', 9: 'deep-corner-upstairs-1' })
 
     for (let press = 0; press < 10 && !await isEnded(page); press++) {
         await page.press(' ')

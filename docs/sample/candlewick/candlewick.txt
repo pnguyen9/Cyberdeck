@@ -104,20 +104,20 @@
 # . . E . L # D #
 # # # # # # # # #
 [end]
-[at U: way out = Up, shown on the map]
+[at U: way out = Up, show Upstairs, shown on the map]
 [at C: play Sealed crate, once]
 [at M: play Wax moth, only if Moth is not Beaten]
 [at E: play Old carving, once]
 [at L: play Silk cocoon, only if Lamplighter is not Freed]
 [at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
-[at D: way out = Down, shown on the map]
+[at D: way out = Down, show Downstairs, shown on the map]
 [every step: add Candle -0.06, set Danger = random 1 12, play Wandering rat, only if Danger is 1]
 [view: Undercroft 8,6 facing south = carved-door]
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named The deep vaults]
 # # # # # # # # #
-# S . . . . . . #
+# U S . . . . . #
 # # # . # # # . #
 # P . . # # # . #
 # . # # # # # . #
@@ -128,7 +128,7 @@
 [end]
 [at P: play Rotten floor, once]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
-[at U: way out = Up, shown on the map]
+[at U: way out = Up, show Upstairs, shown on the map]
 [every step: add Candle -0.06, set Danger = random 1 10, play Wandering foe, only if Danger is 1]
 
 # Candlewick Lane
@@ -661,6 +661,11 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 
 # Scene: Round
 [set: Speed 4 = {Foe speed}]
+[if: Bryn action is Guard]
+[set: Speed 2 = 99]
+[else]
+[set: Speed 2 = 3]
+[end]
 [sort: Turns = places of Speed, highest first]
 [loop]
 [if: Turns size < 1]
@@ -727,7 +732,7 @@ Wren darts in with his {Wren wields}: {Damage} damage.
 [bryn: attack]
 [if: Bryn action is Guard]
 [sound: guard]
-Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.
+Before anyone else can move, Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.
 [else]
 [set: Damage = random 4 8]
 [add: Damage {Might}]
@@ -1226,7 +1231,8 @@ Stuck in the wax it leaves behind: {Loot} wax pennies, stamped with the chandler
 [end]
 [add: Level]
 [add: Might]
-[add: Next XP {Level} * 5]
+[add: XP -{Next XP}]
+[set: Next XP = {Level} * 5]
 [add: Next XP 5]
 [add: Wren max 3]
 [add: Bryn max 5]
@@ -1248,6 +1254,7 @@ Stuck in the wax it leaves behind: {Loot} wax pennies, stamped with the chandler
 Level {Level}! Everyone stands a little taller: more HP, and every blow lands harder.
 [end]
 [if: Level is 5]
+[set: XP = {Next XP}]
 [gauge: XP / {Next XP} blue on Wren = Level {Level}]
 [end]
 
