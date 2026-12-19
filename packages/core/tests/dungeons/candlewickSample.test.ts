@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { StoryRuntime, type PlayableStory, type WalkCommand } from '../../src/index'
+import { isSquareSeen, StoryRuntime, type PlayableStory, type WalkCommand } from '../../src/index'
 import { storyFromText } from '../runtime/storyFromText'
 
 /** The seed a game takes when `Math.random` gives 0.5, as the sample's check pins it before pressing Play. */
@@ -271,10 +271,7 @@ describe('the Candlewick Undercroft sample', () => {
 })
 
 describe('the Candlewick Undercroft sample’s ways out, levels and guard', () => {
-    it.each([
-        ['behind the arrival from the stairs', ['turnLeft', 'turnLeft', 'forward'] as WalkCommand[]],
-        ['at the end of the east corridor', [...DEEP_ROUTE.slice(0, 11), 'forward'] as WalkCommand[]],
-    ])('climbs out of the deep by the stairs up %s, back on the lane', (_where, steps) => {
+    it('climbs out of the deep by the hatch at the end of the east corridor, back on the lane', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
         const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map(), music: new Map() }
@@ -282,16 +279,70 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
         runtime.start(CHECK_SEED)
         playOn(runtime, played)
 
-        for (const command of [...UNDERCROFT_ROUTE, ...steps]) {
+        for (const command of [...UNDERCROFT_ROUTE, ...DEEP_ROUTE.slice(0, 11), 'forward'] as WalkCommand[]) {
             expect(runtime.snapshot.step.type).toBe('walk')
             runtime.walk(command)
             playOn(runtime, played)
         }
         const climbed = 'You climb back up into Candlewick Lane. The night air is cool after the cellars.'
 
-        expect(played.pages).toContain(climbed)
+        expect(played.pages).toEqual(expect.arrayContaining([
+            'In the corner, rusted rungs climb a narrow shaft to a hatch. Garran shoulders it open.',
+            climbed,
+        ]))
         expect([played.backgrounds?.get(climbed), played.music?.get(climbed)]).toEqual(['lane', 'lane'])
         expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
+    })
+
+    it('climbs the stairs behind the deep\'s arrival back to the undercroft, its crate and map kept, and goes down again', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, music: new Map() }
+        const walkTo = (commands: readonly WalkCommand[]) => {
+            for (const command of commands) {
+                expect(runtime.snapshot.step.type).toBe('walk')
+                runtime.walk(command)
+                playOn(runtime, played)
+            }
+        }
+        const party = () => {
+            const step = runtime.snapshot.step
+
+            return required(step.type === 'walk' ? { name: step.dungeon.name, ...runtime.snapshot.dungeons?.[step.dungeon.id] } : undefined)
+        }
+        // The squares of a floor's map the party has seen, by their indices on its nine by nine map.
+        const seenSquares = () => Array.from({ length: 81 }, (_square, index) => index).filter(index => isSquareSeen(party().seen ?? '', index))
+        const upTheStairs: WalkCommand[] = ['turnLeft', 'turnLeft', 'forward']
+        // From the top of the stairs, through the riddle door and up the east corridor to the sealed crate, then back down.
+        const toTheCrateAndBack: WalkCommand[] = [
+            'forward', 'forward', 'forward', 'forward', 'forward', 'forward', 'turnLeft', 'forward', 'forward', 'forward',
+            'turnLeft', 'turnLeft', 'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'forward', 'forward', 'forward',
+        ]
+        const crate = 'A crate sealed with red wax, the chandlers\' mark pressed into it. Inside, packed in straw, are jars of salve.'
+        const climbedBack = 'You climb the long stairs back into the undercroft.'
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+        walkTo(UNDERCROFT_ROUTE.slice(0, -1))
+        const undercroftSeen = seenSquares()
+
+        walkTo([...UNDERCROFT_ROUTE.slice(-1), ...upTheStairs.slice(0, -1)])
+        const deepSeen = seenSquares()
+
+        walkTo(upTheStairs.slice(-1))
+        expect(played.pages).toContain(climbedBack)
+        expect(played.music?.get(climbedBack)).toBe('undercroft')
+        expect(party()).toMatchObject({ name: 'Undercroft', square: { column: 8, row: 8 }, facing: 'north' })
+        // Each floor's map still holds what the party saw there before.
+        expect(seenSquares()).toEqual(expect.arrayContaining(undercroftSeen))
+        walkTo(toTheCrateAndBack)
+        expect(party()).toMatchObject({ name: 'Deep', square: { column: 3, row: 2 }, facing: 'east' })
+        expect(seenSquares()).toEqual(expect.arrayContaining(deepSeen))
+        walkTo([...upTheStairs, ...toTheCrateAndBack])
+        expect(played.pages.filter(page => page === crate)).toHaveLength(1)
+        expect(played.pages.filter(page => page.startsWith('The stairs wind down'))).toHaveLength(3)
+        expect(played.pages.filter(page => page === climbedBack)).toHaveLength(2)
+        expect(party()).toMatchObject({ name: 'Deep', square: { column: 3, row: 2 }, facing: 'east' })
     })
 
     it('fills the experience bar at level 5, the last, whatever the foes still give', () => {

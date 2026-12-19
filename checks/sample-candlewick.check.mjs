@@ -291,6 +291,30 @@ async function answerOptions(page, seen, offered) {
 }
 
 /** Presses the arrows of a route one after another, each move's slide over, playing what each step meets. */
+/**
+ * From the arrival on the second floor, back up the stairs behind it: the party stands at the top of them on the first
+ * floor, facing away, its map as it was; a step through the riddle door and back takes it down again, to the arrival.
+ */
+async function climbBackAndDown(page, seen) {
+    await turnAround(page)
+    await walk(page, ['ArrowUp'], seen)
+    // The corner map shows the squares around the party: the riddle door and the stairs down, seen before.
+    page.check('the stairs behind the arrival climb back to the top of the stairs on the first floor, its marks still on the map', [
+        seen.pages.includes('You climb the long stairs back into the undercroft.'),
+        await arrow(page),
+        await placeName(page),
+        (await mapLetters(page)).toSorted(),
+    ], [true, '8,8 north', 'The undercroft', ['D', 'R']])
+    await page.screenshot('undercroft-climbed-back')
+    await walk(page, ['ArrowUp'], seen)
+    await turnAround(page)
+    await walk(page, ['ArrowUp'], seen)
+    page.check('the stairs down lead to the second floor again, to the same arrival', [
+        seen.pages.filter(text => text.startsWith('The stairs wind down')).length,
+        await arrow(page),
+    ], [2, '3,2 east'])
+}
+
 async function walk(page, route, seen, shots = {}) {
     for (const [index, key] of route.entries()) {
         await page.press(key)
@@ -400,9 +424,10 @@ export default async function check(page, { url }) {
     ), true)
     page.check('the stairs lead down to the second floor', await arrow(page), '3,2 east')
     await lookBackAtStairs(page, 'turned round on arriving, the steps up stand right behind, marked on the map', 'deep-upstairs-1')
+    await climbBackAndDown(page, seen)
     await walk(page, DEEP_ROUTE.slice(0, 1), seen)
     await lookBackAtStairs(page, 'a square on, the steps up still stand behind', 'deep-upstairs-2')
-    await walk(page, DEEP_ROUTE.slice(1), seen, { 4: 'deep-corridor', 7: 'deep-corner-upstairs-3', 8: 'deep-corner-upstairs-2', 9: 'deep-corner-upstairs-1' })
+    await walk(page, DEEP_ROUTE.slice(1), seen, { 4: 'deep-corridor', 7: 'deep-corner-hatch-3', 8: 'deep-corner-hatch-2', 9: 'deep-corner-hatch-1' })
 
     for (let press = 0; press < 10 && !await isEnded(page); press++) {
         await page.press(' ')

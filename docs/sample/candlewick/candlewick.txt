@@ -123,12 +123,13 @@
 # . # # # # # . #
 # . # . . . # . #
 # . + . Q . + . #
-# # # . . . # U #
+# # # . . . # H #
 # # # # # # # # #
 [end]
 [at P: play Rotten floor, once]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
+[at H: way out = Lane, show Upstairs, shown on the map]
 [every step: add Candle -0.06, set Danger = random 1 10, play Wandering foe, only if Danger is 1]
 
 # Candlewick Lane
@@ -170,12 +171,25 @@ The trapdoor behind the chandlery is bolted. Hesper keeps the key.
 [music: undercroft]
 You lift the trapdoor behind the chandlery and go down the old steps, Wren's candle held out in front.
 [walk: Undercroft from S facing south, menu Camp]
-[if: Undercroft is Down]
+[loop]
+[if: Undercroft is not Down]
+[break]
+[end]
 [set: Floor = Deep]
 [bg: stairs]
 [music: deep]
 The stairs wind down a long way, into older stone. The air smells of smoke and dust, and somewhere ahead, something rustles.
 [walk: Deep from S facing east, menu Camp]
+[if: Deep is Lane]
+In the corner, rusted rungs climb a narrow shaft to a hatch. Garran shoulders it open.
+[end]
+[if: Deep is not Up]
+[break]
+[end]
+[set: Floor = Undercroft]
+[music: undercroft]
+You climb the long stairs back into the undercroft.
+[walk: Undercroft from D facing north, menu Camp]
 [end]
 [if: Fallen is Yes]
 [play: Carried home]

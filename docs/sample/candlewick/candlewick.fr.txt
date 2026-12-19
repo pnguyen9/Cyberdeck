@@ -45,12 +45,13 @@
 # . # # # # # . #
 # . # . . . # . #
 # . + . Q . + . #
-# # # . . . # U #
+# # # . . . # H #
 # # # # # # # # #
 [end]
 [at P: play Rotten floor, once]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
+[at H: way out = Lane, show Upstairs, shown on the map]
 [every step: add Candle -0.06, set Danger = random 1 10, play Wandering foe, only if Danger is 1]
 
 # La ruelle des Mèches
@@ -92,12 +93,25 @@ La trappe derrière la chandellerie est verrouillée. C’est Hesper qui garde l
 [music: undercroft]
 Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant lui.
 [walk: Undercroft from S facing south, menu Camp]
-[if: Undercroft is Down]
+[loop]
+[if: Undercroft is not Down]
+[break]
+[end]
 [set: Floor = Deep]
 [bg: stairs]
 [music: deep]
 L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
 [walk: Deep from S facing east, menu Camp]
+[if: Deep is Lane]
+Dans le coin, des échelons rouillés montent dans un puits étroit jusqu’à une trappe. Garran la soulève d’un coup d’épaule.
+[end]
+[if: Deep is not Up]
+[break]
+[end]
+[set: Floor = Undercroft]
+[music: undercroft]
+Vous remontez le long escalier jusqu’aux caves.
+[walk: Undercroft from D facing north, menu Camp]
 [end]
 [if: Fallen is Yes]
 [play: Carried home]
