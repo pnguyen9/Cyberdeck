@@ -8,6 +8,8 @@ import type { PlayerSurroundings } from './playerSurroundings'
 import { useMenuFolding } from './useMenuFolding'
 import { useNewGameQuestion } from './useNewGameQuestion'
 import type { PlayerGame } from './usePlayerGame'
+import { storyLanguageNote } from './storyLanguageNote'
+import { useLocale } from '../i18n/locale'
 
 /**
  * What the player does to the game: the end screen's new game, the menu and what it opens, the log
@@ -24,6 +26,7 @@ export function usePlayerControls(
     const { session, panels, playerProgress, playback, cues, saves, screen } = game
     const { runtime } = session
     const { snapshot, decide, isAuto, isSkipping, toggleAuto, takeOverFromAuto } = playback
+    const locale = useLocale()
     const bindings = computed(() => settings.value.bindings)
     const newGameQuestion = useNewGameQuestion({
         step: () => snapshot.value.step,
@@ -69,6 +72,9 @@ export function usePlayerControls(
     const isJournalOffered = computed(() => hasJournal(props.story.project, session.remembered.value.endingIds))
     /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */
     const settingsScope = computed(() => props.settingsOf === undefined ? null : { gameName: props.story.project.name, isOwn: props.settingsOf === 'game' })
+    /** Under the language menu of the Settings panel: the story keeps its language until a new game, or a save loaded. */
+    const storyLanguageLine = computed(() =>
+        storyLanguageNote(props.story.project, snapshot.value.stage.gameMode !== null, locale.value, game.messages.value.settings))
     const menuFolding = useMenuFolding({
         settings,
         step: () => snapshot.value.step,
@@ -185,7 +191,7 @@ export function usePlayerControls(
 
     return {
         bindings, newGameQuestion, isMapOffered, isPartyOffered, shownWalkButtons, isRoutesMapOffered, isJournalOffered, settingsScope, menuFolding,
-        backlogLines,
+        storyLanguageLine, backlogLines,
         openMap, openRoutesMap, leave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {

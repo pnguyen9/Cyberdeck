@@ -11,8 +11,10 @@ export interface StreetBuilding {
     /** The option's identifier: the building drawn anew when it changes. */
     key: string
     optionId: string
-    /** The option's value, which names the building's picture and is written on the engine's own drawing of it. */
+    /** The option's value, which names the building's picture. */
     value: string
+    /** The words the value shows as, in the game's language, written on the engine's own drawing of the building. */
+    valueWords: string
     /** The option's text, read on the sign. */
     sign: string
     /** The building's picture, null for the engine's own drawing. */
@@ -33,6 +35,8 @@ export interface StreetDependencies {
     lessMotion: () => boolean
     /** The name of a decision's value. */
     valueName: (valueId: string) => string
+    /** The words a decision's value shows as, in the game's language (`[decision: … = Door as la porte]`). */
+    valueWords: (valueId: string) => string
     /** The file of a character's picture of that name, null when it has none. */
     pictureUrl: (characterId: string, name: string) => string | null
     choose: (optionId: string) => void
@@ -77,7 +81,14 @@ export function useStreet(dependencies: StreetDependencies): Street {
         }
         const value = dependencies.valueName(option.valueId)
 
-        return { key: option.id, optionId: option.id, value, sign: option.text, pictureUrl: dependencies.pictureUrl(street.characterId, value) }
+        return {
+            key: option.id,
+            optionId: option.id,
+            value,
+            valueWords: dependencies.valueWords(option.valueId),
+            sign: option.text,
+            pictureUrl: dependencies.pictureUrl(street.characterId, value),
+        }
     })
 
     // A new street opens on the building asked for, and takes no going in for a moment. A street whose buttons stay,

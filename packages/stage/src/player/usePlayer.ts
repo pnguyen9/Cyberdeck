@@ -19,7 +19,6 @@ import { usePlayerLayout } from './usePlayerLayout'
 import { useShownParts } from './useShownParts'
 import { foesPlace, partyPlace, rowCards, type FoesPlace, type PartyPlace } from './partyCards'
 import { listText } from '../i18n/listText'
-import { useLocale } from '../i18n/locale'
 
 /** Where the party's and the foes' rows stand, null for a row not shown, and whether a framed view shows. */
 interface RowPlaces {
@@ -85,7 +84,6 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
     const keepsPadRoom = () => places.isViewFramed() && (game.walk.underWay.value !== null || game.street.building.value !== null)
 
     const { playback, panels, screen } = game
-    const locale = useLocale()
     const cardsOf = (row: CardRow) =>
         rowCards(row, playback.snapshot.value.stage, game.gauges.value, game.session.catalog, game.messages.value.player)
 
@@ -109,7 +107,7 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
         partyPlace: places.party,
         foes: () => cardsOf('foes'),
         foesPlace: places.foes,
-        foesPresent: names => game.messages.value.player.foesPresent({ foes: listText(names, locale.value) }),
+        foesPresent: names => game.storyMessages.value.player.foesPresent({ foes: listText(names, game.gameLocale.value) }),
         menuRight: () => keepsPadRoom() ? Math.max(layout.menuRight.value, layout.framed.value.padRoom) : layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,
     })

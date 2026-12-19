@@ -11,7 +11,8 @@
 // floor, where the Moth Mother waits in her chamber; beaten, she ends the game, won by three. The moths beaten leave wax
 // pennies and experience, and the party reaches level 2, its experience shown on Wren's card. Played again in French by
 // another profile, Maud's wares are sold in French, and the foes' cards, the cards a target is picked on and the
-// fight's lines name the moth in French. Before that, a new game takes the west corridor to its dead end, where Corin
+// fight's lines name the moth in French; switched to English in the game's settings while walking, the menus speak English,
+// the walk's lines stay French. Before that, a new game takes the west corridor to its dead end, where Corin
 // the lamplighter hangs in a silk cocoon: freed from the moth guarding it, he joins as a fourth card, filling the right
 // column, and in the room's fight he strikes or throws lamp oil.
 import { addSample, createProfile, isEnded, newProfile, openGame, pause, shownStep, switchProfile } from './harness.mjs'
@@ -464,6 +465,40 @@ async function playInFrench(page, url) {
         [seen.foeCards, seen.picks[1]?.targets, seen.pages.some(text => text.includes('la teigne de cire'))],
         [['Teigne'], ['Teigne ◻'], true],
     )
+    await switchToEnglishWhileWalking(page)
+}
+
+/**
+ * The interface switched to English in the game's settings, during the walk: the menus speak English at once, the story
+ * and the lines the game writes among it, the walk's and the compass's, stay French, as the note under the menu says.
+ */
+async function switchToEnglishWhileWalking(page) {
+    await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Paramètres').click()`)
+    await pause(500)
+    await page.evaluate(`(() => {
+    const select = document.querySelector('.viewport #language-menu')
+    select.value = 'en'
+    select.dispatchEvent(new Event('change'))
+  })()`)
+    await pause(400)
+    page.check(
+        'switching to English in a game\'s settings, the note under the menu says the story stays French until a new game',
+        await page.evaluate(`document.querySelector('.viewport #language-note')?.textContent.trim()`),
+        'Menus change at once. The story stays in French until a new game, played in the language its card in the library sets under “Play in”.',
+    )
+    await page.evaluate(`document.querySelector('.viewport #language-note').scrollIntoView({ block: 'center' })`)
+    await pause(200)
+    await page.screenshot('settings-language-note')
+    await page.press('Escape')
+    await pause(400)
+    await page.press('ArrowLeft')
+    await pause(600)
+    page.check('the menus then speak English, the walk\'s lines, its place and its compass French', [
+        await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].some(button => button.textContent.trim() === 'Settings')`),
+        await page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim()`),
+        await placeName(page),
+        await page.evaluate(`[...document.querySelectorAll('.viewport .walk-place .compass-letter')].map(letter => letter.textContent.trim()).join('')`),
+    ], [true, 'Vous tournez à gauche.', 'Les caves', 'NESO'])
 }
 
 /**

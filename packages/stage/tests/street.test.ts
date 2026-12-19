@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref, shallowRef } from 'vue'
-import { StoryRuntime, type StoredChoice } from '@cyberdeck/core'
+import { StoryRuntime, valueShown, type StoredChoice } from '@cyberdeck/core'
 import { messagesIn } from '../src/i18n/messages'
 import { ARMING_DELAY_MILLISECONDS } from '../src/player/useArming'
 import { MOTION_MILLISECONDS } from '../src/player/useSceneMotion'
@@ -10,6 +10,7 @@ import { createFakeTimers } from './fakeTimers'
 import { storyFromText } from './storyFromText'
 
 const TOWN = [
+    '[decision: Visit = Chandler as the chandlery | Well | Cellar]',
     '[choice: Visit as a street of shopfront]',
     '> The chandler’s = Chandler',
     '> The well = Well',
@@ -38,6 +39,7 @@ function streetOver(options: { startIndex?: number | null; lessMotion?: boolean 
         scheduler: timers.scheduler,
         lessMotion: () => options.lessMotion ?? false,
         valueName: valueId => story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name ?? '',
+        valueWords: valueId => valueShown(story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId), story.project),
         pictureUrl: (_characterId, name) => name === 'Well' ? 'picture:well' : null,
         choose: optionId => chosen.push(story.project.decisions[0]?.values.find(value =>
             choice.value?.options.find(option => option.id === optionId)?.valueId === value.id)?.name ?? '?'),
@@ -54,7 +56,7 @@ describe('the street presenter', () => {
     it('shows the first building, its sign, its picture or none, and says it in words', () => {
         const { street } = streetOver()
 
-        expect(street.building.value).toMatchObject({ value: 'Chandler', sign: 'The chandler’s', pictureUrl: null })
+        expect(street.building.value).toMatchObject({ value: 'Chandler', valueWords: 'the chandlery', sign: 'The chandler’s', pictureUrl: null })
         expect(street.description.value).toBe('The chandler’s: building 1 of 3.')
         expect(street.caption.value).toBe(messagesIn('en').player.streetHelp)
     })

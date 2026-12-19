@@ -98,7 +98,7 @@ const buttons = computed(() => {
                     class="fascia-name"
                     x="800"
                     y="345"
-                >{{ scene.value }}</text>
+                >{{ scene.valueWords }}</text>
                 <rect
                     class="window"
                     x="440"

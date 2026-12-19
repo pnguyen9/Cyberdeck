@@ -446,6 +446,8 @@ export const messages: Messages = {
         defaultSpeedAndVolumes: "Revenir à la vitesse et aux volumes par défaut",
         defaultAccessibility: "Revenir à l’accessibilité par défaut",
         language: "Langue",
+        storyLanguageUntilNewGame: (parameters) => "Les menus changent aussitôt. L’histoire reste en " + String(parameters.language) + " jusqu’à une nouvelle partie, jouée dans la langue que sa carte de la bibliothèque indique sous « Jouer en ».",
+        storyLanguageUntilNewGameOrSave: (parameters) => "Les menus changent aussitôt. L’histoire reste en " + String(parameters.language) + " jusqu’à une nouvelle partie ou une sauvegarde chargée, jouées dans la langue que sa carte de la bibliothèque indique sous « Jouer en » ; une sauvegarde reprend alors au début de son chapitre.",
         keys: "Touches",
         removeInput: (parameters) => "Retirer " + String(parameters.input),
         noInput: "aucune",
