@@ -1,4 +1,6 @@
 import { isMarkLetter } from '../format/dungeons'
+import { WALK_FACINGS } from '../format/storyFormat'
+import { isOneOf } from '../shared/isOneOf'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import type { MarkSentence } from './importTypes'
 import { asInTags, MARK_DIRECTIVE, readCondition } from './readControl'
@@ -81,8 +83,51 @@ function describeMark({ directive, line }: WrittenControl, context: ControlConte
     dungeon.marks.push({ sourceLine: line, letter: directive.mark, ...parts })
 }
 
-/** Directives drawing a dungeon and saying what its squares hold. */
+/**
+ * `[walk: Undercroft from S facing north]` as written: the dungeon's name, then, when given, the letter the
+ * party starts on and the way it faces. Null when it does not read.
+ */
+export function readWalk(written: string): { dungeon: string; from?: { letter: string; facing?: string } } | null {
+    const fromAt = /^(.*\S)\s+from\s+(.*)$/i.exec(written.trim())
+
+    if (fromAt === null) {
+        const dungeon = written.trim()
+
+        return dungeon === '' || /(^|\s)facing(\s|$)/i.test(dungeon) ? null : { dungeon }
+    }
+    const [, dungeon = '', start = ''] = fromAt
+    const startParts = /^(\S+)(?:\s+facing\s+(\S+))?$/i.exec(start.trim())
+
+    if (startParts === null) {
+        return null
+    }
+    const [, letter = '', facing] = startParts
+
+    return { dungeon, from: { letter, ...(facing === undefined ? {} : { facing }) } }
+}
+
+/** `[walk: Undercroft from S facing north]`: the party walks the dungeon. Facing north unless it says otherwise. */
+function readWalkDirective({ text, line }: WrittenControl, context: ControlContext) {
+    const walk = readWalk(text)
+
+    if (walk === null) {
+        context.addProblem('error', 'invalidWalk', line, subjectOf(text))
+        return
+    }
+    const facing = walk.from?.facing?.toLowerCase() ?? 'north'
+
+    if (!isOneOf(WALK_FACINGS, facing)) {
+        context.addProblem('error', 'invalidFacing', line, walk.from?.facing)
+        return
+    }
+    const from = walk.from === undefined ? {} : { from: { letter: walk.from.letter, facing } }
+
+    context.addNodeAfterStage({ type: 'walk', sourceLine: line, dungeon: walk.dungeon, ...from })
+}
+
+/** Directives drawing a dungeon, saying what its squares hold, and walking it. */
 export const DUNGEON_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     dungeon: declareDungeon,
     [MARK_DIRECTIVE]: describeMark,
+    walk: readWalkDirective,
 }

@@ -11,6 +11,7 @@ export const MARKER_SYMBOLS: Readonly<Partial<Record<MarkerType, string>>> = {
     ask: '✎',
     askNumber: '#',
     askCode: '⚿',
+    walk: '⚑',
     draw: '⚄',
     copy: '=',
     list: '☰',

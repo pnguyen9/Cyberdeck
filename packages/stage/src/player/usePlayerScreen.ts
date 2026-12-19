@@ -14,11 +14,12 @@ import type { Messages } from '../i18n/messages'
 import type { Playback } from '../playback/usePlayback'
 import type { StyledPart } from '../shared/textRuns'
 import type { BacklogLine } from './useBacklogPanel'
+import { walkLogText } from './walkLog'
 
-/** The player's messages the screen words: a lock, a page spoken by a character, and a code entered in the log. */
+/** The player's messages the screen words: a lock, a page spoken by a character, and a code entered or a walk in the log. */
 export type ScreenMessages = Pick<
     Messages['player'],
-    'gameModeLocked' | 'storyLocked' | 'storyLockedUntilEnding' | 'spokenLine' | 'codeEnteredRight' | 'codeEnteredWrong'
+    'gameModeLocked' | 'storyLocked' | 'storyLockedUntilEnding' | 'spokenLine' | 'codeEnteredRight' | 'codeEnteredWrong' | 'walkEntered' | 'walkMark' | 'walkLeft'
 >
 /** The words of the game's end, in the game's language. */
 export type EndMessages = Pick<Messages['story'], 'theEnd' | 'toBeContinued'>
@@ -206,6 +207,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
             case 'askCode':
                 return dependencies.askedLabel() ?? ''
             case 'grid':
+            case 'walk':
                 return ''
             case 'end':
                 return playback.errorMessage.value ?? endingName.value ?? endWords.value
@@ -268,6 +270,11 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                     const name = nameOf(story().project.decisions, entry.ask.decisionId)
                     const messages = dependencies.screenMessages()
                     const text = entry.isRight ? messages.codeEnteredRight({ name }) : messages.codeEnteredWrong({ name })
+
+                    return { stopIndex: entry.stopIndex, speaker: null, text, styles: [], isChoice: true }
+                }
+                case 'walk': {
+                    const text = walkLogText(entry, story().project, dependencies.screenMessages())
 
                     return { stopIndex: entry.stopIndex, speaker: null, text, styles: [], isChoice: true }
                 }

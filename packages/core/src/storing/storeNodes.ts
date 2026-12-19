@@ -1,4 +1,5 @@
 import { normalizeName } from '../format/names'
+import { required } from '../shared/required'
 import { CODE_VALUES } from '../format/codes'
 import type { StoredNode } from '../format/storyFormat'
 import type { AskCodeNode, ChoiceNode, ConditionNode, DefinitionNode, PageNode, PlayNode, StoryNode } from '../importer/importTypes'
@@ -48,6 +49,13 @@ function storeNode(node: StoryNode, storing: NodeStoring): StoredNode {
             return storeAskNumberNode(node, id, storing)
         case 'askCode':
             return storeAskCodeNode(node, id, storing)
+        case 'walk':
+            return {
+                type: 'walk',
+                id,
+                dungeonId: required(storing.dungeonIds.get(normalizeName(node.dungeon)), `dungeon ${node.dungeon}`),
+                ...(node.from === undefined ? {} : { from: node.from }),
+            }
         case 'gauge':
             return storeGaugeNode(node, id, storing)
         case 'add':

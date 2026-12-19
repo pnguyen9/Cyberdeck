@@ -3,6 +3,7 @@ import { isStageLock, PAGES_PER_SCREENFUL } from '../runtime/stageState'
 import { isRecord, isString } from '../shared/jsonValues'
 import { isOneOf } from '../shared/isOneOf'
 import type { SaveData } from './saveData'
+import { isSavedDungeons } from './savedDungeons'
 
 /** Far beyond the small picture a player draws. A save that would carry anything bigger is refused. */
 const MAXIMUM_PICTURE_LENGTH = 200_000
@@ -44,7 +45,7 @@ function isSavedPage(page: unknown): boolean {
         && (page.playedFrom === undefined || isListOf(page.playedFrom, isString)))
 }
 
-/** The decisions, counters, names and lists, by name, and where the draws stand. */
+/** The decisions, counters, names, lists and dungeons, by name, and where the draws stand. */
 function isSavedValues(save: Record<string, unknown>): boolean {
     return isRecord(save.decisions) && Object.values(save.decisions).every(values => isListOf(values, isString))
         && isAbsentOr(save.counters, counters => isRecord(counters) && Object.values(counters).every(isSavedCount))
@@ -52,6 +53,7 @@ function isSavedValues(save: Record<string, unknown>): boolean {
         && isAbsentOr(save.lists, lists => isRecord(lists)
             && Object.values(lists).every(items => Array.isArray(items) && items.length <= MAXIMUM_LIST_ITEMS && items.every(isString)))
         && isAbsentOr(save.seed, seed => Number.isSafeInteger(seed) && (seed as number) >= 0)
+        && isAbsentOr(save.dungeons, isSavedDungeons)
 }
 
 function isSavedCount(count: unknown): boolean {

@@ -512,6 +512,8 @@ export interface Messages {
             readonly askNumber: string
             /** An [ask code]. */
             readonly askCode: string
+            /** A [walk] into a dungeon. */
+            readonly walk: string
             /** A [gauge]. */
             readonly gauge: string
             /** A number drawn at random. */
@@ -1011,6 +1013,8 @@ export interface Messages {
             readonly dungeon: string
             /** What [at] does, beside it in the suggestions: the letter of a mark comes before the colon. */
             readonly at: string
+            /** What [walk] does, beside it in the suggestions. */
+            readonly walk: string
             /** What [shuffle] does, beside it in the suggestions. */
             readonly shuffle: string
             /** What [take] does, beside it in the suggestions. */
@@ -1046,6 +1050,8 @@ export interface Messages {
             readonly ending: string
             /** Beside a suggestion that is a scene. */
             readonly scene: string
+            /** Beside a suggestion that is a dungeon. */
+            readonly dungeon: string
             /** Beside a suggestion that is a memory. */
             readonly memory: string
             /** Beside a suggestion that is a decision. */
@@ -2006,5 +2012,18 @@ export interface Messages {
         readonly wayOutUnreachable: (parameters: { readonly subject: string | number }) => string
         /** A warning: a door without open squares on two opposite sides; {subject} is its column and row, such as 4,2. */
         readonly doorNotBetweenFloors: (parameters: { readonly subject: string | number }) => string
+        /** [walk …] that cannot be read. */
+        readonly invalidWalk: {
+            /** Nothing written after walk. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A walk into a dungeon the story does not draw; {subject} is the name. */
+        readonly unknownDungeon: (parameters: { readonly subject: string | number }) => string
+        /** A walk starting on a letter its dungeon’s map does not show; {subject} is the letter. */
+        readonly unknownWalkStart: (parameters: { readonly subject: string | number }) => string
+        /** A walk facing a way that is no compass point; {subject} is what was written. */
+        readonly invalidFacing: (parameters: { readonly subject: string | number }) => string
     }
 }

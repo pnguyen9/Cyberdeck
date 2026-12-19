@@ -1,4 +1,5 @@
-import type { StoredAskCode, StoredChoice, StoredPage } from '../format/storyFormat'
+import { dungeonSquare, type SquarePlace } from '../format/dungeons'
+import type { DungeonMark, StoredAskCode, StoredChoice, StoredDungeon, StoredPage, WalkFacing } from '../format/storyFormat'
 import { copyFrames, type Frame } from './frames'
 import type { PlayerSnapshot } from './playerSnapshot'
 import type { StageState } from './stageState'
@@ -10,7 +11,12 @@ export interface Stop {
     frames: Frame[]
     /** At a code, once given: whether it was right. What was typed is kept nowhere. */
     isCodeRight?: boolean
+    /** At a walk: what the log tells of it, the party coming in, arriving on a mark or leaving. Absent on coming back from a mark. */
+    walkEvent?: WalkEvent
 }
+
+/** What happened at a walk that the log tells: steps and turns are not told. */
+export type WalkEvent = 'enter' | 'mark' | 'leave'
 
 /**
  * A past stop shown in the backlog. `stopIndex` is what `backTo` takes to return there. A code says
@@ -20,6 +26,19 @@ export type BacklogEntry =
     | { type: 'page'; page: StoredPage; stopIndex: number }
     | { type: 'choice'; choice: StoredChoice; optionText: string; stopIndex: number }
     | { type: 'code'; ask: StoredAskCode; isRight: boolean; stopIndex: number }
+    /**
+     * The party came into a dungeon, arrived on a mark, or left by a way out: where it stood and faced then, and
+     * the mark of that square (the way out, when leaving).
+     */
+    | {
+        type: 'walk'
+        event: WalkEvent
+        dungeon: StoredDungeon
+        square: SquarePlace
+        facing: WalkFacing
+        mark: DungeonMark | null
+        stopIndex: number
+    }
 
 /** Stops kept for going back. Older ones are forgotten. */
 const MAXIMUM_HISTORY_LENGTH = 500
@@ -58,6 +77,18 @@ export class RuntimeHistory {
         return this.stops.length > 1
     }
 
+    /**
+     * Whether going back from `current` leads somewhere: to a stop before, or, at a walk the party moved on
+     * since it was reached (the snapshot changed in place, step by step), to where it stood then.
+     */
+    canGoBackFrom(current: PlayerSnapshot): boolean {
+        return this.canGoBack || this.hasWalkedSince(current)
+    }
+
+    private hasWalkedSince(current: PlayerSnapshot): boolean {
+        return current.step.type === 'walk' && this.stops.at(-1)?.snapshot !== current
+    }
+
     /** Where the current stop stands among those kept, as the backlog's `stopIndex` counts. -1 before any. */
     get currentStopIndex(): number {
         return this.stops.length - 1
@@ -65,9 +96,16 @@ export class RuntimeHistory {
 
     /**
      * Forgets the current stop and returns the one before it, with frames of its own to play on from.
-     * Undefined, forgetting nothing, when there is no stop before.
+     * Undefined, forgetting nothing, when there is no stop before. At a walk the party moved on since it
+     * was reached, `current`, returns the current stop instead, forgetting nothing.
      */
-    back(): Stop | undefined {
+    back(current?: PlayerSnapshot): Stop | undefined {
+        const currentStop = this.stops.at(-1)
+
+        if (current !== undefined && currentStop !== undefined && this.hasWalkedSince(current)) {
+            return { ...currentStop, frames: copyFrames(currentStop.frames) }
+        }
+
         if (!this.canGoBack) {
             return undefined
         }
@@ -95,6 +133,14 @@ export class RuntimeHistory {
 
             if (step.type === 'askCode' && stop.isCodeRight !== undefined) {
                 return [{ type: 'code', ask: step.ask, isRight: stop.isCodeRight, stopIndex }]
+            }
+            const party = step.type === 'walk' ? stop.snapshot.dungeons?.[step.dungeon.id] : undefined
+
+            if (step.type === 'walk' && stop.walkEvent !== undefined && party !== undefined) {
+                const { square, facing } = party
+                const mark = dungeonSquare(step.dungeon, square).mark
+
+                return [{ type: 'walk', event: stop.walkEvent, dungeon: step.dungeon, square, facing, mark, stopIndex }]
             }
             return []
         })

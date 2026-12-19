@@ -22,4 +22,6 @@ export interface ImportRegistries {
 export interface NodeStoring extends ImportRegistries {
     environment: Environment
     sceneIds: ReadonlyMap<string, string>
+    /** Every dungeon's identifier by normalized name, the project's and the import's, for the walks. */
+    dungeonIds: ReadonlyMap<string, string>
 }

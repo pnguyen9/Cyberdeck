@@ -21,21 +21,25 @@ export interface ReadingOn {
     stopAtNodeId?: string
 }
 
-/** A stop that leads more than one way: a choice, or a code typed right or wrong. */
-export type BranchingStop = Extract<PlayerStep, { type: 'choice' | 'askCode' }>
+/** A stop that leads more than one way: a choice, a code typed right or wrong, or a walk left by its ways out. */
+export type BranchingStop = Extract<PlayerStep, { type: 'choice' | 'askCode' | 'walk' }>
 
-/** A way on from a stop that branches: an option of a choice, or a code typed right or wrong. */
+/**
+ * A way on from a stop that branches: an option of a choice, a code typed right or wrong, or a mark a walk
+ * reaches, by its letter: a way out left by, or a scene played.
+ */
 export type StopMove =
     | { type: 'option'; optionId: string }
     | { type: 'code'; codeId: string; isRight: boolean }
+    | { type: 'mark'; walkId: string; letter: string }
 
 export function isBranchingStop(step: PlayerStep): step is BranchingStop {
-    return step.type === 'choice' || step.type === 'askCode'
+    return step.type === 'choice' || step.type === 'askCode' || step.type === 'walk'
 }
 
-/** The node a branching stop asks at: the choice, or the code asked. */
+/** The node a branching stop asks at: the choice, the code asked, or the walk. */
 export function questionIdOf(stop: BranchingStop): string {
-    return stop.type === 'choice' ? stop.choice.id : stop.ask.id
+    return stop.type === 'choice' ? stop.choice.id : stop.type === 'walk' ? stop.walk.id : stop.ask.id
 }
 
 /** A runtime at the start of the story, the same draws each time so that a walk finds the same paths. */
@@ -98,20 +102,32 @@ export function readOnToStop(runtime: StoryRuntime, budget: StopBudget, reading:
     }
 }
 
-/** Every way on from a choice, each option offered, or from a code, right then wrong. */
+/**
+ * Every way on from a choice, each option offered; from a code, right then wrong; from a walk, each mark
+ * that does something as the walk was reached, the party sent straight there.
+ */
 export function movesFrom(stop: BranchingStop): StopMove[] {
-    if (stop.type === 'choice') {
-        return stop.choice.options.map(option => ({ type: 'option', optionId: option.id }))
+    switch (stop.type) {
+        case 'choice':
+            return stop.choice.options.map(option => ({ type: 'option', optionId: option.id }))
+        case 'walk':
+            return stop.marksOffered.map(mark => ({ type: 'mark', walkId: stop.walk.id, letter: mark.letter }))
+        case 'askCode':
+            return [true, false].map(isRight => ({ type: 'code', codeId: stop.ask.id, isRight }))
     }
-    return [true, false].map(isRight => ({ type: 'code', codeId: stop.ask.id, isRight }))
 }
 
-/** Takes a way on from the stop the runtime is at: picks the option, or types a code that is right or wrong. */
+/** Takes a way on from the stop the runtime is at: picks the option, types a code that is right or wrong, or reaches a mark. */
 export function takeMove(runtime: StoryRuntime, move: StopMove) {
     const step = runtime.snapshot.step
 
     if (move.type === 'option' && step.type === 'choice') {
         runtime.choose(move.optionId)
+        return
+    }
+
+    if (move.type === 'mark' && step.type === 'walk' && step.walk.id === move.walkId) {
+        runtime.reachMark(move.letter)
         return
     }
 

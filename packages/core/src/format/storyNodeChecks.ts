@@ -1,6 +1,7 @@
 import {
     GAUGE_COLORS,
     GAUGE_PLACES,
+    WALK_FACINGS,
     type AnimationSpec,
     type InlineStageCommand,
     type ListPlace,
@@ -431,6 +432,7 @@ const STORY_NODES: { [Type in StoredNode['type']]: NodeCheck<Type> } = {
         wrongValueId: string,
         answers: array(string),
     })),
+    walk: withOptional('from', object({ letter: string, facing: oneOf(...WALK_FACINGS) }), object({ type: oneOf('walk'), id: string, dungeonId: string })),
     set: object({ type: oneOf('set'), id: string, decisionId: string, valueId: string }),
     unset: object({ type: oneOf('unset'), id: string, decisionId: string, valueId: nullable(string) }),
     count: countNode,

@@ -50,12 +50,15 @@ export function mapRowText(squares: string): string {
     return Array.from(squares).join(' ')
 }
 
-/** The kind of a character drawn: a letter is floor, unless its mark makes it a door. Anything unknown is rock. */
+/**
+ * The kind of a character drawn: a letter is floor, unless its mark makes it a door; a letter no sentence
+ * describes is floor too, a square a walk starts on. Anything unknown is rock.
+ */
 export function squareKind(character: string, mark: { readonly door?: unknown } | null): SquareKind {
     if (mark !== null) {
         return mark.door === undefined ? 'floor' : 'door'
     }
-    return character === DUNGEON_CHARACTERS.floor ? 'floor' : character === DUNGEON_CHARACTERS.door ? 'door' : 'rock'
+    return character === DUNGEON_CHARACTERS.floor || isMarkLetter(character) ? 'floor' : character === DUNGEON_CHARACTERS.door ? 'door' : 'rock'
 }
 
 /**
@@ -80,6 +83,11 @@ export function dungeonSquare(
 /** The dungeon's marks by their letter. */
 export function marksByLetter(dungeon: StoredDungeon): ReadonlyMap<string, DungeonMark> {
     return new Map(dungeon.marks.map(mark => [mark.letter, mark]))
+}
+
+/** The letters a map is drawn with, each once, in reading order. */
+export function lettersDrawn(rows: readonly string[]): string[] {
+    return [...new Set(rows.flatMap(row => Array.from(row).filter(isMarkLetter)))]
 }
 
 /** Every square drawn with a letter, top row first, left to right. */

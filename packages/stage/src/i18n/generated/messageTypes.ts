@@ -488,6 +488,12 @@ export interface Messages {
         readonly codeEnteredRight: (parameters: { readonly name: string | number }) => string
         /** In the log, once a code is entered and wrong; {name} is what the code is asked for. */
         readonly codeEnteredWrong: (parameters: { readonly name: string | number }) => string
+        /** In the log, as the party comes into a dungeon; {dungeon} is its name. */
+        readonly walkEntered: (parameters: { readonly dungeon: string | number }) => string
+        /** In the log, as the party arrives on a marked square of a dungeon; {square} is its column and row, such as 6,3, {facing} the way the party faces. */
+        readonly walkMark: (parameters: { readonly square: string | number; readonly facing: "north" | "east" | "south" | "west" }) => string
+        /** In the log, as the party leaves a dungeon; {wayOut} is the way out it took. */
+        readonly walkLeft: (parameters: { readonly wayOut: string | number }) => string
         /** Under the code field, past the longest code; {maximum} is how many characters a code has at most. */
         readonly codeTooLong: (parameters: { readonly maximum: number }) => string
         /** Under a number field: the numbers allowed; {minimum} and {maximum} are already written as the language writes numbers. */

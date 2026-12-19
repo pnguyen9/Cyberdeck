@@ -19,10 +19,12 @@ import type {
     StoredStage,
     StoredTake,
     StoredUnset,
+    StoredWalk,
 } from '../format/storyFormat'
 import {
     describeAskNumber,
     describeAskCode,
+    describeWalk,
     describeAssignment,
     describeCopy,
     describeCount,
@@ -49,6 +51,7 @@ export type MarkerNode =
     | StoredAsk
     | StoredAskNumber
     | StoredAskCode
+    | StoredWalk
     | StoredGauge
     | StoredUnset
     | StoredDefinition
@@ -82,6 +85,7 @@ const MARKER_TEXTS: { [Type in MarkerNode['type']]: MarkerText<Type> } = {
     count: (node, { project }) => describeCount(node, project),
     askNumber: (node, { project }) => describeAskNumber(node, project),
     askCode: (node, { project }) => describeAskCode(node, project),
+    walk: (node, { project }) => describeWalk(node, project),
     gauge: (node, { project }) => describeGauge(node, project),
     draw: (node, { project }) => describeDraw(node, project),
     copy: (node, { project }) => describeCopy(node, project),

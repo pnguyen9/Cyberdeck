@@ -1,4 +1,4 @@
-import type { GaugeColor, GaugePlace, ShownWhen } from '../format/storyFormat'
+import type { GaugeColor, GaugePlace, ShownWhen, WalkFacing } from '../format/storyFormat'
 
 /**
  * Result of importing a text (pasted or from a Word document) into chapters.
@@ -171,6 +171,17 @@ export interface AskCodeNode {
 }
 
 /**
+ * `[walk: Undercroft from S facing north]`: the party walks the dungeon, from the first square drawn with
+ * the letter, facing that way; `[walk: Undercroft]` resumes where it left.
+ */
+export interface WalkNode {
+    type: 'walk'
+    sourceLine: number
+    dungeon: string
+    from?: { letter: string; facing: WalkFacing }
+}
+
+/**
  * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown as a bar on the stage. A null `shown`
  * takes the bar away, and a null `counter` takes every bar away.
  */
@@ -313,6 +324,7 @@ export type StoryNode =
     | AskNode
     | AskNumberNode
     | AskCodeNode
+    | WalkNode
     | GaugeNode
     | UnsetNode
     | DefinitionNode
@@ -452,6 +464,10 @@ export type ImportProblemCode =
     | 'noWayOut'
     | 'wayOutUnreachable'
     | 'doorNotBetweenFloors'
+    | 'invalidWalk'
+    | 'unknownDungeon'
+    | 'unknownWalkStart'
+    | 'invalidFacing'
 
 /**
  * The message shown to the writer is built by the interface from `code`, so that it can be

@@ -65,6 +65,7 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'remember',
     'forget',
     'dungeon',
+    'walk',
     MARK_DIRECTIVE,
     ...Object.keys(SHOWN_DIRECTIVES),
 ])

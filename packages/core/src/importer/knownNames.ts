@@ -37,4 +37,12 @@ export interface KnownNames {
     styleClasses?: string[]
     /** The project's scenes, with the scenes each one plays: a scene playing itself, even through others, never ends. */
     scenes?: { name: string; plays: string[] }[]
+    /** The project's dungeons: the letters each map is drawn with, and those a `[walk … from X]` starts on. */
+    dungeons?: KnownDungeon[]
+}
+
+export interface KnownDungeon {
+    name: string
+    letters: string[]
+    startLetters: string[]
 }

@@ -49,6 +49,8 @@ export interface TagVocabulary {
     endings: string[]
     /** Names of the scenes, for `[play: …]`. */
     scenes: string[]
+    /** Names of the dungeons, for `[walk: …]`. */
+    dungeons?: string[]
     /** Names of the declared styles, for `[style: …]`. */
     styles: string[]
     memories: string[]
@@ -84,6 +86,7 @@ export function vocabularyOf(project: ProjectDocument, scenes: readonly ChapterD
         endings: project.endings.map(ending => ending.name),
         memories: project.memories.map(memory => memory.name),
         scenes: scenes.map(scene => scene.title ?? ''),
+        dungeons: (project.dungeons ?? []).map(dungeon => dungeon.name),
         styles: project.styles.map(style => style.name),
     }
 }
@@ -434,6 +437,7 @@ const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['tint', closingName(() => ['sepia', 'night', 'grey', 'none'], 'tint')],
     ['ending', closingName(vocabulary => vocabulary.endings, 'ending')],
     ['play', closingName(vocabulary => vocabulary.scenes, 'scene')],
+    ['walk', closingName(vocabulary => vocabulary.dungeons ?? [], 'dungeon')],
     ['remember', closingName(vocabulary => vocabulary.memories, 'memory')],
     ['forget', closingName(vocabulary => vocabulary.memories, 'memory')],
     ['choice', choiceCompletion],

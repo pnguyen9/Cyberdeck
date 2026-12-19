@@ -34,7 +34,9 @@ export function storingOf(lines: readonly string[], project: ProjectDocument = n
     const imported = importLines(lines)
     const environment = countingEnvironment({ date: NOW })
 
-    return { ...imported, ...registriesOfImport(imported.result, project, imported.nodes, environment), environment, sceneIds: new Map() }
+    const registries = registriesOfImport(imported.result, project, imported.nodes, environment)
+
+    return { ...imported, ...registries, environment, sceneIds: new Map(), dungeonIds: new Map() }
 }
 
 /** The first node of a type among those imported. */

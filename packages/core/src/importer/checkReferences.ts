@@ -6,7 +6,7 @@ import type { KnownNames } from './knownNames'
 import { flattenNodes, placeholdersOfNode } from './storyNodes'
 import { checkCondition, nameAndValueProblem, referenceProblem, type ReferenceContext } from './referenceContext'
 import { offeredDecision, offeredDecisions, type OfferedDecision } from './offeredDecisions'
-import { checkDungeonReferences } from './referenceDungeons'
+import { checkDungeonReferences, walkProblems } from './referenceDungeons'
 import { addClockCounters, checkCounterClashes, checkCounters, checkDecisions, counterDecimals, type DeclaredDecisions } from './referenceDeclarations'
 import { checkNodeReferences, checkTagValues } from './referenceNodes'
 import { checkScenes, checkStyles } from './sceneAndStyleReferences'
@@ -66,6 +66,7 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
         checkNodeReferences(context, node)
     }
     checkDungeonReferences(result, context, knownNames.scenes ?? [])
+    problems.push(...walkProblems(result, allNodes, knownNames.dungeons ?? []))
     problems.push(...checkShown(result, context))
     problems.push(
         ...checkPlaceholders(

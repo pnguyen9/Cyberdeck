@@ -1,4 +1,15 @@
-import type { StoredAsk, StoredAskCode, StoredAskNumber, StoredChoice, StoredGrid, StoredPage } from '../format/storyFormat'
+import type {
+    DungeonMark,
+    StoredAsk,
+    StoredAskCode,
+    StoredAskNumber,
+    StoredChoice,
+    StoredDungeon,
+    StoredGrid,
+    StoredPage,
+    StoredWalk,
+} from '../format/storyFormat'
+import type { DungeonStates } from './dungeonWalk'
 import type { StageState } from './stageState'
 
 export type PlayerStep =
@@ -17,6 +28,12 @@ export type PlayerStep =
     | { type: 'askCode'; ask: StoredAskCode }
     /** A grid of picture buttons, each place with what its list holds there. */
     | { type: 'grid'; grid: StoredGrid; items: readonly string[] }
+    /**
+     * The party walks a dungeon, where it stands kept in the snapshot's `dungeons`. `marksOffered` are the
+     * marks arriving on would do something as the walk was reached: the ways out whose condition holds and
+     * the marks whose scene would play, which searches of the story follow as the ways on from the walk.
+     */
+    | { type: 'walk'; walk: StoredWalk; dungeon: StoredDungeon; marksOffered: readonly DungeonMark[] }
     /** The end of the story, or of this path when an `[ending: …]` was reached. */
     | { type: 'end'; endingId: string | null }
 
@@ -56,6 +73,8 @@ export interface PlayerSnapshot {
     choices: readonly ChoiceRecord[]
     /** What each list holds, by identifier, for those changed so far. Since 3.0. */
     lists?: ListState
+    /** Where the party stands in each dungeon walked so far, by dungeon identifier. Since 3.13. */
+    dungeons?: DungeonStates
 }
 
 /** The node a player stops at: a page, a choice or a question. Null at the end or before the start. */
@@ -68,5 +87,7 @@ export function nodeIdOf(step: PlayerStep): string | null {
                 ? step.ask.id
                 : step.type === 'grid'
                     ? step.grid.id
-                    : null
+                    : step.type === 'walk'
+                        ? step.walk.id
+                        : null
 }

@@ -259,6 +259,7 @@ const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
     play: (node, recorder) => { recorder.use('scene', node.sceneId, 'played') },
     page: pageUses,
     stage: NOTHING_USED,
+    walk: NOTHING_USED,
     ask: NOTHING_USED,
     loop: NOTHING_USED,
     break: NOTHING_USED,

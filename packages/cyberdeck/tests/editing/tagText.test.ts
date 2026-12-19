@@ -27,6 +27,7 @@ const VOCABULARY: TagVocabulary = {
     counters: ['Trust'],
     endings: ['Gone', 'Home'],
     scenes: ['Caught'],
+    dungeons: ['Undercroft'],
     styles: ['Whisper'],
     memories: ["The ghost's name"],
 }
@@ -154,6 +155,8 @@ describe('suggestions', () => {
         expect(coreDirectives.filter(directive => !OFFERED_DIRECTIVES.includes(directive))).toEqual(['background', 'cg', 'end if', 'label', 'jump'])
         expect(suggest('[ask c|')?.labels).toEqual(['ask code'])
         expect(inserts('[dun|')).toEqual({ from: 1, inserts: ['dungeon: '] })
+        expect(inserts('[wal|')).toEqual({ from: 1, inserts: ['walk: '] })
+        expect(suggest('[walk: Und|')?.labels).toEqual(['Undercroft'])
         // The mark comes before the colon: `[at R: …]`.
         expect(completionAt('[a', 2, VOCABULARY, 'en')?.items.find(item => item.label === 'at')?.insert).toBe('at ')
     })

@@ -1,0 +1,307 @@
+import { describe, expect, it } from 'vitest'
+import {
+    checkReferences,
+    exploreStory,
+    exportText,
+    findPathTo,
+    flattenStoredNodes,
+    importText,
+    parseSave,
+    playerFormatVersion,
+    stateFromSave,
+    StoryRuntime,
+    toSave,
+    type PlayableStory,
+} from '../../src/index'
+import { isSquareSeen, withSquaresSeen } from '../../src/runtime/dungeonWalk'
+import { required } from '../../src/shared/required'
+import { monospaceLayout } from '../monospaceLayout'
+import { storyFromText } from '../runtime/storyFromText'
+
+/**
+ * A cellar: the rats at R play once, the key at K opens the door L, the drain D is the way out.
+ *
+ *   column 1 2 3 4 5 6 7
+ *   row 2  # S . R K . #
+ *   row 3  # # # # # L #
+ *   row 4  # D . . . . #
+ */
+const CELLAR = [
+    '[dungeon: Cellar]',
+    '# # # # # # #',
+    '# S . R K . #',
+    '# # # # # L #',
+    '# D . . . . #',
+    '# # # # # # #',
+    '[end]',
+    '[at R: play Rats, once]',
+    '[at K: play Key, only if Key is not Found]',
+    '[at L: door, locked until Key is Found, play Talking door]',
+    '[at D: way out = Drain]',
+    '[decision: Key = Lost | Found]',
+    '# Down',
+    'Down you go.',
+    '[walk: Cellar from S facing east]',
+    '[if: Cellar is Drain]',
+    'Out by the drain.',
+    '[end]',
+    '[walk: Cellar]',
+    'Back again.',
+    '# Scene: Rats',
+    'Rats!',
+    '# Scene: Key',
+    '[set: Key = Found]',
+    'A key.',
+    '# Scene: Talking door',
+    'The door asks for a key.',
+]
+
+const MEMORY = { memoryIds: [], endingIds: [] }
+
+/** The cellar with its decision and scenes, and no chapter. */
+const DEFINED = [...CELLAR.slice(0, 12), ...CELLAR.slice(CELLAR.indexOf('# Scene: Rats'))]
+
+function started(story: PlayableStory): StoryRuntime {
+    const runtime = new StoryRuntime(story)
+
+    runtime.start(0)
+    return runtime
+}
+
+/** What the runtime shows: a page's text, or where the party stands at a walk, `4,2 east`. */
+function shown(runtime: StoryRuntime): string {
+    const { step, dungeons } = runtime.snapshot
+
+    if (step.type === 'page') {
+        return step.page.text
+    }
+    const party = step.type === 'walk' ? dungeons?.[step.dungeon.id] : undefined
+
+    return party === undefined ? step.type : `${String(party.square.column)},${String(party.square.row)} ${party.facing}`
+}
+
+/** A runtime walking the cellar, past its first page. */
+function walking(story = storyFromText(CELLAR)): StoryRuntime {
+    const runtime = started(story)
+
+    runtime.next()
+    return runtime
+}
+
+const pageId = (story: PlayableStory, text: string) =>
+    story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.type === 'page' && node.text === text)?.id ?? ''
+
+describe('walking a dungeon', () => {
+    it('waits at the walk, on the start square facing the way written', () => {
+        const runtime = walking()
+
+        expect(runtime.snapshot.step.type).toBe('walk')
+        expect(shown(runtime)).toBe('2,2 east')
+    })
+
+    it('steps, steps back and turns, and bumps into rock without moving', () => {
+        const runtime = walking()
+
+        expect(runtime.walk('forward')).toBe('stepped')
+        expect(shown(runtime)).toBe('3,2 east')
+        expect(runtime.walk('back')).toBe('stepped')
+        expect(runtime.walk('back')).toBe('bumped')
+        expect(shown(runtime)).toBe('2,2 east')
+        expect(runtime.walk('turnLeft')).toBe('turned')
+        expect(shown(runtime)).toBe('2,2 north')
+        expect(runtime.walk('forward')).toBe('bumped')
+        expect(runtime.walk('turnRight')).toBe('turned')
+        expect(runtime.walk('turnRight')).toBe('turned')
+        expect(shown(runtime)).toBe('2,2 south')
+    })
+
+    it('plays a mark’s scene on arriving, then comes back to the walk on the same square; a once mark plays once', () => {
+        const runtime = walking()
+
+        runtime.walk('forward')
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('Rats!')
+        runtime.next()
+        expect(shown(runtime)).toBe('4,2 east')
+        runtime.walk('back')
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('4,2 east')
+    })
+
+    it('keeps a locked door shut, playing its scene, and opens it once its condition holds', () => {
+        const runtime = walking()
+
+        runtime.reachMark('L')
+        expect(shown(runtime)).toBe('The door asks for a key.')
+        runtime.next()
+        // Walking on: the key, then the door.
+        ;['forward', 'forward'].forEach(() => runtime.walk('forward'))
+        runtime.next()
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('A key.')
+        runtime.next()
+        expect(runtime.walk('forward')).toBe('stepped')
+        runtime.walk('turnRight')
+        expect(runtime.walk('forward')).toBe('opened')
+        expect(shown(runtime)).toBe('6,2 south')
+        expect(runtime.walk('forward')).toBe('stepped')
+        expect(shown(runtime)).toBe('6,3 south')
+    })
+
+    it('leaves by a way out, the dungeon’s decision holding it, and resumes there at a walk without a start', () => {
+        const story = storyFromText(CELLAR)
+        const runtime = walking(story)
+
+        runtime.reachMark('K')
+        runtime.next()
+        runtime.reachMark('D')
+        expect(shown(runtime)).toBe('Out by the drain.')
+        expect(toSave(story, runtime.exportState(), '2026-12-19T10:00:00.000Z').decisions).toMatchObject({ Cellar: ['Drain'] })
+        runtime.next()
+        expect(shown(runtime)).toBe('2,4 east')
+        expect(runtime.walk('forward')).toBe('stepped')
+    })
+
+    it('tells the log of the walk coming in, a mark and the way out, not of each step', () => {
+        const runtime = walking()
+
+        runtime.walk('forward')
+        runtime.walk('forward')
+        runtime.next()
+        runtime.reachMark('D')
+        runtime.next()
+        const entries = runtime.backlog().map(entry => entry.type === 'walk'
+            ? `walk ${entry.event} ${String(entry.square.column)},${String(entry.square.row)} ${entry.mark?.letter ?? '-'}`
+            : entry.type)
+
+        expect(entries).toEqual(['page', 'walk enter 2,2 -', 'walk mark 4,2 R', 'page', 'walk leave 2,4 D', 'page'])
+    })
+
+    it('goes back to where the party stood as the walk began, then to the stop before', () => {
+        const runtime = walking()
+
+        expect(runtime.canGoBack).toBe(true)
+        runtime.walk('forward')
+        runtime.walk('turnLeft')
+        runtime.back()
+        expect(shown(runtime)).toBe('2,2 east')
+        runtime.back()
+        expect(shown(runtime)).toBe('Down you go.')
+    })
+
+    it('goes back from a mark’s scene to the walk as the party arrived on the mark', () => {
+        const runtime = walking()
+
+        runtime.walk('forward')
+        runtime.walk('forward')
+        runtime.back()
+        expect(shown(runtime)).toBe('4,2 east')
+        runtime.walk('back')
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('Rats!')
+    })
+
+    it('notes the squares seen ahead and beside, up to rock', () => {
+        const runtime = walking()
+        const step = runtime.snapshot.step
+        const seen = step.type === 'walk' ? runtime.snapshot.dungeons?.[step.dungeon.id]?.seen ?? '' : ''
+        const index = (column: number, row: number) => (row - 1) * 7 + column - 1
+
+        expect([index(2, 2), index(5, 2), index(2, 1), index(5, 3)].map(square => isSquareSeen(seen, square))).toEqual([true, true, true, true])
+        expect([index(7, 2), index(2, 4)].map(square => isSquareSeen(seen, square))).toEqual([false, false])
+        expect(isSquareSeen(withSquaresSeen('', [0, 13, 64]), 13)).toBe(true)
+    })
+})
+
+describe('a walk in saves and searches', () => {
+    it('keeps where the party stands, faces and what it played in a save', () => {
+        const story = storyFromText(CELLAR)
+        const runtime = walking(story)
+
+        runtime.walk('forward')
+        runtime.walk('forward')
+        runtime.next()
+        runtime.walk('turnLeft')
+        const save = required(parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-12-19T10:00:00.000Z')))))
+
+        expect(save.dungeons?.Cellar).toMatchObject({ square: '4,2', facing: 'north', played: ['4,2'] })
+        const resumed = new StoryRuntime(story)
+
+        expect(resumed.restoreState(stateFromSave(story, save, () => 0))).toBe('exact')
+        expect(shown(resumed)).toBe('4,2 north')
+        resumed.walk('turnRight')
+        resumed.walk('back')
+        resumed.walk('forward')
+        expect(shown(resumed)).toBe('4,2 east')
+    })
+
+    it('resumes a save made in a mark’s scene, coming back to the walk after it', () => {
+        const story = storyFromText(CELLAR)
+        const runtime = walking(story)
+
+        runtime.reachMark('R')
+        const resumed = new StoryRuntime(story)
+
+        resumed.restoreState(stateFromSave(story, toSave(story, runtime.exportState(), '2026-12-19T10:00:00.000Z'), () => 0))
+        expect(shown(resumed)).toBe('Rats!')
+        resumed.next()
+        expect(shown(resumed)).toBe('4,2 east')
+    })
+
+    it('refuses a save whose dungeon is not as a walk writes it', () => {
+        const story = storyFromText(CELLAR)
+        const save = toSave(story, walking(story).exportState(), '2026-12-19T10:00:00.000Z')
+
+        expect(parseSave({ ...save, dungeons: { Cellar: { square: '0,2', facing: 'east', seen: '' } } })).toBeNull()
+        expect(parseSave({ ...save, dungeons: { Cellar: { square: '2,2', facing: 'up', seen: '' } } })).toBeNull()
+    })
+
+    it('finds a page a mark plays, and draws the walk as one point, its marks the lines leaving it', () => {
+        const story = storyFromText(CELLAR)
+
+        expect(findPathTo(story, pageId(story, 'A key.'))?.moves.map(move => move.type === 'mark' ? move.letter : move.type)).toEqual(['K'])
+        expect(findPathTo(story, pageId(story, 'Out by the drain.'))).not.toBeNull()
+        const walkPoints = exploreStory(story, () => 0, MEMORY).progress.points.filter(point => point.chapterId === story.project.chapterOrder[0])
+
+        expect(walkPoints.length).toBeGreaterThan(0)
+        expect(walkPoints.flatMap(point => point.taken.map(taken => taken.optionId))).toContain('D')
+    })
+})
+
+describe('writing a walk', () => {
+    const problemsOf = (lines: readonly string[]) => {
+        const result = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
+
+        return [...result.problems, ...checkReferences(result)].map(problem => `${problem.code} ${problem.subject ?? ''}`)
+    }
+
+    it('writes back as written, and needs Datajack 3.13', () => {
+        const story = storyFromText(CELLAR)
+        const written = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        expect(written).toContain('[walk: Cellar from S facing east]')
+        expect(written).toContain('[walk: Cellar]')
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
+    })
+
+    it('reports an unknown dungeon, a start letter not on its map, a facing that is no compass point, and a walk that does not read', () => {
+        // Walking from S, so that S is no letter without a sentence.
+        const dungeon = [...DEFINED, '[walk: Cellar from S]']
+
+        expect(problemsOf([...dungeon, '[walk: Attic]'])).toEqual(['unknownDungeon Attic'])
+        expect(problemsOf([...dungeon, '[walk: Cellar from Q facing east]'])).toEqual(['unknownWalkStart Q'])
+        expect(problemsOf([...dungeon, '[walk: Cellar from S facing up]'])).toEqual(['invalidFacing up'])
+        expect(problemsOf([...dungeon, '[walk: Cellar facing east]'])).toEqual(['invalidWalk Cellar facing east'])
+        expect(problemsOf([...dungeon, '[walk]'])).toEqual(['invalidWalk '])
+    })
+
+    it('warns about a letter no sentence describes only when no walk starts there', () => {
+        const dungeon = DEFINED
+
+        expect(problemsOf(dungeon)).toEqual(['markWithoutSentence S'])
+        expect(problemsOf([...dungeon, '[walk: Cellar from S]'])).toEqual([])
+        const result = importText(dungeon.join('\n'), { layout: monospaceLayout, locale: 'en' })
+
+        expect(checkReferences(result, { decisions: [], dungeons: [{ name: 'cellar', letters: ['S'], startLetters: ['S'] }] })).toEqual([])
+    })
+})

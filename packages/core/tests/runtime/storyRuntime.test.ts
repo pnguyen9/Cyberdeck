@@ -49,6 +49,9 @@ function playThrough(lines: string[], optionTexts: string[] = []): string[] {
         } else if (step.type === 'grid') {
             shown.push(`# ${step.grid.counterId}`)
             runtime.pickCell(Number(remainingOptions.shift() ?? 1))
+        } else if (step.type === 'walk') {
+            shown.push(`~ ${step.dungeon.name}`)
+            runtime.reachMark(remainingOptions.shift() ?? '')
         } else {
             const optionText = remainingOptions.shift()
             const option = step.choice.options.find(candidate => candidate.text === optionText)

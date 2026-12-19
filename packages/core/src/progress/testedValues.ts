@@ -1,4 +1,6 @@
-import type { StoredChoice, StoredNode } from '../format/storyFormat'
+import { dungeonsOf } from '../format/dungeons'
+import { nameOf } from '../format/names'
+import type { StoredChoice, StoredDungeon, StoredNode, StoredWalk } from '../format/storyFormat'
 import { flattenStoredNodes, innerListsOf, testedIdsIn } from '../format/storyNodes'
 import { chaptersInOrder, scenesOf, type PlayableStory } from '../runtime/playableStory'
 
@@ -37,6 +39,7 @@ function valueReads(story: PlayableStory): readonly ValueRead[] {
         return known
     }
     const singleDecisionIds = new Set(story.project.decisions.filter(decision => !decision.multiple).map(decision => decision.id))
+    const dungeons = new Map(dungeonsOf(story.project).map(dungeon => [dungeon.id, dungeon]))
     const reads: ValueRead[] = []
     const leavesLoop = (node: StoredNode): boolean =>
         node.type === 'break' || node.type === 'ending' || innerListsOf(node).some(list => list.nodes.some(leavesLoop))
@@ -93,6 +96,18 @@ function valueReads(story: PlayableStory): readonly ValueRead[] {
                         node.options.forEach(option => option.condition !== null && read(testedIdsIn(option.condition), node, given))
                         giveDecision(node.decisionId, node)
                         break
+                    case 'walk': {
+                        // A walk tests its marks' conditions, and leaving it gives the dungeon's decision a value.
+                        const dungeon = dungeons.get(node.dungeonId)
+
+                        dungeon?.marks.forEach(mark => [mark.condition, mark.door?.lockedUntil].forEach(condition =>
+                            condition !== undefined && read(testedIdsIn(condition), node, given)))
+
+                        if (dungeon !== undefined) {
+                            giveDecision(dungeon.decisionId, node)
+                        }
+                        break
+                    }
                     case 'condition':
                         node.branches.forEach(branch => branch.condition !== null && read(testedIdsIn(branch.condition), node, given))
                         node.branches.forEach(branch => walk(branch.nodes, given))
@@ -188,10 +203,43 @@ export function decisionsTestedFrom(story: PlayableStory, choiceId: string): Rea
     return names
 }
 
-/** The choices of the story by identifier, for showing their options on the map. */
+/**
+ * The choices of the story by identifier, for showing their options on the map. A walk is one too, its
+ * options the marks that lead on from it, by letter.
+ */
 export function choicesOf(story: PlayableStory): Map<string, StoredChoice> {
+    const dungeons = new Map(dungeonsOf(story.project).map(dungeon => [dungeon.id, dungeon]))
+
     // Scenes are included, since a choice made in one is a point of the map too.
     return new Map(story.chapters
         .flatMap(chapter => flattenStoredNodes(chapter.nodes))
-        .flatMap(node => node.type === 'choice' ? [[node.id, node] as const] : []))
+        .flatMap(node => {
+            const dungeon = node.type === 'walk' ? dungeons.get(node.dungeonId) : undefined
+
+            return node.type === 'choice' ? [[node.id, node] as const]
+                : node.type === 'walk' && dungeon !== undefined ? [[node.id, walkAsChoice(node, dungeon, story)] as const]
+                    : []
+        }))
+}
+
+/**
+ * A walk as the map shows it, a choice whose options are the marks leading on from it: each way out, named
+ * by its value, and each mark playing a scene, named by the scene.
+ */
+function walkAsChoice(walk: StoredWalk, dungeon: StoredDungeon, story: PlayableStory): StoredChoice {
+    const decision = story.project.decisions.find(candidate => candidate.id === dungeon.decisionId)
+    const scenes = scenesOf(story)
+
+    return {
+        type: 'choice',
+        id: walk.id,
+        decisionId: dungeon.decisionId,
+        options: dungeon.marks.flatMap(mark => {
+            const text = mark.wayOutValueId === undefined
+                ? mark.sceneId === undefined ? null : scenes.get(mark.sceneId)?.title ?? null
+                : nameOf(decision?.values, mark.wayOutValueId)
+
+            return text === null ? [] : [{ id: mark.letter, text, valueId: mark.wayOutValueId ?? '', condition: mark.condition ?? null }]
+        }),
+    }
 }

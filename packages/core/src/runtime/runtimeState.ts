@@ -1,4 +1,5 @@
-import type { ChapterDocument } from '../format/storyFormat'
+import type { ChapterDocument, StoredDungeon } from '../format/storyFormat'
+import type { DungeonStates } from './dungeonWalk'
 import { framesAlong, type Frame } from './frames'
 import {
     nodeIdOf,
@@ -27,6 +28,7 @@ export interface RuntimeState {
     stage: StageState
     choices: readonly ChoiceRecord[]
     lists?: ListState
+    dungeons?: DungeonStates
 }
 
 /** How closely a restored state matches what was saved, when the story changed in between. */
@@ -54,6 +56,7 @@ export function runtimeStateOf(snapshot: PlayerSnapshot, chapter: ChapterDocumen
         names: snapshot.names,
         seed: snapshot.seed,
         ...(snapshot.lists === undefined ? {} : { lists: snapshot.lists }),
+        ...(snapshot.dungeons === undefined ? {} : { dungeons: snapshot.dungeons }),
         stage: snapshot.stage,
         choices: snapshot.choices,
     }
@@ -61,19 +64,20 @@ export function runtimeStateOf(snapshot: PlayerSnapshot, chapter: ChapterDocumen
 
 /**
  * Where a saved page is in the story: the page itself, wherever its chapter now stands, else the start
- * of its chapter, else the start of the story.
+ * of its chapter, else the start of the story. The dungeons tell which scene a walk's mark plays.
  */
 export function resumePointOf(
     page: RuntimeState['page'],
     chapters: readonly ChapterDocument[],
     scenes: ReadonlyMap<string, ChapterDocument>,
+    dungeons: readonly StoredDungeon[] = [],
 ): ResumePoint {
     if (page === null) {
         return { outcome: 'storyStart', chapterIndex: -1, frames: [] }
     }
 
     for (const [chapterIndex, chapter] of chapters.entries()) {
-        const frames = framesAlong(chapter.nodes, [...(page.playedFrom ?? []), page.nodeId], scenes)
+        const frames = framesAlong(chapter.nodes, [...(page.playedFrom ?? []), page.nodeId], scenes, dungeons)
 
         if (frames !== null) {
             return { outcome: 'exact', chapterIndex, frames }
@@ -103,5 +107,6 @@ export function resumedSnapshot(state: RuntimeState, point: ResumePoint): Player
         seed: state.seed,
         choices: state.choices,
         ...(state.lists === undefined ? {} : { lists: state.lists }),
+        ...(state.dungeons === undefined ? {} : { dungeons: state.dungeons }),
     }
 }

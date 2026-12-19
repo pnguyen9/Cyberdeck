@@ -1,4 +1,4 @@
-import { isMapCharacter, isMarkLetter, mapRowSquares, squareKind, squarePlaceText } from '../format/dungeons'
+import { isMapCharacter, isMarkLetter, lettersDrawn, mapRowSquares, squareKind, squarePlaceText } from '../format/dungeons'
 import { normalizeName } from '../format/names'
 import type { DungeonDeclaration, ImportProblem, MarkSentence } from './importTypes'
 
@@ -53,31 +53,21 @@ function mapProblems(dungeon: DungeonDeclaration): ImportProblem[] {
     return [...problems, ...layoutProblems(dungeon)]
 }
 
-/** Letters said and not drawn, said twice, or drawn and not said; and a dungeon with no way out. */
+/** Letters said and not drawn, or said twice; and a dungeon with no way out. A letter drawn and not said is a start square. */
 function markProblems(dungeon: DungeonDeclaration): ImportProblem[] {
-    const drawnOn = new Map<string, number>()
-
-    for (const row of dungeon.rows) {
-        for (const character of Array.from(row.squares).filter(isMarkLetter)) {
-            if (!drawnOn.has(character)) {
-                drawnOn.set(character, row.sourceLine)
-            }
-        }
-    }
+    const drawn = new Set(lettersDrawn(dungeon.rows.map(row => row.squares)))
     const said = new Set<string>()
     const problems: ImportProblem[] = dungeon.marks.flatMap((mark): ImportProblem[] => {
-        const code = said.has(mark.letter) ? 'markSaidTwice' : drawnOn.has(mark.letter) ? null : 'markNotDrawn'
+        const code = said.has(mark.letter) ? 'markSaidTwice' : drawn.has(mark.letter) ? null : 'markNotDrawn'
 
         said.add(mark.letter)
         return code === null ? [] : [{ severity: 'error', code, line: mark.sourceLine, subject: mark.letter }]
     })
-    const unsaid = [...drawnOn].filter(([letter]) => !said.has(letter))
-        .map(([letter, line]): ImportProblem => ({ severity: 'warning', code: 'markWithoutSentence', line, subject: letter }))
     const wayOut = dungeon.marks.some(mark => mark.wayOut !== undefined)
         ? []
         : [{ severity: 'warning', code: 'noWayOut', line: dungeon.sourceLine, subject: dungeon.name } satisfies ImportProblem]
 
-    return [...problems, ...unsaid, ...wayOut]
+    return [...problems, ...wayOut]
 }
 
 /** A map whose rows are all as long, read square by square from 0 at the top left. */

@@ -96,7 +96,17 @@ export {
 } from './runtime/storyRuntime'
 export type { RestoreOutcome, RuntimeState } from './runtime/runtimeState'
 export type { ShownGauge } from './runtime/shownGauges'
-export type { BacklogEntry } from './runtime/runtimeHistory'
+export type { BacklogEntry, WalkEvent } from './runtime/runtimeHistory'
+export {
+    isSquareSeen,
+    squareToward,
+    turnedFacing,
+    WALK_COMMANDS,
+    type DungeonStates,
+    type DungeonWalkState,
+    type WalkCommand,
+    type WalkOutcome,
+} from './runtime/dungeonWalk'
 export type { LastingValues } from './runtime/profileValues'
 export type {
     ChoiceRecord,
@@ -161,6 +171,7 @@ export {
     dungeonSquare,
     dungeonsOf,
     isMarkLetter,
+    lettersDrawn,
     marksByLetter,
     squarePlaceText,
     squaresMarked,

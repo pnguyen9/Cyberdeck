@@ -1,5 +1,7 @@
+import { lettersDrawn } from '../format/dungeons'
 import { normalizeName } from '../format/names'
-import type { ImportResult } from './importTypes'
+import type { ImportProblem, ImportResult, StoryNode, WalkNode } from './importTypes'
+import type { KnownDungeon } from './knownNames'
 import { checkCondition, report, type ReferenceContext } from './referenceContext'
 
 /**
@@ -16,4 +18,36 @@ export function checkDungeonReferences(result: ImportResult, context: ReferenceC
         checkCondition(context, mark.condition, mark.sourceLine)
         checkCondition(context, mark.lockedUntil, mark.sourceLine)
     }
+}
+
+/**
+ * The walks of an import, each into a dungeon drawn there or in the project, from a letter drawn on its
+ * map; and the letters a map draws with no `[at …]` sentence, which are plain floor: a warning unless a
+ * walk, here or elsewhere in the project, starts there.
+ */
+export function walkProblems(result: ImportResult, allNodes: readonly StoryNode[], knownDungeons: readonly KnownDungeon[]): ImportProblem[] {
+    const walks = allNodes.filter((node): node is WalkNode => node.type === 'walk')
+    const known = new Map(knownDungeons.map(dungeon => [normalizeName(dungeon.name), dungeon]))
+    const drawn = new Map((result.dungeons ?? []).map(dungeon => [normalizeName(dungeon.name), lettersDrawn(dungeon.rows.map(row => row.squares))]))
+    const problems = walks.flatMap((walk): ImportProblem[] => {
+        const letters = drawn.get(normalizeName(walk.dungeon)) ?? known.get(normalizeName(walk.dungeon))?.letters
+
+        return letters === undefined ? [{ severity: 'error', code: 'unknownDungeon', line: walk.sourceLine, subject: walk.dungeon }]
+            : walk.from === undefined || letters.includes(walk.from.letter) ? []
+                : [{ severity: 'error', code: 'unknownWalkStart', line: walk.sourceLine, subject: walk.from.letter }]
+    })
+    const unsaid = (result.dungeons ?? []).flatMap(dungeon => {
+        const name = normalizeName(dungeon.name)
+        const said = new Set(dungeon.marks.map(mark => mark.letter))
+        const starts = new Set([
+            ...walks.flatMap(walk => normalizeName(walk.dungeon) === name && walk.from !== undefined ? [walk.from.letter] : []),
+            ...known.get(name)?.startLetters ?? [],
+        ])
+
+        return dungeon.rows.flatMap(row => lettersDrawn([row.squares]).map(letter => ({ letter, line: row.sourceLine })))
+            .filter(({ letter }, index, all) => !said.has(letter) && !starts.has(letter) && all.findIndex(other => other.letter === letter) === index)
+            .map(({ letter, line }): ImportProblem => ({ severity: 'warning', code: 'markWithoutSentence', line, subject: letter }))
+    })
+
+    return [...problems, ...unsaid]
 }

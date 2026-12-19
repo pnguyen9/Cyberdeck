@@ -238,6 +238,7 @@
     "storyboard.markerKinds.ask": "nom demandé",
     "storyboard.markerKinds.askNumber": "nombre demandé",
     "storyboard.markerKinds.askCode": "code demandé",
+    "storyboard.markerKinds.walk": "exploration",
     "storyboard.markerKinds.gauge": "jauge",
     "storyboard.markerKinds.draw": "tirage au sort",
     "storyboard.markerKinds.copy": "valeur donnée",
@@ -474,6 +475,7 @@
     "tagText.controlDirectives.list": "déclare une liste, des valeurs à des places numérotées\u00a0: Plateau = 16 × none",
     "tagText.controlDirectives.dungeon": "dessine un donjon case par case, jusqu’à [end]\u00a0: # roche, . sol, + porte, une majuscule pour un repère",
     "tagText.controlDirectives.at": "dit ce que contient un repère du donjon au-dessus\u00a0: [at R: play Rats, once], door, locked until …, way out = Égout",
+    "tagText.controlDirectives.walk": "fait entrer le groupe dans un donjon jusqu’à ce qu’il en sorte par une sortie\u00a0: Souterrain from S facing north, ou Souterrain seul pour reprendre",
     "tagText.controlDirectives.shuffle": "mélange les valeurs d’une liste",
     "tagText.controlDirectives.take": "retire la première ou la dernière valeur d’une liste, pour un compteur ou une décision\u00a0: Carte = first of Paquet",
     "tagText.details.characterExpression": "expression du personnage",
@@ -490,6 +492,7 @@
     "tagText.details.tint": "teinte",
     "tagText.details.ending": "fin",
     "tagText.details.scene": "scène",
+    "tagText.details.dungeon": "donjon",
     "tagText.details.memory": "souvenir",
     "tagText.details.decision": "décision",
     "tagText.details.counter": "compteur",
@@ -928,5 +931,10 @@
     "problem.markWithoutSentence": "Aucune phrase [at {subject}: …] ne dit ce que contient «\u00a0{subject}\u00a0»\u00a0: sauf si une exploration y commence, c’est une simple case de sol.",
     "problem.noWayOut": "Le donjon «\u00a0{subject}\u00a0» n’a pas de sortie\u00a0: ajoutez-en une, [at D: way out = Égout], sinon le groupe ne pourra jamais en sortir.",
     "problem.wayOutUnreachable": "Aucune case repérée ne mène à la sortie «\u00a0{subject}\u00a0»\u00a0: ouvrez-lui un chemin, car une exploration part toujours d’une case repérée.",
-    "problem.doorNotBetweenFloors": "La porte en {subject} n’est pas entre deux cases ouvertes\u00a0: mettez du sol de part et d’autre, à gauche et à droite ou au-dessus et au-dessous."
+    "problem.doorNotBetweenFloors": "La porte en {subject} n’est pas entre deux cases ouvertes\u00a0: mettez du sol de part et d’autre, à gauche et à droite ou au-dessus et au-dessous.",
+    "problem.invalidWalk.blank": "[walk] attend un donjon\u00a0: [walk: Souterrain from S facing north], ou [walk: Souterrain] pour reprendre là où le groupe en est sorti.",
+    "problem.invalidWalk.written": "«\u00a0{subject}\u00a0» doit s’écrire ainsi\u00a0: Souterrain from S facing north, soit le nom d’un donjon, puis from et une lettre de sa carte, puis facing et north, east, south ou west\u00a0; ou le nom seul, pour reprendre là où le groupe en est sorti.",
+    "problem.unknownDungeon": "Aucun donjon ne s’appelle «\u00a0{subject}\u00a0»\u00a0: dessinez-le avec [dungeon: {subject}] … [end], ou vérifiez le nom.",
+    "problem.unknownWalkStart": "La carte de ce donjon n’a aucune case dessinée avec «\u00a0{subject}\u00a0»\u00a0: faites partir l’exploration d’une majuscule dessinée sur la carte.",
+    "problem.invalidFacing": "«\u00a0{subject}\u00a0» n’est pas une direction\u00a0: écrivez facing north, east, south ou west."
 }

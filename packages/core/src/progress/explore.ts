@@ -11,6 +11,7 @@ import {
     readOnToStop,
     startedRuntime,
     takeMove,
+    type BranchingStop,
     type StopBudget,
     type StopMove,
 } from '../runtime/storyWalk'
@@ -81,6 +82,8 @@ export function exploreStory(
     const statesByChoice = new Map<string, number>()
     /** Choices reached in a part played as a game: they make no points, and are no less explored. */
     const gameChoiceIds = new Set<string>()
+    /** The points of walks: a mark's scene coming back to its walk draws no line. */
+    const walkPointKeys = new Set<string>()
 
     /** Where a choice is: the choice, and in a scene, where the scene was played from. */
     const choicePlaceOf = (state: RuntimeState, choiceId: string) => `${choiceId}:${JSON.stringify(state.page?.playedFrom ?? [])}`
@@ -133,7 +136,7 @@ export function exploreStory(
      * lead to a scene's choice on one path and to the next chapter on another.
      */
     const link = (arrivedBy: PendingOption | null, target: ProgressTarget) => {
-        if (arrivedBy === null) {
+        if (arrivedBy === null || (target.type === 'point' && target.key === arrivedBy.pointKey && walkPointKeys.has(target.key))) {
             return
         }
         const point = points.get(arrivedBy.pointKey)
@@ -141,6 +144,15 @@ export function exploreStory(
         if (point !== undefined && !point.taken.some(option => option.optionId === arrivedBy.optionId && isSameTarget(option.next, target))) {
             point.taken = [...point.taken, { optionId: arrivedBy.optionId, next: target }]
         }
+    }
+    /** Draws a choice or a walk reached, with what it offers in this state: a walk's marks by their letter. */
+    const recordStop = (state: RuntimeState, step: Exclude<BranchingStop, { type: 'askCode' }>, pointKey: string) => {
+        if (step.type === 'walk') {
+            walkPointKeys.add(pointKey)
+        }
+        const offered = step.type === 'choice' ? step.choice.options : step.marksOffered.map(mark => ({ id: mark.letter }))
+
+        recordPoint(state, questionIdOf(step), pointKey, offered)
     }
     const recordEnd = (endingId: string | null, arrivedBy: PendingOption | null) => {
         if (endingId !== null && !endingIds.includes(endingId)) {
@@ -190,15 +202,17 @@ export function exploreStory(
         if (exploredStates.size > MAXIMUM_STATES) {
             break
         }
-        // A code asked again by a loop, a riddle retried, starts no new round: only choices count them.
+        // A code asked again by a loop, a riddle retried, or a walk come back to from a mark, starts no new
+        // round: only choices count them.
         const repeatsOn = step.type === 'choice' ? here.repeats : repeats
+        const pointKey = step.type === 'choice' ? here.pointKey : reached(state, questionId, repeats).pointKey
         const branch = (move: StopMove, from: PendingOption | null) => {
             queue.push({ runtime: branchAt(story, memory, runtime.memoryIds, state, move, budget), arrivedBy: from, repeats: repeatsOn })
         }
 
         if (step.type === 'askCode' || !makesMapPoints(runtime.snapshot.stage)) {
-            if (step.type === 'choice') {
-                gameChoiceIds.add(step.choice.id)
+            if (step.type !== 'askCode') {
+                gameChoiceIds.add(questionId)
             }
 
             if (isNewState) {
@@ -206,13 +220,11 @@ export function exploreStory(
             }
             continue
         }
-        const pointKey = here.pointKey
-
-        recordPoint(state, step.choice.id, pointKey, step.choice.options)
+        recordStop(state, step, pointKey)
         link(arrivedBy, { type: 'point', key: pointKey })
 
         if (isNewState) {
-            step.choice.options.forEach(option => branch({ type: 'option', optionId: option.id }, { pointKey, optionId: option.id }))
+            movesFrom(step).forEach(move => branch(move, { pointKey, optionId: optionIdOf(move) }))
         }
     }
 
@@ -263,15 +275,15 @@ export function exploreStory(
                 return
             }
 
-            if (step.type === 'choice' && makesMapPoints(runtime.snapshot.stage)) {
+            if (step.type !== 'askCode' && makesMapPoints(runtime.snapshot.stage)) {
                 const state = runtime.exportState()
-                const here = reached(state, step.choice.id, repeats)
+                const here = reached(state, questionIdOf(step), repeats)
                 const pointKey = here.pointKey
 
-                repeats = here.repeats
-                recordPoint(state, step.choice.id, pointKey, step.choice.options)
+                repeats = step.type === 'choice' ? here.repeats : repeats
+                recordStop(state, step, pointKey)
                 link(arrivedBy, { type: 'point', key: pointKey })
-                arrivedBy = move?.type !== 'option' ? null : { pointKey, optionId: move.optionId }
+                arrivedBy = move === null || move.type === 'code' ? null : { pointKey, optionId: optionIdOf(move) }
             }
 
             if (move === null) {
@@ -280,4 +292,9 @@ export function exploreStory(
             takeMove(runtime, move)
         }
     }
+}
+
+/** What a point of the map calls the way on a move takes: a choice's option, or a walk's mark by its letter. A code makes no point. */
+function optionIdOf(move: StopMove): string {
+    return move.type === 'option' ? move.optionId : move.type === 'mark' ? move.letter : move.codeId
 }

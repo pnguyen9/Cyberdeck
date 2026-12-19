@@ -20,6 +20,7 @@ import type { LastingValues } from '../runtime/profileValues'
 import type { CounterState, DecisionState, NameState } from '../runtime/playerSnapshot'
 import { required } from '../shared/required'
 import { withoutEntry } from '../shared/omit'
+import { dungeonStatesFromSave, savedDungeons, type SavedDungeon } from './savedDungeons'
 
 /**
  * A save file: plain JSON a player can read, with names wherever a person might look. Editing it is
@@ -45,6 +46,8 @@ export interface SaveData {
     names?: Record<string, string>
     /** List name → what it holds, for those changed so far. Since 3.0. */
     lists?: Record<string, string[]>
+    /** Dungeon name → where the party stands in it, for the dungeons walked so far. Since 3.13. */
+    dungeons?: Record<string, SavedDungeon>
     /** Where the draws of `random` stand. Absent from saves of games that never draw. */
     seed?: number
     /**
@@ -156,6 +159,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
         ...savedValues(story, state),
         ...(names.length === 0 ? {} : { names: Object.fromEntries(names) }),
         ...(listEntries.length === 0 ? {} : { lists: Object.fromEntries(listEntries) }),
+        ...(state.dungeons === undefined ? {} : { dungeons: savedDungeons(project, state.dungeons) }),
         ...(drawsNumbers(story.chapters) ? { seed: state.seed } : {}),
         // A game of several languages is played in one, which `projectIn` made the story's locale.
         ...(story.project.languages.length > 1 ? { language: story.project.locale } : {}),
@@ -314,6 +318,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
                 return list === undefined ? [] : [[list.id, items] as const]
             })),
         }),
+        ...(save.dungeons === undefined ? {} : { dungeons: dungeonStatesFromSave(project, save.dungeons) }),
         seed: save.seed ?? newSeed(),
         stage: {
             ...EMPTY_STAGE,

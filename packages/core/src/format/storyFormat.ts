@@ -143,7 +143,7 @@ export interface StoredDungeon {
 export interface DungeonMark {
     /** The capital letter drawn on the map, on as many squares as the author wishes. */
     letter: string
-    /** `play Rats in the wax`: the scene played as the party steps onto the square, or bumps into it for a door. */
+    /** `play Rats in the wax`: the scene played as the party steps onto the square, or bumps into it locked for a door. */
     sceneId?: string
     /** `once`: the scene plays the first time only. */
     once?: true
@@ -153,6 +153,23 @@ export interface DungeonMark {
     door?: { lockedUntil?: StoredCondition }
     /** `way out = Drain`: stepping onto it ends the walk, the dungeon's decision holding this value of it. */
     wayOutValueId?: string
+}
+
+/** The ways the party may face in a dungeon, north being the top of the map, in the order turning right goes. */
+export const WALK_FACINGS = ['north', 'east', 'south', 'west'] as const
+export type WalkFacing = typeof WALK_FACINGS[number]
+
+/**
+ * `[walk: Undercroft from S facing north]`: the party walks a dungeon, the story waiting there as at a
+ * choice until it leaves by a way out; the dungeon's decision then holds that way out, and the story goes
+ * on after the walk. Without `from`, the party resumes where it left the dungeon, the way it faced. Since 3.13.
+ */
+export interface StoredWalk {
+    type: 'walk'
+    id: string
+    dungeonId: string
+    /** `from S facing north`: the letter the party starts on (its first square, reading the map row by row) and the way it faces. */
+    from?: { letter: string; facing: WalkFacing }
 }
 
 /** The largest grid: Minesweeper's expert board. */
@@ -688,6 +705,7 @@ export type StoredNode =
     | StoredAsk
     | StoredAskNumber
     | StoredAskCode
+    | StoredWalk
     | StoredGauge
     | StoredDefinition
     | StoredEnding

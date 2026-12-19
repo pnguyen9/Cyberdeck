@@ -1,4 +1,5 @@
 import type { ChapterDocument, ProjectDocument, StageCommand, StoredCondition, StoredNode, StoredPage } from '../format/storyFormat'
+import { dungeonsOf } from '../format/dungeons'
 import { flattenStoredNodes } from '../format/storyNodes'
 import { pageWithValues, withValues, type ValueOf } from '../format/textValues'
 import { withValueChosen } from '../format/valueTags'
@@ -16,29 +17,27 @@ import {
     type StageContext,
     type StageState,
 } from './stageState'
-import { CUE_TYPES, type Cue } from './cues'
+import { CUE_TYPES, splitAtFirstWait, type Cue } from './cues'
+import { withHeldChange, type HeldChange } from './heldChanges'
 import { StagingRecorder, type StagingPart } from './heldStaging'
-import { withoutEntry } from '../shared/omit'
+import { required } from '../shared/required'
 import type { Frame } from './frames'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
-import { RuntimeHistory, type BacklogEntry } from './runtimeHistory'
+import { RuntimeHistory, type BacklogEntry, type WalkEvent } from './runtimeHistory'
 import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
-import { ProfileValues, type LastingValues, type ProfileChange, type ProfileMemory } from './profileValues'
+import { ProfileValues, type LastingValues, type ProfileMemory } from './profileValues'
 import { ClockCounters, type PlayerClock } from './clockCounters'
 import { PlaythroughValues, withNameGiven } from './playthroughValues'
 import { isValueNode, playValueNode } from './valueNodes'
 import { followFlowNode, isFlowNode, type FlowContext } from './flowNodes'
 import { isQuestionNode, questionStep, within } from './questionSteps'
 import { gaugesShown, type ShownGauge } from './shownGauges'
-
-/** A value changed by hand, by an author testing the story: what a playthrough holds, or what the profile has. */
-export type HeldChange =
-    | { type: 'decision'; decisionId: string; valueIds: readonly string[] }
-    | { type: 'counter'; counterId: string; units: number }
-    | { type: 'name'; askedNameId: string; name: string }
-    | ProfileChange
+import type { WalkCommand, WalkOutcome } from './dungeonWalk'
+import { WalkPlay } from './walkPlay'
 
 export type { Cue } from './cues'
+export type { HeldChange } from './heldChanges'
+export { splitAtFirstWait } from './cues'
 
 const START_SNAPSHOT: PlayerSnapshot = {
     step: { type: 'end', endingId: null },
@@ -105,6 +104,7 @@ export class StoryRuntime {
     private readonly profile: ProfileValues
     private readonly values: PlaythroughValues
     private readonly flowContext: FlowContext
+    private readonly walks: WalkPlay
     private readonly counterNames: ReadonlyMap<string, string>
     private readonly clockCounters: ClockCounters
     private readonly project: ProjectDocument
@@ -119,6 +119,17 @@ export class StoryRuntime {
         this.profile = new ProfileValues(story.project)
         this.values = new PlaythroughValues(story.project, this.profile)
         this.flowContext = { holds: condition => this.holds(condition), scenes: this.scenes }
+        this.walks = new WalkPlay({
+            project: story.project,
+            snapshot: () => this.currentSnapshot,
+            setSnapshot: snapshot => { this.currentSnapshot = snapshot },
+            holds: condition => this.holds(condition),
+            stopAt: (step, walkEvent) => { this.setStep(step, walkEvent) },
+            decide: (snapshot, decisionId, valueId) => this.values.decide(snapshot, decisionId, valueId),
+            playMarkScene: (sceneId, walkId) => { this.playMarkScene(sceneId, walkId) },
+            moveOn: () => { this.isReplaying = false },
+            playUntilStop: () => { this.playUntilStop() },
+        })
         this.stageContext = createStageContext(story.project)
     }
 
@@ -139,8 +150,9 @@ export class StoryRuntime {
         return this.currentSnapshot
     }
 
+    /** Whether there is a stop to go back to, or, at a walk, a place the party stood on when the walk was reached. */
     get canGoBack(): boolean {
-        return this.history.canGoBack
+        return this.history.canGoBackFrom(this.currentSnapshot)
     }
 
     /** The chapter being played, including a scene it plays. Null before the start. */
@@ -188,30 +200,10 @@ export class StoryRuntime {
      * the new value.
      */
     change(change: HeldChange) {
-        const snapshot = this.currentSnapshot
-
-        switch (change.type) {
-            case 'decision': {
-                const decisions = change.valueIds.length === 0
-                    ? withoutEntry(snapshot.decisions, change.decisionId)
-                    : { ...snapshot.decisions, [change.decisionId]: [...change.valueIds] }
-
-                this.currentSnapshot = { ...snapshot, decisions }
-                break
-            }
-            case 'counter':
-                // The clock's counters follow the clock: a value given by hand would not last past the next step.
-                if (!this.clockCounters.gives(change.counterId)) {
-                    this.currentSnapshot = this.values.withCount(snapshot, change.counterId, change.units)
-                }
-                break
-            case 'name':
-                this.currentSnapshot = { ...snapshot, names: withNameGiven(snapshot.names, change.askedNameId, change.name) }
-                break
-            case 'memory':
-            case 'ending':
-                this.profile.change(change)
-                break
+        if (change.type === 'memory' || change.type === 'ending') {
+            this.profile.change(change)
+        } else {
+            this.currentSnapshot = withHeldChange(this.currentSnapshot, change, this.values, this.clockCounters)
         }
     }
 
@@ -246,7 +238,7 @@ export class StoryRuntime {
         this.queuedCues = []
         this.heldStaging = []
         this.history.clear()
-        const point = resumePointOf(state.page, this.chapters, this.scenes)
+        const point = resumePointOf(state.page, this.chapters, this.scenes, dungeonsOf(this.project))
 
         this.chapterIndex = point.chapterIndex
         this.frames = point.frames
@@ -279,7 +271,8 @@ export class StoryRuntime {
 
     /**
      * Returns to the previous stop as it was when reached: stage, decisions and page. Going
-     * back past a choice undoes it, so that the player may pick another option.
+     * back past a choice undoes it, so that the player may pick another option. At a walk, the party
+     * first goes back to where it stood when the walk was reached: as it began, or as it came back from a mark.
      */
     back() {
         if (!this.canGoBack) {
@@ -288,7 +281,7 @@ export class StoryRuntime {
         this.isReplaying = true
         this.queuedCues = []
         this.heldStaging = []
-        const previousStop = this.history.back()
+        const previousStop = this.history.back(this.currentSnapshot)
 
         if (previousStop !== undefined) {
             this.currentSnapshot = previousStop.snapshot
@@ -528,6 +521,23 @@ export class StoryRuntime {
         this.heldStaging = parts
     }
 
+    /**
+     * Plays a command of the walk shown: a step forward or back, or a quarter turn. Arriving on a mark plays
+     * its scene, the walk coming back after it, or leaves by its way out, the story going on after the
+     * walk. Null, and nothing done, when no walk is shown.
+     */
+    walk(command: WalkCommand): WalkOutcome | null {
+        return this.walks.command(command)
+    }
+
+    /**
+     * Sends the party to a mark of the walk shown, as a search of the story or the author testing it does: onto
+     * its first square where arriving does something, or bumping into it for a locked door.
+     */
+    reachMark(letter: string) {
+        this.walks.reachMark(letter)
+    }
+
     private playUntilStop() {
         this.readClock()
         this.heldStaging = []
@@ -597,6 +607,10 @@ export class StoryRuntime {
             return false
         }
 
+        if (node.type === 'walk') {
+            return this.walks.enter(node)
+        }
+
         if (isQuestionNode(node)) {
             const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node)
 
@@ -650,6 +664,16 @@ export class StoryRuntime {
         this.setStep({ type: 'page', page: pageWithValues(node, this.valueOf()) })
     }
 
+    /** A scene a walk's mark plays: the walk, just passed, is played again once the scene is over. */
+    private playMarkScene(sceneId: string, walkId: string) {
+        const scene = this.scenes.get(sceneId)
+
+        if (scene !== undefined) {
+            required(this.frames.at(-1)).index--
+            this.frames.push({ nodes: scene.nodes, index: 0, playId: walkId })
+        }
+    }
+
     /** What `{…}` shows, from the values held now. */
     private valueOf(): ValueOf {
         return this.readValues(this.currentSnapshot)
@@ -693,21 +717,11 @@ export class StoryRuntime {
         }
     }
 
-    /** Every step is a stop: it is recorded so that the player can come back to it. */
-    private setStep(step: PlayerStep) {
+    /** Every step is a stop: it is recorded so that the player can come back to it. A walk's tells what the log says of it. */
+    private setStep(step: PlayerStep, walkEvent?: WalkEvent) {
+        const event = walkEvent === undefined ? {} : { walkEvent }
+
         this.currentSnapshot = { ...this.currentSnapshot, step }
-        this.history.record({ snapshot: this.currentSnapshot, chapterIndex: this.chapterIndex, frames: this.frames })
+        this.history.record({ snapshot: this.currentSnapshot, chapterIndex: this.chapterIndex, frames: this.frames, ...event })
     }
-}
-
-/** The tags before a page's text: those played on arriving, up to the first `[wait]`, and those it holds back. */
-export function splitAtFirstWait(commands: readonly StageCommand[]): {
-    untilWait: readonly StageCommand[]
-    afterWait: readonly StageCommand[]
-} {
-    const waitAt = commands.findIndex(command => command.type === 'wait')
-
-    return waitAt === -1
-        ? { untilWait: commands, afterWait: [] }
-        : { untilWait: commands.slice(0, waitAt + 1), afterWait: commands.slice(waitAt + 1) }
 }

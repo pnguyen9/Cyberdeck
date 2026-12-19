@@ -13,6 +13,7 @@ import {
     describeGauge,
     describeGrid,
     describeListNode,
+    describeWalk,
 } from '../storyboard/describeNodes'
 import { conditionText } from './conditionText'
 import { definitionLine } from './definitionLines'
@@ -162,6 +163,7 @@ const NODE_LINES: { [Type in StoredNode['type']]: NodeLines<Type> } = {
     choice: writeChoice,
     askNumber: (node, { project, line }) => { line(`[${describeAskNumber(node, project)}]`) },
     askCode: (node, { project, line }) => { line(`[${describeAskCode(node, project)}]`) },
+    walk: (node, { project, line }) => { line(`[${describeWalk(node, project)}]`) },
     gauge: (node, { project, line }) => { line(`[${describeGauge(node, project)}]`) },
     draw: (node, { project, line }) => { line(`[set: ${describeDraw(node, project)}]`) },
     copy: (node, { project, line }) => { line(`[set: ${describeCopy(node, project)}]`) },

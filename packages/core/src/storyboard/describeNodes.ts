@@ -16,6 +16,7 @@ import {
     type StoredGrid,
     type StoredListChange,
     type StoredTake,
+    type StoredWalk,
 } from '../format/storyFormat'
 import type { StoryWords } from './storyWords'
 
@@ -128,6 +129,13 @@ export function describeAskNumber(node: StoredAskNumber, project: ProjectDocumen
 /** `ask code: Vault door = swordfish | sword fish, exact`, as the tag is written. */
 export function describeAskCode(node: StoredAskCode, project: ProjectDocument): string {
     return `ask code: ${nameOf(project.decisions, node.decisionId)} = ${node.answers.join(' | ')}${node.exact === true ? ', exact' : ''}`
+}
+
+/** `walk: Undercroft from S facing north`, or `walk: Undercroft` resuming, as the tag is written. */
+export function describeWalk(node: StoredWalk, project: ProjectDocument): string {
+    const from = node.from === undefined ? '' : ` from ${node.from.letter} facing ${node.from.facing}`
+
+    return `walk: ${nameOf(project.dungeons, node.dungeonId)}${from}`
 }
 
 /**

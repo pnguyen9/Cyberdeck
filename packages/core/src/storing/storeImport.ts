@@ -52,7 +52,10 @@ export function storeImport(
     const registries = registriesOfImport(result, project, importedNodes, environment)
     // Plays may name scenes written further down: every scene has its identifier before any node is stored.
     const { sceneIds, importedSceneIds } = sceneIdsOfImport(result.scenes, knownScenes, environment)
-    const storing: NodeStoring = { ...registries, environment, sceneIds }
+    const dungeonStoring: NodeStoring = { ...registries, environment, sceneIds, dungeonIds: new Map() }
+    const dungeons = result.dungeons === undefined ? project.dungeons : storeDungeons(project.dungeons ?? [], result.dungeons, dungeonStoring)
+    const dungeonIds = new Map((dungeons ?? []).map(dungeon => [normalizeName(dungeon.name), dungeon.id]))
+    const storing: NodeStoring = { ...dungeonStoring, dungeonIds }
     const document = (chapter: ImportedChapter, id: string, condition?: StoredCondition): ChapterDocument => ({
         formatVersion: FORMAT_VERSION,
         id,
@@ -76,7 +79,7 @@ export function storeImport(
     return {
         project: {
             ...projectWithRegistries(project, registries, result, importedNodes, language),
-            ...(result.dungeons === undefined ? {} : { dungeons: storeDungeons(project.dungeons ?? [], result.dungeons, storing) }),
+            ...(dungeons === undefined ? {} : { dungeons }),
             chapterOrder: [...project.chapterOrder, ...chapters.map(chapter => chapter.id)],
             sceneOrder: [...project.sceneOrder, ...scenes.map(scene => scene.id).filter(sceneId => !project.sceneOrder.includes(sceneId))],
             updatedAt: now,

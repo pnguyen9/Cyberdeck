@@ -1,4 +1,5 @@
-import type { KnownNames } from '../importer/knownNames'
+import type { KnownDungeon, KnownNames } from '../importer/knownNames'
+import { dungeonsOf, lettersDrawn } from '../format/dungeons'
 import type { ChapterDocument, DefinitionKind, ProjectDocument } from '../format/storyFormat'
 import { flattenStoredNodes } from '../format/storyNodes'
 import type { StoryWords } from '../storyboard/storyWords'
@@ -29,6 +30,7 @@ export interface NamePlaces {
 export function knownNamesFor(project: ProjectDocument, places?: NamePlaces): KnownNames {
     const endings = project.endings.map(ending => ending.name)
     const memories = project.memories.map(memory => memory.name)
+    const dungeons = knownDungeons(project, places?.documents ?? [])
 
     if (places === undefined) {
         return {
@@ -47,6 +49,7 @@ export function knownNamesFor(project: ProjectDocument, places?: NamePlaces): Kn
             lists: (project.lists ?? []).map(list => list.name),
             endings,
             memories,
+            dungeons,
             styles: project.styles.map(style => style.name),
         }
     }
@@ -96,10 +99,22 @@ export function knownNamesFor(project: ProjectDocument, places?: NamePlaces): Kn
         lists: (project.lists ?? []).map(list => list.name),
         endings,
         memories,
+        dungeons,
         styles: project.styles.map(style => ({
             name: style.name,
             declaredIn: declaredIn('style', style.id),
             ...(style.implicit === true ? { implicit: true } : {}),
         })),
     }
+}
+
+/** The project's dungeons, with the letters their maps draw and those the walks of the documents start on. */
+function knownDungeons(project: ProjectDocument, documents: readonly ChapterDocument[]): KnownDungeon[] {
+    const walks = documents.flatMap(document => flattenStoredNodes(document.nodes)).flatMap(node => node.type === 'walk' ? [node] : [])
+
+    return dungeonsOf(project).map(dungeon => ({
+        name: dungeon.name,
+        letters: lettersDrawn(dungeon.rows),
+        startLetters: walks.flatMap(walk => walk.dungeonId === dungeon.id && walk.from !== undefined ? [walk.from.letter] : []),
+    }))
 }

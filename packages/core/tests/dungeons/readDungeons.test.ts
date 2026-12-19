@@ -108,7 +108,7 @@ describe('reporting a dungeon drawn wrong', () => {
 
     it('reports a letter said and not drawn, said twice, or drawn and not said', () => {
         expect(cell(['#####', '#S.D#', '#.Q.#', '#####'], ['[at S: play Wake]', '[at D: way out = Door]', '[at D: way out = Gate]', '[at Z: play Wake]']))
-            .toEqual(['4 markWithoutSentence Q', '9 markSaidTwice D', '10 markNotDrawn Z'])
+            .toEqual(['9 markSaidTwice D', '10 markNotDrawn Z', '4 markWithoutSentence Q'])
     })
 
     it('warns about a dungeon with no way out', () => {

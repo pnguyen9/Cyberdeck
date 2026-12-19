@@ -1,4 +1,4 @@
-import type { ChapterDocument, StoredNode } from '../format/storyFormat'
+import type { ChapterDocument, StoredDungeon, StoredNode } from '../format/storyFormat'
 import { innerListsOf } from '../format/storyNodes'
 import { required } from '../shared/required'
 
@@ -8,7 +8,10 @@ export interface Frame {
     index: number
     /** The body of a loop: played again from its start once finished. */
     repeats?: boolean
-    /** The play node that started this scene, whose frame goes on once the scene is over. */
+    /**
+     * The node that started this scene, whose frame goes on once the scene is over: a play, or a walk whose
+     * mark plays it, the walk coming back once the scene is over.
+     */
     playId?: string
 }
 
@@ -43,27 +46,55 @@ function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | null {
 
 /**
  * The frames down to the last node of the path, through the scenes its plays start: each play is
- * passed, so that the scene comes back after it. Null when the path no longer leads there.
+ * passed, so that the scene comes back after it. A walk is not passed, its mark's scene going back to it.
+ * Null when the path no longer leads there.
  */
 export function framesAlong(
     chapterNodes: StoredNode[],
     path: readonly string[],
     scenes: ReadonlyMap<string, ChapterDocument>,
+    dungeons: readonly StoredDungeon[] = [],
 ): Frame[] | null {
     let frames = framesLeadingTo(chapterNodes, path[0] ?? '')
 
     for (const nodeId of path.slice(1)) {
         const playFrame = frames?.at(-1)
         const play = playFrame?.nodes[playFrame.index]
-        const scene = play?.type === 'play' ? scenes.get(play.sceneId) : undefined
-        const sceneFrames = scene === undefined ? null : framesLeadingTo(scene.nodes, nodeId)
+        const sceneFrames = play === undefined ? null : sceneFramesLeadingTo(play, nodeId, scenes, dungeons)
 
         if (frames === null || playFrame === undefined || play === undefined || sceneFrames === null) {
             return null
         }
-        playFrame.index++
+
+        if (play.type === 'play') {
+            playFrame.index++
+        }
         required(sceneFrames[0]).playId = play.id
         frames = [...frames, ...sceneFrames]
     }
     return frames
+}
+
+/** The frames down to a node in the scene a play plays, or in one a walk's marks play. Null when none leads there. */
+function sceneFramesLeadingTo(
+    node: StoredNode,
+    nodeId: string,
+    scenes: ReadonlyMap<string, ChapterDocument>,
+    dungeons: readonly StoredDungeon[],
+): Frame[] | null {
+    const sceneIds = node.type === 'play'
+        ? [node.sceneId]
+        : node.type === 'walk'
+            ? (dungeons.find(dungeon => dungeon.id === node.dungeonId)?.marks ?? []).flatMap(mark => mark.sceneId ?? [])
+            : []
+
+    for (const sceneId of sceneIds) {
+        const scene = scenes.get(sceneId)
+        const frames = scene === undefined ? null : framesLeadingTo(scene.nodes, nodeId)
+
+        if (frames !== null) {
+            return frames
+        }
+    }
+    return null
 }
