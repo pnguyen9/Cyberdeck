@@ -6,6 +6,8 @@ import type { ChapterDocument, DefinitionKind, ProjectDocument } from '../format
 import { TAG_KEYWORDS, tagText } from '../format/tags'
 import { isPropertyAlone } from '../format/textStyles'
 import { required } from '../shared/required'
+import { dungeonsOf } from '../format/dungeons'
+import { dungeonLines } from './dungeonLines'
 
 /**
  * The declaration of a decision, a counter or a style, as written. Null for one the project does not
@@ -37,13 +39,16 @@ export function definitionLine(project: ProjectDocument, kind: DefinitionKind, d
 
 /**
  * The declarations of the project's own definitions: those of no chapter that are not made by use
- * alone. Made by use alone are a decision made by its choices or its codes, a counter made by its `[add]` and a
+ * alone. Made by use alone are a decision made by its choices, its codes or its dungeon, a counter made by its `[add]` and a
  * style named after a property.
  */
 export function globalDefinitionLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
     const nodes = documents.flatMap(document => flattenStoredNodes(document.nodes))
     const homed = new Set(nodes.flatMap(node => node.type === 'definition' ? [node.definedId] : []))
-    const chosen = new Set(nodes.flatMap(node => node.type === 'choice' || node.type === 'askCode' ? [node.decisionId] : []))
+    const chosen = new Set([
+        ...nodes.flatMap(node => node.type === 'choice' || node.type === 'askCode' ? [node.decisionId] : []),
+        ...dungeonsOf(project).map(dungeon => dungeon.decisionId),
+    ])
     // Counters that an `[add]` or an `[ask number]` makes come back with it and need no declaration.
     const added = new Set(
         nodes.flatMap(node => ((node.type === 'count' && node.operation === 'add') || node.type === 'askNumber' ? [node.counterId] : [])),
@@ -62,6 +67,8 @@ export function globalDefinitionLines(project: ProjectDocument, documents: reado
             .map(style => required(definitionLine(project, 'style', style.id))),
         // Lists belong to every chapter, so they are declared with the definitions.
         ...listsOf(project).map(list => `[list: ${list.name}${listItemsText(list.initial)}]`),
+        // Dungeons, like lists, belong to the whole story.
+        ...dungeonLines(project, documents),
         ...project.characters.flatMap(character => {
             const lender = project.characters.find(candidate => candidate.id === character.picturesFrom)
 

@@ -1,5 +1,5 @@
 import { CODE_VALUE_NAMES } from '../format/codes'
-import type { StoryNode } from './importTypes'
+import type { DungeonDeclaration, StoryNode } from './importTypes'
 
 /** A decision a node gives values to, with each value and the line offering it. */
 export interface OfferedDecision {
@@ -20,4 +20,17 @@ export function offeredDecision(node: StoryNode): OfferedDecision | null {
         default:
             return null
     }
+}
+
+/** A dungeon makes the decision named like it: its ways out are the values it may take. */
+export function dungeonDecision(dungeon: DungeonDeclaration): OfferedDecision {
+    return {
+        decision: dungeon.name,
+        values: dungeon.marks.flatMap(mark => mark.wayOut === undefined ? [] : [{ value: mark.wayOut, line: mark.sourceLine }]),
+    }
+}
+
+/** Every decision the nodes and the dungeons of an import make. */
+export function offeredDecisions(nodes: readonly StoryNode[], dungeons: readonly DungeonDeclaration[] = []): OfferedDecision[] {
+    return [...nodes.flatMap(node => offeredDecision(node) ?? []), ...dungeons.map(dungeonDecision)]
 }

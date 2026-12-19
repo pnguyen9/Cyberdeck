@@ -15,6 +15,20 @@ export const SHOWN_DIRECTIVES: Readonly<Record<string, ShownWhen>> = {
     'shown while not zero': 'whileNotZero',
 }
 
+/**
+ * The name of a directive written as `[at R: …]`, `R` being a mark of the dungeon above, the one
+ * directive naming something before its colon.
+ */
+export const MARK_DIRECTIVE = 'at'
+
+/**
+ * The mark a directive's name holds, as written: `R` for `at R`. Null for any other name. The import and
+ * the editor's tags both read `at R` as the directive `at`.
+ */
+export function markNamed(directiveName: string): string | null {
+    return /^\s*at\s+(\S+)\s*$/i.exec(directiveName)?.[1] ?? null
+}
+
 /** Directives that shape the story rather than the stage. They must be alone on their line. */
 export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'decision',
@@ -50,6 +64,8 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'ending',
     'remember',
     'forget',
+    'dungeon',
+    MARK_DIRECTIVE,
     ...Object.keys(SHOWN_DIRECTIVES),
 ])
 

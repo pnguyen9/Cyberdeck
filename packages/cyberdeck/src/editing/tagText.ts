@@ -6,6 +6,8 @@ import {
     DIRECTIVE_ALIASES,
     GAUGE_COLORS,
     importText,
+    MARK_DIRECTIVE,
+    markNamed,
     REFUSED_DIRECTIVE_NAMES,
     SHOWN_DIRECTIVES,
     STAGE_KEYWORDS,
@@ -190,12 +192,17 @@ function directiveDescription(directive: string, messages: Messages['tagText']):
     return directiveMessage(messages.stageDirectives, directive) ?? directiveMessage(messages.controlDirectives, directive)
 }
 
+/** What choosing a directive types: `]` closes a bare one, `at` waits for its mark, any other for what follows its colon. */
+function directiveInsert(directive: string): string {
+    return BARE_DIRECTIVE_NAMES.has(directive) ? `${directive}]` : directive === MARK_DIRECTIVE ? `${directive} ` : `${directive}: `
+}
+
 /** The directives and the characters whose names start with `query`, typed just after `[`. */
 function directiveCompletion(query: string, caret: number, vocabulary: TagVocabulary, messages: Messages['tagText']): Completion | null {
     const directives = [
         ...OFFERED_DIRECTIVES.map(directive => ({
             label: directive,
-            insert: BARE_DIRECTIVE_NAMES.has(directive) ? `${directive}]` : `${directive}: `,
+            insert: directiveInsert(directive),
             detail: directiveDescription(directive, messages) ?? '',
         })),
         ...vocabulary.characters.map(character => ({
@@ -492,10 +499,12 @@ function completion(from: number, items: Completion['items']): Completion | null
     return items.length === 0 ? null : { from, items: items.slice(0, MAXIMUM_ITEMS) }
 }
 
+/** The directive a tag names, in lower case: `at R` names `at`, the mark coming before the colon. */
 function directiveName(content: string): string {
     const colon = content.indexOf(':')
+    const name = colon === -1 ? content : content.slice(0, colon)
 
-    return (colon === -1 ? content : content.slice(0, colon)).trim().replace(/\s+/g, ' ').toLowerCase()
+    return markNamed(name) === null ? name.trim().replace(/\s+/g, ' ').toLowerCase() : MARK_DIRECTIVE
 }
 
 function startsWith(candidate: string, query: string): boolean {

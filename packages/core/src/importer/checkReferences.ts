@@ -5,7 +5,8 @@ import type { ImportProblem, ImportResult, StoryNode } from './importTypes'
 import type { KnownNames } from './knownNames'
 import { flattenNodes, placeholdersOfNode } from './storyNodes'
 import { checkCondition, nameAndValueProblem, referenceProblem, type ReferenceContext } from './referenceContext'
-import { offeredDecision } from './offeredDecisions'
+import { offeredDecision, offeredDecisions, type OfferedDecision } from './offeredDecisions'
+import { checkDungeonReferences } from './referenceDungeons'
 import { addClockCounters, checkCounterClashes, checkCounters, checkDecisions, counterDecimals, type DeclaredDecisions } from './referenceDeclarations'
 import { checkNodeReferences, checkTagValues } from './referenceNodes'
 import { checkScenes, checkStyles } from './sceneAndStyleReferences'
@@ -38,7 +39,7 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     problems.push(...addClockCounters(result, allNodes, knownNames, counters))
     problems.push(...checkScenes(result, knownNames.scenes ?? []))
     problems.push(...checkStyles(result, allNodes, knownNames.styles ?? [], knownNames.styleClasses ?? []))
-    problems.push(...checkChoiceValues(allNodes, decisions))
+    problems.push(...checkChoiceValues(offeredDecisions(allNodes, result.dungeons), decisions))
     // After the choices, which declare the decisions nobody else did: a picture tag may name one, before or after its choice.
     problems.push(...checkTagValues(allNodes, new Set(decisions.values.keys()), counters))
 
@@ -64,6 +65,7 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     for (const node of allNodes) {
         checkNodeReferences(context, node)
     }
+    checkDungeonReferences(result, context, knownNames.scenes ?? [])
     problems.push(...checkShown(result, context))
     problems.push(
         ...checkPlaceholders(
@@ -80,15 +82,10 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
 /**
  * The options of choices: on a declared decision, each must be one of its values. A choice on a
  * decision nobody declared gives it the values of its options, added to those of other choices. A
- * code offers its decision `right` and `wrong` the same way.
+ * code offers its decision `right` and `wrong` the same way, and a dungeon its ways out.
  */
-function checkChoiceValues(allNodes: readonly StoryNode[], decisions: DeclaredDecisions): ImportProblem[] {
-    return allNodes.flatMap(node => {
-        const offered = offeredDecision(node)
-
-        if (offered === null) {
-            return []
-        }
+function checkChoiceValues(offers: readonly OfferedDecision[], decisions: DeclaredDecisions): ImportProblem[] {
+    return offers.flatMap(offered => {
         const decisionName = normalizeName(offered.decision)
         const values = decisions.values.get(decisionName) ?? new Set<string>()
 

@@ -12,7 +12,16 @@ function problem(code: ImportProblemCode, fields: Partial<ImportProblem> = {}): 
 }
 
 /** The problems worded one way for a directive written empty and another quoting what was written. */
-const BLANK_OR_WRITTEN = ['invalidAdd', 'invalidAsk', 'invalidAskCode', 'invalidAskNumber', 'invalidSharedPictures', 'invalidList', 'invalidTake'] as const
+const BLANK_OR_WRITTEN = [
+    'invalidAdd',
+    'invalidAsk',
+    'invalidAskCode',
+    'invalidAskNumber',
+    'invalidSharedPictures',
+    'invalidList',
+    'invalidTake',
+    'invalidMark',
+] as const
 
 /** The declarations worded one way when made twice in one text and another when the first is elsewhere. */
 const TWICE_OR_ELSEWHERE = ['duplicateStyle', 'duplicateDecision', 'duplicateCounter'] as const

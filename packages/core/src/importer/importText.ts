@@ -11,6 +11,7 @@ import {
     type ChoiceNode,
     type GridNode,
     type Directive,
+    type DungeonDeclaration,
     type ImportedChapter,
     type ImportKind,
     type ImportProblem,
@@ -29,6 +30,7 @@ import type { ControlContext, OpenBlock } from './controlContext'
 import { readControlDirective } from './controlDirectives'
 import { OPTION_WITH_VALUE, valuesDeclaredIn } from './declaredValues'
 import { required } from '../shared/required'
+import { dungeonProblems, readMapLine } from './dungeonMaps'
 import { isOneOf } from '../shared/isOneOf'
 
 export interface ImportOptions {
@@ -98,6 +100,8 @@ class TextImporter {
     /** Conditions and loops not closed yet, the innermost last: `[end]` closes it. */
     private readonly openBlocks: OpenBlock[] = []
     private openChoice: ChoiceNode | null = null
+    /** A dungeon whose map is being read: every line up to `[end]` is one of its rows. */
+    private openDungeon: DungeonDeclaration | null = null
     private pendingDirectives: Directive[] = []
     private pendingDirectivesLine: number | null = null
     private isFirstContentLine = true
@@ -157,6 +161,9 @@ class TextImporter {
                 this.openBlocks.pop()
             },
             isInsideLoop: () => this.openBlocks.some(block => block.type === 'loop') || this.options.isInsideLoop === true,
+            openDungeon: dungeon => {
+                this.openDungeon = dungeon
+            },
         }
     }
 
@@ -173,6 +180,7 @@ class TextImporter {
             this.readLine(rawLine.replace(/\t/g, ' ').trim(), lineIndex + 1)
         })
         this.finishChapter()
+        this.result.problems.push(...dungeonProblems(this.result.dungeons ?? [], this.openDungeon))
         this.dropPreamble()
         this.checkStageDirectives()
         this.checkReadingFlow()
@@ -258,6 +266,11 @@ class TextImporter {
 
     private readLine(line: string, lineNumber: number) {
         if (line === '') {
+            return
+        }
+
+        if (this.openDungeon !== null) {
+            this.openDungeon = readMapLine(this.openDungeon, line, lineNumber, this.result.problems)
             return
         }
 

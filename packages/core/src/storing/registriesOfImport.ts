@@ -21,7 +21,7 @@ export function registriesOfImport(
     importedNodes: readonly StoryNode[],
     environment: Environment,
 ): ImportRegistries {
-    const decisions = decisionsOfImport(project.decisions, result.decisions, importedNodes, environment)
+    const decisions = decisionsOfImport(project.decisions, result.decisions, importedNodes, environment, result.dungeons)
     const counters = countersOfImport(project.counters, result.counters, importedNodes, environment, name => decisions.has(name))
     const lists = listsOfImport(project.lists ?? [], result.lists, environment)
     const reading = listReadingOf(lists, decisions, counters)

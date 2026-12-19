@@ -1,5 +1,5 @@
 import type { Directive, ImportProblem, InlineDirective } from './importTypes'
-import { declarationKind, SHOWN_DIRECTIVES } from './readControl'
+import { declarationKind, MARK_DIRECTIVE, markNamed, SHOWN_DIRECTIVES } from './readControl'
 
 /** A problem found on a line, before the importer adds the line number. */
 export type LineProblem = Omit<ImportProblem, 'line'>
@@ -122,7 +122,7 @@ function tokenize(line: string, problems: LineProblem[]): Token[] {
 }
 
 /** Directives whose argument is read as written: a list of names separated by commas, or words players read. */
-const AS_WRITTEN_DIRECTIVES: ReadonlySet<string> = new Set([...Object.keys(SHOWN_DIRECTIVES), 'to be continued', 'ask number', 'ask code'])
+const AS_WRITTEN_DIRECTIVES: ReadonlySet<string> = new Set([...Object.keys(SHOWN_DIRECTIVES), 'to be continued', 'ask number', 'ask code', MARK_DIRECTIVE])
 
 /** `enter: marie left smile` → name `enter`, arguments `marie`, `left`, `smile`. Null when the name is missing. */
 function readDirective(content: string): Directive | null {
@@ -134,6 +134,11 @@ function readDirective(content: string): Directive | null {
 
     if (name === '') {
         return null
+    }
+    const mark = markNamed(namePart)
+
+    if (mark !== null) {
+        return { name: MARK_DIRECTIVE, arguments: argumentsPart.split(/[\s,]+/).filter(argument => argument !== ''), written: argumentsPart.trim(), mark }
     }
 
     const directive = { name, arguments: argumentsPart.split(/[\s,]+/).filter(argument => argument !== '') }

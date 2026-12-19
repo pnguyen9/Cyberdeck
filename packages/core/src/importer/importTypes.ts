@@ -18,6 +18,8 @@ export interface Directive {
     arguments: string[]
     /** What follows the colon as written, commas included: for the few directives listing names or giving words to read, and decisions. */
     written?: string
+    /** `[at R: …]`: the mark named before the colon, as written. */
+    mark?: string
 }
 
 /** A directive written after some text: it fires when the typewriter reaches `offset` in the page text. */
@@ -435,6 +437,20 @@ export type ImportProblemCode =
     | 'breakOutsideLoop'
     | 'unclosedLoop'
     | 'endlessLoop'
+    | 'invalidDungeon'
+    | 'unclosedDungeon'
+    | 'duplicateDungeon'
+    | 'emptyDungeon'
+    | 'unknownSquare'
+    | 'raggedDungeon'
+    | 'invalidMark'
+    | 'markWithoutDungeon'
+    | 'markNotDrawn'
+    | 'markSaidTwice'
+    | 'markWithoutSentence'
+    | 'noWayOut'
+    | 'wayOutUnreachable'
+    | 'doorNotBetweenFloors'
 
 /**
  * The message shown to the writer is built by the interface from `code`, so that it can be
@@ -478,6 +494,8 @@ export interface ImportResult {
     shown: ShownDeclaration[]
     /** `[list: Board = 16 × none]`: lists, with what they hold at first. */
     lists?: { sourceLine: number; name: string; items: string[] }[]
+    /** `[dungeon: Undercroft]` … `[end]`, with the `[at X: …]` sentences under it. */
+    dungeons?: DungeonDeclaration[]
     /** `[character: card1 = card]`: a character showing another's pictures. */
     sharedPictures?: { sourceLine: number; name: string; from: string }[]
     problems: ImportProblem[]
@@ -488,4 +506,34 @@ export interface ShownDeclaration {
     names: string[]
     /** `[shown]` always, `[shown after an ending]` once an ending is reached, `[shown while not zero]` while a counter is not 0. */
     when: ShownWhen
+}
+
+/** `[dungeon: Undercroft]`, the map's rows up to `[end]`, and the `[at X: …]` sentences written after it. */
+export interface DungeonDeclaration {
+    sourceLine: number
+    name: string
+    /** The rows as drawn, their spaces left out, each with its line. */
+    rows: { sourceLine: number; squares: string }[]
+    marks: MarkSentence[]
+}
+
+/**
+ * `[at L: door, locked until Brass key is Found, play Talking door]`: what the squares drawn with a
+ * letter hold, each part a phrase between commas.
+ */
+export interface MarkSentence {
+    sourceLine: number
+    letter: string
+    /** `play Rats in the wax`: a scene's name. */
+    play?: string
+    /** `once`: the scene plays the first time only. */
+    once?: true
+    /** `only if …`. */
+    condition?: Condition
+    /** `door`. */
+    door?: true
+    /** `locked until …`, after `door`. */
+    lockedUntil?: Condition
+    /** `way out = Drain`: the value the dungeon's decision takes as the party leaves there. */
+    wayOut?: string
 }

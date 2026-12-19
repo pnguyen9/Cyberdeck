@@ -2,6 +2,7 @@ import { CHOICE_HANDLERS } from './controlChoices'
 import { BLOCK_HANDLERS } from './controlBlocks'
 import type { ControlContext, ControlHandler } from './controlContext'
 import { DECLARATION_HANDLERS } from './controlDeclarations'
+import { DUNGEON_HANDLERS } from './controlDungeons'
 import { MARK_HANDLERS } from './controlMarks'
 import { VALUE_HANDLERS } from './controlValues'
 import type { Directive } from './importTypes'
@@ -14,6 +15,7 @@ export const CONTROL_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     ...CHOICE_HANDLERS,
     ...BLOCK_HANDLERS,
     ...MARK_HANDLERS,
+    ...DUNGEON_HANDLERS,
 }
 
 /** Reads a control directive alone on its line into the import under way. */

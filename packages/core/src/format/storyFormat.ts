@@ -115,6 +115,46 @@ export interface StoredTake {
     into: { type: 'counter'; counterId: string } | { type: 'decision'; decisionId: string }
 }
 
+/**
+ * `[dungeon: Undercroft]` … `[end]`: a map the party walks square by square, drawn from above, with the
+ * `[at X: …]` sentences under it saying what its marked squares hold. Since 3.13.
+ *
+ * Squares are counted from 1 at the top left, column then row: `4,2` is the fourth square of the second
+ * row. A walk reads a square as `rows[row - 1][column - 1]` (`dungeonSquare` in `format/dungeons.ts`).
+ */
+export interface StoredDungeon {
+    id: string
+    name: string
+    /** The decision named like the dungeon: leaving by a way out gives it that way out's value. */
+    decisionId: string
+    /**
+     * The map, top row first, one character per square: `#` rock, `.` floor, `+` door, a capital letter a
+     * square its mark describes. Every row is as long as the first; beyond the map is rock.
+     */
+    rows: string[]
+    /** What the letters drawn on the map stand for, one mark per letter. */
+    marks: DungeonMark[]
+}
+
+/**
+ * `[at R: play Rats in the wax, once]`: what every square drawn with a letter holds. A mark is floor
+ * unless it is a door.
+ */
+export interface DungeonMark {
+    /** The capital letter drawn on the map, on as many squares as the author wishes. */
+    letter: string
+    /** `play Rats in the wax`: the scene played as the party steps onto the square, or bumps into it for a door. */
+    sceneId?: string
+    /** `once`: the scene plays the first time only. */
+    once?: true
+    /** `only if Crate is not Opened`: the mark plays its scene, or opens its way out, only while this holds. */
+    condition?: StoredCondition
+    /** `door`: the square is a door; `locked until …` keeps it shut while the condition does not hold. */
+    door?: { lockedUntil?: StoredCondition }
+    /** `way out = Drain`: stepping onto it ends the walk, the dungeon's decision holding this value of it. */
+    wayOutValueId?: string
+}
+
 /** The largest grid: Minesweeper's expert board. */
 export const MAXIMUM_GRID = { columns: 30, rows: 24 } as const
 
@@ -299,6 +339,8 @@ export interface ProjectDocument extends Audited {
     counters: Counter[]
     /** Since 3.0. Absent in older documents. */
     lists?: StoryList[]
+    /** Since 3.13. Absent in documents without one. */
+    dungeons?: StoredDungeon[]
     /**
      * How the characters' pictures are drawn, unless a character says otherwise. Absent for full body.
      * Since 3.2.

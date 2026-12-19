@@ -1007,6 +1007,10 @@ export interface Messages {
             readonly "ask-code": string
             /** What [list] does, beside it in the suggestions. */
             readonly list: string
+            /** What [dungeon] does, beside it in the suggestions. */
+            readonly dungeon: string
+            /** What [at] does, beside it in the suggestions: the letter of a mark comes before the colon. */
+            readonly at: string
             /** What [shuffle] does, beside it in the suggestions. */
             readonly shuffle: string
             /** What [take] does, beside it in the suggestions. */
@@ -1965,5 +1969,38 @@ export interface Messages {
         readonly looksLikeStageKeyword: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
         /** A warning: a value with a comma; {subject} is the value, {suggestion} the value as read. */
         readonly commaInValue: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+        /** [dungeon] written without a name. */
+        readonly invalidDungeon: string
+        /** A dungeon’s map with no [end]; {subject} is the dungeon. */
+        readonly unclosedDungeon: (parameters: { readonly subject: string | number }) => string
+        /** Two dungeons of one name in one text; {subject} is the name. */
+        readonly duplicateDungeon: (parameters: { readonly subject: string | number }) => string
+        /** A dungeon with no row between [dungeon] and [end]; {subject} is the dungeon. */
+        readonly emptyDungeon: (parameters: { readonly subject: string | number }) => string
+        /** A character no map draws; {subject} is the character. */
+        readonly unknownSquare: (parameters: { readonly subject: string | number }) => string
+        /** A row of a map of another length than the first; {subject} is the dungeon. */
+        readonly raggedDungeon: (parameters: { readonly subject: string | number }) => string
+        /** [at …] that cannot be read. */
+        readonly invalidMark: {
+            /** Nothing written after at. */
+            readonly blank: string
+            /** {subject} is what the writer wrote, the letter first. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** An [at …] sentence with no dungeon above it. */
+        readonly markWithoutDungeon: string
+        /** An [at …] sentence for a letter the map does not show; {subject} is the letter. */
+        readonly markNotDrawn: (parameters: { readonly subject: string | number }) => string
+        /** A second [at …] sentence for one letter; {subject} is the letter. */
+        readonly markSaidTwice: (parameters: { readonly subject: string | number }) => string
+        /** A warning: a letter drawn on a map with no [at …] sentence; {subject} is the letter. */
+        readonly markWithoutSentence: (parameters: { readonly subject: string | number }) => string
+        /** A warning: a dungeon with no way out; {subject} is the dungeon. */
+        readonly noWayOut: (parameters: { readonly subject: string | number }) => string
+        /** A warning: a way out no marked square leads to; {subject} is its letter. */
+        readonly wayOutUnreachable: (parameters: { readonly subject: string | number }) => string
+        /** A warning: a door without open squares on two opposite sides; {subject} is its column and row, such as 4,2. */
+        readonly doorNotBetweenFloors: (parameters: { readonly subject: string | number }) => string
     }
 }

@@ -1,7 +1,7 @@
 import { normalizeName } from '../format/names'
 import type { Decision, DecisionValue, Environment } from '../format/storyFormat'
-import type { DecisionDeclaration, StoryNode } from '../importer/importTypes'
-import { offeredDecision } from '../importer/offeredDecisions'
+import type { DecisionDeclaration, DungeonDeclaration, StoryNode } from '../importer/importTypes'
+import { offeredDecisions } from '../importer/offeredDecisions'
 
 /** The project's decisions plus those the import adds, looked up by name ignoring case. */
 export class DecisionRegistry {
@@ -93,12 +93,13 @@ export class DecisionRegistry {
     }
 }
 
-/** The project's decisions with those the import declares, then those its choices and codes offer. */
+/** The project's decisions with those the import declares, then those its choices, codes and dungeons offer. */
 export function decisionsOfImport(
     existing: Decision[],
     declarations: readonly DecisionDeclaration[],
     nodes: readonly StoryNode[],
     environment: Environment,
+    dungeons: readonly DungeonDeclaration[] = [],
 ): DecisionRegistry {
     const decisions = new DecisionRegistry(existing, environment)
 
@@ -106,12 +107,8 @@ export function decisionsOfImport(
         decisions.declare(declaration.name, declaration.values, declaration.multiple, declaration.lasting)
     }
 
-    for (const node of nodes) {
-        const offered = offeredDecision(node)
-
-        if (offered !== null) {
-            decisions.offer(offered.decision, offered.values.map(({ value }) => value))
-        }
+    for (const offered of offeredDecisions(nodes, dungeons)) {
+        decisions.offer(offered.decision, offered.values.map(({ value }) => value))
     }
     return decisions
 }

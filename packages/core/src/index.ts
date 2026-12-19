@@ -31,7 +31,7 @@ export {
     type AssetTarget,
 } from './assets/matchAssets'
 export type { RegistryCreations } from './storing/stageRegistry'
-export { CONTROL_DIRECTIVE_NAMES, SHOWN_DIRECTIVES } from './importer/readControl'
+export { CONTROL_DIRECTIVE_NAMES, MARK_DIRECTIVE, markNamed, SHOWN_DIRECTIVES } from './importer/readControl'
 export { BARE_DIRECTIVE_NAMES, CHARACTER_DIRECTIVE_NAMES, DIRECTIVE_ALIASES, REFUSED_DIRECTIVE_NAMES } from './importer/directiveShapes'
 export { closestStageKeyword, interpretStageDirective, STAGE_KEYWORDS } from './importer/stageDirectives'
 export { type AnimationWords, type PositionWord, type StageInstruction, type StageVocabulary } from './importer/stageInstruction'
@@ -156,6 +156,18 @@ export { checkAuthorCss, styleClassName, type CheckedCss, type LeftOut, type Lef
 export { RESERVED_STYLE_NAMES } from './format/textStyles'
 export { TAG_KEYWORDS, tagText } from './format/tags'
 export { MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
+export {
+    DUNGEON_CHARACTERS,
+    dungeonSquare,
+    dungeonsOf,
+    isMarkLetter,
+    marksByLetter,
+    squarePlaceText,
+    squaresMarked,
+    type DungeonSquare,
+    type SquareKind,
+    type SquarePlace,
+} from './format/dungeons'
 export { CODE_FIELD_LENGTH, CODE_VALUES, codeLength, isRightCode, MAXIMUM_CODE_LENGTH } from './format/codes'
 export { playerFormatVersion } from './archive/playerFormatVersion'
 export { BackupError, createProjectBackup, readProjectBackup, type BackupProblem, type ProjectBackup } from './project/projectBackup'

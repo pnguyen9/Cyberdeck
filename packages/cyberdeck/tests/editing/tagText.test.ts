@@ -85,6 +85,8 @@ describe('tags in the text', () => {
         expect(tagProblem('tint: purple', VOCABULARY, layout, 'en')).toContain('sepia, night, grey or none')
         expect(['style: italic', 'shake', 'text: full'].map(tagKind)).toEqual(['stage', 'stage', 'stage'])
         expect(tagProblem('if: Nothing is checked here', VOCABULARY, layout, 'en')).toBeNull()
+        expect(['dungeon: Undercroft', 'at R: play Rats, once', 'AT  r: door'].map(tagKind)).toEqual(['control', 'control', 'control'])
+        expect(tagProblem('at R: play Rats, once', VOCABULARY, layout, 'en')).toBeNull()
         expect(tagProblem('tint: purple', VOCABULARY, layout, 'fr')).toBe(
             '[tint: …] n’est pas compris\u00a0: il attend sepia, night, grey ou none.',
         )
@@ -151,6 +153,9 @@ describe('suggestions', () => {
 
         expect(coreDirectives.filter(directive => !OFFERED_DIRECTIVES.includes(directive))).toEqual(['background', 'cg', 'end if', 'label', 'jump'])
         expect(suggest('[ask c|')?.labels).toEqual(['ask code'])
+        expect(inserts('[dun|')).toEqual({ from: 1, inserts: ['dungeon: '] })
+        // The mark comes before the colon: `[at R: …]`.
+        expect(completionAt('[a', 2, VOCABULARY, 'en')?.items.find(item => item.label === 'at')?.insert).toBe('at ')
     })
 
     it.each(Object.keys(cyberdeckLanguages) as Locale[])('describe each directive they offer in %s', locale => {

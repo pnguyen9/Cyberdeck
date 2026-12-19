@@ -10,6 +10,7 @@ import { registriesOfImport } from './registriesOfImport'
 import { shownWith } from './shownWith'
 import type { RegistryCreations } from './stageRegistry'
 import { storeCondition } from './storeCondition'
+import { storeDungeons } from './storeDungeons'
 import { storeNodes } from './storeNodes'
 
 export interface StoredImport {
@@ -75,6 +76,7 @@ export function storeImport(
     return {
         project: {
             ...projectWithRegistries(project, registries, result, importedNodes, language),
+            ...(result.dungeons === undefined ? {} : { dungeons: storeDungeons(project.dungeons ?? [], result.dungeons, storing) }),
             chapterOrder: [...project.chapterOrder, ...chapters.map(chapter => chapter.id)],
             sceneOrder: [...project.sceneOrder, ...scenes.map(scene => scene.id).filter(sceneId => !project.sceneOrder.includes(sceneId))],
             updatedAt: now,

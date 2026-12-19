@@ -1,0 +1,94 @@
+import type { DungeonMark, ProjectDocument, StoredDungeon } from './storyFormat'
+
+/**
+ * Dungeons as drawn, `[dungeon: Undercroft]` … `[end]`: one character per square, spaces between them
+ * allowed, so that a map keeps its proportions in any font.
+ */
+
+/** The characters of a map but the capital letters of marks. */
+export const DUNGEON_CHARACTERS = { rock: '#', floor: '.', door: '+' } as const
+
+/** What a square is to the party walking: something to bump into, somewhere to stand, or a door to open. */
+export type SquareKind = 'rock' | 'floor' | 'door'
+
+/** A square as a walk reads it: its kind, and the mark of its letter when it has one. */
+export interface DungeonSquare {
+    kind: SquareKind
+    mark: DungeonMark | null
+}
+
+/** A square named by column and row, both counted from 1 at the top left, as authors write `4,2`. */
+export interface SquarePlace {
+    column: number
+    row: number
+}
+
+const ROCK: DungeonSquare = { kind: 'rock', mark: null }
+
+/** The project's dungeons. None before 3.13. */
+export function dungeonsOf(project: ProjectDocument): readonly StoredDungeon[] {
+    return project.dungeons ?? []
+}
+
+/** A capital letter, which marks a square on a map: one UTF-16 unit, so that a row is indexed by column. */
+export function isMarkLetter(character: string): boolean {
+    return character.length === 1 && /^\p{Lu}$/u.test(character)
+}
+
+/** Whether a character may be drawn on a map. */
+export function isMapCharacter(character: string): boolean {
+    return Object.values(DUNGEON_CHARACTERS).some(drawn => drawn === character) || isMarkLetter(character)
+}
+
+/** A row as written, its spaces left out: `# S . #` is `#S.#`. */
+export function mapRowSquares(written: string): string {
+    return written.replace(/\s+/g, '')
+}
+
+/** A row as the export writes it, a space between squares: `#S.#` is `# S . #`. */
+export function mapRowText(squares: string): string {
+    return Array.from(squares).join(' ')
+}
+
+/** The kind of a character drawn: a letter is floor, unless its mark makes it a door. Anything unknown is rock. */
+export function squareKind(character: string, mark: { readonly door?: unknown } | null): SquareKind {
+    if (mark !== null) {
+        return mark.door === undefined ? 'floor' : 'door'
+    }
+    return character === DUNGEON_CHARACTERS.floor ? 'floor' : character === DUNGEON_CHARACTERS.door ? 'door' : 'rock'
+}
+
+/**
+ * The square at a place: rock beyond the map. `marksByLetter` is `marksByLetter(dungeon)`, made once per
+ * dungeon by a walk reading many squares.
+ */
+export function dungeonSquare(
+    dungeon: StoredDungeon,
+    place: SquarePlace,
+    marks: ReadonlyMap<string, DungeonMark> = marksByLetter(dungeon),
+): DungeonSquare {
+    const character = dungeon.rows[place.row - 1]?.[place.column - 1]
+
+    if (character === undefined) {
+        return ROCK
+    }
+    const mark = marks.get(character) ?? null
+
+    return { kind: squareKind(character, mark), mark }
+}
+
+/** The dungeon's marks by their letter. */
+export function marksByLetter(dungeon: StoredDungeon): ReadonlyMap<string, DungeonMark> {
+    return new Map(dungeon.marks.map(mark => [mark.letter, mark]))
+}
+
+/** Every square drawn with a letter, top row first, left to right. */
+export function squaresMarked(dungeon: StoredDungeon, letter: string): SquarePlace[] {
+    return dungeon.rows.flatMap((row, rowIndex) =>
+        Array.from(row).flatMap((character, columnIndex) => character === letter ? [{ column: columnIndex + 1, row: rowIndex + 1 }] : []))
+}
+
+/** The place as authors write it: `4,2`. */
+export function squarePlaceText(place: SquarePlace): string {
+    return `${String(place.column)},${String(place.row)}`
+}

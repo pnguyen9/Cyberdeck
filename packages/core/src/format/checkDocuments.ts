@@ -1,4 +1,13 @@
-import { isSupportedFormatVersion, type ChapterDocument, type Character, type ProjectDocument, type VideoClip } from './storyFormat'
+import {
+    isSupportedFormatVersion,
+    type ChapterDocument,
+    type Character,
+    type DungeonMark,
+    type ProjectDocument,
+    type StoredCondition,
+    type StoredDungeon,
+    type VideoClip,
+} from './storyFormat'
 import { STYLE_PROPERTIES } from './textStyles'
 import { isRecord } from '../shared/jsonValues'
 import { isOneOf } from '../shared/isOneOf'
@@ -67,17 +76,36 @@ export const MAXIMUM_CSS_LENGTH = 200_000
 /** Longer, the CSS is left out rather than the whole project or game refused: the story still plays, plainer. */
 const css: Check<string> = (value, path) => string(value, path).length <= MAXIMUM_CSS_LENGTH ? value as string : ''
 
+const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
+
+/** What a dungeon's letter stands for: each part kept only when the mark has it. */
+const dungeonMark: Check<DungeonMark> = withOptional(
+    'sceneId',
+    string,
+    withFlag(
+        'once',
+        withOptional(
+            'condition',
+            storedCondition,
+            withOptional('door', withOptional('lockedUntil', storedCondition, object({})), withOptional('wayOutValueId', string, object({ letter: string }))),
+        ),
+    ),
+)
+
+/** A dungeon's map as drawn, row by row, and its marks. */
+const dungeon: Check<StoredDungeon> = object({ id: string, name: string, decisionId: string, rows: array(string), marks: array(dungeonMark) })
+
 export const checkProjectDocument: Check<ProjectDocument> = (value, path) => {
     const project = checkProjectFields(
         isRecord(value) ? { ...LATER_PROJECT_FIELDS, ...value } : value,
         path,
     )
 
-    // Lists, since 3.0: kept only by projects that have some.
+    // Lists, since 3.0, and dungeons, since 3.13: kept only by projects that have some.
     return withOptional(
         'characterFraming',
         oneOf('fullBody', 'upperBody'),
-        withOptional('lists', array(object({ id: string, name: string, initial: array(string) })), () => project),
+        withOptional('lists', array(object({ id: string, name: string, initial: array(string) })), withOptional('dungeons', array(dungeon), () => project)),
     )(value, path)
 }
 

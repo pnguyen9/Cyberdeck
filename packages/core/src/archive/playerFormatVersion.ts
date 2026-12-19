@@ -1,5 +1,6 @@
 import { decisionChoosingPicture } from '../format/valueTags'
 import { listsOf } from '../format/lists'
+import { dungeonsOf } from '../format/dungeons'
 import { languagesOf } from '../format/languages'
 import { shownWhileNotZero, type ChapterDocument, type ProjectDocument, type StoredCondition, type StoredNode } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, textsShownBy } from '../format/storyNodes'
@@ -50,11 +51,12 @@ function showsNewerValues({ project, nodes }: GameParts): boolean {
  * and files it does not know: told the game is newer, its player knows to update.
  */
 const FORMAT_RULES: readonly FormatRule[] = [
-    // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge, and does not know a
-    // code asked for: it would refuse the node.
+    // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge, does not know a
+    // code asked for, which it would refuse, and would leave a dungeon out.
     {
         format: '3.13',
-        needs: ({ nodes }) => nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true) || node.type === 'askCode'),
+        needs: ({ project, nodes }) =>
+            dungeonsOf(project).length > 0 || nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true) || node.type === 'askCode'),
     },
     // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
     { format: '3.7', needs: ({ project }) => shownWhileNotZero(project.shown).length > 0 },

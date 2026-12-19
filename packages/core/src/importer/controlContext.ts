@@ -2,6 +2,7 @@ import type {
     ChoiceNode,
     ConditionNode,
     Directive,
+    DungeonDeclaration,
     GridNode,
     ImportedChapter,
     ImportProblem,
@@ -48,6 +49,8 @@ export interface ControlContext {
     closeBlock(): void
     /** Whether a `[break]` written here has a loop to leave: an open one, or the one the text is edited in. */
     isInsideLoop(): boolean
+    /** Opens a dungeon's map: the lines up to `[end]` are its rows. */
+    openDungeon(dungeon: DungeonDeclaration): void
 }
 
 export type ControlHandler = (written: WrittenControl, context: ControlContext) => void
