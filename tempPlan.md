@@ -4401,3 +4401,7 @@ One line per task, added in the task's own commit.
   runs true", a lost fight wakes the party at the inn. English and French (samples may now ship `<id>.fr.txt`,
   `translations: ['fr']`); `scripts/samples/dungeon_views.py` shared with the Cellar; every-step changes narrow sight
   on that step. Check `sample-candlewick`, core test `candlewickSample.test.ts`.
+- Crawler task 13, the guide's crawler part (English), done (2026-12-20, 2769bae): a third part "Dungeons and fights",
+  section 28 "Dungeons to walk" (13 short ideas, the Cellar as the worked example) and section 29 "Fights as scenes"
+  (5 ideas). Four `Placeholder for later, once merged:` comments in the template (Observe, place name and compass,
+  party beside the view, RPG menus) to fill before the release. The guide has no French file.
