@@ -170,8 +170,9 @@ describe('the Candlewick Undercroft sample', () => {
         ])
         // Level 2 adds 1 to every strike: Wren's wick knife, 3 to 6 at level 1, hits for 7 on the Moth Mother.
         expect(played.pages).toContain('Wren darts in with his wick knife: 7 damage.')
-        // Hesper's twelve pennies and the moths' ten; 18 experience, the next level at 25; Wren's HP grown by 3 a level.
-        expect(['Level', 'XP', 'Next XP', 'Pennies', 'Wren max'].map(name => counterOf(runtime, story, name))).toEqual([2, 18, 25, 22, 21])
+        // Hesper's twelve pennies and the moths' ten; 18 experience, 10 of it spent on level 2, the next level 15 further
+        // on; Wren's HP grown by 3 a level.
+        expect(['Level', 'XP', 'Next XP', 'Pennies', 'Wren max'].map(name => counterOf(runtime, story, name))).toEqual([2, 8, 15, 22, 21])
         expect(played.pages).toEqual(expect.arrayContaining([
             'The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.',
             '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
@@ -288,6 +289,25 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.pages).toContain(climbed)
         expect([played.backgrounds?.get(climbed), played.music?.get(climbed)]).toEqual(['lane', 'lane'])
         expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
+    })
+
+    it('fills the experience bar at level 5, the last, whatever the foes still give', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+        setCounter(runtime, story, 'Level', 4)
+        setCounter(runtime, story, 'Next XP', 25)
+        setCounter(runtime, story, 'XP', 20)
+
+        for (const command of UNDERCROFT_ROUTE.slice(0, 7)) {
+            runtime.walk(command)
+            playOn(runtime, played)
+        }
+        expect(played.pages).toContain('Level 5! Everyone stands a little taller: more HP, and every blow lands harder.')
+        expect(['Level', 'XP', 'Next XP'].map(name => counterOf(runtime, story, name))).toEqual([5, 30, 30])
     })
 
     it('raises Bryn’s guard before anyone moves, the foe’s blow at another meeting it at half strength', () => {

@@ -1154,7 +1154,8 @@ Dans la cire restée à terre : {Loot} sous de cire, frappés du sceau des chan
 [end]
 [add: Level]
 [add: Might]
-[add: Next XP {Level} * 5]
+[add: XP -{Next XP}]
+[set: Next XP = {Level} * 5]
 [add: Next XP 5]
 [add: Wren max 3]
 [add: Bryn max 5]
@@ -1176,6 +1177,7 @@ Dans la cire restée à terre : {Loot} sous de cire, frappés du sceau des chan
 Niveau {Level} ! Chacun se tient un peu plus droit : plus de PV, et des coups plus rudes.
 [end]
 [if: Level is 5]
+[set: XP = {Next XP}]
 [gauge: XP / {Next XP} blue on Wren = Niveau {Level}]
 [end]
 

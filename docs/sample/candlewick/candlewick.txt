@@ -1232,7 +1232,8 @@ Stuck in the wax it leaves behind: {Loot} wax pennies, stamped with the chandler
 [end]
 [add: Level]
 [add: Might]
-[add: Next XP {Level} * 5]
+[add: XP -{Next XP}]
+[set: Next XP = {Level} * 5]
 [add: Next XP 5]
 [add: Wren max 3]
 [add: Bryn max 5]
@@ -1254,6 +1255,7 @@ Stuck in the wax it leaves behind: {Loot} wax pennies, stamped with the chandler
 Level {Level}! Everyone stands a little taller: more HP, and every blow lands harder.
 [end]
 [if: Level is 5]
+[set: XP = {Next XP}]
 [gauge: XP / {Next XP} blue on Wren = Level {Level}]
 [end]
 
