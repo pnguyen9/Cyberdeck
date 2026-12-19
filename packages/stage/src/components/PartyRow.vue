@@ -3,9 +3,8 @@ import { useTemplateRef } from 'vue'
 import type { FoesPlace, PartyCard, PartyPlace } from '../player/partyCards'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
-import CharacterLayers from './CharacterLayers.vue'
+import CardPortrait from './CardPortrait.vue'
 import GaugeBar from './GaugeBar.vue'
-import StagePicture from './StagePicture.vue'
 
 /**
  * The party's cards, `[party]`, or the foes', `[foes]`, in a row where `place` puts it: over a framed view, along the
@@ -82,22 +81,7 @@ defineExpose({
                 :aria-current="card.key === highlightedKey ? 'true' : undefined"
                 @click.stop="emit('pick', card.key)"
             />
-            <CharacterLayers
-                class="portrait"
-                :layers="card.layers"
-            >
-                <StagePicture
-                    v-if="card.imageUrl !== null"
-                    class="picture"
-                    :url="card.imageUrl"
-                    :alt="card.pictureName"
-                />
-                <span
-                    v-else
-                    class="initial"
-                    :aria-label="card.pictureName"
-                >{{ card.initial }}</span>
-            </CharacterLayers>
+            <CardPortrait :card="card" />
             <div class="details">
                 <p class="plate">
                     {{ card.name }}
@@ -252,22 +236,7 @@ defineExpose({
   min-width: 44px;
   height: 84px;
   border-radius: 8px;
-  background: rgb(255 255 255 / 0.06);
-}
-
-.picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.initial {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font: 600 52px/1 system-ui, sans-serif;
-  color: rgb(255 255 255 / 0.5);
+  --initial-size: 52px;
 }
 
 .details {

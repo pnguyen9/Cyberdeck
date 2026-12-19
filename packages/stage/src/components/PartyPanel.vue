@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
-import { useKeyName } from '../input/useKeyName'
 import { useDialogFocus } from '../app/useDialogFocus'
 import type { PartyCard } from '../player/partyCards'
 import { useStageMessages } from '../i18n/messages'
-import CharacterLayers from './CharacterLayers.vue'
+import CardPortrait from './CardPortrait.vue'
 import GaugeBar from './GaugeBar.vue'
-import StagePicture from './StagePicture.vue'
+import OverlayPanel from './OverlayPanel.vue'
 
 /**
  * The party checked: its cards over the whole screen, larger than beside the view, each with every gauge shown on it,
@@ -17,7 +16,6 @@ import StagePicture from './StagePicture.vue'
 defineProps<{ cards: readonly PartyCard[]; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const messages = useStageMessages()
-const escapeKey = useKeyName('Escape')
 /** Nothing on the cards is a control: the keyboard scrolls them. */
 const list = useTemplateRef<HTMLElement>('list')
 
@@ -25,20 +23,13 @@ useDialogFocus(() => list.value)
 </script>
 
 <template>
-    <div
-        class="overlay"
-        role="dialog"
-        :aria-label="messages.player.party"
-        @click.stop
-        @wheel.stop
+    <OverlayPanel
+        class="party-panel"
+        :title="messages.player.party"
+        title-id="party-title"
+        :shows-keys="showsKeys"
+        @close="emit('close')"
     >
-        <header class="overlay-header">
-            <h2 id="party-title">{{ messages.player.party }}</h2>
-            <button
-                class="close-button"
-                @click="emit('close')"
-            >{{ messages.player.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
-        </header>
         <div class="cards-room">
             <ul
                 ref="list"
@@ -51,22 +42,7 @@ useDialogFocus(() => list.value)
                     :key="card.key"
                     class="card"
                 >
-                    <CharacterLayers
-                        class="portrait"
-                        :layers="card.layers"
-                    >
-                        <StagePicture
-                            v-if="card.imageUrl !== null"
-                            class="picture"
-                            :url="card.imageUrl"
-                            :alt="card.pictureName"
-                        />
-                        <span
-                            v-else
-                            class="initial"
-                            :aria-label="card.pictureName"
-                        >{{ card.initial }}</span>
-                    </CharacterLayers>
+                    <CardPortrait :card="card" />
                     <h3 class="plate">
                         {{ card.name }}
                     </h3>
@@ -79,53 +55,18 @@ useDialogFocus(() => list.value)
                 </li>
             </ul>
         </div>
-    </div>
+    </OverlayPanel>
 </template>
 
 <style scoped>
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 48px 120px;
-  background: rgb(5 7 12 / 0.94);
-  cursor: default;
-}
-
-.overlay-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 32px;
-  margin-bottom: 24px;
-}
-
-h2 {
-  margin: 0;
-  font: 600 48px/1.2 system-ui, sans-serif;
-  color: #9eeaff;
-}
-
-.close-button {
-  padding: 10px 24px;
-  border: 1px solid rgb(120 220 255 / 0.5);
-  border-radius: 8px;
-  background: #0e2a36;
-  font: 26px/1.2 system-ui, sans-serif;
-  color: #9eeaff;
-  cursor: pointer;
-}
-
-kbd {
-  margin-left: 8px;
-  font: inherit;
-  opacity: 0.6;
+.party-panel {
+  --overlay-padding: 48px 120px;
+  --overlay-background: rgb(5 7 12 / 0.94);
 }
 
 /*
  * The room the cards share, measured by the container query below: as tall as the overlay leaves under its header,
- * so the cards scale down to it instead of running past the bottom.
+ * so the cards scale down to fit it.
  */
 .cards-room {
   flex: 1;
@@ -186,22 +127,7 @@ kbd {
   flex: 0 1 320px;
   min-height: 64px;
   border-radius: 10px;
-  background: rgb(255 255 255 / 0.06);
-}
-
-.picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.initial {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  font: 600 160px/1 system-ui, sans-serif;
-  color: rgb(255 255 255 / 0.5);
+  --initial-size: 160px;
 }
 
 .plate {

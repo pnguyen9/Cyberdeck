@@ -1,3 +1,6 @@
+/** The keys that press a focused button; a choice on cards and a street take them as a press of their own too. */
+export const BUTTON_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter', 'Space'])
+
 /**
  * What a key did: nothing (`unused`); something, its default cancelled (`used`); something the page
  * around must not also do, its default cancelled and its spreading stopped (`kept`); or something the

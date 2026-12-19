@@ -1,7 +1,7 @@
 import {
     dungeonSquare,
     lettersOnMap,
-    mapSquares,
+    marksByLetter,
     squarePlaceText,
     squareToward,
     WALK_FACINGS,
@@ -56,11 +56,16 @@ function windowStart(partyAt: number, mapSize: number, windowSize: number): numb
 }
 
 /**
- * The squares seen of a dungeon, centred on the party and cropped to a window, so that a dungeon of any size fits: the
- * window follows the party as it walks, and stops at the map's edges.
+ * The squares seen of a dungeon (`squares`, its `mapSquares`), centred on the party and cropped to a window, so that a
+ * dungeon of any size fits: the window follows the party as it walks, and stops at the map's edges.
  */
-export function dungeonMapDrawing(dungeon: StoredDungeon, party: DungeonWalkState, window: MapWindow): DungeonMapDrawing {
-    const squares = mapSquares(dungeon, party)
+export function dungeonMapDrawing(
+    dungeon: StoredDungeon,
+    party: DungeonWalkState,
+    squares: readonly (readonly MapSquare[])[],
+    window: MapWindow,
+): DungeonMapDrawing {
+    const marks = marksByLetter(dungeon)
     const letters = lettersOnMap(dungeon, party)
     const mapColumns = dungeon.rows[0]?.length ?? 0
     const columns = Math.min(window.columns, mapColumns)
@@ -75,8 +80,8 @@ export function dungeonMapDrawing(dungeon: StoredDungeon, party: DungeonWalkStat
             const square = squares[place.row - 1]?.[place.column - 1] ?? 'unseen'
 
             if (square !== 'unseen') {
-                const isUpright = square.startsWith('door') && (dungeonSquare(dungeon, { column: place.column, row: place.row - 1 }).kind === 'rock'
-                    || dungeonSquare(dungeon, { column: place.column, row: place.row + 1 }).kind === 'rock')
+                const isUpright = square.startsWith('door') && (dungeonSquare(dungeon, { column: place.column, row: place.row - 1 }, marks).kind === 'rock'
+                    || dungeonSquare(dungeon, { column: place.column, row: place.row + 1 }, marks).kind === 'rock')
 
                 const key = squarePlaceText(place)
                 const letter = letters.get(key)
@@ -93,10 +98,8 @@ export function dungeonMapDrawing(dungeon: StoredDungeon, party: DungeonWalkStat
     } }
 }
 
-/** What lies next to the party toward each compass point, as the map knows it, north first. */
-export function sidesOfParty(dungeon: StoredDungeon, party: DungeonWalkState): { facing: WalkFacing; kind: SideKind }[] {
-    const squares = mapSquares(dungeon, party)
-
+/** What lies next to the party toward each compass point, as the map's `squares` know it, north first. */
+export function sidesOfParty(squares: readonly (readonly MapSquare[])[], party: DungeonWalkState): { facing: WalkFacing; kind: SideKind }[] {
     return WALK_FACINGS.map(facing => {
         const next = squareToward(party.square, facing)
         const square = squares[next.row - 1]?.[next.column - 1] ?? 'rock'

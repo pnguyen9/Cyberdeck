@@ -1,4 +1,4 @@
-import { computed, ref, type ComputedRef, type Ref } from 'vue'
+import { computed, ref, type ComputedRef } from 'vue'
 import {
     dungeonSight,
     wholeCountIn,
@@ -11,10 +11,10 @@ import {
 } from '@cyberdeck/core'
 import type { Messages } from '../i18n/messages'
 import type { Scheduler } from '../ports/timers'
-import { useSceneMotion, type SceneMotion, type ShownScene } from './useSceneMotion'
+import { useSceneMotion, type SceneMotion, type SceneMotionPlayer } from './useSceneMotion'
 import { walkScene, type WalkPictures, type WalkScene } from './walkScene'
 import { walkSight } from './walkSight'
-import { viewLayers } from './wallView'
+import { viewLayers, type ViewLayer } from './wallView'
 
 /** What a move did, as the message box and screen readers say it. */
 export type WalkOutcomeWords = Parameters<Messages['player']['walkOutcome']>[0]['outcome']
@@ -50,7 +50,7 @@ export interface Walking {
     sight: number
 }
 
-export interface Walk {
+export interface Walk extends SceneMotionPlayer<WalkScene> {
     /** The dungeon walked and where the party stands, during a walk. Null at any other stop. */
     readonly walking: ComputedRef<Walking | null>
     /**
@@ -61,14 +61,6 @@ export interface Walk {
     /** The view from where the party stands, during a walk and the scenes it plays. Null outside a walk. */
     readonly scene: ComputedRef<WalkScene | null>
     /**
-     * The views drawn: the one from where the party stands, then, while the slide or the turn away from it plays,
-     * the one it left, each with the part of the move it plays (`into-forward`, `out-turnLeft`…).
-     */
-    readonly shownScenes: ComputedRef<readonly ShownScene<WalkScene>[]>
-    readonly motion: Readonly<Ref<SceneMotion | null>>
-    /** While a move's slide, turn or shake plays, the movement buttons stay on screen but take no press. */
-    readonly isMoving: ComputedRef<boolean>
-    /**
      * What the message box under the view says: the line the square stepped onto says, else what the last move did.
      * Empty until the party moves.
      */
@@ -78,11 +70,6 @@ export interface Walk {
      * what lies ahead and on either side, and the pictures standing in the squares seen.
      */
     readonly description: ComputedRef<string>
-    /** A movement button pressed or tapped, or a swipe: nothing while a move plays. */
-    press: (command: WalkCommand) => void
-    /** A movement key pressed down: it moves now, then again at a steady pace until released, one move waiting at most while one plays. */
-    hold: (command: WalkCommand) => void
-    release: (command: WalkCommand) => void
     /** The walk shown has a menu, `[walk: …, menu Camp]`, which its Menu button, its key, Enter and Space open. */
     readonly hasMenu: ComputedRef<boolean>
     /** Opens the walk's menu: nothing while a move plays. */
@@ -103,7 +90,8 @@ function motionOf(command: WalkCommand, outcome: WalkOutcome): SceneMotion | nul
  * pictures standing in the squares of its lane and those beside it, nearest first; in the dark, that it is dark.
  */
 function sightWords(
-    { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
+    { dungeon, party, sight }: Walking,
+    layers: readonly ViewLayer[],
     messages: WalkMessages,
     pictures: WalkPictures,
 ): string[] {
@@ -114,7 +102,7 @@ function sightWords(
     }
     const seen = walkSight(dungeon, party, sight)
     const [here] = seen.squares
-    const standing = viewLayers(dungeon, party, sight)
+    const standing = layers
         .flatMap(layer => layer.type === 'object' && Math.abs(layer.lane) <= 1 && layer.depth < seen.end.distance ? [layer] : [])
         .reverse()
         .map(layer => messages.walkStanding({
@@ -157,8 +145,9 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             ? null
             : { dungeon, party, sight: dungeonSight(dungeon, counterId => wholeCountIn(dependencies.counters(), snapshot.counters, counterId)) }
     })
-    const scene = computed((): WalkScene | null =>
-        underWay.value === null ? null : walkScene(underWay.value.dungeon, underWay.value.party, underWay.value.sight, dependencies.pictures))
+    /** The layers of the view from where the party stands, which the view draws and the screen readers' words tell. */
+    const layers = computed(() => underWay.value === null ? [] : viewLayers(underWay.value.dungeon, underWay.value.party, underWay.value.sight))
+    const scene = computed((): WalkScene | null => underWay.value === null ? null : walkScene(underWay.value, layers.value, dependencies.pictures))
     const lastOutcome = ref<WalkOutcomeWords | null>(null)
     const caption = computed(() => {
         const step = dependencies.snapshot().step
@@ -169,7 +158,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
     const description = computed(() => {
         const sentences = walking.value === null
             ? []
-            : [caption.value, dependencies.placeNews(), ...sightWords(walking.value, dependencies.messages(), dependencies.pictures)]
+            : [caption.value, dependencies.placeNews(), ...sightWords(walking.value, layers.value, dependencies.messages(), dependencies.pictures)]
 
         return sentences.filter(sentence => sentence !== '').join(' ')
     })

@@ -7,7 +7,7 @@ import {
     type DungeonWalkState,
     type StoredDungeon,
 } from '@cyberdeck/core'
-import { viewLayers } from './wallView'
+import type { ViewLayer } from './wallView'
 import { slotSketch, standingBox, type SketchShape, type StandingBox } from './wallSketch'
 
 /** The files a view is drawn from: the author's drawn views, the pieces of a wall set, the pictures standing in squares. */
@@ -55,11 +55,14 @@ function pieceOf(dungeon: StoredDungeon, name: string, pictures: WalkPictures): 
     return own !== null ? { url: own, isMirrored: false } : mirrored !== null ? { url: mirrored, isMirrored: true } : null
 }
 
-/** The layers of the composed view, each piece from the wall set when it holds it, else sketched; sketches side by side drawn as one. */
-export function composedLayers(dungeon: StoredDungeon, party: DungeonWalkState, sight: number, pictures: WalkPictures): DrawnLayer[] {
+/**
+ * The layers of the composed view (`viewLayers`), each piece from the wall set when it holds it, else sketched;
+ * sketches side by side drawn as one.
+ */
+export function composedLayers(dungeon: StoredDungeon, layers: readonly ViewLayer[], pictures: WalkPictures): DrawnLayer[] {
     const drawn: DrawnLayer[] = []
 
-    for (const layer of viewLayers(dungeon, party, sight)) {
+    for (const layer of layers) {
         if (layer.type === 'object') {
             const id = `standing ${String(layer.depth)} ${String(layer.lane)}`
             const url = pictures.picture(layer.characterId, STANDING_PICTURE)
@@ -82,8 +85,15 @@ export function composedLayers(dungeon: StoredDungeon, party: DungeonWalkState, 
     return drawn
 }
 
-/** The view from where the party stands: the author's drawn view when there is one, else the composed view. */
-export function walkScene(dungeon: StoredDungeon, party: DungeonWalkState, sight: number, pictures: WalkPictures): WalkScene {
+/**
+ * The view from where the party stands: the author's drawn view when there is one, else the view composed of
+ * `layers`, the party's `viewLayers`.
+ */
+export function walkScene(
+    { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
+    layers: readonly ViewLayer[],
+    pictures: WalkPictures,
+): WalkScene {
     const backgroundId = viewOf(dungeon, party.square, party.facing)
     const pictureUrl = backgroundId === null ? null : pictures.background(backgroundId)
 
@@ -91,6 +101,6 @@ export function walkScene(dungeon: StoredDungeon, party: DungeonWalkState, sight
         key: `${squarePlaceText(party.square)} ${party.facing} ${String(sight)} ${(party.opened ?? []).join(' ')}`,
         pictureUrl,
         backdropUrl: pictureUrl === null ? pieceOf(dungeon, BACKDROP_PIECE, pictures)?.url ?? null : null,
-        layers: pictureUrl === null ? composedLayers(dungeon, party, sight, pictures) : [],
+        layers: pictureUrl === null ? composedLayers(dungeon, layers, pictures) : [],
     }
 }

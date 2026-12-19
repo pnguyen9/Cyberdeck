@@ -1,4 +1,4 @@
-import { cardKey, type CardRef, type CharacterPicture, type ShownGauge, type StageCatalog, type StageState } from '@cyberdeck/core'
+import { cardKey, type CardRef, type CardRow, type CharacterPicture, type ShownGauge, type StageCatalog, type StageState } from '@cyberdeck/core'
 import { characterLayersShown, type CharacterLayersShown } from './characterLayersShown'
 import { gaugeRow, type GaugeMessages, type GaugeRow } from './gaugeLayout'
 
@@ -35,17 +35,21 @@ export function cardIdentity(card: CardRef, characterName: (characterId: string)
 
 type CardCatalog = Pick<StageCatalog, 'characterName' | 'expressionName' | 'expressionUrl'>
 
-/** The cards of a row, in order, each with the gauges shown on it, `[gauge: … on Bryn]`, `on Rat A`. */
-function cardsOf(
-    members: readonly (CharacterPicture & CardRef)[],
-    stage: Pick<StageState, 'layers'>,
+/**
+ * The cards of a row, in order, each with the gauges shown on it: the party's, `[party]`, `[gauge: … on Bryn]`, or the
+ * foes', `[foes]`, each lettered among others of its character, `on Rat A`.
+ */
+export function rowCards(
+    row: CardRow,
+    stage: Pick<StageState, CardRow | 'layers'>,
     gauges: readonly ShownGauge[],
     catalog: CardCatalog,
     messages: GaugeMessages,
 ): PartyCard[] {
+    const members: readonly (CharacterPicture & CardRef)[] = stage[row]
+
     return members.map(member => {
         const { characterId, expressionId, letter } = member
-        const characterName = catalog.characterName(characterId)
         const { key, name } = cardIdentity(member, catalog.characterName)
 
         return {
@@ -54,31 +58,11 @@ function cardsOf(
             name,
             pictureName: `${name}, ${catalog.expressionName(characterId, expressionId)}`,
             imageUrl: catalog.expressionUrl(characterId, expressionId),
-            initial: characterName.charAt(0).toUpperCase(),
+            initial: name.charAt(0).toUpperCase(),
             gauges: gauges.filter(gauge => gauge.characterId === characterId && gauge.letter === (letter ?? null)).map(gauge => gaugeRow(gauge, messages)),
             layers: characterLayersShown(stage.layers[key], catalog, CARD_FRAME_WIDTH),
         }
     })
-}
-
-/** The party's cards, `[party]`, in order, each with the gauges shown on it, `[gauge: … on Bryn]`. */
-export function partyCards(
-    stage: Pick<StageState, 'party' | 'layers'>,
-    gauges: readonly ShownGauge[],
-    catalog: CardCatalog,
-    messages: GaugeMessages,
-): PartyCard[] {
-    return cardsOf(stage.party, stage, gauges, catalog, messages)
-}
-
-/** The foes' cards, `[foes]`, in order, each lettered among others of its character, with the gauges shown on it, `on Rat A`. */
-export function foeCards(
-    stage: Pick<StageState, 'foes' | 'layers'>,
-    gauges: readonly ShownGauge[],
-    catalog: CardCatalog,
-    messages: GaugeMessages,
-): PartyCard[] {
-    return cardsOf(stage.foes, stage, gauges, catalog, messages)
 }
 
 /**

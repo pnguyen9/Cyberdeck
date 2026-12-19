@@ -1,15 +1,16 @@
 import { computed, type ComputedRef } from 'vue'
-import { squarePlaceText, type DungeonWalkState, type GaugePlace, type StoredDungeon } from '@cyberdeck/core'
+import { mapSquares, squarePlaceText, type GaugePlace } from '@cyberdeck/core'
 import { scrollingKeyUse } from '../app/useDialogFocus'
 import type { Messages } from '../i18n/messages'
 import type { KeyUse } from '../input/keyUse'
+import type { Walking } from './useWalk'
 import { CORNER_MAP_WINDOW, dungeonMapDrawing, FULL_MAP_WINDOW, sidesOfParty, type DungeonMapDrawing } from './dungeonMapDrawing'
 
 export type DungeonMapMessages = Pick<Messages['player'], 'dungeonMapWhere' | 'dungeonMapWays' | 'compassPoint' | 'doorToward'>
 
 export interface DungeonMapDependencies {
     /** The dungeon walked and where the party stands, during a walk. Null at any other stop. */
-    walking: () => { dungeon: StoredDungeon; party: DungeonWalkState } | null
+    walking: () => Pick<Walking, 'dungeon' | 'party'> | null
     messages: () => DungeonMapMessages
     /** The ways on, listed as the player's language lists names. */
     list: (items: readonly string[]) => string
@@ -28,28 +29,29 @@ export interface DungeonMap {
 
 /** The dungeon map of a walk: the squares seen from above, centred on the party and cropped, and the same in words. */
 export function useDungeonMap(dependencies: DungeonMapDependencies): DungeonMap {
-    const { walking } = dependencies
+    const shown = computed(() => {
+        const walking = dependencies.walking()
+
+        return walking === null ? null : { ...walking, squares: mapSquares(walking.dungeon, walking.party) }
+    })
 
     return {
-        full: computed(() => {
-            const shown = walking()
-
-            return shown === null ? null : dungeonMapDrawing(shown.dungeon, shown.party, FULL_MAP_WINDOW)
-        }),
+        full: computed(() => shown.value === null ? null : dungeonMapDrawing(shown.value.dungeon, shown.value.party, shown.value.squares, FULL_MAP_WINDOW)),
         corner: computed(() => {
-            const shown = walking()
-            const place = shown?.dungeon.mapCorner
+            const place = shown.value?.dungeon.mapCorner
 
-            return shown === null || place === undefined ? null : { drawing: dungeonMapDrawing(shown.dungeon, shown.party, CORNER_MAP_WINDOW), place }
+            return shown.value === null || place === undefined
+                ? null
+                : { drawing: dungeonMapDrawing(shown.value.dungeon, shown.value.party, shown.value.squares, CORNER_MAP_WINDOW), place }
         }),
         summary: computed(() => {
-            const shown = walking()
+            const map = shown.value
 
-            if (shown === null) {
+            if (map === null) {
                 return ''
             }
             const messages = dependencies.messages()
-            const ways = sidesOfParty(shown.dungeon, shown.party).flatMap(side => {
+            const ways = sidesOfParty(map.squares, map.party).flatMap(side => {
                 if (side.kind === 'blocked') {
                     return []
                 }
@@ -57,7 +59,7 @@ export function useDungeonMap(dependencies: DungeonMapDependencies): DungeonMap 
             })
 
             return [
-                messages.dungeonMapWhere({ square: squarePlaceText(shown.party.square), facing: shown.party.facing }),
+                messages.dungeonMapWhere({ square: squarePlaceText(map.party.square), facing: map.party.facing }),
                 messages.dungeonMapWays({ count: ways.length, ways: dependencies.list(ways) }),
             ].join(' ')
         }),
