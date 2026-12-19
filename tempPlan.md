@@ -4307,3 +4307,9 @@ One line per task, added in the task's own commit.
   marks test and its pictures; removing a scene a mark plays is reported; a dungeon nobody walks is noted. Deleting
   a dungeon's lines does not remove it, as lists. Check `storyboard-dungeon`. Left: the preview's path finder does
   not count marks' conditions (`findPath`'s `testedIdsOf`).
+- Crawler task 10, the street, done (2026-12-20, 8ad3f55 + 0db64c8): `[choice: Visit as a street of shopfront]`,
+  buildings as the character's pictures named like the values (`shopfront-chandler.svg`), a placeholder shopfront
+  otherwise, the option's text as the sign; turns wrap, up or Enter goes in; works with buttons stay, the remembered
+  option, game mode, keys and swipes; `invalidStreet`; format 3.13. Shared `useSceneMotion.ts` and `FramedView.vue`
+  under `WalkView` and `StreetView`; `gridPicturesOf` became `valuePicturesOf`. The Cellar opens on Candlewick
+  Lane. Check `street`.
