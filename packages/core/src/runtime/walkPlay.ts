@@ -88,6 +88,7 @@ export class WalkPlay {
 
         if (isStep) {
             this.host.setSnapshot(playValueNodes(this.host.values, this.host.snapshot(), walking.dungeon.everyStep?.changes ?? []))
+            this.seeAsFarAsNow(walking.dungeon)
         }
 
         if (isStep || isBump) {
@@ -205,6 +206,17 @@ export class WalkPlay {
 
         if (step.type === 'walk' && step.line !== line) {
             this.host.setSnapshot({ ...snapshot, step: line === undefined ? omit(step, 'line') : { ...step, line } })
+        }
+    }
+
+    /** The walk shown seeing as far as its dungeon's sight reaches now: a candle its every step burns narrows the view at once. */
+    private seeAsFarAsNow(dungeon: StoredDungeon) {
+        const snapshot = this.host.snapshot()
+        const step = snapshot.step
+        const sight = this.sightIn(dungeon)
+
+        if (step.type === 'walk' && step.sight !== sight) {
+            this.host.setSnapshot({ ...snapshot, step: { ...step, sight } })
         }
     }
 

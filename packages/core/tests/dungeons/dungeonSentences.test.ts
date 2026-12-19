@@ -161,6 +161,26 @@ describe('dungeon sentences beyond the walk', () => {
         expect(shown(runtime)).toBe('4,2 north')
     })
 
+    it('narrows the view at once when every step burns the counter the dungeon sees by', () => {
+        const runtime = started(storyFromText([
+            '[counter: Candle = 3]',
+            '[dungeon: Tunnel, seeing {Candle} squares]',
+            '# # # # # #',
+            '# S . . X #',
+            '# # # # # #',
+            '[end]',
+            '[at X: way out = Out]',
+            '[every step: add Candle -1]',
+            '# Down',
+            '[walk: Tunnel from S facing east]',
+        ]))
+        const sight = () => runtime.snapshot.step.type === 'walk' ? runtime.snapshot.step.sight : null
+
+        expect(sight()).toBe(3)
+        runtime.walk('forward')
+        expect(sight()).toBe(2)
+    })
+
     it('counts every step forward or back, never a turn or a bump, and plays the step’s scene where its draw says', () => {
         const story = storyFromText(VAULT.map(line => line.replace('random 1 3', 'random 1 1')))
         const runtime = started(story)
