@@ -1,8 +1,8 @@
 """The party and the foes of the Candlewick Undercroft, drawn for `candlewick_assets.py`.
 
-`party()` gives the three members' cards, each a portrait, its `attack` pose and its `down` pose; `foes()` the wax rat,
-the wax moth and the Moth Mother, each an idle picture that loops (an SVG animation, played by the browser in any
-picture) and its `attack` pose.
+`party()` gives the four members' cards, each a portrait, its `attack` pose and its `down` pose, and Corin wrapped in
+moth silk; `foes()` the wax rat, the wax moth and the Moth Mother, each an idle picture that loops (an SVG animation,
+played by the browser in any picture) and its `attack` pose.
 """
 
 PORTRAIT = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="480" viewBox="0 0 400 480">{0}</svg>'
@@ -29,24 +29,37 @@ def slash(left, top, flip=False):
         left + offset * direction, top + offset, 60 * direction, -20, 120 * direction, 60, 12 - index * 3) for index, offset in enumerate((0, 30, 60)))
 
 
-def face(eyes_closed=False):
+SMILE = '<path d="M180 270 q20 12 40 0" stroke="#8a3a2a" stroke-width="5" fill="none"/>'
+OVAL = '<ellipse cx="200" cy="220" rx="76" ry="88" fill="{0}" stroke="{1}" stroke-width="4"/>'
+SQUARE_JAW = '<path d="M124 204 Q124 132 200 132 Q276 132 276 204 L272 262 Q262 302 200 310 Q138 302 128 262 Z" fill="{0}" stroke="{1}" stroke-width="4"/>'
+
+
+def face(eyes_closed=False, shape=OVAL, mouth=SMILE):
+    """A face of the given `shape` (an oval or a square jaw) with its `mouth`, its eyes open or closed."""
     if eyes_closed:
         eyes = ('<path d="M160 228 q12 8 24 0" stroke="{0}" stroke-width="5" fill="none"/>'
                 '<path d="M216 228 q12 8 24 0" stroke="{0}" stroke-width="5" fill="none"/>').format(INK)
     else:
         eyes = '<ellipse cx="172" cy="226" rx="9" ry="12" fill="{0}"/><ellipse cx="228" cy="226" rx="9" ry="12" fill="{0}"/>'.format(INK)
-    return ('<rect x="176" y="270" width="48" height="60" fill="{0}"/><ellipse cx="200" cy="220" rx="76" ry="88" fill="{0}" stroke="{1}" stroke-width="4"/>'
-            '{2}<path d="M180 270 q20 12 40 0" stroke="#8a3a2a" stroke-width="5" fill="none"/>').format(SKIN, INK, eyes)
+    return '<rect x="176" y="270" width="48" height="60" fill="{0}"/>{1}{2}{3}'.format(SKIN, shape.format(SKIN, INK), eyes, mouth)
 
 
 def shoulders(colour):
     return '<path d="M30 480 Q40 330 200 318 Q360 330 370 480 Z" fill="{0}" stroke="{1}" stroke-width="5"/>'.format(colour, INK)
 
 
+def brows(colour, left, right):
+    """Two thick brows, each a line from its outer end to its inner end, as `(x1, y1, x2, y2)`."""
+    return ''.join('<path d="M{0} {1} L{2} {3}" stroke="{4}" stroke-width="9" stroke-linecap="round"/>'.format(*ends, colour) for ends in (left, right))
+
+
 def wren(pose):
-    """Wren, the chandler's apprentice: a green hood, auburn hair, the lantern in hand, a knife for close work."""
-    hood = '<path d="M100 250 Q100 100 200 96 Q300 100 300 250 L320 340 L80 340 Z" fill="#3f6a3a" stroke="{0}" stroke-width="5"/>'.format(INK)
-    hair = '<path d="M128 200 Q140 128 200 126 Q262 128 272 200 Q236 160 200 172 Q160 160 128 200 Z" fill="#a8502a"/>'
+    """Wren, the chandler's apprentice: a young man, his green hood down on his shoulders, short auburn hair, the lantern
+    in hand, a knife for close work."""
+    hood = '<path d="M78 362 Q66 246 132 228 Q200 250 268 228 Q334 246 322 362 Z" fill="#3f6a3a" stroke="{0}" stroke-width="5"/>'.format(INK)
+    tunic = '<path d="M174 326 L200 380 L226 326 Z" fill="#2f5a2c" stroke="{0}" stroke-width="4"/>'.format(INK)
+    hair = ('<path d="M122 210 Q116 120 200 114 Q284 120 278 210 L264 170 L248 184 L234 156 L214 178 L196 152 L176 178 L158 158 L142 186 Z" '
+            'fill="#a8502a" stroke="{0}" stroke-width="3"/>').format(INK)
     lantern = ('<circle cx="90" cy="400" r="70" fill="#ffcf7a" opacity="0.25"/><line x1="90" y1="330" x2="90" y2="360" stroke="{0}" stroke-width="5"/>'
                '<rect x="66" y="360" width="48" height="66" rx="6" fill="#ffcf7a" stroke="{0}" stroke-width="6"/>'
                '<ellipse cx="90" cy="392" rx="8" ry="14" fill="#fff4c0"/>').format(INK)
@@ -54,7 +67,9 @@ def wren(pose):
     if pose == 'attack':
         knife = ('<path d="M300 420 L330 300" stroke="#c8ced6" stroke-width="12" stroke-linecap="round"/>'
                  '<rect x="290" y="410" width="22" height="44" fill="#5a3a20" transform="rotate(14 300 430)"/>') + slash(250, 120)
-    return hood + shoulders('#4a7a44') + face(pose == 'down') + hair + lantern + knife
+    mouth = '<path d="M182 274 q18 6 36 -2" stroke="#8a3a2a" stroke-width="5" fill="none"/>'
+    features = face(pose == 'down', SQUARE_JAW, mouth) + brows('#6a2e14', (154, 204, 188, 200), (246, 204, 212, 200))
+    return hood + shoulders('#4a7a44') + tunic + features + hair + lantern + knife
 
 
 def bryn(pose):
@@ -87,6 +102,68 @@ def ilse(pose):
     return bun + shoulders('#4a3a5a') + shawl + face(pose == 'down') + hair + sprig + glow
 
 
+def kettle():
+    """A tin kettle with a dent in its side, hung at the lamplighter's hip."""
+    return ('<path d="M44 420 Q40 372 86 366 Q132 372 128 420 Q120 412 112 422 Q118 452 86 456 Q50 452 44 420 Z" fill="#a8adb2" stroke="{0}" stroke-width="5"/>'
+            '<path d="M124 400 L156 378 L150 372" stroke="{0}" stroke-width="10" fill="none" stroke-linecap="round"/>'
+            '<path d="M60 372 Q86 330 112 372" stroke="{0}" stroke-width="6" fill="none"/><ellipse cx="72" cy="410" rx="8" ry="18" fill="#d8dce0"/>').format(INK)
+
+
+def lighting_pole(pose):
+    """The lamplighter's brass pole, its hook and wick at the top: upright at rest, swung across in a strike."""
+    pole = ('<path d="M332 480 L332 70" stroke="#b8913a" stroke-width="14" stroke-linecap="round"/>'
+            '<path d="M332 96 q30 -6 30 -34 q0 -18 -14 -18" stroke="#8a6a2a" stroke-width="8" fill="none"/>'
+            '<path d="M332 70 q-12 -22 0 -40 q12 18 0 40 Z" fill="#ffcf7a"/>')
+    if pose == 'attack':
+        flare = '<circle cx="332" cy="52" r="46" fill="#ffcf7a" opacity="0.4"/>'
+        return '<g transform="translate(18 0) rotate(-16 332 480)">{0}{1}</g>'.format(flare, pole) + slash(390, 40, flip=True)
+    return pole
+
+
+def corin_face(pose):
+    """Corin's face: wide, worried eyes under raised brows, freckles, a wavering mouth, a bead of sweat."""
+    mouth = '<path d="M178 276 q6 -6 11 0 q6 6 11 0 q6 -6 11 0 q6 6 11 0" stroke="#8a3a2a" stroke-width="5" fill="none"/>'
+    eyes = ''
+    if pose != 'down':
+        eyes = ''.join('<circle cx="{0}" cy="226" r="15" fill="#fff" stroke="{1}" stroke-width="4"/><circle cx="{0}" cy="228" r="8" fill="{1}"/>'
+                       '<circle cx="{2}" cy="224" r="3" fill="#fff"/>'.format(across, INK, across + 3) for across in (172, 228))
+    freckles = ''.join('<circle cx="{0}" cy="{1}" r="3" fill="#b8704a"/>'.format(across, down)
+                       for across, down in ((150, 252), (160, 260), (146, 264), (250, 252), (240, 260), (254, 264)))
+    sweat = '<path d="M270 206 q-8 14 0 20 q8 -6 0 -20 Z" fill="#bfe4ff" stroke="#4a7a9a" stroke-width="3"/>'
+    return face(pose == 'down', OVAL, mouth) + eyes + freckles + brows('#3a2418', (154, 200, 186, 190), (246, 200, 214, 190)) + sweat
+
+
+def corin(pose):
+    """Corin the lamplighter: a jittery, kind young man in a long blue coat with its collar up, a rust scarf, a tweed flat
+    cap over dark curls, his brass lighting pole and a dented kettle."""
+    coat = ('<path d="M138 336 L178 322 L170 384 Z" fill="#23384f" stroke="{0}" stroke-width="4"/>'
+            '<path d="M262 336 L222 322 L230 384 Z" fill="#23384f" stroke="{0}" stroke-width="4"/>'
+            '<circle cx="200" cy="420" r="8" fill="#d8b04a" stroke="{0}" stroke-width="3"/>'
+            '<circle cx="200" cy="458" r="8" fill="#d8b04a" stroke="{0}" stroke-width="3"/>').format(INK)
+    scarf = ('<path d="M150 316 Q200 342 250 316 L254 344 Q200 372 146 344 Z" fill="#c0602a" stroke="{0}" stroke-width="4"/>'
+             '<path d="M214 352 L236 448 L212 454 L198 356 Z" fill="#a84e20" stroke="{0}" stroke-width="4"/>').format(INK)
+    curls = ''.join('<circle cx="{0}" cy="{1}" r="15" fill="#3a2418"/>'.format(across, down)
+                    for across, down in ((128, 196), (122, 222), (272, 196), (278, 222), (150, 182), (250, 182)))
+    cap = ('<path d="M112 184 Q106 110 200 104 Q296 110 290 184 Z" fill="#6a5a44" stroke="{0}" stroke-width="5"/>'
+           '<path d="M150 112 L146 180 M200 104 L200 180 M250 112 L254 180" stroke="#584a36" stroke-width="3"/>'
+           '<ellipse cx="200" cy="176" rx="100" ry="16" fill="#584a36" stroke="{0}" stroke-width="5"/>'
+           '<circle cx="200" cy="108" r="9" fill="#584a36" stroke="{0}" stroke-width="3"/>').format(INK)
+    body = shoulders('#2e4a6a') + coat + curls + corin_face(pose) + scarf + cap
+    if pose == 'silk':
+        return body + silk()
+    return body + kettle() + lighting_pole(pose)
+
+
+def silk():
+    """A cocoon of moth silk wound over everything but the face."""
+    strands = ''.join('<path d="M{0} {1} Q200 {2} {3} {4}" stroke="#b8b2a2" stroke-width="5" fill="none"/>'.format(left, down, down + bow, 400 - left, down - 10)
+                      for left, down, bow in ((70, 360, 40), (50, 420, 30), (90, 310, 30), (110, 140, -30), (60, 470, 20)))
+    return ('<path d="M44 480 Q20 300 110 170 Q200 50 290 170 Q380 300 356 480 Z M200 132 a84 92 0 1 0 0.1 0 Z" '
+            'fill="#ebe6da" fill-rule="evenodd" stroke="#8a8474" stroke-width="5"/>{0}'
+            '<path d="M140 168 Q200 150 262 172" stroke="#b8b2a2" stroke-width="6" fill="none"/>'
+            '<path d="M200 74 Q196 30 206 0" stroke="#d8d2c4" stroke-width="4" fill="none"/>').format(strands)
+
+
 def portrait(person, pose):
     body = person(pose)
     if pose == 'down':
@@ -95,9 +172,10 @@ def portrait(person, pose):
 
 
 def party():
-    """Each member's card: a portrait, `attack` and `down`."""
-    return {'{0}{1}.svg'.format(name, '' if pose == 'normal' else '-' + pose): portrait(person, pose)
-            for name, person in (('wren', wren), ('bryn', bryn), ('ilse', ilse)) for pose in ('normal', 'attack', 'down')}
+    """Each member's card: a portrait, `attack` and `down`, and Corin caught in the moths' silk, `corin-silk.svg`."""
+    cards = {'{0}{1}.svg'.format(name, '' if pose == 'normal' else '-' + pose): portrait(person, pose)
+             for name, person in (('wren', wren), ('bryn', bryn), ('ilse', ilse), ('corin', corin)) for pose in ('normal', 'attack', 'down')}
+    return {**cards, 'corin-silk.svg': portrait(corin, 'silk')}
 
 
 def shadow(width):
