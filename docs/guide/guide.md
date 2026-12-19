@@ -933,7 +933,7 @@ An `[at]` sentence under the dungeon says what a lettered square does when the p
 
 ### A camp on the way
 
-`menu` on a walk names a scene the player can open at any time, with the Menu button beside the movement buttons or Enter: a camp, to rest, look the party over or use what it carries. It offers what you write in it:
+`menu` on a walk names a scene the player can open at any time, with the Menu button beside the movement buttons or the E key: a camp, to rest, look the party over or use what it carries. It offers what you write in it:
 
 ```text
 [walk: Crypt from S facing east, menu Camp]

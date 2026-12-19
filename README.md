@@ -193,7 +193,7 @@ a new notion gets its word here before it gets code.
 | Move | A step forward or back, or a quarter turn, by the arrows, the buttons beside the view or a swipe; what it did (stepped, turned, bumped, opened, locked) is shown and said, and sounded when the dungeon gives sounds. | `WalkCommand`, `WalkOutcome` |
 | Street | A choice shown one building at a time in the walk's frame, `[choice: Visit as a street of shopfront]`: each option a building, the picture of `shopfront` named like its value, turned past left and right; going in picks it. | `StoredChoice.streetCharacterId`, `useStreet` |
 | Dungeon map | The squares seen of a dungeon from above, the party an arrow pointing the way it faces, centred on it and cropped to fit: full screen from the Map button during a walk, the routes explored one tab away, and said in words (where the party stands, the ways on). | `mapSquares`, `useDungeonMap`, `DungeonMapPanel` |
-| Camp menu | The scene a walk's Menu button plays, `[walk: Cellar from S facing east, menu Camp]`, opened by the button beside the movement buttons, Enter, Space or its own key; the walk comes back where it was once the scene is over, nothing said in the log. | `StoredWalk.menuSceneId`, `WalkPlay.openMenu` |
+| Camp menu | The scene a walk's Menu button plays, `[walk: Cellar from S facing east, menu Camp]`, opened by the button beside the movement buttons, or its own key (E); the walk comes back where it was once the scene is over, nothing said in the log. | `StoredWalk.menuSceneId`, `WalkPlay.openMenu` |
 | Observe | What a camp's menu may do, `[observe]`: play the mark of the square the party stands on that plays only `when observed`, else say the `otherwise` line. | `StoredObserve`, `DungeonMark.observed`, `observedAt` |
 | Corner map | A few squares of the dungeon map around the party in a corner of the stage during a walk, when the dungeon asks for it: `[dungeon: Cellar, map top right]`. | `StoredDungeon.mapCorner`, `DungeonCornerMap` |
 | Place name | What players read over a walk's message box, beside a compass pointing the way the party faces: the dungeon's name, or the one it is `named` (`[dungeon: Cellar, named The cellar under the lane]`), until the party steps onto a square `named` otherwise (`[at H: named The wax hoard]`), from which on that name holds; each language's text names places in its own words; screen readers hear the name when it changes. | `StoredDungeon.named`, `DungeonMark.named`, `placeNameOf`, `useWalkPlace`, `WalkPlacePanel` |
@@ -1474,7 +1474,7 @@ imports each sample the normal way and compares every page's end.
   storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle the
   foe at the cost of some wax, Garran swings a heavy war-axe, last in the turn, or binds one
   member's wounds, and Corin strikes with his pole or throws lamp oil, a smaller hit that sets the
-  foe burning for two rounds, from three flasks the chandlery fills again; a crate holds jars of salve, shared at camp, which Enter or the Menu button
+  foe burning for two rounds, from three flasks the chandlery fills again; a crate holds jars of salve, shared at camp, which E or the Menu button
   makes during the walk (`menu Camp`), the party looked over full screen there (`[check party]`), and the square
   looked around (`[observe]`): in the first floor's room, a trail of wax drips (`when observed`); the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a
@@ -1511,7 +1511,7 @@ imports each sample the normal way and compares every page's end.
   The wax hoard (`[at H: named The wax hoard]`), and the corridor's square before it names the cellar again.
   Wren walks it, her card beside the view with her HP (`[party: Wren]`); three rats (`[foes: Rat, Rat, Rat]`) are
   fought on their cards: Attack, then a rat (`[choice: Target on foes]`), Back returning to Attack (`[cancel]`),
-  each rat struck leaving the row (`[foes: remove Rat B]`); Enter or the Menu button makes camp (`menu Camp`), its
+  each rat struck leaving the row (`[foes: remove Rat B]`); E or the Menu button makes camp (`menu Camp`), its
   Party showing Wren's card full screen (`[check party]`), Items told, Look around observing the square (`[observe]`):
   in The wax hoard, a tally scratched into the wall (`when observed`), elsewhere nothing but dust (`otherwise`); Close
   goes back to the walk.

@@ -53,7 +53,7 @@
 [gauge: Candle / 4 top left gold = Bougie]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
 Ce soir, Wren, son apprenti, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
-En bas, les flèches vous font avancer dans les caves, et Entrée ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier.
+En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier.
 [loop]
 [choice: Visit as a street of shopfront]
 > Chez Hesper, chandelière = Chandler

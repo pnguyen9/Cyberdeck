@@ -104,7 +104,7 @@
 [gauge: Candle / 4 top left gold = Candle]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
 Tonight her apprentice Wren means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
-Below, the arrows walk the cellars, and Enter or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first.
+Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first.
 [loop]
 [choice: Visit as a street of shopfront]
 > Hesper's chandlery = Chandler

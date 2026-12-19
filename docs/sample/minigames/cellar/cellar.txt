@@ -57,7 +57,7 @@ You lean over the old well. Far below, the water gives your candle back to you.
 [party: Wren]
 [gauge: Wren HP / 12 on Wren = HP]
 You go down into the cellar with a candle. The stairs up to the garden are behind an iron door, and the iron door is locked.
-The arrows walk you through it: up steps forward, down steps back, left and right turn. The buttons beside the view do the same. Enter, or the Menu button, makes camp.
+The arrows walk you through it: up steps forward, down steps back, left and right turn. The buttons beside the view do the same. E, or the Menu button, makes camp.
 [walk: Cellar from S facing east, menu Camp]
 [party: none]
 [if: Cellar is Stairs]

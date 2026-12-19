@@ -73,8 +73,8 @@
   stage too, and Enter or a click picks; an option naming a foe gone is not offered. An option
   marked `[cancel]`, `> Back = Back [cancel]`, shows as a small button that Escape, the right
   button and a two-finger tap press too, and backing out opens the earlier choice on the option
-  picked there. `[walk: Cellar from S facing east, menu Camp]` adds a Menu button that, with Enter,
-  Space and its own key, plays a camp scene and comes back to the walk. Cyberdeck suggests and
+  picked there. `[walk: Cellar from S facing east, menu Camp]` adds a Menu button that, with its own
+  key (E), plays a camp scene and comes back to the walk. Cyberdeck suggests and
   reports them. In the **Cellar**, Wren fights the rats on their cards and makes camp. Needs
   Datajack 3.13.
 - **The crawler's screen**: during a walk or a street, the party's cards stand in two columns

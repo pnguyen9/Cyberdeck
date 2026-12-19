@@ -434,7 +434,7 @@ export const messages: Messages = {
         },
         camp: {
             heading: "A camp on the way",
-            menuScene: "<code>menu</code> on a walk names a scene the player can open at any time, with the Menu button beside the movement buttons or Enter: a camp, to rest, look the party over or use what it carries. It offers what you write in it:",
+            menuScene: "<code>menu</code> on a walk names a scene the player can open at any time, with the Menu button beside the movement buttons or the E key: a camp, to rest, look the party over or use what it carries. It offers what you write in it:",
             walkComesBack: "Once the scene is over, the walk comes back where it was. <code>[check party]</code> shows the party's cards full screen, larger, every gauge on them, until the player closes them. The option marked <code>[cancel]</code> is the one Escape presses, as section 29 shows.",
         },
         observe: {
