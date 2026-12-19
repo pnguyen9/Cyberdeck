@@ -6,6 +6,7 @@ import { dungeonsOf, markConditions } from '../format/dungeons'
 import { flattenStoredNodes, testedIdsIn } from '../format/storyNodes'
 import type { ImportProblem } from '../importer/importTypes'
 import { normalizeName } from '../format/names'
+import { firstLanguageOf } from '../format/languages'
 import { flattenNodes } from '../importer/storyNodes'
 import { declarationKind } from '../importer/readControl'
 import type { PageLayout } from '../pagination/paginate'
@@ -138,8 +139,15 @@ export function applyDefinitions(
         sceneOrder: project.sceneOrder,
         decisions,
         counters,
-        // The definitions hold every `[shown]` line: what they no longer say is no longer shown.
-        shown: shownWith(NOTHING_SHOWN, preview.result.shown, decisions, counters),
+        // The definitions hold every `[shown]` line: what they no longer say is no longer shown. They are written in the
+        // story's first language: the words the other languages give the names shown stay.
+        shown: shownWith(
+            project.shown.names === undefined ? NOTHING_SHOWN : { ...NOTHING_SHOWN, names: project.shown.names },
+            preview.result.shown,
+            decisions,
+            counters,
+            firstLanguageOf(project),
+        ),
         styles: stored.project.styles.filter(style => !removedStyles.has(style.id)),
         updatedAt: environment.now(),
     }

@@ -110,16 +110,31 @@ export function asInTags(text: string): string {
     return text.replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
-/** `Confession = Accept | Refuse | Ignore` → name and values. Null when either is missing. */
-export function readDecisionDeclaration(text: string): { name: string; values: string[] } | null {
+/** ` as `, between a name and the words players read for it in the text's language: `Rat as le rat`. */
+const SHOWN_AS = /\s+as\s+/i
+
+/** `Rat as le rat` → the name, and the words players read for it when the text gives some. */
+export function readShownAs(written: string): { name: string; shownAs?: string } {
+    const at = SHOWN_AS.exec(written)
+    const shownAs = at === null ? '' : written.slice(at.index + at[0].length).trim()
+
+    return at === null || shownAs === '' ? { name: written.trim() } : { name: written.slice(0, at.index).trim(), shownAs }
+}
+
+/**
+ * `Confession = Accept | Refuse | Ignore` → name and values. Null when either is missing. A value may give the words
+ * players read for it in the text's language, `Foe = Rat as le rat | Moth as la teigne`: `shownAs`, by value.
+ */
+export function readDecisionDeclaration(text: string): { name: string; values: string[]; shownAs: Record<string, string> } | null {
     const assignment = readAssignment(text)
 
     if (assignment === null) {
         return null
     }
-    const values = assignment.value.split('|').map(value => value.trim()).filter(value => value !== '')
+    const read = assignment.value.split('|').map(readShownAs).filter(value => value.name !== '')
+    const shownAs = Object.fromEntries(read.flatMap(value => value.shownAs === undefined ? [] : [[value.name, value.shownAs]]))
 
-    return values.length === 0 ? null : { name: assignment.name, values }
+    return read.length === 0 ? null : { name: assignment.name, values: read.map(value => value.name), shownAs }
 }
 
 /** A number as written in a tag: `3`, `-1`, `+2`, and with a point for decimals, `0.50`. */

@@ -53,6 +53,12 @@ function showsNewerValues({ project, nodes }: GameParts): boolean {
     return project.characters.some(character => isNewer(character.name)) || nodes.some(node => textsShownBy(node).some(isNewer))
 }
 
+/** Words players read in each language for a decision's value, a name in the Journal, or the game's name and description: 3.13's. */
+function hasWordsByLanguage(project: ProjectDocument): boolean {
+    return project.shown.names !== undefined || project.details.inLanguages !== undefined
+        || project.decisions.some(decision => decision.values.some(value => value.shownAs !== undefined))
+}
+
 /** A party, foes, a frame or an overlay on a character, or a shake or a flash aimed at one: 3.13's. */
 function needsFightPieces(command: StageCommand): boolean {
     return command.type === 'party' || command.type === 'foes' || command.type === 'removeFoes' || command.type === 'frame' || command.type === 'overlay'
@@ -70,16 +76,18 @@ const FORMAT_RULES: readonly FormatRule[] = [
     // buildings as a column of options. It does not know a sort, a party, a frame or an overlay on a character, which it would
     // refuse, and would shake or flash the whole stage for an effect aimed at one character, and show a gauge meant
     // for a party card in a corner. It would refuse a scene stopping a walk or moving the party, and foes' cards; it would show
-    // a choice on cards as a column of options and its Back option as any other.
+    // a choice on cards as a column of options and its Back option as any other. It would show decisions' values and the
+    // Journal's names as the story names them, and the game's name and description in the story's first language only.
     {
         format: '3.13',
-        needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true)
-            || node.type === 'askCode' || node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty'
-            || (node.type === 'choice' && (node.buttonsStay === true || node.streetCharacterId !== undefined || node.onCards !== undefined
-                || node.options.some(option => option.cancel === true)))
-            || (node.type === 'list' && node.change.type === 'places')
-            || (node.type === 'gauge' && node.shown?.characterId !== undefined)
-            || commandsOf(node).some(needsFightPieces)),
+        needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || hasWordsByLanguage(project)
+            || nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true)
+                || node.type === 'askCode' || node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty'
+                || (node.type === 'choice' && (node.buttonsStay === true || node.streetCharacterId !== undefined || node.onCards !== undefined
+                    || node.options.some(option => option.cancel === true)))
+                || (node.type === 'list' && node.change.type === 'places')
+                || (node.type === 'gauge' && node.shown?.characterId !== undefined)
+                || commandsOf(node).some(needsFightPieces)),
     },
     // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
     { format: '3.7', needs: ({ project }) => shownWhileNotZero(project.shown).length > 0 },

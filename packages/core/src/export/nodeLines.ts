@@ -140,8 +140,8 @@ const writeRemember: NodeLines<'remember'> = (node, { project, line }) => {
     line(`[${node.forget === true ? 'forget' : 'remember'}: ${memory?.name ?? '?'}]`)
 }
 
-const writeDefinition: NodeLines<'definition'> = (node, { project, line }) => {
-    const written = definitionLine(project, node.kind, node.definedId)
+const writeDefinition: NodeLines<'definition'> = (node, { project, language, line }) => {
+    const written = definitionLine(project, node.kind, node.definedId, language)
 
     if (written !== null) {
         line(written)

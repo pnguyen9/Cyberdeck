@@ -8,6 +8,7 @@ import {
     readAssignment,
     readCounterDeclaration,
     readDecisionDeclaration,
+    readShownAs,
     SHOWN_DIRECTIVES,
 } from './readControl'
 
@@ -20,7 +21,9 @@ function declareDecision(written: WrittenControl, context: ControlContext) {
         context.addProblem('error', 'invalidDecision', line, text)
         return
     }
-    context.result.decisions.push({ sourceLine: line, ...declaration, multiple, lasting })
+    const { shownAs, ...rest } = declaration
+
+    context.result.decisions.push({ sourceLine: line, ...rest, ...(Object.keys(shownAs).length === 0 ? {} : { shownAs }), multiple, lasting })
     reportCommasInValues(written, context)
     context.addNode({ type: 'definition', sourceLine: line, kind: 'decision', name: declaration.name })
 }
@@ -77,15 +80,24 @@ function declareSharedPictures({ text, line }: WrittenControl, context: ControlC
     ]
 }
 
-/** Names are listed with commas, `[shown: Bag, Trust]`, which no name in a tag holds. */
+/**
+ * Names are listed with commas, `[shown: Bag, Trust]`, which no name in a tag holds. Each may give the words players
+ * read for it in the text's language: `[shown: Trust as Confiance]`.
+ */
 function declareShown({ directive, text, line }: WrittenControl, context: ControlContext) {
-    const names = (directive.written ?? text)
+    const read = (directive.written ?? text)
         .split(',')
-        .map(name => name.trim().replace(/\s+/g, ' '))
-        .filter(name => name !== '')
+        .map(name => readShownAs(name.replace(/\s+/g, ' ')))
+        .filter(name => name.name !== '')
+    const shownAs = Object.fromEntries(read.flatMap(name => name.shownAs === undefined ? [] : [[name.name, name.shownAs]]))
 
-    if (names.length > 0) {
-        context.result.shown.push({ sourceLine: line, names, when: required(SHOWN_DIRECTIVES[directive.name]) })
+    if (read.length > 0) {
+        context.result.shown.push({
+            sourceLine: line,
+            names: read.map(name => name.name),
+            ...(Object.keys(shownAs).length === 0 ? {} : { shownAs }),
+            when: required(SHOWN_DIRECTIVES[directive.name]),
+        })
     }
 }
 

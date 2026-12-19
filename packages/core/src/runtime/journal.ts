@@ -1,6 +1,7 @@
 import { shownAmount } from '../format/counterNumbers'
 import { shownWhileNotZero, type ProjectDocument } from '../format/storyFormat'
-import type { HeldValues } from './storyValues'
+import { valueShown, type HeldValues } from './storyValues'
+import { wordsIn } from '../format/wordsByLanguage'
 
 /** A decision or a counter as the journal shows it: a decision's values held, a counter's number. */
 export interface JournalEntry {
@@ -32,14 +33,20 @@ export function journalOf(project: ProjectDocument, held: HeldValues, endingIds:
     const shownIds = [...project.shown.always, ...whileNotZero, ...(afterAnEnding ? project.shown.afterAnEnding : [])]
     const decisions = new Map(project.decisions.map(decision => [decision.id, decision]))
     const counters = new Map(project.counters.map(counter => [counter.id, counter]))
+    // The words players read for a name shown, `[shown: Trust as Confiance]`, in the language played.
+    const nameShown = (entry: { id: string; name: string }) => wordsIn(project.shown.names?.[entry.id], project) ?? entry.name
     const entries = shownIds.flatMap((id): JournalEntry[] => {
         const decision = decisions.get(id)
 
         if (decision !== undefined) {
             const valueIds = Object.hasOwn(held.decisions, id) ? held.decisions[id] ?? [] : []
-            const items = valueIds.flatMap(valueId => decision.values.find(value => value.id === valueId)?.name ?? [])
+            const items = valueIds.flatMap(valueId => {
+                const value = decision.values.find(candidate => candidate.id === valueId)
 
-            return items.length === 0 ? [] : [{ id, name: decision.name, kind: 'decision', items }]
+                return value === undefined ? [] : [valueShown(value, project)]
+            })
+
+            return items.length === 0 ? [] : [{ id, name: nameShown(decision), kind: 'decision', items }]
         }
         const counter = counters.get(id)
 
@@ -48,7 +55,7 @@ export function journalOf(project: ProjectDocument, held: HeldValues, endingIds:
 
             return count === 0 && whileNotZero.has(id)
                 ? []
-                : [{ id, name: counter.name, kind: 'counter', items: [shownAmount(count, counter, project.locale)] }]
+                : [{ id, name: nameShown(counter), kind: 'counter', items: [shownAmount(count, counter, project.locale)] }]
         }
         return []
     })

@@ -739,6 +739,8 @@ export const messages: Messages = {
         intro: "What players see of the game in their library, before playing it.",
         description: "Description",
         credits: "Credits: who wrote, drew and composed, and the licences of borrowed music or art",
+        nameIn: (parameters) => "Name in " + String(parameters.language) + ", for players who read the game in it (left empty, they see the project’s name)",
+        descriptionIn: (parameters) => "Description in " + String(parameters.language) + " (left empty, players see the one above)",
         cover: "Cover",
         coverAlt: "The cover",
         noCover: "No cover",

@@ -1,5 +1,6 @@
 import { shownAmount, wholeAmount } from '../format/counterNumbers'
-import type { ProjectDocument } from '../format/storyFormat'
+import type { DecisionValue, ProjectDocument } from '../format/storyFormat'
+import { wordsIn } from '../format/wordsByLanguage'
 import type { ValueOf } from '../format/textValues'
 import { normalizeName } from '../format/names'
 import type { CounterState, DecisionState, ListState, NameState } from './playerSnapshot'
@@ -69,6 +70,11 @@ export function valuesReader(project: ProjectDocument): (held: HeldValues) => Va
         }
         const valueIds = Object.hasOwn(held.decisions, decision.id) ? held.decisions[decision.id] ?? [] : []
 
-        return valueIds.map(valueId => decision.values.find(value => value.id === valueId)?.name ?? '').join(', ')
+        return valueIds.map(valueId => valueShown(decision.values.find(value => value.id === valueId), project)).join(', ')
     }
+}
+
+/** What players read for a decision's value: its words in the language played (`projectIn`), else its name. Nothing for no value. */
+export function valueShown(value: DecisionValue | undefined, project: ProjectDocument): string {
+    return value === undefined ? '' : wordsIn(value.shownAs, project) ?? value.name
 }

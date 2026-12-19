@@ -101,3 +101,8 @@ export function byLanguage<Value>(check: Check<Value>): Check<Record<string, Val
             Object.entries(record(value, path)).map(([key, item]) => [languageCode(key, `${path} key`), check(item, `${path}.${key}`)]),
         )
 }
+
+/** Entries by any key, each checked: identifiers, for instance. */
+export function byKey<Value>(check: Check<Value>): Check<Record<string, Value>> {
+    return (value, path) => Object.fromEntries(Object.entries(record(value, path)).map(([key, item]) => [key, check(item, `${path}.${key}`)]))
+}

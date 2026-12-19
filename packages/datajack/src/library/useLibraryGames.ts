@@ -46,8 +46,14 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     const isLoaded = ref(false)
 
     const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressByGame.value.get(entry.id)?.language, locale())
-    const cards = computed(() => entries.value.map(entry =>
-        libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressByGame.value.get(entry.id) ?? null, locale())))
+    // By the name each card shows, in the language its game is played in.
+    const cards = computed(() => {
+        const collator = new Intl.Collator(locale())
+
+        return entries.value
+            .map(entry => libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressByGame.value.get(entry.id) ?? null, locale()))
+            .sort((first, second) => collator.compare(first.entry.name, second.entry.name))
+    })
 
     async function refresh() {
         try {

@@ -1432,6 +1432,10 @@ export interface Messages {
         readonly description: string
         /** The label of the game's credits. */
         readonly credits: string
+        /** Label of the game’s name in the language the story is shown in, when it is not its first. {language}: that language’s name. */
+        readonly nameIn: (parameters: { readonly language: string | number }) => string
+        /** Label of the game’s description in the language the story is shown in, when it is not its first. {language}: that language’s name. */
+        readonly descriptionIn: (parameters: { readonly language: string | number }) => string
         /** The label of the cover. */
         readonly cover: string
         /** Read out for the cover's picture. */

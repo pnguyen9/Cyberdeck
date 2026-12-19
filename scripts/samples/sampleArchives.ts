@@ -240,7 +240,11 @@ export async function buildSampleFrom(
         await importTranslation(open, source, translation)
     }
     await open.addFiles([{ name: `${source.id}-assets.zip`, mediaType: 'application/zip', bytes: assets }])
-    await open.updateDetails({ description: source.description })
+    // The shelf's words in other languages are the game's own there too: what its library card shows once installed.
+    const inLanguages = Object.fromEntries(Object.entries(source.inLanguages ?? {})
+        .flatMap(([language, words]) => words === undefined ? [] : [[language, words]]))
+
+    await open.updateDetails({ description: source.description, ...(Object.keys(inLanguages).length === 0 ? {} : { inLanguages }) })
     const documents = (await memory.store.readChapters(open.project.id)) as ChapterDocument[]
     const stable = withStableIds(open.project, documents, source.previousNames)
     const archive = await createGameArchive({

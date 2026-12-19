@@ -160,9 +160,13 @@ async function archivedAssets(
 
 /** The project in the languages players get, its endings' translations included. */
 function shippedProject(project: ProjectDocument, languages: string[]): ProjectDocument {
+    const { inLanguages, ...details } = project.details
+    const detailsShipped = onlyIn(inLanguages ?? {}, languages)
+
     return {
         ...project,
         languages,
+        details: Object.keys(detailsShipped).length === 0 ? details : { ...details, inLanguages: detailsShipped },
         endings: project.endings.map(({ translations, ...rest }) => {
             const shipped = onlyIn(translations ?? {}, languages)
 

@@ -145,8 +145,23 @@ function endingNameIn(ending: Ending, language: string): string {
 
 /**
  * The project as a player reads it in a language: that language for cutting sentences and reading
- * aloud, the names of the endings in it. For playing only: never stored.
+ * aloud, the game's name and description and the names of the endings in it. For playing only: never stored.
  */
 export function projectIn(project: ProjectDocument, language: string): ProjectDocument {
-    return { ...project, locale: language, endings: project.endings.map(ending => ({ ...ending, name: endingNameIn(ending, language) })) }
+    const { name, description } = gameWordsIn(project, language)
+
+    return {
+        ...project,
+        name,
+        details: { ...project.details, description },
+        locale: language,
+        endings: project.endings.map(ending => ({ ...ending, name: endingNameIn(ending, language) })),
+    }
+}
+
+/** The game's name and description as players read them in a language: its own words there, else the story's. */
+export function gameWordsIn(project: ProjectDocument, language: string): { name: string; description: string } {
+    const words = project.details.inLanguages?.[language]
+
+    return { name: words?.name ?? project.name, description: words?.description ?? project.details.description }
 }

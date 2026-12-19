@@ -1,4 +1,5 @@
 import { firstLanguageOf } from '../format/languages'
+import { withValueWords } from './valueWords'
 import { normalizeName } from '../format/names'
 import { FORMAT_VERSION, type ChapterDocument, type Environment, type ProjectDocument, type StoredCondition } from '../format/storyFormat'
 import type { ImportedChapter, ImportResult, StoryNode } from '../importer/importTypes'
@@ -131,10 +132,10 @@ function projectWithRegistries(
 
     return {
         ...project,
-        decisions: decisions.all(),
+        decisions: withValueWords(decisions.all(), result.decisions, language),
         counters: counters.all(),
         ...(reading.lists.all().length === 0 ? {} : { lists: reading.lists.all() }),
-        shown: shownWith(project.shown, result.shown, decisions.all(), counters.all()),
+        shown: shownWith(project.shown, result.shown, decisions.all(), counters.all(), language),
         askedNames: askedNames.all(),
         endings: withEndingNames(endings.all(), importedNodes, language),
         memories: memories.all(),

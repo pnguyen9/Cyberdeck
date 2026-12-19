@@ -17,6 +17,7 @@ export {
     languageNameOrCode,
     languagesOf,
     projectIn,
+    gameWordsIn,
     withTextOf,
     type ChapterView,
 } from './format/languages'
@@ -146,7 +147,7 @@ export {
     withChapterCondition,
 } from './project/chapterEdits'
 export { refersOnlyToKnownDefinitions } from './project/knownDefinitions'
-export { renameProject, setShown, setShownEndings, shownWhen, updateDetails } from './project/projectEdits'
+export { renameProject, setShown, setShownEndings, shownWhen, updateDetails, updateGameWordIn } from './project/projectEdits'
 export { setDrawnFacing, setFraming, setNameColor } from './project/characterEdits'
 export { unusedAssetIds, withoutAssets } from './project/assetEdits'
 export {

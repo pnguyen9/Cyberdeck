@@ -53,4 +53,12 @@ describe('a game\'s language and card', () => {
         })
         expect(card.languageNames.map(language => language.code)).toEqual(['en-GB', 'fr', 'de'])
     })
+    it('shows the game’s name and description in the language it is played in, where its author gave them', () => {
+        const inLanguages = { fr: { name: 'La Lettre', description: 'Une lettre.' }, de: { name: 'Der Brief' } }
+        const translated = { ...entry, description: 'A letter.', inLanguages }
+
+        expect(libraryCard(translated, null, null, 'fr').entry).toMatchObject({ name: 'La Lettre', description: 'Une lettre.' })
+        expect(libraryCard(translated, null, null, 'de').entry).toMatchObject({ name: 'Der Brief', description: 'A letter.' })
+        expect(libraryCard(translated, null, null, 'en').entry).toMatchObject({ name: 'The Letter', description: 'A letter.' })
+    })
 })

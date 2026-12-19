@@ -2,11 +2,28 @@
 import { useProjectModel } from './session/projectModel'
 import { useDetailsTab } from './useDetailsTab'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
+import { useLocale } from '@cyberdeck/stage'
 
 const text = useCyberdeckMessages('details')
-const { description, credits, coverUrl, hasCover, cutCover, save, chooseCover, removeCover, measureCover } = useDetailsTab({
+const locale = useLocale()
+const {
+    description,
+    credits,
+    isTranslation,
+    nameInLanguage,
+    descriptionInLanguage,
+    labels,
+    coverUrl,
+    hasCover,
+    cutCover,
+    save,
+    chooseCover,
+    removeCover,
+    measureCover,
+} = useDetailsTab({
     ...useProjectModel(),
     messages: () => text.value,
+    locale: () => locale.value,
 })
 
 function onCoverLoad(event: Event) {
@@ -28,6 +45,25 @@ function onCoverLoad(event: Event) {
                 @change="save('description')"
             />
         </label>
+        <template v-if="isTranslation">
+            <label class="field">
+                <span>{{ labels.name }}</span>
+                <input
+                    v-model="nameInLanguage"
+                    class="text-input"
+                    @change="save('name')"
+                >
+            </label>
+            <label class="field">
+                <span>{{ labels.description }}</span>
+                <textarea
+                    v-model="descriptionInLanguage"
+                    class="text-input"
+                    rows="4"
+                    @change="save('descriptionIn')"
+                />
+            </label>
+        </template>
         <label class="field">
             <span>{{ text.credits }}</span>
             <textarea

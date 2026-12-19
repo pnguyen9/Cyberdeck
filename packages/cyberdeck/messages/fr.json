@@ -674,6 +674,8 @@
     "details.intro": "Ce que les joueurs voient de votre jeu dans leur bibliothèque, avant même d’y jouer.",
     "details.description": "Description",
     "details.credits": "Crédits\u00a0: qui a écrit, dessiné et composé, et les licences des musiques ou des images empruntées",
+    "details.nameIn": "Nom en {language}, pour qui lit le jeu dans cette langue (laissé vide, le nom du projet)",
+    "details.descriptionIn": "Description en {language} (laissée vide, celle du dessus)",
     "details.cover": "Couverture",
     "details.coverAlt": "La couverture",
     "details.noCover": "Pas de couverture",

@@ -28,6 +28,7 @@ import {
     setShown,
     setShownEndings,
     updateDetails,
+    updateGameWordIn,
     type ChapterDocument,
     type DefinitionKind,
     type StoredCondition,
@@ -37,6 +38,7 @@ import {
     type Facing,
     type Framing,
     type GameDetails,
+    type GameWordsInLanguage,
     type ImportPreview,
     type ImportTarget,
     type NodeEditTarget,
@@ -492,8 +494,13 @@ export class OpenProject {
         await this.saveProject(renameProject(this.currentProject, givenProjectName(name), this.now()))
     }
 
-    updateDetails(details: Partial<Omit<GameDetails, 'coverAssetId'>>) {
+    updateDetails(details: Partial<Omit<GameDetails, 'coverAssetId' | 'inLanguages'>>) {
         return this.saveProject(updateDetails(this.currentProject, details, this.now()))
+    }
+
+    /** The game's name or description in the language the story is shown in, one of its others: left empty, players read the story's own. */
+    updateGameWordInLanguage(field: keyof GameWordsInLanguage, written: string) {
+        return this.saveProject(updateGameWordIn(this.currentProject, this.language, field, written, this.now()))
     }
 
     setDrawnFacing(characterId: string, drawnFacing: Facing | null) {

@@ -22,7 +22,7 @@ async function detailsTabOver() {
     const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
     const open = await OpenProject.open(memory.store, created.id, environment)
     const model = createProjectModel(open, error => String(error))
-    const detailsTab = inScope(() => useDetailsTab({ ...model, messages: () => messagesIn('en').details }))
+    const detailsTab = inScope(() => useDetailsTab({ ...model, messages: () => messagesIn('en').details, locale: () => 'en' }))
 
     return { detailsTab, model, memory }
 }
@@ -52,6 +52,33 @@ describe('details tab', () => {
         detailsTab.save('credits')
         await settle()
         expect(model.project.value.details.credits).toBe('Written by Marie.')
+    })
+
+    it('writes the game’s name and description in the language the story is shown in, when it is not its first', async () => {
+        const { detailsTab, model } = await detailsTabOver()
+
+        expect(detailsTab.isTranslation.value).toBe(false)
+        await model.act(() => model.open.showLanguage('fr'))
+        await settle()
+        expect(detailsTab.isTranslation.value).toBe(true)
+        expect(detailsTab.labels.value.name).toContain('Name in French')
+        detailsTab.nameInLanguage.value = ' La Lettre '
+        detailsTab.save('name')
+        await settle()
+        detailsTab.descriptionInLanguage.value = 'Une lettre arrive.'
+        detailsTab.save('descriptionIn')
+        await settle()
+        expect(model.project.value.details.inLanguages).toEqual({ fr: { name: 'La Lettre', description: 'Une lettre arrive.' } })
+        detailsTab.nameInLanguage.value = ''
+        detailsTab.save('name')
+        detailsTab.descriptionInLanguage.value = ''
+        await settle()
+        detailsTab.save('descriptionIn')
+        await settle()
+        expect(model.project.value.details.inLanguages).toBeUndefined()
+        await model.act(() => model.open.showLanguage('en'))
+        await settle()
+        expect([detailsTab.isTranslation.value, detailsTab.nameInLanguage.value]).toEqual([false, ''])
     })
 
     it('shows the cover chosen, and none once removed', async () => {

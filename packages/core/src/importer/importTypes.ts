@@ -378,6 +378,8 @@ export interface DecisionDeclaration {
     sourceLine: number
     name: string
     values: string[]
+    /** `Rat as le rat`: the words players read for a value in the text's language, by the value's name as written. */
+    shownAs?: Record<string, string>
     multiple: boolean
     lasting: boolean
 }
@@ -577,6 +579,8 @@ export interface ImportResult {
 export interface ShownDeclaration {
     sourceLine: number
     names: string[]
+    /** `MikaBond as Bond with Mika`: the words players read for a name in the text's language, by the name as written. */
+    shownAs?: Record<string, string>
     /** `[shown]` always, `[shown after an ending]` once an ending is reached, `[shown while not zero]` while a counter is not 0. */
     when: ShownWhen
 }

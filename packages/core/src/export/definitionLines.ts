@@ -11,10 +11,15 @@ import { firstLanguageOf } from '../format/languages'
 import { dungeonLines } from './dungeonLines'
 
 /**
- * The declaration of a decision, a counter or a style, as written. Null for one the project does not
- * have.
+ * The declaration of a decision, a counter or a style, as written, the words its values read as in `language`. Null for
+ * one the project does not have.
  */
-export function definitionLine(project: ProjectDocument, kind: DefinitionKind, definedId: string): string | null {
+export function definitionLine(
+    project: ProjectDocument,
+    kind: DefinitionKind,
+    definedId: string,
+    language: string = firstLanguageOf(project),
+): string | null {
     if (kind === 'decision') {
         const decision = project.decisions.find(candidate => candidate.id === definedId)
 
@@ -23,7 +28,7 @@ export function definitionLine(project: ProjectDocument, kind: DefinitionKind, d
         }
         const flags = `${decision.multiple ? ' multi' : ''}${decision.lasting === true ? ' lasting' : ''}`
 
-        return `[decision${flags}: ${decision.name} = ${decision.values.map(value => value.name).join(' | ')}]`
+        return `[decision${flags}: ${decision.name} = ${decision.values.map(value => shownAsText(value.name, value.shownAs, language)).join(' | ')}]`
     }
 
     if (kind === 'counter') {
@@ -62,7 +67,7 @@ export function globalDefinitionLines(
     return [
         ...project.decisions
             .filter(decision => !homed.has(decision.id) && !(decision.implicit === true && chosen.has(decision.id)))
-            .map(decision => required(definitionLine(project, 'decision', decision.id))),
+            .map(decision => required(definitionLine(project, 'decision', decision.id, language))),
         // The clock's counters belong to every story, so they are never declared.
         ...project.counters
             .filter(counter => counter.clock === undefined && !homed.has(counter.id) && !(counter.implicit === true && added.has(counter.id)))
@@ -79,16 +84,17 @@ export function globalDefinitionLines(
 
             return lender === undefined ? [] : [`[character: ${character.name} = ${lender.name}]`]
         }),
-        ...shownLines(project),
+        ...shownLines(project, language),
     ]
 }
 
 /**
  * `[shown: …]`, `[shown while not zero: …]` and `[shown after an ending: …]`: how the definitions write
- * what players may see.
+ * what players may see, with the words players read for each name in `language`.
  */
-function shownLines(project: ProjectDocument): string[] {
-    const nameOf = new Map([...project.decisions, ...project.counters].map(entry => [entry.id, entry.name]))
+function shownLines(project: ProjectDocument, language: string): string[] {
+    const nameOf = new Map([...project.decisions, ...project.counters]
+        .map(entry => [entry.id, shownAsText(entry.name, project.shown.names?.[entry.id], language)]))
     const names = (ids: readonly string[], endings: boolean) => [
         ...ids.flatMap(id => nameOf.get(id) ?? []),
         ...(endings ? [ENDINGS_REACHED] : []),
@@ -115,4 +121,11 @@ function listItemsText(items: readonly string[]): string {
     const first = required(items[0])
 
     return items.length > 1 && items.every(item => item === first) ? ` = ${String(items.length)} × ${first}` : ` = ${items.join(' | ')}`
+}
+
+/** A name with the words players read for it in a language, `Rat as le rat`, or the name alone when it has none there. */
+function shownAsText(name: string, shownAs: Readonly<Record<string, string>> | undefined, language: string): string {
+    const words = shownAs?.[language]
+
+    return words === undefined ? name : `${name} as ${words}`
 }

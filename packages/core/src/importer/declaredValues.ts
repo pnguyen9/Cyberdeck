@@ -60,7 +60,13 @@ function valuesOfTag(name: string, text: string): { name: string; shown: string[
 
         return declaration === null
             ? null
-            : { name: declaration.name, shown: declared.multiple ? [declaration.values.join(', ')] : declaration.values }
+            : {
+                name: declaration.name,
+                shown: [
+                    ...(declared.multiple ? [declaration.values.join(', ')] : declaration.values),
+                    ...Object.values(declaration.shownAs),
+                ],
+            }
     }
 
     if (declared?.kind === 'counter') {

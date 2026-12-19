@@ -67,6 +67,10 @@ export interface LibraryCard {
     illustrationsSeen: number
 }
 
+/**
+ * A game's card in the library, in the language the game is played in: its name and description in it, where its
+ * author gave them.
+ */
 export function libraryCard(entry: LibraryEntry, autosave: SaveData | null, progress: ProgressData | null, locale: string): LibraryCard {
     const installed = entry.chapters.filter(chapter => chapter.included)
     // Chapters left out that their author keeps quiet about are not counted either.
@@ -74,15 +78,18 @@ export function libraryCard(entry: LibraryEntry, autosave: SaveData | null, prog
     // Chapters left out without their titles, as their author may choose, are only counted.
     const missing = entry.chapters.flatMap(chapter => chapter.included || chapter.title === null ? [] : [chapter.title])
 
+    const language = gameLanguage(entry, progress?.language, locale)
+    const words = entry.inLanguages?.[language]
+
     return {
-        entry,
+        entry: words === undefined ? entry : { ...entry, name: words.name ?? entry.name, description: words.description ?? entry.description },
         installedCount: installed.length,
         listedCount,
         missing,
         autosave,
         hasMap: (progress?.points.length ?? 0) > 0,
         endingsReached: progress?.endingIds.length ?? 0,
-        language: gameLanguage(entry, progress?.language, locale),
+        language,
         languageNames: entry.languages.map(language => ({ code: language, name: languageNameOrCode(language, language) })),
         illustrationsSeen: progress?.illustrationIds.length ?? 0,
     }

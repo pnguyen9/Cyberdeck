@@ -2,6 +2,7 @@ import {
     isSupportedFormatVersion,
     type ChapterDocument,
     type Character,
+    type DecisionValue,
     type DungeonEveryStep,
     type DungeonMark,
     type DungeonSounds,
@@ -18,6 +19,7 @@ import { isOneOf } from '../shared/isOneOf'
 import {
     array,
     boolean,
+    byKey,
     byLanguage,
     duration,
     fail,
@@ -80,6 +82,9 @@ const LATER_PROJECT_FIELDS = {
 export const MAXIMUM_CSS_LENGTH = 200_000
 /** Longer, the CSS is left out rather than the whole project or game refused: the story still plays, plainer. */
 const css: Check<string> = (value, path) => string(value, path).length <= MAXIMUM_CSS_LENGTH ? value as string : ''
+
+/** A decision's value, with the words players read for it by language when it has some. */
+const decisionValue: Check<DecisionValue> = withOptional('shownAs', byLanguage(string), object({ id: string, name: string }))
 
 const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
 
@@ -162,7 +167,7 @@ const checkProjectFields: Check<ProjectDocument> = object({
     decisions: array(
         withFlag(
             'lasting',
-            withFlag('implicit', object({ id: string, name: string, multiple: boolean, values: array(object({ id: string, name: string })) })),
+            withFlag('implicit', object({ id: string, name: string, multiple: boolean, values: array(decisionValue) })),
         ),
     ),
     counters: array(
@@ -221,16 +226,20 @@ const checkProjectFields: Check<ProjectDocument> = object({
         exit: object({ kind: animationKind, durationMs: duration }),
         move: object({ durationMs: duration }),
     }),
-    details: object({ description: string, credits: string, coverAssetId: nullable(string) }),
+    details: withOptional(
+        'inLanguages',
+        byLanguage(withOptional('name', string, withOptional('description', string, object({})))),
+        object({ description: string, credits: string, coverAssetId: nullable(string) }),
+    ),
     css,
     chapterTitleCards: boolean,
     frames: object({ textBox: nullable(string), namePlate: nullable(string) }),
     // Counters shown while not zero, since 3.7: kept only by projects that have some.
-    shown: withOptional(
+    shown: withOptional('names', byKey(byLanguage(string)), withOptional(
         'whileNotZero',
         array(string),
         object({ always: array(string), afterAnEnding: array(string), endings: nullable(oneOf('always', 'afterAnEnding')) }),
-    ),
+    )),
     createdAt: string,
     updatedAt: string,
 })

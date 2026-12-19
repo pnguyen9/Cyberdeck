@@ -8,6 +8,7 @@ import {
     DocumentError,
     type GameArchive,
     type GameManifest,
+    type GameWordsInLanguage,
     chapterIn,
     firstLanguageOf,
     languagesOf,
@@ -94,6 +95,8 @@ export interface LibraryEntry {
     chapters: ArchivedChapter[]
     /** The languages the game can be played in, the story's first first. */
     languages: readonly string[]
+    /** The game's name and description in its other languages, by language code, where its author gave them. */
+    inLanguages?: Readonly<Record<string, GameWordsInLanguage>>
 }
 
 export interface InstallOutcome {
@@ -213,6 +216,7 @@ export class GameLibrary {
                 languages: languagesOf(project),
                 illustrationCount: project.illustrations.length,
                 chapters,
+                ...(project.details.inLanguages === undefined ? {} : { inLanguages: project.details.inLanguages }),
             }
         }))
     }

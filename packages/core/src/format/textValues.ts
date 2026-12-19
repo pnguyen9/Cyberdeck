@@ -56,8 +56,10 @@ export function possibleValues(project: ProjectDocument): Map<string, string[]> 
 
     for (const decision of project.decisions) {
         const names = decision.values.map(value => value.name)
+        // The words a value reads as in any language: each language's pages are cut for them too.
+        const words = decision.values.flatMap(value => Object.values(value.shownAs ?? {}))
 
-        possible.set(normalizeName(decision.name), decision.multiple ? [names.join(', ')] : names)
+        possible.set(normalizeName(decision.name), [...decision.multiple ? [names.join(', ')] : names, ...words])
     }
 
     for (const asked of project.askedNames) {
