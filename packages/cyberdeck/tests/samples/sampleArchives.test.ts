@@ -34,6 +34,29 @@ describe('the samples built', () => {
             expect(built.cover === null).toBe(['rock-paper-scissors', 'riddles'].includes(sample.id))
         }
     }, 120_000)
+
+    it('carry their words in French: Sakura Week\'s description and the Journal\'s names', async () => {
+        const sakuraWeek = required(SAMPLES.find(sample => sample.id === 'sakura-week'))
+        const built = await buildSample(sakuraWeek, samplesFolder, new Date('2026-11-17T10:00:00Z'))
+        const { project } = (await readGameArchive(built.archive)).manifest
+        const bonds = ['MikaBond', 'SotaBond', 'HayashiBond', 'MochiBond']
+        const idsByName = new Map(project.counters.map(counter => [counter.name, counter.id]))
+
+        expect(project.details.inLanguages?.fr?.description).toBe(sakuraWeek.inLanguages?.fr?.description)
+        expect(bonds.map(name => project.shown.names?.[required(idsByName.get(name))]?.fr)).toEqual([
+            'Complicité avec Mika', 'Complicité avec Sota', 'Complicité avec Hayashi', 'Complicité avec Mochi',
+        ])
+    }, 60_000)
+
+    it('carry their words in French: the Candlewick\'s foes', async () => {
+        const candlewick = required(SAMPLES.find(sample => sample.id === 'candlewick'))
+        const built = await buildSample(candlewick, samplesFolder, new Date('2026-11-17T10:00:00Z'))
+        const { project } = (await readGameArchive(built.archive)).manifest
+        const foe = required(project.decisions.find(decision => decision.name === 'Foe'))
+
+        expect(project.details.inLanguages?.fr?.name).toBe('Les Caves de la ruelle des Mèches')
+        expect(foe.values.map(value => value.shownAs?.fr)).toEqual(['le rat de cire', 'la teigne de cire', 'la Mère-Teigne'])
+    }, 60_000)
 })
 
 describe('the identifiers of a sample', () => {

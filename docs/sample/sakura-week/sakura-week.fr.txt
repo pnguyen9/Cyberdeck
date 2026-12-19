@@ -1,5 +1,7 @@
 [import: story fr]
 
+[shown: MikaBond as Complicité avec Mika, SotaBond as Complicité avec Sota, HayashiBond as Complicité avec Hayashi, MochiBond as Complicité avec Mochi]
+
 # Chapitre 1 — Lundi
 
 [bg: bedroom]

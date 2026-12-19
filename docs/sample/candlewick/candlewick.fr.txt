@@ -1,5 +1,7 @@
 [import: story fr]
 
+[decision: Foe = Rat as le rat de cire | Moth as la teigne de cire | Mother as la Mère-Teigne]
+
 # La ruelle des Mèches
 [game mode]
 [bg: lane]

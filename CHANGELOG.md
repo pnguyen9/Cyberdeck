@@ -84,8 +84,9 @@
   once an option is picked, when only staging (pictures, sounds, fades, waits, no text) leads back
   to the same choice: they show dimmed and take no press while that staging plays, each `[wait]`
   in turn, the option pressed keeping the focus. A page with text, or another choice, replaces
-  them as any choice's. The Candlewick Undercroft's fights use them, between one party member's
-  pick and the next. Needs Datajack 3.13.
+  them as any choice's, but for a pick leading straight to another choice, a target after an
+  action: back at the first, its buttons stay as they would have. The Candlewick Undercroft's
+  fights use them, between one party member's pick and the next. Needs Datajack 3.13.
 - **Remember the option I picked**, a new setting in Accessibility, off by default: each choice
   opens on the option at the place the player picked last (the last option when there are fewer),
   as some role-playing games do, so that Enter repeats the last action. A held Enter or Space no
@@ -105,6 +106,20 @@
   3.3, since Datajack 3.2.0 compared the size with 0. Blackjack asks for it too.
 - Cyberdeck is now under the MIT License, from this version on. Versions already released stay in
   the public domain under the Unlicense.
+- **Observe**: `when observed`, among a mark's phrases (`[at H: "A tally on the wall." when
+  observed]`), keeps its scene or line for `[observe]`, which a camp's menu plays: the scene at
+  once, or the line said once the walk resumes, kept by saves; `otherwise "Nothing here."` is said
+  on a square with nothing to observe. Cyberdeck suggests and reports them. The **Cellar**'s camp
+  looks around: a tally in The wax hoard, dust elsewhere. Needs Datajack 3.13.
+- **More in each language**: a translation says its dungeon lines in its own words
+  (`[at R: "…"]`, `[every step: "…"]`), the other languages' kept; `[decision: Foe = Rat as le rat
+  | Moth as la teigne]` gives the words a value shows as in `{Foe}` and the Journal;
+  `[shown: MikaBond as Complicité avec Mika]` names a Journal entry; and a game's name and
+  description can be written per language, in Cyberdeck's Details tab while another language is
+  shown, Datajack's library card showing those of its language. Needs Datajack 3.13.
+- **Pictures joined to a value**: `[enter: attack-{Foe}-left]` and `[bg: lair-{Foe}]` show
+  `attack-rat-left` and `lair-rat` while Foe holds rat, an entry made for each value. Needs Datajack
+  3.13.
 - **Codes**: `[ask code: Vault door = swordfish | sword fish]` asks the player for a code, up to 64
   characters, typed or pasted: a riddle's answer, a door's code, or a pass code that a game made
   elsewhere gives its winners. The decision named holds right or wrong and is tested like any
@@ -136,6 +151,8 @@
   height, far characters dimmed, and the stage's tint.
 - The player speaks plainly: keys named as on the keyboard (Left Shift, Keypad +), shorter
   questions and notices, everyday words in settings and errors.
+- A walk sees as far as the changes of its step leave it (`[every step: add Candle -0.06]`): the
+  squares counted as seen take the sight after them.
 - More is said in the player's or author's language, French included: a story that loops without
   showing anything, archive errors, and storage failures on the desktop. An archive that is not a
   game is "not a Datajack game" in both applications, and a game in a newer format says, in
@@ -222,10 +239,12 @@
   `scripts/samples/candlewick_assets.py`, its foes breathing and flapping in a loop. Needs Datajack
   3.13.
 - **Sakura Week** in French too: its whole story, the players picking the language on the game's
-  card. The counters shown in the state panel (`MikaBond`…) keep their English names.
+  card. Its Journal names the bonds in French too (*Complicité avec Mika*…), and the Candlewick's
+  foes have French words for `{Foe}`.
 - The samples shelf of Datajack and Cyberdeck's samples list describe Sakura Week and The Candlewick
   Undercroft in French when the application speaks French, the latter as *Les Caves de la ruelle des
-  Mèches*; the other samples keep their English words. A project made from a sample keeps its English name.
+  Mèches*; the other samples keep their English words. A project made from a sample keeps its English name,
+  and its French name and description for the library card.
 - Minesweeper's introduction names the long press that flags a cell on a touch screen.
 - **Riddles**, a new minigame: a sphinx's two riddles, answered in your own words and retried in a
   loop, and a pass code that opens the gate once in a later game.

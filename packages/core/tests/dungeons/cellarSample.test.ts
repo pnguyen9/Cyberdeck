@@ -146,8 +146,25 @@ describe('the Cellar sample', () => {
         runtime.openWalkMenu()
         expect(shown(runtime, story)).toBe('You set the candle down on a flagstone and rest a moment.')
         runtime.next()
-        runtime.choose(required(runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options[2] : undefined).id)
+        runtime.choose(required(runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options[3] : undefined).id)
         expect(shown(runtime, story)).toBe('3,2 east')
+    })
+
+    it('looks around from the camp: the tally in the wax hoard, nothing elsewhere', () => {
+        const story = cellar()
+        const runtime = walking(story, CHECK_SEED)
+        const lookAround = () => {
+            runtime.openWalkMenu()
+            runtime.next()
+            runtime.choose(required(runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options[2] : undefined).id)
+            const step = runtime.snapshot.step
+
+            return step.type === 'walk' ? step.line : step.type
+        }
+
+        expect(lookAround()).toBe('Nothing here but dust and old wax drips.')
+        runtime.change({ type: 'party', square: { column: 3, row: 8 } })
+        expect(lookAround()).toBe('Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.')
     })
 })
 

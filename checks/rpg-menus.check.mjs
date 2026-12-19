@@ -3,7 +3,8 @@
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
 // to card, around the foe's picture on the stage too, and the right button backs out (`[cancel]`). In the Cellar
 // sample, Enter during the walk makes camp (`, menu Camp`), Escape closes the camp's menu, back to the walk where it
-// stood; the rats' fight picks Attack, then a rat on its card: Escape backs out to the actions, Attack selected again,
+// stood; Look around (`[observe]`) has the walk say the wax hoard's line marked `when observed`, or the otherwise line
+// elsewhere; the rats' fight picks Attack, then a rat on its card: Escape backs out to the actions, Attack selected again,
 // and Enter or a click on a card picks the rat, which leaves the row.
 import { advanceUntil, createProjectWithStory, pause, pickOption, shownStep } from './harness.mjs'
 
@@ -103,6 +104,18 @@ async function placeParty(page, square, facing) {
 }
 
 /** The Cellar sample: camp from the walk, then the rats' fight on their cards. */
+/** Makes camp, looks around, and gives the line the walk says once it resumes. */
+async function lookAround(page) {
+    await page.press('Enter')
+    await pause(600)
+    await advanceUntil(page, step => step === 'CHOICE')
+    await pause(900)
+    await pickOption(page, 'Look around')
+    await pause(900)
+
+    return page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim() ?? ''`)
+}
+
 async function cellarCampAndRats(page, url) {
     await page.navigate(url)
     await page.waitFor('.samples .sample')
@@ -124,8 +137,8 @@ async function cellarCampAndRats(page, url) {
     page.check('Enter makes camp', await shownStep(page), 'You set the candle down on a flagstone and rest a moment.')
     await advanceUntil(page, step => step === 'CHOICE')
     await pause(900)
-    page.check('the camp’s menu: Party and Items, Close apart', await page.evaluate(`[...document.querySelectorAll('.viewport .option')]
-  .map(option => option.textContent.trim())`), ['Party', 'Items', 'Close'])
+    page.check('the camp’s menu: Party, Items and Look around, Close apart', await page.evaluate(`[...document.querySelectorAll('.viewport .option')]
+  .map(option => option.textContent.trim())`), ['Party', 'Items', 'Look around', 'Close'])
     await page.screenshot('rpg-camp')
     await pickOption(page, 'Party')
     await pause(600)
@@ -135,6 +148,10 @@ async function cellarCampAndRats(page, url) {
     await page.press('Escape')
     await pause(900)
     page.check('Escape closes the camp, back to the walk where it stood', [await isWalking(page), await announced(page)], [true, where])
+
+    page.check('nothing to observe at the stairs', await lookAround(page), 'Nothing here but dust and old wax drips.')
+    await placeParty(page, '3,8', 'south')
+    page.check('the wax hoard observed', await lookAround(page), 'Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.')
 
     await placeParty(page, '2,3', 'south')
     await page.press('ArrowUp')

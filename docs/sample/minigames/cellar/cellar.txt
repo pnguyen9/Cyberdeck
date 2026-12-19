@@ -32,7 +32,7 @@
 [at X: way out = Stairs, shown on the map]
 [at B: show barrel]
 [at G: named The cellar under the lane]
-[at H: named The wax hoard]
+[at H: named The wax hoard, "Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them." when observed]
 [every step: add Steps, set Danger = random 1 10, play Wandering rat, only if Danger is 1]
 [step sound: footstep]
 [view: Cellar 2,2 facing east = cellar-corridor]
@@ -115,9 +115,13 @@ You set the candle down on a flagstone and rest a moment.
 [choice: Camp menu]
 > Party = Party
 > Items = Items
+> Look around = Look
 > Close = Close [cancel]
 [if: Camp menu is Party]
 Wren, candle-bearer: {Wren HP} HP of 12.
+[else if: Camp menu is Look]
+[observe: otherwise "Nothing here but dust and old wax drips."]
+[break]
 [else if: Camp menu is Items]
 [if: Key is Found]
 A candle, and an old iron key red with rust.
