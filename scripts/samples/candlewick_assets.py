@@ -24,6 +24,7 @@ from pathlib import Path
 
 import numpy
 
+from candlewick_lane import candle, chandler, inn, lane, street, undercroft_door, window
 from candlewick_people import foes, party
 from candlewick_smithy import smithy, smithy_front
 from candlewick_steps import stair_pictures
@@ -77,87 +78,6 @@ def carved_door():
     return full_stage(defs.svg() + corridor(BRICK, 1, wall + door + planks + face + ring) + candlelight())
 
 
-def lane_sky():
-    return ('<defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2347"/>'
-            '<stop offset="0.7" stop-color="#5a3f5e"/><stop offset="1" stop-color="#c0705a"/></linearGradient></defs>'
-            '<rect width="{0}" height="{1}" fill="url(#dusk)"/><circle cx="1320" cy="130" r="46" fill="#f4ecd0" opacity="0.9"/>').format(WIDTH, HEIGHT)
-
-
-def window(left, top, width, height, lit=True):
-    colour = '#ffcf7a' if lit else '#1d1a24'
-    return ('<rect x="{0}" y="{1}" width="{2}" height="{3}" fill="{4}" stroke="#2a1a10" stroke-width="8"/>'
-            '<line x1="{5}" y1="{1}" x2="{5}" y2="{6}" stroke="#2a1a10" stroke-width="6"/>').format(
-        left, top, width, height, colour, left + width / 2, top + height)
-
-
-def lane():
-    """Candlewick Lane at dusk: timber houses leaning over the cobbles, their windows lit, a lamp post."""
-    houses = []
-    for index, (left, width, height, roof) in enumerate(((0, 330, 420, '#4a2a22'), (330, 300, 470, '#3b2c3a'), (630, 360, 440, '#5a3020'),
-                                                          (990, 290, 490, '#3a3328'), (1280, 320, 430, '#4a2a22'))):
-        top = 760 - height
-        houses.append('<rect x="{0}" y="{1}" width="{2}" height="{3}" fill="{4}" stroke="#1a100a" stroke-width="8"/>'.format(
-            left, top, width, height, ('#7a5a3a', '#6a5040', '#80603e')[index % 3]))
-        houses.append(polygon([(left - 20, top), (left + width / 2, top - 140), (left + width + 20, top)], roof, 'stroke="#1a100a" stroke-width="8"'))
-        houses.append(window(left + 50, top + 80, 90, 110, index % 2 == 0) + window(left + width - 140, top + 80, 90, 110, True))
-    cobbles = ''.join('<ellipse cx="{0}" cy="{1}" rx="36" ry="12" fill="#4a4640"/>'.format(column * 90 + (row % 2) * 45, 790 + row * 34)
-                      for row in range(4) for column in range(19))
-    lamp = ('<rect x="1180" y="420" width="16" height="340" fill="#1d1d1d"/><rect x="1158" y="380" width="60" height="60" fill="{0}" stroke="#1d1d1d" stroke-width="8"/>'
-            '<circle cx="1188" cy="410" r="120" fill="{0}" opacity="0.15"/>').format(CANDLE)
-    return full_stage(lane_sky() + ''.join(houses) + '<rect y="760" width="{0}" height="140" fill="#2e2b28"/>'.format(WIDTH) + cobbles + lamp)
-
-
-def street(body):
-    """A building of Candlewick Lane at dusk, on its cobbles."""
-    return full_stage(lane_sky() + '<rect y="760" width="{0}" height="140" fill="#2e2b28"/>{1}'.format(WIDTH, body))
-
-
-def chandler():
-    """Hesper's chandlery: a timber front, candles lit in its windows, a hanging sign shaped like a candle."""
-    candles = ''.join('<rect x="{0}" y="500" width="22" height="90" fill="#f3ead2"/><ellipse cx="{1}" cy="488" rx="9" ry="16" fill="{2}"/>'.format(
-        left, left + 11, CANDLE) for left in (480, 540, 600, 1000, 1060, 1120))
-    sign = ('<line x1="1220" y1="300" x2="1360" y2="300" stroke="#1d1d1d" stroke-width="10"/><line x1="1340" y1="300" x2="1340" y2="340" stroke="#1d1d1d" stroke-width="4"/>'
-            '<rect x="1322" y="350" width="36" height="110" fill="#f3ead2" stroke="#3a2a1a" stroke-width="5"/><ellipse cx="1340" cy="335" rx="12" ry="20" fill="{0}"/>').format(CANDLE)
-    return street('<polygon points="340,260 800,80 1260,260" fill="#6b2f22" stroke="#2e1d10" stroke-width="10"/>'
-                  '<rect x="380" y="260" width="840" height="500" fill="#7a5a3a" stroke="#2e1d10" stroke-width="10"/>'
-                  '<rect x="440" y="440" width="230" height="200" fill="#2a1a0c" stroke="#2e1d10" stroke-width="10"/>'
-                  '<rect x="930" y="440" width="230" height="200" fill="#2a1a0c" stroke="#2e1d10" stroke-width="10"/>'
-                  + candles + '<rect x="710" y="440" width="180" height="320" fill="#4a2c14" stroke="#2e1d10" stroke-width="10"/>'
-                  '<circle cx="860" cy="610" r="10" fill="#c9a46a"/>' + sign)
-
-
-def inn():
-    """The Lantern inn: two storeys of plaster and beams, a warm doorway and a lantern hung over it."""
-    beams = ''.join('<line x1="{0}" y1="200" x2="{0}" y2="760" stroke="#3a2414" stroke-width="18"/>'.format(left) for left in (330, 560, 1040, 1270))
-    lantern = ('<line x1="800" y1="200" x2="800" y2="260" stroke="#1d1d1d" stroke-width="6"/>'
-               '<polygon points="770,260 830,260 845,340 755,340" fill="{0}" stroke="#1d1d1d" stroke-width="8"/>'
-               '<circle cx="800" cy="300" r="110" fill="{0}" opacity="0.18"/>').format(CANDLE)
-    return street('<polygon points="280,200 800,40 1320,200" fill="#3e4a5a" stroke="#1c222a" stroke-width="10"/>'
-                  '<rect x="320" y="200" width="960" height="560" fill="#d8c8a8" stroke="#3a2414" stroke-width="12"/>'
-                  '<line x1="320" y1="470" x2="1280" y2="470" stroke="#3a2414" stroke-width="18"/>' + beams
-                  + window(400, 260, 120, 140) + window(1080, 260, 120, 140) + window(400, 540, 120, 140) + window(1080, 540, 120, 140)
-                  + '<path d="M700 760 L700 540 Q800 460 900 540 L900 760 Z" fill="#ffcf7a" stroke="#3a2414" stroke-width="12"/>' + lantern)
-
-
-def undercroft_door():
-    """The way down: a low stone arch behind the chandlery, its steps sinking into the dark, a bolted trapdoor raised."""
-    stones = ''.join('<rect x="{0}" y="{1}" width="150" height="70" fill="#5f5a54" stroke="#2a2724" stroke-width="6"/>'.format(
-        320 + column * 160 - (row % 2) * 80, 300 + row * 76) for row in range(6) for column in range(7 if row % 2 == 0 else 8))
-    steps = ''.join('<rect x="{0}" y="{1}" width="{2}" height="40" fill="{3}"/>'.format(640 + step * 14, 560 + step * 50, 320 - step * 28, shade)
-                    for step, shade in enumerate(('#4a4540', '#3a3632', '#2a2724', '#1a1816')))
-    return street('<rect x="300" y="290" width="1000" height="470" fill="#4a4540"/>' + stones
-                  + '<path d="M600 760 L600 520 Q800 360 1000 520 L1000 760 Z" fill="#0b0908" stroke="#2a2724" stroke-width="14"/>' + steps
-                  + '<polygon points="1000,520 1130,430 1130,700 1000,760" fill="#5a3a20" stroke="#24150a" stroke-width="8"/>'
-                  + '<rect x="1060" y="560" width="40" height="14" fill="#1d1d1d"/>')
-
-
-def candle(left, bottom, height, width=22):
-    """A lit candle standing on `bottom`: a cream stick, its flame and a faint halo."""
-    return ('<rect x="{0}" y="{1}" width="{2}" height="{3}" fill="#f3ead2" stroke="#3a2a1a" stroke-width="3"/>'
-            '<ellipse cx="{4}" cy="{5}" rx="8" ry="14" fill="{6}"/><circle cx="{4}" cy="{5}" r="34" fill="{6}" opacity="0.15"/>').format(
-        left, bottom - height, width, height, left + width / 2, bottom - height - 14, CANDLE)
-
-
 def room(wall, floor, body):
     """An interior of the lane: a timber-framed wall over a plank floor, warm with its own light."""
     beams = ''.join('<line x1="{0}" y1="0" x2="{0}" y2="700" stroke="#2e1d10" stroke-width="18"/>'.format(left) for left in (40, 560, 1040, 1560))
@@ -169,7 +89,8 @@ def room(wall, floor, body):
 def chandlery():
     """Inside Hesper's chandlery: shelves of candles along the wall, blocks of raw wax stacked by a counter, candlelight everywhere."""
     shelves = ''.join('<rect x="120" y="{0}" width="820" height="18" fill="#4a2c14" stroke="#2e1d10" stroke-width="5"/>'.format(top) for top in (220, 360, 500))
-    stock = ''.join(candle(150 + index * 70, top, (60, 90, 120)[(index + row) % 3]) for row, top in enumerate((220, 360, 500)) for index in range(12))
+    defs = Defs('chandlery-')
+    stock = ''.join(candle(defs, 150 + index * 70, top, (60, 90, 120)[(index + row) % 3]) for row, top in enumerate((220, 360, 500)) for index in range(12))
     wax = ''.join('<rect x="{0}" y="{1}" width="120" height="70" fill="#e8d8a0" stroke="#8a7440" stroke-width="5"/>'.format(left, top)
                   for left, top in ((1080, 630), (1210, 630), (1340, 630), (1140, 560), (1270, 560), (1205, 490)))
     counter = ('<rect x="160" y="620" width="760" height="180" fill="#6a4020" stroke="#2e1d10" stroke-width="10"/>'
@@ -178,12 +99,13 @@ def chandlery():
     dipping = ''.join('<line x1="{0}" y1="60" x2="{0}" y2="{1}" stroke="#f3ead2" stroke-width="10"/>'.format(1100 + index * 40, 150 + (index % 3) * 30)
                       for index in range(8))
     rack = '<line x1="1080" y1="60" x2="1420" y2="60" stroke="#2e1d10" stroke-width="14"/>' + dipping
-    on_counter = candle(240, 600, 50, 30) + candle(820, 600, 40, 30)
-    return room('#8a6a48', '#4a3424', shelves + stock + rack + wax + counter + on_counter)
+    on_counter = candle(defs, 240, 600, 50, 30) + candle(defs, 820, 600, 40, 30)
+    return room('#8a6a48', '#4a3424', defs.svg() + shelves + stock + rack + wax + counter + on_counter)
 
 
 def taproom():
     """Inside the Lantern inn: a stone hearth with its fire and the stew pot hung over it, tables and stools, a lantern on each table."""
+    defs = Defs('taproom-')
     stones = ''.join('<rect x="{0}" y="{1}" width="110" height="60" fill="#6a6560" stroke="#2a2724" stroke-width="6"/>'.format(
         880 + column * 116 - (row % 2) * 58, 160 + row * 64) for row in range(9) for column in range(6))
     hearth = ('<clipPath id="chimney"><rect x="880" y="140" width="640" height="580"/></clipPath>'
@@ -203,10 +125,10 @@ def taproom():
                       '<rect x="{3}" y="700" width="70" height="16" fill="#6a4020" stroke="#2e1d10" stroke-width="5"/>'
                       '<rect x="{5}" y="716" width="14" height="84" fill="#4a2c14"/><rect x="{4}" y="700" width="70" height="16" fill="#6a4020" stroke="#2e1d10" stroke-width="5"/>'
                       '<rect x="{6}" y="716" width="14" height="84" fill="#4a2c14"/>').format(
-        left, left + 30, left + 248, left - 90, left + 320, left - 62, left + 348) + candle(left + 140, 640, 40) for left in (120, 540))
+        left, left + 30, left + 248, left - 90, left + 320, left - 62, left + 348) + candle(defs, left + 140, 640, 40) for left in (120, 540))
     bowls = ''.join('<path d="M{0} 616 q30 44 60 0 Z" fill="#c9a46a" stroke="#3a2414" stroke-width="4"/>'.format(left) for left in (180, 340, 600, 740))
-    window_light = window(280, 200, 160, 200) + window(620, 200, 160, 200)
-    return room('#d8c8a8', '#4a3424', window_light + hearth + fire + pot + tables + bowls)
+    window_light = window(defs, 280, 200, 160, 200) + window(defs, 620, 200, 160, 200)
+    return room('#d8c8a8', '#4a3424', defs.svg() + window_light + hearth + fire + pot + tables + bowls)
 
 
 def cover():
