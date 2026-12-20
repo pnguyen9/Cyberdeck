@@ -1921,6 +1921,27 @@ the crawler fights section above, since new foes should be built for fights with
   - Picture names built from a value keep the poses free of branches.
   - Medium together.
 
+### The rat's card portrait and its tail (reported 2026-12-20, after 3.13.1)
+
+Seen in a fight with the wax rat in the Candlewick (`[frame: border on rat]`):
+
+- **The tail swings past the frame.** The engine measures the box a picture's drawing fills once, from a still
+  copy (`stage/src/player/spriteFeet.ts`), and the frame hugs that box (`characterLayersShown.ts`). The still copy
+  shows the tail at rest. The idle loop (`rat()` in `scripts/samples/candlewick_people.py`) then turns it 14°
+  outward around (560, 640), so its tip reaches about x 700 against about 630 at rest, past the frame's right
+  edge. The fix is in the sample: swing the tail back over the body (`0;-14;0`), or otherwise keep every
+  animation frame inside the still copy's drawn box. The same holds for the moth's and the Moth Mother's loops
+  (wings, the swaying flight). The guide's line on frames should tell authors that an idle loop must stay inside
+  its picture at rest.
+- **The card portrait does not show the rat.** On the foe's card (`CardPortrait.vue`), the picture is fitted
+  (`contain`) into the whole portrait box, and the frame (`CARD_FRAME_WIDTH` 20 px, in `partyCards.ts`) lies over
+  that box's edges with no inset. On the stage the picture is drawn inside the frame (`insetInFrame`). So a wide
+  foe picture loses its nose, tail and ears under the frame, and only part of the body shows. The fix is in the
+  engine: inside a frame on a card, draw the picture inset by the frame's width, or let the frame hug the drawn box
+  as on the stage. Check the party's framed cards (`chosen`) still look right, and add a stage test that measures
+  the card picture's box against the frame. Small. The Candlewick's check takes a screenshot of a foe card, which
+  the maintainer looks at.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
