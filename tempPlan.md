@@ -2003,6 +2003,29 @@ players reading a second language. Decided (free hand on the crawler):
 - After three wrong tries at any door, a party member offers to work it out: no dead end.
 Both languages, parallel structure; the core test and the check follow. Runs after the rewrite's tests and check.
 
+### Foes standing in the view during a walk (reported 2026-12-20, joins 3.14.0)
+
+The Candlewick's multi-foe rewrite (346ba226) dropped the foes' sprites (`[enter: rat center fade]`, poses on them):
+since then a foe is only its card over the view, a regression the owner saw. A sample-only fix cannot show two cards
+of one character (one sprite per character), so the engine draws them.
+
+- **When:** while a walk or a street's framed view shows (scenes played from it included) and the foes' row holds
+  cards. Ordinary scenes keep the cards alone.
+- **What:** each card of the row also stands in the view as a sprite: its character's picture as the card shows it
+  now (so `[moth: attack]` poses and idle loops follow), standing on the view's floor, centred in its share of the
+  width, in row order (one card at the middle; n cards at (i + 1) / (n + 1) of the width), scaled down when several
+  so none overlaps another or passes the frame. A card entering fades its sprite in, a card removed fades it out
+  (none for reduced motion). The cards stay as they are, with their gauges.
+- **Aimed tags reach the sprite too:** a shake, a flash, an overlay (flames, haze) and the target highlight of a
+  choice on cards land on the card and on its sprite; a frame stays on the card.
+- **No double:** a character the author brought in with `[enter]` draws no sprite for its cards (games made with
+  3.13 that enter their foes look as before).
+- **Saves' pictures** draw the sprites as the live stage does (`player/stagePictureLayout`).
+- Pure layout (positions, scale, which cards draw) in a tested stage helper; views only bind it. A browser check
+  plays a Candlewick fight of two cards of one kind and finds both sprites in the frame, one gone after its card is
+  removed. README (foes' row and walk rows, Vocabulary if a word is new), guide, CHANGELOG 3.14.0. Needs Datajack 3.14.
+- Also in 3.14.0: a gauge on `{Aim}`/`{First foe}` kept by game archives (b9338a2b); `npm run release` once both are in.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
