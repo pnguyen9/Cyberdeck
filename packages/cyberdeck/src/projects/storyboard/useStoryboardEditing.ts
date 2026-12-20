@@ -65,7 +65,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     /** What waits for the author to save or drop the changes of the edit open, its question worded each time it is shown. */
     const asked = shallowRef<{ question: () => string; run: () => void } | null>(null)
     const pending = computed(() => asked.value === null ? null : { question: asked.value.question(), run: asked.value.run })
-    const vocabulary = computed(() => vocabularyOf(project.value, scenes.value))
+    const vocabulary = computed(() => vocabularyOf(project.value, scenes.value, documents.value))
     /** The project's names as the edit may use them: worked out once for each edit, not on every key typed. */
     const editKnownNames = computed(() =>
         editing.value === null

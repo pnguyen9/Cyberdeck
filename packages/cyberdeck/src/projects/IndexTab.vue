@@ -4,6 +4,7 @@ import { onMounted } from 'vue'
 import { storyWords } from '../i18n/storyWords'
 import { useEditorNavigation } from './session/editorNavigation'
 import { useEditorSurroundings } from './editorSurroundings'
+import FoeStatsSection from './FoeStatsSection.vue'
 import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
@@ -24,6 +25,8 @@ const {
     showKind,
     toggleSection,
     sections,
+    foeStats,
+    toggleFoeStats,
     endingsShown,
     find,
     toggle,
@@ -304,6 +307,14 @@ onMounted(showAskedName)
                 </div>
             </article>
         </FoldedSection>
+        <FoeStatsSection
+            v-if="foeStats !== null"
+            :entries="foeStats.entries"
+            :example="foeStats.example"
+            :empty-text="foeStats.emptyText"
+            :open="foeStats.isOpen"
+            @toggle="toggleFoeStats"
+        />
     </section>
 </template>
 

@@ -1,6 +1,6 @@
 // Definitions and the Index: decisions and styles declared above the chapters live in Definitions,
 // those written in a chapter stay there as cards; moving one, editing the project's own, and the
-// Index of every decision and memory with what looks forgotten, reached from "In this view" too.
+// Index of every decision and memory with what looks forgotten, reached from "In this view" too, and the stats of foes.
 import { createProjectWithStory, pause } from './harness.mjs'
 
 const STORY = `[import: story]
@@ -20,6 +20,11 @@ const STORY = `[import: story]
 [if: Clues is Key]
 A key.
 [end]
+[stats: Rat has HP 12, Speed 4]
+[foes: Rat, Rat]
+[choice: Aim on foes]
+> Run = Run [cancel]
+[add: HP of {Aim} -3]
 [ending: Gone]`
 
 /** An element's text, its parts apart: Vue leaves no space between elements. */
@@ -36,9 +41,9 @@ export default async function check(page, { url }) {
     await page.clickButton('Definitions', '.tab')
     await page.waitFor('.definitions')
     page.check(
-        'the definitions above the chapters are here',
+        'the definitions above the chapters are here, the stats of foes among them',
         await field(),
-        '[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]',
+        '[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]\n[stats: Rat has HP 12, Speed 4]',
     )
     page.check(
         'one declared in a chapter is listed with its place',
@@ -113,6 +118,21 @@ export default async function check(page, { url }) {
         ],
     )
     await page.screenshot('index')
+    await page.evaluate(`document.querySelector('details.foe-stats summary').click()`)
+    await pause(300)
+    page.check(
+        'the stats of foes are listed by kind, under how a card\'s counter is named; the decision aiming at a card is not called forgotten',
+        await page.evaluate(`[
+      document.querySelector('details.foe-stats summary').textContent.trim(),
+      ...[...document.querySelectorAll('details.foe-stats p, details.foe-stats li')].map(${TEXT_OF}),
+    ]`),
+        [
+            'Stats of foes · 1',
+            'Each card of these foes has its own counter for each stat, named after the stat and the card, such as HP of Rat A: the story changes and tests it like any counter.',
+            'Rat HP starts at 12 and Speed starts at 4',
+        ],
+    )
+    await page.screenshot('foe-stats')
 
     await page.clickButton('Definitions', '.tab')
     await page.waitFor('.definitions')

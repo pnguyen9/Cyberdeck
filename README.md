@@ -964,7 +964,9 @@ A **project** holds the whole game. Its screens:
   filter by kind; each with its values (a dungeon its marks, `R` · `play Rats, once`) and every place that declares, gives, empties, tests or shows it
   (`Chapter 2 · page 7a`, `after 5`), grouped by use, a click away. A dungeon's marks use names at
   every walk of the dungeon, worded by their letter (`played by mark R`, `given Drain by mark D`). The search finds names and
-  values: `Truth` finds the decision `Answer`. First, what looks forgotten across the whole story,
+  values: `Truth` finds the decision `Answer`. Below them, **Stats of foes** lists each kind's stats with what its
+  cards' counters start at (`Rat` · `HP starts at 12 and Speed starts at 4`), each card counting in its own,
+  `HP of Rat A`; a decision naming the card aimed at (`HP of {Aim}`, `on {Aim}`) counts as shown. First, what looks forgotten across the whole story,
   as an IDE would point it out, each with what to do: a decision or value tested but never given
   (that condition is never true), a memory tested but never remembered, an ending no path reaches, a
   scene never played; and, less pressing, a dungeon nobody walks, what is declared or given but never used (tested nor shown), a

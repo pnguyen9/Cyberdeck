@@ -13,6 +13,8 @@ export interface TagVocabulary {
     positions: string[]
     decisions: { name: string; values: string[] }[]
     counters: string[]
+    /** The foe cards' counters, `HP of Rat A`, for the tags changing, testing or showing a counter on a bar. */
+    foeCounters?: string[]
     endings: string[]
     /** Names of the scenes, for `[play: …]`. */
     scenes: string[]
@@ -95,6 +97,11 @@ export function words(candidates: readonly string[], detail: string): Completion
     return candidates.map(candidate => ({ label: candidate, insert: `${candidate} `, detail }))
 }
 
+/** The counters a tag may change, test or show on a bar, each worded as what it is: the project's, then the foe cards'. */
+export function counterWords(vocabulary: TagVocabulary, details: TagDetails): Completion['items'] {
+    return [...words(vocabulary.counters, details.counter), ...words(vocabulary.foeCounters ?? [], details.foeCounter)]
+}
+
 /**
  * What may follow in a condition:
  * - a decision, then `is`, then one of its values;
@@ -133,14 +140,14 @@ export function conditionWords(
     if (last === undefined || last === 'and' || last === 'or' || last === 'not') {
         return [
             ...words(vocabulary.decisions.map(decision => decision.name), details.decision),
-            ...(last === 'not' ? [] : words(vocabulary.counters, details.counter)),
+            ...(last === 'not' ? [] : counterWords(vocabulary, details)),
             ...words(['remembered', 'seen ending'], details.memoryOrEnding),
             ...(last === 'not' ? [] : words(['not'], details.negation)),
         ]
     }
     const connective = Math.max(lowerWords.lastIndexOf('and'), lowerWords.lastIndexOf('or'))
 
-    if (vocabulary.counters.some(counter => sameName(counter, previousWords.slice(connective + 1).join(' ')))) {
+    if ([...vocabulary.counters, ...vocabulary.foeCounters ?? []].some(counter => sameName(counter, previousWords.slice(connective + 1).join(' ')))) {
         return words(['>=', '<=', '>', '<', 'is'], details.comparison)
     }
     return words(['is', 'and', 'or'], '')

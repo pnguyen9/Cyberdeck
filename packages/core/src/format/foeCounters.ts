@@ -1,7 +1,8 @@
 import { cardName, cardNamed, shownCardName } from './cardNames'
 import { normalizeName } from './names'
 import { cardKey, type CardRef } from './stageFormat'
-import type { Counter, FoeStat, ProjectDocument } from './storyFormat'
+import type { Counter, FoeStat, ProjectDocument, StoredNode } from './storyFormat'
+import { commandsOf } from './storyNodes'
 import { valueNamedIn } from './valueTags'
 
 /**
@@ -63,6 +64,22 @@ function readCardCounterId(counterId: string): ReadCardCounter | null {
 /** Whether a counter's identifier is a foe card's, `HP of Rat A` or `HP of {Aim}`. */
 export function isCardCounterId(counterId: string): boolean {
     return readCardCounterId(counterId) !== null
+}
+
+/** The decision whose value names the card of a foe's counter, `Aim` in `HP of {Aim}`. Undefined for any other counter. */
+export function decisionNamingCardCounter(counterId: string): string | undefined {
+    const read = readCardCounterId(counterId)
+
+    return read !== null && 'decisionId' in read ? read.decisionId : undefined
+}
+
+/** The decisions whose values name the cards a node aims at: an effect, a frame or an overlay `on {Aim}`, a gauge on it, foes taken off by it. */
+export function decisionsNamingCards(node: StoredNode): string[] {
+    const gauge = node.type === 'gauge' && node.shown?.cardFrom !== undefined ? [node.shown.cardFrom] : []
+    const commands = commandsOf(node).flatMap(command => command.type === 'removeFoes' ? command.cardsFrom ?? []
+        : 'cardFrom' in command ? [command.cardFrom] : [])
+
+    return [...gauge, ...commands]
 }
 
 /** A stat of a character, by name ignoring case. */

@@ -4759,3 +4759,7 @@ One line per task, added in the task's own commit.
   decision the card `Aim` holds, along chains of copies too; saves keep it by name; a card copied into a counter or
   a list place is the error `cardNeedsDecision`; guide paragraph in "Several foes". Left: the Candlewick drops its
   `Marked` stat and `Keep aim` workaround (with the doors task).
+- Editor shows foe stats (2026-12-20, 70da36ee): the Index lists each kind's stats ("Stats of foes", with how a
+  card's counter is named, `HP of Rat A`); `[add]`, `[set]`, gauges and conditions suggest the card counters (`HP of
+  Rat A` to C, `HP of {Aim}` for decisions picked on foes); the names index reads a decision naming a card as shown,
+  so it is no longer flagged as given and never tested; stats stay non-renamable; definitions check extended.

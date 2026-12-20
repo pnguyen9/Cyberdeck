@@ -1086,6 +1086,8 @@ export interface Messages {
             readonly decision: string
             /** Beside a suggestion that is a counter. */
             readonly counter: string
+            /** Beside a suggestion that is the counter of a foe’s card, HP of Rat A. */
+            readonly foeCounter: string
             /** Beside a suggestion that is a comparison. */
             readonly comparison: string
             /** Beside a suggestion that is a value. */
@@ -1689,6 +1691,14 @@ export interface Messages {
         readonly memories: string
         /** The section of dungeons. */
         readonly dungeons: string
+        /** The section of the stats each kind of foe gives its cards, [stats: Rat has HP 12]. */
+        readonly foeStats: string
+        /** Atop the section of the stats of foes. {example} is a card's counter, HP of Rat A, shown as code. */
+        readonly foeStatsIntro: (parameters: { readonly example: string | number }) => string
+        /** A stat of a kind of foe, in a list. {stat} is its name, {amount} the number each card's counter starts at. */
+        readonly statStartsAt: (parameters: { readonly stat: string | number; readonly amount: string | number }) => string
+        /** In place of the stats of foes when the search finds no kind of foe and no stat. */
+        readonly noFoeStatsOfThatName: string
         /** Above the marks of a dungeon open in the Index. */
         readonly marks: string
         /** In place of names of a kind while there are none. {kind} is the kind of name, which words may agree with. */

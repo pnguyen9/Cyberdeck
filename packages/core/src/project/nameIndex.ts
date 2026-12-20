@@ -1,4 +1,5 @@
 import { dungeonsOf } from '../format/dungeons'
+import { decisionsNamingCards } from '../format/foeCounters'
 import { alwaysStops, readingFlow } from '../format/readingFlow'
 import type { ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes } from '../format/storyNodes'
@@ -79,11 +80,14 @@ export function indexNames(project: ProjectDocument, documents: readonly Chapter
         for (const node of flattenStoredNodes(document.nodes)) {
             const recorder = recorderAt(document.id, node.id)
 
-            // A picture chosen by a decision's value shows that value.
-            for (const command of commandsOf(node)) {
-                const decisionId = decisionChoosingPicture(command)
+            // A picture, a foe brought in or a card aimed at, chosen by a decision's value, shows that value.
+            const valueDecisionIds = [
+                ...commandsOf(node).map(command => command.type === 'addFoe' ? command.byValue?.decisionId : decisionChoosingPicture(command)),
+                ...decisionsNamingCards(node),
+            ]
 
-                if (decisionId !== null) {
+            for (const decisionId of new Set(valueDecisionIds)) {
+                if (decisionId !== undefined && decisionId !== null) {
                     recorder.use('decision', decisionId, 'shown')
                 }
             }
