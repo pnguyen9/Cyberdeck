@@ -54,8 +54,7 @@ const MOST_STOPS = 60_000
  * his oil at two foes or more, Garran binds the wounds of the most hurt when someone is low, and camp lights a spare
  * candle when the light runs low and shares salve when the party is badly hurt.
  */
-export function playThrough(seed: number): Playthrough {
-    const story = candlewick()
+export function playThrough(seed: number, story: PlayableStory = candlewick()): Playthrough {
     const runtime = new StoryRuntime(story)
     const run = new Run(story, runtime)
 
