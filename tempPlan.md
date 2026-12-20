@@ -1817,6 +1817,19 @@ choices, options, pages), with a fallback for a translation that does not line u
 progress and saves already kept. Medium to large: tests for matching, fallback and migration, and a browser check
 playing Sakura Week in one language, then its map, read text and a save in the other.
 
+### Saves that survive renamed values (asked 2026-12-20, after 3.13.1)
+
+Played in Knee-Deep: a 3.12 save loaded in 3.13 reset every counter and decision 3.13 renamed (`MaxHP` → `Max HP`,
+`To hit`, `Armour class`, `Next level XP`…), while values that kept their names (`HP`, `Seen`) came back, which
+showed as HP above its maximum and an oddity drawn twenty times in a row (both repaired in the sample for 3.13.1).
+The Cellar's renamed values (3.13.1) and any author's rename do the same. Cause: `stateFromSave`
+(`packages/core/src/saves/saveData.ts`) matches saved values to the story by name; `previous-names.json` keeps
+internal ids stable but the save loader never reads it.
+
+The fix: the build (and the editor, when an author renames a value) keeps each entry's former names in the project,
+and `stateFromSave` also matches a saved value by them. A story-format change: its version, the importer, the
+editor's rename, tests for a save made before a rename, and a browser check loading an old Knee-Deep save.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
