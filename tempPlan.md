@@ -1859,6 +1859,14 @@ choosing what to install (new, changed, previously removed) is a pure function, 
 shows no link to buy stories elsewhere; the itch.io and browser builds may. Medium: tests for the choice
 function and the presenter, and a desktop check with a folder holding a new, a changed and a removed game.
 
+### Checks run in parallel groups (asked 2026-12-20, after 3.13.1)
+
+The full web checks grew to about 45 minutes with the crawler's (the Candlewick check plays the whole game twice).
+`checks/run.mjs` gains groups: one tracked command starts 3 or 4 groups at once, each on its own
+`CHECKS_PORT_OFFSET`, balanced by each check's duration in the last run (saved by the runner), the desktop checks
+as a group of their own, then prints one summary of failures with their log lines. Target: the whole run back under
+15 minutes. A stopped run stops its dev servers too, so no port stays held.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
