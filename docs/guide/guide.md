@@ -1232,3 +1232,41 @@ It shows as a small button apart, which Escape, the right button and a two-finge
 ![A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view.](images/target.png)
 
 *Picking a target: the arrows move the red rectangle from foe to foe, and Other move goes back to the moves.*
+
+### Several foes, each with its own counters
+
+`[stats]` gives every card of a kind of foe its own counters, so the story keeps one HP per rat without declaring them. `[foes: add]` adds one card at the end of the row, named or chosen by a value, for a fight of one to three random foes:
+
+```text
+[stats: Rat has HP 12, Speed 4]
+[stats: Moth has HP 5, Speed 6]
+[decision: Kind = Rat | Moth]
+[foes: none]
+[set: Kind = random]
+[foes: add {Kind}]
+[set: Kind = random]
+[foes: add {Kind}]
+```
+
+Each card counts in `HP of Rat A`, `Speed of Moth`, which start at their stats as the card enters the row and work like any counter: in conditions, in the text as `{HP of Rat A}`, in gauges, lists and saves. A lone Rat becomes Rat A, keeping its HP, as Rat B arrives. A choice `on foes` with no option naming a card offers every card of the row and keeps the one picked in its decision, here `Aim`:
+
+```text
+[loop]
+[choice: Aim on foes]
+> Other move = Back [cancel]
+[if: Aim is Back]
+[break]
+[end]
+[add: HP of {Aim} -{Damage}]
+[flash: red on {Aim}]
+— Bryn: Take that, {Aim}!
+[if: HP of {Aim} <= 0]
+[foes: remove {Aim}]
+[end]
+[if: no foes are left]
+[break]
+[end]
+[end]
+```
+
+Every tag aimed at a card takes the value instead of a name: `HP of {Aim}`, `on {Aim}` for a flash, a frame, an overlay or a gauge, `[shake: {Aim}]`, `[foes: remove {Aim}]`. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. `[if: no foes are left]` ends the fight.

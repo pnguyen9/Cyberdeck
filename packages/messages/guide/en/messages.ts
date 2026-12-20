@@ -549,5 +549,11 @@ export const messages: Messages = {
             targetImage: "A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view.",
             targetCaption: "Picking a target: the arrows move the red rectangle from foe to foe, and Other move goes back to the moves.",
         },
+        several: {
+            heading: "Several foes, each with its own counters",
+            stats: "<code>[stats]</code> gives every card of a kind of foe its own counters, so the story keeps one HP per rat without declaring them. <code>[foes: add]</code> adds one card at the end of the row, named or chosen by a value, for a fight of one to three random foes:",
+            counters: "Each card counts in <code>HP of Rat A</code>, <code>Speed of Moth</code>, which start at their stats as the card enters the row and work like any counter: in conditions, in the text as <code>{HP of Rat A}</code>, in gauges, lists and saves. A lone Rat becomes Rat A, keeping its HP, as Rat B arrives. A choice <code>on foes</code> with no option naming a card offers every card of the row and keeps the one picked in its decision, here <code>Aim</code>:",
+            aimed: "Every tag aimed at a card takes the value instead of a name: <code>HP of {Aim}</code>, <code>on {Aim}</code> for a flash, a frame, an overlay or a gauge, <code>[shake: {Aim}]</code>, <code>[foes: remove {Aim}]</code>. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. <code>[if: no foes are left]</code> ends the fight.",
+        },
     },
 }

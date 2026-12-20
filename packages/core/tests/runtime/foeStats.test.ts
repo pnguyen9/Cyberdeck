@@ -160,4 +160,32 @@ describe('stats of foes', () => {
         expect(problemsOf(['[stats: Rat has HP 12]', '[if: HP of Rat A > 0]', 'Text {HP of Rat B}.', '[end]'])).toEqual([])
         expect(problemsOf(['[foes: Rat]', '[flash: red on {Aim}]', 'Text.'])).toEqual([['error', 'unknownDecision', 'Aim']])
     })
+
+    it('reads the guide example of a fight against several foes', () => {
+        expect(problemsOf([
+            '[stats: Rat has HP 12, Speed 4]',
+            '[stats: Moth has HP 5, Speed 6]',
+            '[decision: Kind = Rat | Moth]',
+            '[counter: Damage = 4]',
+            '[foes: none]',
+            '[set: Kind = random]',
+            '[foes: add {Kind}]',
+            '[loop]',
+            '[choice: Aim on foes]',
+            '> Other move = Back [cancel]',
+            '[if: Aim is Back]',
+            '[break]',
+            '[end]',
+            '[add: HP of {Aim} -{Damage}]',
+            '[flash: red on {Aim}]',
+            '— Bryn: Take that, {Aim}!',
+            '[if: HP of {Aim} <= 0]',
+            '[foes: remove {Aim}]',
+            '[end]',
+            '[if: no foes are left]',
+            '[break]',
+            '[end]',
+            '[end]',
+        ])).toEqual([])
+    })
 })

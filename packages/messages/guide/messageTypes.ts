@@ -993,5 +993,15 @@ export interface Messages {
             /** Section 29, “Fights as scenes”: the caption under the screenshot images/target.png. */
             readonly targetCaption: string
         }
+        readonly several: {
+            /** Heading: fights against several foes, each with its own counters. */
+            readonly heading: string
+            /** Introduces stats: per-card counters filled from a table per kind of foe, and cards added one at a time. */
+            readonly stats: string
+            /** How the card counters are named and filled, and how a choice on foes with no card options keeps the card picked. */
+            readonly counters: string
+            /** Every command aimed at a card takes a value naming it; the end of a fight is a condition on the row. */
+            readonly aimed: string
+        }
     }
 }
