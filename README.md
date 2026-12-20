@@ -1521,8 +1521,7 @@ imports each sample the normal way and compares every page's end.
   foe at the cost of some wax, Garran swings a heavy war-axe, last in the turn, or binds one
   member's wounds, and Corin strikes with his pole or throws lamp oil, a smaller hit that sets every
   foe burning for two rounds, flames laid on each burning card (`[overlay: flames on {Aim}]`), from three flasks the chandlery fills again; a crate holds jars of salve and pennies; jars are shared at camp, which E or the Menu button
-  makes during the walk (`menu Camp`), the party looked over full screen there (`[check party]`), then the gear bought
-  put on, the member picked on the cards (`[choice: Outfit on party]`), weapons adding to strikes, armour taking off
+  makes during the walk (`menu Camp`), the gear bought put on there, the member picked on the cards (`[choice: Outfit on party]`), weapons adding to strikes, armour taking off
   blows; and the square
   looked around (`[observe]`): in the first floor's room, a trail of wax drips (`when observed`); the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a

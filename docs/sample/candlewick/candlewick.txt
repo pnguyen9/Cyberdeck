@@ -477,7 +477,7 @@ Wren wraps it in the satchel. Spare candles: {Spare candles}. Wax pennies left: 
 [else]
 — Maud: Back in one piece. Let's see what the cellars paid you.
 [end]
-Wax pennies in the purse: {Pennies}. What you buy is put on at camp: look the party over, then pick who wears it.
+Wax pennies in the purse: {Pennies}. What you buy is put on at camp: pick Change gear, then who wears it.
 [loop]
 [choice: Fitting]
 > Something for Wren (now: {Wren wields}, {Wren wears}) = Wren
@@ -2119,7 +2119,7 @@ You set the lantern down and stop to catch your breath. Party level {Level}; wax
 [end]
 [loop]
 [choice: Camp]
-> Look the party over, change gear = Party
+> Change gear = Party
 > Share a jar of salve ({Salve} left) = Salve [if: Salve > 0]
 > Light a spare candle ({Spare candles} left) = Candle [if: Spare candles > 0]
 > Look around = Look
@@ -2129,7 +2129,6 @@ You set the lantern down and stop to catch your breath. Party level {Level}; wax
 [end]
 [play: Count hurt]
 [if: Camp is Party]
-[check party]
 [play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise "Nothing here but dust and old wax."]

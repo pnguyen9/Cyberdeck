@@ -304,7 +304,7 @@ async function buySabre(page, seen) {
     page.check('Maud greets the party and offers to fit out each member, telling what each wears, the purse beside the way out', [
         seen.pages.at(-1), await options(page),
     ], [
-        'Wax pennies in the purse: 12. What you buy is put on at camp: look the party over, then pick who wears it.',
+        'Wax pennies in the purse: 12. What you buy is put on at camp: pick Change gear, then who wears it.',
         [
             'Something for Wren (now: wick knife, canvas apron)', 'Something for Bryn (now: watch sword, watch tabard)',
             'Something for Garran (now: old war-axe, old gambeson)', 'Back to the lane (purse: 12)',
@@ -338,7 +338,7 @@ async function buySabre(page, seen) {
 const GEAR_TOLD = 'What each wears: Wren, wick knife (strike +0) and canvas apron (armour 0); Bryn, watch sword (strike +0) and watch tabard (armour 0); '
     + 'Garran, old war-axe (strike +0) and old gambeson (armour 0). Pick whose gear to change.'
 
-/** The first camp: the party looked over, then Bryn picked on the cards and the sabre she bought put on, then a look around. */
+/** The first camp: Change gear, Bryn picked on the cards and the sabre she bought put on, then a look around. */
 async function putOnSabre(page, seen) {
     await page.press('e')
     await pause(600)
@@ -348,14 +348,7 @@ async function putOnSabre(page, seen) {
         seen.pages.slice(-2).join(' '),
         'You set the lantern down and stop to catch your breath. Party level 1; wax pennies in the purse: 0. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
     )
-    await clickOption(page, 'Look the party over, change gear')
-    await pause(400)
-    page.check(
-        'looking the party over shows it full screen first',
-        await page.evaluate(`!!document.querySelector('.viewport [role=dialog][aria-label="Party"]')`),
-        true,
-    )
-    await page.press('Escape')
+    await clickOption(page, 'Change gear')
     await pause(400)
     await playOn(page, seen, hasTargets)
     page.check(

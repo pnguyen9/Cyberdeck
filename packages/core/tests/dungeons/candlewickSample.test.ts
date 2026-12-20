@@ -464,7 +464,7 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         expect(pages.slice(-3)).toEqual([
             'Hesper\'s lot, going down the cellars? Then you\'ll want better than kitchen knives and old coats.',
             'Wax pennies, same as everyone on the lane. Bring me what those creatures hoard, and I\'ll fit you out.',
-            'Wax pennies in the purse: 50. What you buy is put on at camp: look the party over, then pick who wears it.',
+            'Wax pennies in the purse: 50. What you buy is put on at camp: pick Change gear, then who wears it.',
         ])
         // Corin's wares wait until he is freed; each member's menu tells what they wear, the way back the purse.
         expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Leave'])

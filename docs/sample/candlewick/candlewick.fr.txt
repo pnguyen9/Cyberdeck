@@ -347,7 +347,7 @@ Wren l’enveloppe dans sa besace. Bougies de rechange : {Spare candles}. Sous 
 [else]
 — Maud : Vous voilà revenus en un seul morceau. Voyons ce que les caves vous ont payé.
 [end]
-Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe à la halte : passez le groupe en revue, puis choisissez qui le porte.
+Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe à la halte : choisissez Changer d’équipement, puis qui le porte.
 [loop]
 [choice: Fitting]
 > Pour Wren (actuellement : {Wren wields}, {Wren wears}) = Wren
@@ -1989,7 +1989,7 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du 
 [end]
 [loop]
 [choice: Camp]
-> Passer le groupe en revue, changer d’équipement = Party
+> Changer d’équipement = Party
 > Partager un pot d’onguent (encore {Salve}) = Salve [if: Salve > 0]
 > Allumer une bougie de rechange (encore {Spare candles}) = Candle [if: Spare candles > 0]
 > Regarder autour de soi = Look
@@ -1999,7 +1999,6 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du 
 [end]
 [play: Count hurt]
 [if: Camp is Party]
-[check party]
 [play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise « Rien ici que de la poussière et de la vieille cire. »]
