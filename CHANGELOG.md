@@ -19,6 +19,9 @@
   attacks, and their cards show their health bars.
 - **The Candlewick Undercroft**: the camp's *Change gear* goes straight to whose gear to change,
   where it showed the party full screen first; the Party button (P) still shows it.
+- **The Candlewick Undercroft**: climbing back up between floors, by the stairs, the halls' hoist
+  or the deep vaults' hatch, shows a picture of that way up, where it showed the last one seen: the
+  hive's wax stairs after a visit to the hive.
 
 ## 3.14.0 — 2026-12-20
 
