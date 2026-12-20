@@ -4696,3 +4696,11 @@ One line per task, added in the task's own commit.
   fixed on open, preview saves following; Datajack renames progress and saves when a newer export is installed;
   Sakura Week's and the Candlewick's French share every English id; endings carry over (browser-confirmed). New
   `languages-progress` check. Not covered: a save file from disk made before the update.
+- Gradient art done (2026-12-20, adec031 … be898e2): Knee-Deep's `Defs` moved into `scripts/samples/gradients.py`,
+  shared by every sample (Knee-Deep's SVGs byte-identical); the Candlewick redrawn in that style: walls, doors,
+  floor and ceiling (`candlewick_walls.py`), lane and shopfronts with glowing lamps (`candlewick_lane.py`), party
+  cards and foes; gradient ids prefixed per piece; zip rebuilt. The rat's tail curls over its back and the moths
+  dip towards a shadow, so every idle-loop frame stays inside the still picture's box (0 px past it, against 68, 18
+  and 22 before). `Flames` and the redrawn green `Haze` overlays (`candlewick_overlays.py`) are in the zip. Left:
+  README's list of the asset script's helper files, the guide's line that an idle loop stays inside its picture,
+  the story's `[overlay: …]` lines with the check's screenshot of a burning foe, guide screenshots at release.
