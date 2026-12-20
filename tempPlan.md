@@ -4690,3 +4690,9 @@ One line per task, added in the task's own commit.
   offered to the trash, `DATAJACK_STORE=steam` builds without the downloads link; desktop checks (new
   `games-folder-desktop`) and Datajack web checks pass. Open: `STEAM_APP_ID` is a placeholder, `STEAM_DLC_FOLDER`
   must match the depots, the README does not yet say how to build for Steam.
+- Progress shared across languages done (2026-12-20, df62ae2 … b9908a8): imported translations take the first
+  language's node ids by structure (choices, conditions, loops, plays, endings and breaks lined up in order, other
+  nodes kind by kind between them, options by value); unmatched nodes keep their own ids; older editor projects are
+  fixed on open, preview saves following; Datajack renames progress and saves when a newer export is installed;
+  Sakura Week's and the Candlewick's French share every English id; endings carry over (browser-confirmed). New
+  `languages-progress` check. Not covered: a save file from disk made before the update.
