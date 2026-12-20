@@ -882,6 +882,8 @@ export interface Messages {
             readonly counterDraw: string
             /** Section 28, “Dungeons to walk”, under “Every step counts”: a paragraph following an example of story text, which stays in English. */
             readonly oneInTwelve: string
+            /** Section 28, “Dungeons to walk”, under “Every step counts”: a paragraph leading into an example of story text, which stays in English, where a fight gives the party a few steps without a wandering foe. */
+            readonly breather: string
         }
         /** The part of section 28, “Dungeons to walk”, headed “Leaving from a scene”. */
         readonly leaving: {

@@ -973,6 +973,12 @@ A cold draught bends the flame low.
 <p>{{ dungeons.everyStep.counterDraw }}</p>
 <pre>[every step: add Steps, set Danger = random 1 12, play Wandering bat, only if Danger is 1]</pre>
 <p>{{ dungeons.everyStep.oneInTwelve }}</p>
+<p>{{ dungeons.everyStep.breather }}</p>
+<pre>[every step: add Safe steps -1, set Danger = random 1 12, play Wandering bat, only if Danger is 1 and Safe steps &lt; 0]
+…
+# Scene: Wandering bat
+…
+[set: Safe steps = 3]</pre>
 
 <h3>{{ dungeons.leaving.heading }}</h3>
 <p>{{ dungeons.leaving.stopWalking }}</p>

@@ -487,6 +487,7 @@ export const messages: Messages = {
             heading: "Every step counts",
             counterDraw: "<code>[every step]</code> under the dungeon changes counters on each step, then may play a scene or a line. A step counter, and a wandering foe met about one step in twelve:",
             oneInTwelve: "A step is a move forward or back onto another square: a turn or a bump into a wall is none. The counters change on every step; the scene plays only on a square that does nothing of its own, and only if its condition holds. Saves keep the draws, so loading does not change the luck. <code>{Steps}</code> in a line says how far the party has come.",
+            breather: "The condition can hold several parts. To give the party a breather after a fight, a counter set to 3 when the fight ends and lowered on every step keeps wandering foes away for the next three steps:",
         },
         leaving: {
             heading: "Leaving from a scene",

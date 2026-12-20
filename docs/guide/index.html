@@ -940,6 +940,12 @@ A cold draught bends the flame low.
 <p><code>[every step]</code> under the dungeon changes counters on each step, then may play a scene or a line. A step counter, and a wandering foe met about one step in twelve:</p>
 <pre>[every step: add Steps, set Danger = random 1 12, play Wandering bat, only if Danger is 1]</pre>
 <p>A step is a move forward or back onto another square: a turn or a bump into a wall is none. The counters change on every step; the scene plays only on a square that does nothing of its own, and only if its condition holds. Saves keep the draws, so loading does not change the luck. <code>{Steps}</code> in a line says how far the party has come.</p>
+<p>The condition can hold several parts. To give the party a breather after a fight, a counter set to 3 when the fight ends and lowered on every step keeps wandering foes away for the next three steps:</p>
+<pre>[every step: add Safe steps -1, set Danger = random 1 12, play Wandering bat, only if Danger is 1 and Safe steps &lt; 0]
+…
+# Scene: Wandering bat
+…
+[set: Safe steps = 3]</pre>
 
 <h3>Leaving from a scene</h3>
 <p>A fight the party flees, a rope to climb: a scene played by a mark or by every step can end the walk itself with <code>[stop walking]</code>:</p>

@@ -1060,6 +1060,16 @@ The name holds until another named square renames it: name the square inside a r
 
 A step is a move forward or back onto another square: a turn or a bump into a wall is none. The counters change on every step; the scene plays only on a square that does nothing of its own, and only if its condition holds. Saves keep the draws, so loading does not change the luck. `{Steps}` in a line says how far the party has come.
 
+The condition can hold several parts. To give the party a breather after a fight, a counter set to 3 when the fight ends and lowered on every step keeps wandering foes away for the next three steps:
+
+```text
+[every step: add Safe steps -1, set Danger = random 1 12, play Wandering bat, only if Danger is 1 and Safe steps < 0]
+…
+# Scene: Wandering bat
+…
+[set: Safe steps = 3]
+```
+
 ### Leaving from a scene
 
 A fight the party flees, a rope to climb: a scene played by a mark or by every step can end the walk itself with `[stop walking]`:

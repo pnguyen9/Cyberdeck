@@ -4665,3 +4665,8 @@ One line per task, added in the task's own commit.
   L), freed after a guarding moth, joins at 12/20 HP with a pole 2–5 and 3 flasks of oil (2–3 and a 2-round burn,
   refilled at the chandlery); foes 12/18/60, plus 3/4/12 when four fight; floors named (The undercroft / Les caves,
   The deep vaults / Les voûtes profondes). Check and core test cover three and four.
+- Safe steps after a fight done (2026-12-20, cd156b5 + guide): story-only, `only if` holds both parts. The Candlewick
+  sets `Safe steps = 3` when a fight ends, lowers it on every step, and plays the wandering draw only `if Danger is 1
+  and Safe steps < 0`; the core test finds seeds whose draw would have called a rat inside those steps, the check walks
+  the three steps after the moth. The guide's "Every step counts" shows the pattern. Fights with several foes: engine
+  design proposed to the maintainer, not started (it needs foe cards named from a value, see the report).
