@@ -8,5 +8,7 @@ export function observedPageId(observeId: string, place: string): string {
 
 /** The node a page stands at: itself, or for a line an `[observe]` says, the observation. */
 export function nodeIdOfPage(pageId: string): string {
-    return pageId.split(':', 1)[0] ?? pageId
+    const colon = pageId.indexOf(':')
+
+    return colon === -1 ? pageId : pageId.slice(0, colon)
 }

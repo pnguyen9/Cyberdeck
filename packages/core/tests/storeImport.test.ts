@@ -12,6 +12,7 @@ import {
     type StoredNode,
 } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
+import { named } from './named'
 import { required } from '../src/shared/required'
 
 const NOW = '2026-10-26T10:00:00.000Z'
@@ -25,15 +26,6 @@ function nodesOfType<Type extends StoredNode['type']>(chapter: ChapterDocument, 
         nodes.flatMap(node => node.type === 'condition' ? [node, ...node.branches.flatMap(branch => flatten(branch.nodes))] : [node])
 
     return flatten(chapter.nodes).filter((node): node is Extract<StoredNode, { type: Type }> => node.type === type)
-}
-
-function named<Entry extends { name: string }>(entries: Entry[], name: string): Entry {
-    const entry = entries.find(candidate => candidate.name === name)
-
-    if (entry === undefined) {
-        throw new Error(`Nothing named ${name} in ${JSON.stringify(entries.map(candidate => candidate.name))}`)
-    }
-    return entry
 }
 
 describe('createProject', () => {

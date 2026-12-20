@@ -75,13 +75,13 @@ describe('the keyboard on a grid', () => {
         const { menu, focusedTiles } = menuOver(gridOf())
 
         menu.moveFocusTo(5)
-        expect(menu.pressKey({ key: 'ArrowUp', code: 'ArrowUp' })).toBe('kept')
+        expect(menu.pressKey({ key: 'ArrowUp', code: 'ArrowUp', isRepeat: false })).toBe('kept')
         expect(menu.focused.value).toBe(2)
-        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft' })
-        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft' })
-        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft' })
-        menu.pressKey({ key: 'ArrowDown', code: 'ArrowDown' })
-        menu.pressKey({ key: 'ArrowDown', code: 'ArrowDown' })
+        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft', isRepeat: false })
+        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft', isRepeat: false })
+        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft', isRepeat: false })
+        menu.pressKey({ key: 'ArrowDown', code: 'ArrowDown', isRepeat: false })
+        menu.pressKey({ key: 'ArrowDown', code: 'ArrowDown', isRepeat: false })
         expect(focusedTiles).toEqual([5, 2, 1, 1, 1, 4, 6])
     })
 
@@ -89,14 +89,14 @@ describe('the keyboard on a grid', () => {
         const marking = menuOver(gridOf({ markCounterId: 'Flag' }))
 
         marking.menu.onTileFocus(3)
-        marking.menu.pressKey({ key: 'Enter', code: 'Enter' })
-        marking.menu.pressKey({ key: ' ', code: 'Space' })
-        expect(marking.menu.pressKey({ key: 'f', code: 'KeyF' })).toBe('kept')
+        marking.menu.pressKey({ key: 'Enter', code: 'Enter', isRepeat: false })
+        marking.menu.pressKey({ key: ' ', code: 'Space', isRepeat: false })
+        expect(marking.menu.pressKey({ key: 'f', code: 'KeyF', isRepeat: false })).toBe('kept')
         expect(marking.told).toEqual(['pick 3', 'pick 3', 'mark 3'])
 
         const picking = menuOver(gridOf())
 
-        expect(picking.menu.pressKey({ key: 'f', code: 'KeyF' })).toBe('unused')
+        expect(picking.menu.pressKey({ key: 'f', code: 'KeyF', isRepeat: false })).toBe('unused')
         expect(picking.told).toEqual([])
     })
 
@@ -111,7 +111,7 @@ describe('the keyboard on a grid', () => {
     it('leaves Escape to the player\'s keys, its default cancelled', () => {
         const { menu } = menuOver(gridOf())
 
-        expect(menu.pressKey({ key: 'Escape', code: 'Escape' })).toBe('used')
+        expect(menu.pressKey({ key: 'Escape', code: 'Escape', isRepeat: false })).toBe('used')
     })
 })
 

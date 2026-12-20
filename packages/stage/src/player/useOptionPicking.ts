@@ -33,15 +33,13 @@ export function useOptionPicking(dependencies: OptionPickingDependencies): Optio
         dependencies.choose(optionId)
     }
 
-    return {
-        rememberedOption,
-        chooseOption,
-        cancelChoice: () => {
-            const cancelling = dependencies.choice()?.options.find(option => option.cancel === true)
+    function cancelChoice() {
+        const cancelling = dependencies.choice()?.options.find(option => option.cancel === true)
 
-            if (cancelling !== undefined && !dependencies.isHeld()) {
-                chooseOption(cancelling.id)
-            }
-        },
+        if (cancelling !== undefined && !dependencies.isHeld()) {
+            chooseOption(cancelling.id)
+        }
     }
+
+    return { rememberedOption, chooseOption, cancelChoice }
 }

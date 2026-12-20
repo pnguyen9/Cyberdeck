@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { StoryRuntime, type PageLayout } from '../../src/index'
-import { storyFromText } from './storyFromText'
-
-/** Lines wide enough that every paragraph of the samples is one page, as it is on a player's screen. */
-const wideLayout: PageLayout = { lineWidth: 10_000, maxLines: 2, measureText: text => Array.from(text).length }
+import { StoryRuntime } from '../../src/index'
+import { playOn, sampleStory, seededRandom, type SamplePlayer } from './samplePlay'
 
 /** A page telling of a hit, the damage in its first group, and the gauge, by its place on the stage, of the one hit. */
 interface Hit {
@@ -39,12 +35,8 @@ const SAMPLES: Sample[] = [
 ]
 
 /** A player picking at random, mostly the favourite option, from a seed of its own. */
-function randomPlayer(seed: number, favourite: RegExp) {
-    let state = seed
-    const random = (count: number) => {
-        state = (state * 1103515245 + 12345) % 2147483648
-        return state % count
-    }
+function randomPlayer(seed: number, favourite: RegExp): SamplePlayer {
+    const random = seededRandom(seed)
 
     return {
         pick: (options: readonly { id: string; text: string }[]) => {
@@ -61,7 +53,7 @@ const heldBy = (runtime: StoryRuntime) => runtime.gaugesShown().map(gauge => Num
 
 /** Plays the sample from a seed; for every page telling of a hit, the gauge's value before it, less the damage, and what the gauge shows. */
 function hitsSeen(sample: Sample, seed: number) {
-    const story = storyFromText(readFileSync(new URL(`../../../../docs/sample/${sample.file}`, import.meta.url), 'utf8').split('\n'), wideLayout)
+    const story = sampleStory(sample.file)
     const runtime = new StoryRuntime(story)
     const player = randomPlayer(seed, sample.favourite)
     const seen: { page: string; expected: number; shown: number }[] = []
@@ -90,22 +82,6 @@ function hitsSeen(sample: Sample, seed: number) {
         playOn(runtime, step, player)
     }
     return seen
-}
-
-function playOn(runtime: StoryRuntime, step: StoryRuntime['snapshot']['step'], player: ReturnType<typeof randomPlayer>) {
-    switch (step.type) {
-        case 'choice':
-            runtime.choose(player.pick(step.choice.options))
-            break
-        case 'ask':
-            runtime.answer('Pebble')
-            break
-        case 'grid':
-            runtime.pickCell(player.cell())
-            break
-        default:
-            runtime.next()
-    }
 }
 
 describe('the gauges of the samples', () => {

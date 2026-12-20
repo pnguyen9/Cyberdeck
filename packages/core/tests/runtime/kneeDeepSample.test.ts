@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { StoryRuntime, type PageLayout } from '../../src/index'
-import { storyFromText } from './storyFromText'
+import { StoryRuntime } from '../../src/index'
+import { named } from '../named'
+import { playOn, sampleStory, seededRandom, type SamplePlayer } from './samplePlay'
 
-/** Lines wide enough that every paragraph of the sample is one page, as it is on a player's screen. */
-const wideLayout: PageLayout = { lineWidth: 10_000, maxLines: 2, measureText: text => Array.from(text).length }
-
-const story = storyFromText(readFileSync(new URL('../../../../docs/sample/knee-deep/knee-deep.txt', import.meta.url), 'utf8').split('\n'), wideLayout)
+const story = sampleStory('knee-deep/knee-deep.txt')
 
 /** A door hint leading to an oddity, the room where the visitors are. */
 const ODD_DOOR = /Soft music|A smell of soup|A cold draught and a giggle|A doorbell|Cheerful whistling|Total silence/
@@ -34,12 +31,8 @@ const FAVOURITES = [
 const ROLLS_IN_WORDS = new Map([['two', 2], ['three', 3], ['four', 4], ['five', 5], ['six', 6]])
 
 /** A sightseeing player picking at random, mostly the first favourite offered, from a seed of its own. */
-function oddityHunter(seed: number) {
-    let state = seed
-    const random = (count: number) => {
-        state = (state * 1103515245 + 12345) % 2147483648
-        return state % count
-    }
+function oddityHunter(seed: number): SamplePlayer {
+    const random = seededRandom(seed)
 
     return {
         pick: (options: readonly { id: string; text: string }[]) => {
@@ -92,28 +85,14 @@ function play(seed: number, steps: number, changeOnce?: ChangeOnce): Playthrough
             played.pages.push({ text: step.page.text, inspired: inspired ?? 0, hp: hp ?? 0, maxHp: maxHp ?? 0, sounds })
         }
 
-        switch (step.type) {
-            case 'end':
-                return played
-            case 'choice': {
-                const picked = player.pick(step.choice.options)
+        if (step.type === 'end') {
+            return played
+        }
+        const picked = playOn(runtime, step, player)
 
-                runtime.choose(picked)
-
-                // The door opens on the oddity, drawn as the room is entered.
-                if (ODD_DOOR.test(step.choice.options.find(option => option.id === picked)?.text ?? '')) {
-                    played.oddities.push(runtime.withValues('{Odd}'))
-                }
-                break
-            }
-            case 'ask':
-                runtime.answer('Pebble')
-                break
-            case 'grid':
-                runtime.pickCell(player.cell())
-                break
-            default:
-                runtime.next()
+        // The door opens on the oddity, drawn as the room is entered.
+        if (step.type === 'choice' && ODD_DOOR.test(step.choice.options.find(option => option.id === picked)?.text ?? '')) {
+            played.oddities.push(runtime.withValues('{Odd}'))
         }
     }
     return played
@@ -121,16 +100,6 @@ function play(seed: number, steps: number, changeOnce?: ChangeOnce): Playthrough
 
 const SEEDS = [1, 2, 3, 4, 5, 6]
 const playthroughs = SEEDS.map(seed => play(seed, 4000))
-
-/** The counter or decision of the sample with that name. */
-function named<Entry extends { name: string }>(entries: readonly Entry[], name: string): Entry {
-    const entry = entries.find(candidate => candidate.name === name)
-
-    if (entry === undefined) {
-        throw new Error(`Nothing named ${name}`)
-    }
-    return entry
-}
 
 const odd = named(story.project.decisions, 'Odd')
 const seen = named(story.project.decisions, 'Seen')

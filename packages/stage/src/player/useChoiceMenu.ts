@@ -129,12 +129,14 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
 
     // The option picked keeps the focus through a hold. When the choice comes back without it, the selected place takes the focus.
     watch(dependencies.isHeld, isHeld => {
-        const listedIndex = selectedListedIndex()
-
         if (isHeld) {
             hasMovedFocus = false
-        } else if (isArmed.value && !hasMovedFocus && listedIndex !== -1) {
-            dependencies.focusOption(listedIndex)
+        } else if (isArmed.value && !hasMovedFocus) {
+            const listedIndex = selectedListedIndex()
+
+            if (listedIndex !== -1) {
+                dependencies.focusOption(listedIndex)
+            }
         }
     })
 

@@ -29,7 +29,7 @@ export interface GridMenuDependencies {
 export interface GridKeyPress {
     key: string
     code: string
-    isRepeat?: boolean
+    isRepeat: boolean
 }
 
 /** A place of the grid, numbered from 1, with the picture its list names, or none. */
@@ -127,7 +127,7 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
         if (move !== undefined) {
             moveFocusTo(focused.value + move)
         } else if (press.key === 'Enter' || press.key === ' ') {
-            if (press.isRepeat !== true) {
+            if (!press.isRepeat) {
                 dependencies.pick(focused.value)
             }
         } else if (marksWithKey(press.code)) {
