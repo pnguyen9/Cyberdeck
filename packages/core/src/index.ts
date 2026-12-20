@@ -128,6 +128,16 @@ export { seedForReading, type SeedSource } from './runtime/chance'
 export { hasJournal, journalOf, type Journal, type JournalEntry } from './runtime/journal'
 export { stateFromSave, toSave, withLasting, type SaveData } from './saves/saveData'
 export { parseSave } from './saves/parseSave'
+export { saveWithIds } from './saves/saveIds'
+export {
+    changedId,
+    nodeIdsIn,
+    sharedIdChanges,
+    withNodeIds,
+    withFirstLanguageIds,
+    withTranslationsSharingIds,
+    type IdChanges,
+} from './format/sharedNodeIds'
 export {
     applyImport,
     previewImport,
@@ -236,6 +246,7 @@ export {
     type ProgressTarget,
 } from './progress/progress'
 export { decisionsTestedFrom } from './progress/testedValues'
+export { progressWithIds } from './progress/progressIds'
 export { layOutProgressMap, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
 export { exportText, nodesText, type TextExportOptions } from './export/exportText'
 export { definitionLine, globalDefinitionLines } from './export/definitionLines'
