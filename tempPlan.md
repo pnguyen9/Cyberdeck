@@ -4713,3 +4713,10 @@ One line per task, added in the task's own commit.
   `knee-deep-old-save` check with a 3.12-style fixture. Open, for the maintainer: how the editor records a rename
   (an explicit Rename on an Index or Definitions entry recommended, since text edits cannot be told apart from new
   values).
+- Floors 3 and 4 and new foes designed and drawn (2026-12-20, 4bd7970 … 9fc95e5, zip dd49904):
+  `docs/sample/candlewick/DESIGN.md` (The dipping halls / Les salles de trempage, The wax hive / La ruche de cire,
+  the ending moved to floor 4, six new foes: soot sprite, Wax Warden, ember bat, tallow beetle, silk grub,
+  will-o'-wick; groups of 1 to 3 per floor; candle tuning: spares topped up to 2 by Hesper, sold at 4 pennies, one
+  found per floor); `tile` and `comb` wall sets, furnace, stairs per wall set, the foes' idle and attack poses (loops
+  inside their pictures), music `halls` and `hive`. Import cycle from the foe cards closed (924d712). Left: the
+  story rewrite in both languages.
