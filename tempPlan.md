@@ -1942,6 +1942,21 @@ Seen in a fight with the wax rat in the Candlewick (`[frame: border on rat]`):
   the card picture's box against the frame. Small. The Candlewick's check takes a screenshot of a foe card, which
   the maintainer looks at.
 
+### No sign that a foe is burning (reported 2026-12-20, after 3.13.1)
+
+Seen in a Candlewick fight after Corin throws oil: the foe burns for two rounds (`[set: Burning = 2]`, the scene
+`Burn` takes 2 HP at each round's end), but only the text says so. Neither the foe's picture on the view nor its
+card shows a flame or a mark, so between those lines the player cannot tell which foe burns or for how many rounds
+more. Poison on the party has the same gap (`Wren poison` etc. show nowhere on the cards).
+
+- Options, to be chosen with the maintainer: a sample-only fix with what the engine has (a small `Burning` gauge on
+  the foe, or a burning pose for each foe picked by name from a value), or an engine feature: a state mark on a
+  character, drawn on its card and over its picture on the view (a flame, a drop of poison), shown while a counter
+  is above 0, with its rounds left. The engine feature serves any story with burns, poison or sleep, so it is the
+  likely choice; its syntax goes in the guide next to `[gauge: …]`.
+- The Candlewick then shows the burn on the foe and poison on the party, and its check takes a screenshot of a
+  burning foe for the maintainer to look at. Small to medium.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
