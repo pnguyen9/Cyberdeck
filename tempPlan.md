@@ -1981,6 +1981,14 @@ member taking a hit. No decision made the foes silent. The fix is in the sample:
 or claw, a wing beat, the dust storm, a hit taken), each played by `[sound: …]` in `Foe acts`, `Hurt target`,
 `Poison target` and `Dust storm`, in both languages' texts; rebuild the assets zip. Small.
 
+### A picked card copied into another decision (found 2026-12-20 by the Candlewick rewrite)
+
+The Candlewick's rewrite could not keep the card picked by `[choice: Aim on foes]` in another decision (`[set:
+Target = {Aim}]` does not take a card), so it carries the pick through a `Marked` stat on every foe and a `Keep
+aim` scene. The engine should let a decision holding a card be set from another (`[set: First foe = {Aim}]`), and
+the Candlewick then drops the workaround. Small to medium: importer, runtime, saves (card values by name already),
+a core test.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
