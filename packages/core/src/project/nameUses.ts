@@ -1,5 +1,6 @@
 import type { DungeonEveryStep, DungeonMark, ListPlace, ListValue, ProjectDocument, StoredCondition, StoredNode } from '../format/storyFormat'
 import { dungeonsOf } from '../format/dungeons'
+import { decisionNamingCardCounter } from '../format/foeCounters'
 import { idsReadBy, listPlaceSplitter, listsOf } from '../format/lists'
 import { normalizeName } from '../format/names'
 import { placeholdersIn } from '../format/textValues'
@@ -83,6 +84,12 @@ export function useRecorders(project: ProjectDocument, names: NamesByKey): (docu
 
     return (documentId, nodeId) => recorderUsing((kind, id, role, details = {}) => {
         names.get(nameKey(kind, id))?.uses.push({ role, documentId, nodeId, ...details })
+        // A foe card's counter has no entry of its own; `HP of {Aim}` reads the card the decision's value names.
+        const cardDecisionId = kind === 'counter' ? decisionNamingCardCounter(id) : undefined
+
+        if (cardDecisionId !== undefined) {
+            names.get(nameKey('decision', cardDecisionId))?.uses.push({ role: 'shown', documentId, nodeId })
+        }
     })
 
     /** The recorder adding each use through `use`: a mark's recorder adds its letter to the uses. */

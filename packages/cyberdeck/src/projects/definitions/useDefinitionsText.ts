@@ -36,7 +36,7 @@ export function useDefinitionsText(dependencies: DefinitionsDependencies) {
         }))
     const problems = computed(() => problemLines(preview.value.problems, dependencies.describeProblem, dependencies.lineLabel))
     const hasErrors = computed(() => preview.value.hasErrors)
-    const vocabulary = computed(() => vocabularyOf(project.value, scenes.value))
+    const vocabulary = computed(() => vocabularyOf(project.value, scenes.value, documents.value))
 
     function edit(text: string) {
         draft.value = text

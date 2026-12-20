@@ -186,6 +186,7 @@ export {
     type StoryFlow,
     type UseRole,
 } from './project/nameIndex'
+export { foeCounterNames } from './project/foeCounterNames'
 export { nameWarnings, type NameWarning, type NameWarningCode } from './project/nameWarnings'
 export { knownNamesForEdit } from './project/nodeEdits'
 export { applyDefinitions, definitionsOf, definitionsText, previewDefinitions, type DefinitionsPreview } from './project/definitionEdits'

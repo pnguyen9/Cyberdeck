@@ -1,5 +1,5 @@
 import { cardName } from '../format/cardNames'
-import { cardOfValue } from '../format/foeCounters'
+import { cardOfValue, decisionsNamingCards } from '../format/foeCounters'
 import { findNamed, normalizeName } from '../format/names'
 import type { Character } from '../format/stageFormat'
 import type { ChapterDocument, DecisionValue, ProjectDocument, StageCommand, StoredNode } from '../format/storyFormat'
@@ -28,7 +28,7 @@ export function picturesNamedByValue(project: ProjectDocument, documents: readon
         ...commandsOf(node).flatMap(command => commandPictures(command, project, decisionId, value)),
         ...nodePictures(node, project, decisionId, value, listsGiven),
     ])
-    const cardsFromValue = nodes.some(node => namesCardByValue(node, decisionId))
+    const cardsFromValue = nodes.some(node => decisionsNamingCards(node).includes(decisionId))
     const card = cardsFromValue ? cardOfValue(project, decisionId, valueId) : undefined
     const cardShown = card === undefined ? undefined : cardName(project.characters, card)
     const all = cardShown === undefined ? found : [...found, { kind: 'character' as const, name: cardShown }]
@@ -84,13 +84,4 @@ function listGivenValue(node: StoredNode, decisionId: string): string[] {
         && node.change.value.type === 'decision' && node.change.value.decisionId === decisionId
         ? [node.listId]
         : []
-}
-
-/** Whether a node names a card by the decision's value: an effect, a frame or an overlay `on {Aim}`, a gauge on it, foes taken off by it. */
-function namesCardByValue(node: StoredNode, decisionId: string): boolean {
-    if (node.type === 'gauge' && node.shown?.cardFrom === decisionId) {
-        return true
-    }
-    return commandsOf(node).some(command => ('cardFrom' in command && command.cardFrom === decisionId)
-        || (command.type === 'removeFoes' && (command.cardsFrom ?? []).includes(decisionId)))
 }

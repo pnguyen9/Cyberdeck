@@ -19,6 +19,7 @@ import { computed, nextTick, readonly, ref } from 'vue'
 import type { EditorNavigation } from './session/editorNavigation'
 import { describeUse, summariseUses, usesByGroup, warningMessage } from './session/nameUses'
 import { useFoldedSections } from './foldedSections'
+import { foeStatsSection } from './foeStatsSection'
 import { isSameEntry, useEntryRenaming } from './useEntryRenaming'
 import type { ProjectModel } from './session/projectModel'
 import type { Messages } from '../i18n/messages'
@@ -68,8 +69,9 @@ const shownChoice = (choice: string) => choice === 'whileNotZero' ? choice : end
 const leadsSomewhere = (name: IndexedName) => isListed(name.kind) || name.kind === 'scene' || name.uses.some(entry => entry.nodeId !== null)
 
 /**
- * Every decision, counter, memory and dungeon of the project with every place it is used, and above them, what looks
- * forgotten across the whole story: a condition that never holds, an ending nobody reaches.
+ * Every decision, counter, memory and dungeon of the project with every place it is used, the stats of foes giving
+ * their cards' counters, and above them, what looks forgotten across the whole story: a condition that never holds, an
+ * ending nobody reaches.
  */
 export function useIndexTab(dependencies: IndexTabDependencies) {
     const { open, project, chapters, scenes, documents, act, openStoryboard, takeIndexFocus, locale, messages, common, words, screen } = dependencies
@@ -100,6 +102,13 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
     /** Sections opened by the author. A search, or a name to show, opens the sections it concerns. */
     const isSectionOpen = (kind: NameKind) => isOpen(kind) || filter.value.trim() !== ''
     const filterKinds = computed(() => LISTED.map(section => ({ kind: section.kind, label: messages()[section.title] })))
+    const isFoeStatsOpen = ref(false)
+    /** The stats of foes, beside every kind of name: no kind of its own to show alone. */
+    const foeStats = computed(() => {
+        const section = kindShown.value === 'all' ? foeStatsSection(project.value, filter.value, messages(), locale()) : null
+
+        return section === null ? null : { ...section, isOpen: isFoeStatsOpen.value || filter.value.trim() !== '' }
+    })
     const valuesByDecision = computed(() => new Map(project.value.decisions.map(decision => [decision.id, decision.values])))
     const endingsShown = computed(() => project.value.shown.endings ?? 'never')
 
@@ -299,6 +308,10 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         }
     }
 
+    function toggleFoeStats(isOpen: boolean) {
+        isFoeStatsOpen.value = isOpen
+    }
+
     function setShown(id: string, choice: string) {
         return act(() => open.setShown(id, shownChoice(choice)))
     }
@@ -315,6 +328,8 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         showKind,
         toggleSection,
         sections,
+        foeStats,
+        toggleFoeStats,
         endingsShown,
         find,
         toggle,
