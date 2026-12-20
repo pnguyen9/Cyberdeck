@@ -1204,7 +1204,7 @@ Players who turn on **Remember the option I picked**, in their accessibility set
 [foes: none]
 ```
 
-Gauges, flashes, frames and overlays take `on Rat A`, and a shake `[shake: Rat A]`. `remove` takes a foe away, the others keeping their letters, and `none` clears the row. Screen readers hear the foes present, and saves keep them.
+Gauges, flashes, frames and overlays take `on Rat A`, and a shake `[shake: Rat A]`. `remove` takes a foe away, the others keeping their letters, and `none` clears the row. Screen readers hear the foes present, and saves keep them. During a walk or a street, each card also stands in the view as its foe, side by side on the floor in the row’s order, smaller when there are several, posing and moving as the card’s picture does; a shake, a flash, an overlay or the red rectangle of a choice reaches it too, while a frame stays on the card. A foe brought in with `[enter]` stands where it was put, with no second picture. This needs Datajack 3.14.1: earlier players show the cards alone.
 
 ### Picking a target
 
