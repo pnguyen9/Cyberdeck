@@ -38,7 +38,9 @@ import {
 import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
 import { datajackLanguages, useDatajackMessages } from './i18n/messages'
 import { createLanguageChoice } from './profiles/profileLanguage'
+import { createDesktopGamesFolder } from './platform/desktopGamesFolder'
 import { createDesktopLibraryStorage } from './platform/desktopLibraryStorage'
+import { createTakenFilesRecord } from './library/takenFilesRecord'
 import { builtInSamples } from './library/builtInSamples'
 import { provideLibrarySurroundings } from './library/librarySurroundings'
 import { GameLibrary } from './model/gameLibrary'
@@ -108,6 +110,7 @@ provideLibrarySurroundings({
     galleryScreen: createBrowserGalleryScreen,
     pageFiles: browserLibraryPageFiles,
     samples: builtInSamples,
+    gamesFolder: desktop === undefined ? null : { folder: createDesktopGamesFolder(desktop), record: createTakenFilesRecord(() => window.localStorage) },
 })
 const loadSample = createSampleLoader(document, scheduler)
 const profileStore: ProfileStore = desktop === undefined

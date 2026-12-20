@@ -33,6 +33,7 @@ async function gamesOver(known: readonly SomeGame[], options: { installed?: read
         saveStore: () => saveStore.value,
         profileId: () => ME,
         locale: () => 'en',
+        removed: () => undefined,
         withPin: action => {
             if (options.locked === true) {
                 waitingForPin.push(action)

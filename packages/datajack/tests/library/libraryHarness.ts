@@ -18,7 +18,7 @@ import type { LibraryScreen } from '../../src/library/libraryScreen'
 import { createOpenGameMemory } from '../../src/library/openGameMemory'
 import { createSampleRecord } from '../../src/library/sampleRecord'
 import type { LibraryFile } from '../../src/library/useLibraryFiles'
-import { useLibraryScreen } from '../../src/library/useLibraryScreen'
+import { useLibraryScreen, type LibraryScreenDependencies } from '../../src/library/useLibraryScreen'
 import { memoryStorage } from '../memoryStorage'
 
 const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
@@ -151,7 +151,10 @@ export function fakeScreen(columns = 3) {
  * The library screen's presenters over a fake library, with the games given installed: its status line,
  * questions, games, files and panel, and the PIN dialog it asks for while `locked`.
  */
-export async function libraryOver(known: readonly SomeGame[], options: { installed?: readonly SomeGame[]; locked?: boolean } = {}) {
+export async function libraryOver(
+    known: readonly SomeGame[],
+    options: { installed?: readonly SomeGame[]; locked?: boolean; gamesFolder?: LibraryScreenDependencies['gamesFolder'] } = {},
+) {
     const fake = fakeLibrary(known)
 
     fake.installed.push(...options.installed ?? known)
@@ -163,7 +166,7 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
     const { screen, focused } = fakeScreen()
     const openGames = createOpenGameMemory()
     const sampleStorage = memoryStorage()
-    const { status, questions, games, files, panel, pin, pinAsked, pinDone, pinClosed } = inScope(() => useLibraryScreen({
+    const { status, questions, games, files, folderGames, panel, pin, pinAsked, pinDone, pinClosed } = inScope(() => useLibraryScreen({
         library: () => fake.library,
         saveStore: () => saveStore.value,
         profile: () => ({ id: ME, name: 'Sam' }),
@@ -183,10 +186,13 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
         loadSample: () => Promise.reject(new Error('no samples')),
         about: null,
         screen,
+        gamesFolder: options.gamesFolder ?? null,
     }))
 
     await games.refresh()
-    return { ...fake, status, questions, games, files, panel, pin, pinAsked, pinDone, pinClosed, lockedIds, saveStore, played, shown, focused, openGames }
+    const screenParts = { status, questions, games, files, folderGames, panel, pin, pinAsked, pinDone, pinClosed }
+
+    return { ...fake, ...screenParts, lockedIds, saveStore, played, shown, focused, openGames }
 }
 
 /** Lets the promises started and the watchers they trigger run, as the page would between two events. */

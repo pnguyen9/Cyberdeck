@@ -10,6 +10,10 @@ export type LibraryStatus =
     | { kind: 'erasedGameData'; game: GameNames; erased: ErasedData }
     | { kind: 'removed'; game: GameNames }
     | { kind: 'erasedAll'; withSaves: boolean }
+    /** The games installed from the games folders: 0 when a look the player asked for found nothing new. */
+    | { kind: 'folderInstalled'; count: number }
+    /** The files of the player's games folder that held a game removed, moved to the trash. */
+    | { kind: 'folderFilesTrashed'; game: GameNames }
     /** What the PIN dialog did to the profile's PIN. */
     | { kind: 'pin'; outcome: PinOutcome }
 
@@ -22,6 +26,8 @@ export type LibraryProblem =
      */
     | { kind: 'fileFailed'; fileName: string; isProfileFile: boolean; error: unknown }
     | { kind: 'notASave'; fileName: string }
+    /** Files of the games folders that could not be read, or installed as games. */
+    | { kind: 'folderFilesFailed'; fileNames: string[] }
     | { kind: 'saveOfGameNotInstalled'; fileName: string; gameName: string }
     | { kind: 'progressOfGameNotInstalled'; fileName: string; gameName: string }
     | { kind: 'progressNotWritten'; game: GameNames }
