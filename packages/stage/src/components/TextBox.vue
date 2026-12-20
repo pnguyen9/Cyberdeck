@@ -113,7 +113,7 @@ const lineHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT)}px`
   left: 56px;
 }
 
-:global(.less-motion) .speaker {
+.less-motion .speaker {
   transition: none;
 }
 

@@ -289,8 +289,8 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
 }
 
 /* Less motion, the player's choice or the system's: a picture changes without turning. */
-:global(.less-motion) .turning-out,
-:global(.less-motion) .turning-in {
+.less-motion .turning-out,
+.less-motion .turning-in {
   animation: none;
 }
 

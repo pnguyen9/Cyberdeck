@@ -78,7 +78,7 @@ defineProps<{ gauge: GaugeRow }>()
   transition: transform 0.6s ease-out, background-color 0.6s;
 }
 
-:global(.less-motion) .fill {
+.less-motion .fill {
   transition: none;
 }
 </style>

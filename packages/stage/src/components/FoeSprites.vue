@@ -145,9 +145,9 @@ defineExpose({
   opacity: 0;
 }
 
-:global(.less-motion) .foe-sprite,
-:global(.less-motion) .foe-sprite-enter-active,
-:global(.less-motion) .foe-sprite-leave-active {
+.less-motion .foe-sprite,
+.less-motion .foe-sprite-enter-active,
+.less-motion .foe-sprite-leave-active {
   transition: none;
 }
 </style>
