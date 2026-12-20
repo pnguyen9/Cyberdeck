@@ -4753,3 +4753,5 @@ One line per task, added in the task's own commit.
   Open: renaming a value leaves pictures named after it (recommended: a note under the field when one exists).
 - Archives keep `[if: no foes are left]` (2026-12-20, bddded3): the archive's node check lacked the `noFoes`
   condition, found by the Candlewick rewrite's French pass.
+- Rename on a value warns about its pictures (2026-12-20, 6714b6b): a note under the field lists the pictures named
+  after the value (`picturesNamedByValue`, sharing play's own lookups), which keep their names.
