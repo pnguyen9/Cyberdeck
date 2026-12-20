@@ -4776,3 +4776,10 @@ One line per task, added in the task's own commit.
 - Smooth walk moves (2026-12-20, 8e8259af): a move ends with its animation's last frame (the view reports
   `settled`, `settle()` in useSceneMotion, 600 ms fallback), views on their own layers (`will-change`, `contain`);
   slowed-down Chromium frames over 34 ms 26 → 0, moves no longer cut short. To confirm by playing in Firefox.
+- Candlewick rewrite merged (2026-12-20, 346ba22 … 0d50c36f, 79a8a011): fights of 1 to 3 foes with per-card stats,
+  floors 3 and 4 (The dipping halls, The wax hive), the Wax Warden, the ending in the hive, six new foes, spare
+  candles at camp (bought up to 3, satchel and gauge out of 6), foe sounds, flames per burning foe (the will-o'-wick
+  and ember bats fireproof), French in step (every English node id shared); doors a child can open (seals pressed
+  by colour, the hum tapped as Dum / Dee, the riddle's hint, help after three wrong tries); the copied-card form
+  replaces the `Marked` workaround. Check split in two (`sample-candlewick`, `sample-candlewick-corin`),
+  deterministic, about 5 and 2.5 minutes. Playtest signal: always taking the first move, Wren falls to the Warden.
