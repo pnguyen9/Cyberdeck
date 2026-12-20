@@ -1,0 +1,64 @@
+{
+    "saveFormat": 1,
+    "game": {
+        "id": "sample-knee-deep",
+        "name": "Knee-Deep"
+    },
+    "savedAt": "2026-12-10T18:00:00.000Z",
+    "chapter": "Knee-Deep",
+    "excerpt": "Grizelda's Everything Shop / The Tipsy Anvil, the tavern / Down into the Delve (17 of 42 HP) / Hang up the axe and open a bakery instead",
+    "page": {
+        "chapterId": "chapter-knee-deep",
+        "nodeId": "scene-town-13adb7d9",
+        "playedFrom": [
+            "chapter-knee-deep-89be2a9e"
+        ]
+    },
+    "decisions": {
+        "Mode": [
+            "Adventure"
+        ],
+        "Weapon": [
+            "Rusty axe"
+        ],
+        "Armour": [
+            "Woolly jumper"
+        ],
+        "Run": [
+            "Playing"
+        ],
+        "Restock": [
+            "Due"
+        ]
+    },
+    "counters": {
+        "Savings": 0,
+        "Gold": 25,
+        "HP": 17,
+        "MaxHP": 42,
+        "ToHit": 5,
+        "AC": 12
+    },
+    "seed": 44101299,
+    "stage": {
+        "background": "town",
+        "music": "town",
+        "characters": [
+            {
+                "name": "dwarf",
+                "expression": "normal",
+                "x": 25,
+                "facing": null
+            }
+        ],
+        "game": "always"
+    },
+    "choices": [
+        {
+            "choiceId": "scene-how-to-play-820c8447",
+            "optionId": "scene-how-to-play-d64d55d8",
+            "decision": "Mode",
+            "option": "The adventure: every coin earned the hard way, and a fee each time you need rescuing"
+        }
+    ]
+}
