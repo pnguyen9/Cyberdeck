@@ -146,6 +146,7 @@ a new notion gets its word here before it gets code.
 | Shown | What the author lets players see in their journal, `[shown]`: always, while a counter is not zero, or once an ending is reached. | `ShownDeclaration` |
 | Character words | The name players read for a character in one language, `[character: Moth as Teigne]`: on its plate and its card, the character itself still named as the story's tags name it. | `Character.named`, `shownCharacterName` |
 | Value words | The words a decision's value shows as in one language, `[decision: Foe = Rat as le rat]`: in `{Foe}` and the Journal, the value itself still what the story reads. | `DecisionValue.shownAs`, `valueShown` |
+| Former names | The names a counter, a decision, a value, a list or a name asked for bore before it was renamed, by which a save made then still finds it. The editor's **Rename**, on an Index entry, keeps the identifier, writes every `{…}` naming it again and adds the old name; renaming back takes it off. | `formerNames`, `entryNamed`, `renameEntry` |
 
 **The stage**
 
@@ -970,7 +971,12 @@ A **project** holds the whole game. Its screens:
   value given but never tested. With nothing to look at, it says what it checked. A decision or a
   counter opened says whether players see it **in their journal**: never, always, a counter only
   while it is not 0, or once an ending is reached, the menu writing the `[shown]` line among the
-  definitions.
+  definitions. **Rename** on an opened decision or counter, or a click on one of a decision's values,
+  renames it: the identifier stays, every `{…}` showing it is written again in every language, and the
+  old name joins its former names, so that saves made before still find it. A name another entry bears
+  (or bore), an empty one, or one the tags would not read back is refused with the reason; **Undo**
+  gives the old name back. The clock's counters, a dungeon's decision and foes' stats are not renamed
+  there.
 - **Shortcuts** (the header button, or `?`): every shortcut by screen; click one and press the new
   keys to change it, Cyberdeck asking before taking keys another action uses. Changes are kept in
   the browser; *Default* and *Reset every shortcut* bring the defaults back. **Alt+PageUp** and

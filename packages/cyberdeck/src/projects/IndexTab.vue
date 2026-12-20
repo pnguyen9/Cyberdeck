@@ -14,6 +14,7 @@ const locale = useLocale()
 const text = useCyberdeckMessages('index')
 const common = useCyberdeckMessages('common')
 const nameEntries = renderedElements(HTMLElement)
+const renameFields = renderedElements(HTMLInputElement)
 const { indexScreen } = useEditorSurroundings()
 const {
     warnings,
@@ -31,6 +32,13 @@ const {
     openPlace,
     setShown,
     setShownEndings,
+    renaming,
+    undoText,
+    startRenaming,
+    writeName,
+    cancelRenaming,
+    confirmRenaming,
+    undoRenaming,
 } = useIndexTab({
     ...useProjectModel(),
     ...useEditorNavigation(),
@@ -38,7 +46,7 @@ const {
     messages: () => text.value,
     common: () => common.value,
     words: () => storyWords[locale.value],
-    screen: indexScreen(nameEntries.get),
+    screen: indexScreen(nameEntries.get, () => renameFields.get('field')),
 })
 
 onMounted(showAskedName)
@@ -47,6 +55,15 @@ onMounted(showAskedName)
 <template>
     <section class="index">
         <p class="muted intro">{{ text.intro }}</p>
+        <p
+            v-if="undoText !== null"
+            class="undo-renaming"
+        >
+            <button
+                class="button"
+                @click="undoRenaming"
+            >{{ undoText }}</button>
+        </p>
         <h2 class="section-title">{{ text.toLookAt }}</h2>
         <p
             v-if="warnings.length === 0"
@@ -153,12 +170,72 @@ onMounted(showAskedName)
                         v-if="entry.details.values.length > 0"
                         class="values"
                     >
-                        <span
+                        <template
                             v-for="value in entry.details.values"
-                            :key="value"
-                            class="value"
-                        >{{ value }}</span>
+                            :key="value.key"
+                        >
+                            <button
+                                v-if="value.entry !== null"
+                                class="value value-button"
+                                :class="{ renaming: value.isRenaming }"
+                                :title="text.renameValue({ name: value.name })"
+                                :aria-label="text.renameValue({ name: value.name })"
+                                @click="startRenaming(value.entry, value.name)"
+                            >{{ value.name }}</button>
+                            <span
+                                v-else
+                                class="value"
+                            >{{ value.name }}</span>
+                        </template>
+                        <button
+                            v-if="entry.details.renamable !== null"
+                            class="link-button rename"
+                            @click="startRenaming(entry.details.renamable, entry.name.name)"
+                        >{{ common.rename }}</button>
                     </p>
+                    <p
+                        v-else-if="entry.details.renamable !== null"
+                        class="values"
+                    >
+                        <button
+                            class="link-button rename"
+                            @click="startRenaming(entry.details.renamable, entry.name.name)"
+                        >{{ common.rename }}</button>
+                    </p>
+                    <form
+                        v-if="entry.details.isRenamingHere && renaming !== null"
+                        class="rename-form"
+                        @submit.prevent="confirmRenaming"
+                    >
+                        <label class="field">
+                            <span>{{ renaming.label }}</span>
+                            <input
+                                :ref="element => renameFields.keep('field', element)"
+                                class="text-input"
+                                :value="renaming.name"
+                                autocomplete="off"
+                                :aria-invalid="renaming.problemText !== null"
+                                aria-describedby="rename-problem"
+                                @input="writeName(($event.target as HTMLInputElement).value)"
+                                @keydown.escape="cancelRenaming"
+                            >
+                        </label>
+                        <button
+                            type="submit"
+                            class="button primary"
+                        >{{ common.rename }}</button>
+                        <button
+                            type="button"
+                            class="button"
+                            @click="cancelRenaming"
+                        >{{ common.cancel }}</button>
+                        <p
+                            v-if="renaming.problemText !== null"
+                            id="rename-problem"
+                            class="rename-problem error"
+                            role="alert"
+                        >{{ renaming.problemText }}</p>
+                    </form>
                     <div
                         v-if="entry.details.marks.length > 0"
                         class="use-group"
@@ -377,6 +454,37 @@ onMounted(showAskedName)
   border: var(--look-border-width) var(--look-border-style) var(--look-border-colour);
   border-radius: 999px;
   font-size: 13px;
+}
+
+.value-button {
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.value-button:hover,
+.value-button:focus-visible,
+.value-button.renaming {
+  border-color: var(--look-accent);
+}
+
+.rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.rename-problem {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.undo-renaming {
+  margin: 0;
 }
 
 .use-role {

@@ -1711,6 +1711,24 @@ export interface Messages {
         readonly madeByAdd: string
         /** What a counter holds at first. */
         readonly startsAt: (parameters: { readonly amount: string | number }) => string
+        /** The button a decision's value is shown on, renaming it; {name} is the value. */
+        readonly renameValue: (parameters: { readonly name: string | number }) => string
+        /** The label of the field renaming a counter, a decision or a value; {name} is its name now. */
+        readonly newNameOf: (parameters: { readonly name: string | number }) => string
+        /** Said when a counter, a decision or a value is renamed to nothing. */
+        readonly renameEmpty: string
+        /** Said when a new name would not read back in the story's tags; {name} is the name refused. */
+        readonly renameInvalid: (parameters: { readonly name: string | number }) => string
+        /** Said when a new name is already used; {name} is the name refused, {holder} what bears it. */
+        readonly renameTaken: (parameters: { readonly holder: "counter" | "decision" | "list" | "askedName" | "clock" | "foeCounter" | "value"; readonly name: string | number }) => string
+        /** Said when a new name is a former name of another entry; {name} is the name refused, {current} what that entry is named now. */
+        readonly renameFormerlyTaken: (parameters: { readonly current: string | number; readonly name: string | number }) => string
+        /** Said once a counter, a decision or a value is renamed; {from} is its old name, {to} its new one. */
+        readonly renamed: (parameters: { readonly from: string | number; readonly to: string | number }) => string
+        /** The button undoing the last renaming; {from} is the old name, {to} the new one. */
+        readonly undoRenaming: (parameters: { readonly to: string | number; readonly from: string | number }) => string
+        /** Said once a renaming is undone; {name} is the name given back. */
+        readonly renamingUndone: (parameters: { readonly name: string | number }) => string
         /** The label of when players see a name in their journal. */
         readonly shownToPlayers: string
         /** Never. */

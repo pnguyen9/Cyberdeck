@@ -11,6 +11,7 @@ import {
     writtenAmount,
     type IndexedName,
     type NameKind,
+    type RenamedEntry,
     type StoryWords,
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
@@ -18,16 +19,18 @@ import { computed, nextTick, readonly, ref } from 'vue'
 import type { EditorNavigation } from './session/editorNavigation'
 import { describeUse, summariseUses, usesByGroup, warningMessage } from './session/nameUses'
 import { useFoldedSections } from './foldedSections'
+import { isSameEntry, useEntryRenaming } from './useEntryRenaming'
 import type { ProjectModel } from './session/projectModel'
 import type { Messages } from '../i18n/messages'
 
-/** What the Index asks of the screen: bringing a name's entry into view, once it is drawn. */
+/** What the Index asks of the screen: bringing a name's entry into view, once it is drawn, and the keyboard into the field renaming one. */
 export interface IndexScreen {
     revealName: (key: string) => void
+    focusRenameField: () => void
 }
 
-/** Makes the Index's screen over the entries of its names, known by their keys. */
-export type IndexScreenFactory = (nameEntry: (key: string) => HTMLElement | undefined) => IndexScreen
+/** Makes the Index's screen over the entries of its names, known by their keys, and the field renaming one, while it is drawn. */
+export type IndexScreenFactory = (nameEntry: (key: string) => HTMLElement | undefined, renameField: () => HTMLInputElement | undefined) => IndexScreen
 
 export interface IndexTabDependencies
     extends Pick<ProjectModel, 'open' | 'project' | 'chapters' | 'scenes' | 'documents' | 'act'>,
@@ -72,6 +75,9 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
     const { open, project, chapters, scenes, documents, act, openStoryboard, takeIndexFocus, locale, messages, common, words, screen } = dependencies
 
     const index = computed(() => indexNames(project.value, documents.value))
+    const entryRenaming = useEntryRenaming({ open, project, act, messages, focusRenameField: () => { screen.focusRenameField() } })
+    const { renaming } = entryRenaming
+    const isRenaming = (entry: RenamedEntry | null) => entry !== null && renaming.value !== null && isSameEntry(renaming.value.entry, entry)
     const placeOf = computed(() => placeDescriber(documents.value, project.value, words()))
 
     /** What changes how the story plays first, then what is only unused. */
@@ -122,21 +128,53 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         return dungeon.marks.map(mark => ({ letter: mark.letter, text: markPhrases(mark, dungeon, project.value, documents.value).join(', ') }))
     }
 
-    function valuesOf(name: IndexedName): string[] {
+    /** A counter's first number, or a decision's values, each renamable with what renames it. */
+    function valuesOf(name: IndexedName): { key: string; name: string; entry: RenamedEntry | null; isRenaming: boolean }[] {
         if (name.kind === 'counter') {
             const counter = project.value.counters.find(candidate => candidate.id === name.id)
 
-            return counter === undefined ? [] : [messages().startsAt({ amount: writtenAmount(counter.initial, counter) })]
+            const startsAt = messages().startsAt({ amount: writtenAmount(counter?.initial ?? 0, counter ?? {}) })
+
+            return counter === undefined ? [] : [{ key: 'starts', name: startsAt, entry: null, isRenaming: false }]
         }
-        return name.kind === 'decision' ? (valuesByDecision.value.get(name.id)?.map(value => value.name) ?? []) : []
+        return name.kind !== 'decision' ? [] : (valuesByDecision.value.get(name.id) ?? []).map(value => {
+            const entry: RenamedEntry = { kind: 'value', decisionId: name.id, id: value.id }
+
+            return { key: value.id, name: value.name, entry, isRenaming: isRenaming(entry) }
+        })
+    }
+
+    /**
+     * What renames a decision or a counter. Not the clock's counters, which the player's clock names, nor a dungeon's
+     * decision, named like its dungeon.
+     */
+    function renamableOf(name: IndexedName): RenamedEntry | null {
+        const isClock = name.kind === 'counter' && project.value.counters.find(counter => counter.id === name.id)?.clock !== undefined
+
+        return (name.kind === 'decision' && !isDungeonsDecision(name)) || (name.kind === 'counter' && !isClock)
+            ? { kind: name.kind, id: name.id }
+            : null
     }
 
     /**
      * What an open name shows: its values or a dungeon's marks, when it is shown to players, and its places grouped by what
      * they do with it.
      */
-    const detailsOf = (name: IndexedName) => ({
-        values: valuesOf(name),
+    function detailsOf(name: IndexedName) {
+        const values = valuesOf(name)
+        const renamable = renamableOf(name)
+
+        return {
+            values,
+            renamable,
+            /** The field renaming it or one of its values stands in its entry. */
+            isRenamingHere: isRenaming(renamable) || values.some(value => value.isRenaming),
+            ...usesOf(name),
+        }
+    }
+
+    /** What an open name shows of how it is used: a dungeon's marks, when it is shown to players, its places. */
+    const usesOf = (name: IndexedName) => ({
         marks: marksOf(name),
         isDeclarable: isDeclarable(name.kind),
         shown: shownWhen(project.value, name.id) ?? 'never',
@@ -285,5 +323,6 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         openPlace,
         setShown,
         setShownEndings,
+        ...entryRenaming,
     }
 }
