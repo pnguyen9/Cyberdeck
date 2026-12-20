@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.13.1 — 2026-12-20
 
 ### Both applications
 - **A track played once**: `[music: victory, once]` plays a track once, not in a loop, then the

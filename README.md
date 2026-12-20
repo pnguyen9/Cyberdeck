@@ -600,6 +600,7 @@ one per language, of the same shape: another language is one more table each.
 | `[text: full]` … `[clear]` … `[text: box]` | Text over the whole screen, as in a book: pages pile up one under the other until `[clear]`, or a new screen after five; `[text: box]` brings the box back. Suits long narration. Going back and loading a save show each screen as it was. |
 | `[tint: sepia]`, `night`, `grey`, `[tint: none]` | Colours the whole stage, for a memory or a night scene, until changed. Saves keep it. |
 | `[music: calm]`, `[music: stop]` | Plays a track in a loop, or stops it. |
+| `[music: victory, once]` | Plays a track once, not in a loop, then the music falls silent; the next music tag cuts it short, and a save keeps nothing of it. Needs Datajack 3.13.1. |
 | `[illustration: Sunrise]` (or `[cg: …]`), `[illustration: none]` | A full-screen picture of a key moment over the stage, until taken away. Each profile keeps those it has seen, in any playthrough: Datajack's library shows them in the game's **Gallery**, the others locked. |
 | `[sound: door]` | Plays a sound effect once, over the music; inside a sentence, when the text reaches it. Going back, loading a save and skipping play none. |
 | `[voice: marie-01]— Marie: Hello.` | Plays a line spoken, one of the project's sounds, at the player's voice volume. It stops as the player moves on; going back to its page or loading a save there plays it again. Needs Datajack 1.2. |
