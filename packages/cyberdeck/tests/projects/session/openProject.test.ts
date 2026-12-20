@@ -3,6 +3,9 @@ import {
     countingEnvironment,
     flattenStoredNodes,
     moveNodes,
+    nodeIdsIn,
+    withNodeIds,
+    type IdChanges,
     previewImport,
     previewNodeEdit,
     readGameArchive,
@@ -298,6 +301,35 @@ describe('projects in several languages', () => {
         await open.renameChapter(required(open.chapters[0]).id, 'Uno')
         await open.removeLanguage('es')
         expect([open.project.languages, open.language, open.everyText.length]).toEqual([['fr'], 'fr', 1])
+    })
+
+    it('give a translation imported the identifiers of the first language\'s nodes, and those imported before on opening', async () => {
+        const { store, open, environment } = await projectWith('# One\n[choice: Answer]\n> Yes = Yes\n> No = No\nHello.')
+        const preview = previewImport('[import: story fr]\n# Un\n[choice: Answer]\n> Oui = Yes\n> Non = No\nBonjour.', open.project, layout, {
+            language: 'fr',
+            places: { documents: open.documents, words: storyWords.en },
+            scenes: open.scenes,
+        })
+
+        await open.importText(preview, { type: 'newChapters' }, 'un.txt')
+        const stored = required((await store.readChapters(open.project.id) as ChapterDocument[])[0])
+        const english = nodeIdsIn(stored.nodes)
+
+        expect(nodeIdsIn(required(stored.translations?.fr).nodes)).toEqual(english)
+
+        // As a translation imported before the languages shared their identifiers was kept: under its own.
+        const own = (id: string) => `own-${id}`
+        const french = required(stored.translations?.fr)
+        const legacy = { ...stored, translations: { fr: { ...french, nodes: withNodeIds(french.nodes, new Map(english.map(id => [id, own(id)]))) } } }
+
+        await store.writeChapter(open.project.id, legacy)
+        const told: IdChanges[] = []
+        const reopened = await OpenProject.open(store, open.project.id, environment, changes => Promise.resolve(void told.push(changes)))
+
+        expect(told.map(changes => [...changes])).toEqual([english.map(id => [own(id), id])])
+        await reopened.showLanguage('fr')
+        expect(nodeIdsIn(required(reopened.chapters[0]).nodes)).toEqual(english)
+        expect(nodeIdsIn(required((await store.readChapters(open.project.id) as ChapterDocument[])[0]?.translations?.fr).nodes)).toEqual(english)
     })
 })
 

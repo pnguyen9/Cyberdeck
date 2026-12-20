@@ -172,6 +172,7 @@ useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKe
             :environment="environment"
             :surroundings="editorSurroundings"
             :project-id="openProjectId"
+            :preview-saves="previewSaves"
             @close="openProjectId = null"
             @preview="preview"
         />
