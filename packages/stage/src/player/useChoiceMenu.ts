@@ -28,8 +28,6 @@ export interface ChoiceMenuDependencies {
     selectedIndex: () => number | null
     /** Gives the keyboard focus to the option button at this place. */
     focusOption: (index: number) => void
-    /** Whether one of the option buttons has the keyboard focus. */
-    hasOptionFocus: () => boolean
     choose: (optionId: string) => void
     text: () => Messages['player']
     /**
@@ -64,10 +62,9 @@ export interface ChoiceMenu {
     /** Picks an option once armed, and while it is not held. */
     choose: (optionId: string) => void
     /**
-     * Up and down arrows move the focus through the options, and enter the menu when no option has it. Enter picks
-     * the focused one, as on any button, and Space too once the arrows moved the focus; neither as it repeats, held
-     * down. Left and right stay free for going back and forward. Whether the key was taken: its default is then
-     * cancelled.
+     * Up and down arrows move the focus through the options, and enter the menu when no option has it. Enter or
+     * Space picks the focused one, as on any button, but not as it repeats, held down. Left and right stay free
+     * for going back and forward. Whether the key was taken: its default is then cancelled.
      */
     pressKey: (press: KeyPress) => boolean
     /**
@@ -98,11 +95,6 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
     function pressKey(press: KeyPress): boolean {
         // A key held down from the pages before would otherwise press the selected option as it repeats.
         if (press.isRepeat && press.focus === 'button' && BUTTON_KEYS.has(press.code)) {
-            return true
-        }
-
-        // Space moves on through the pages, and is pressed again and again to read on: only Enter picks the option the menu selected.
-        if (press.code === 'Space' && !hasMovedFocus && dependencies.hasOptionFocus()) {
             return true
         }
         const step = { ArrowDown: 1, ArrowUp: -1 }[press.code]

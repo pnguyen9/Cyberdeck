@@ -39,7 +39,6 @@ function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selected
         stepOptionFocus: move => focusSteps.push(move),
         selectedIndex: () => selectedIndex,
         focusOption: index => focusedIndexes.push(index),
-        hasOptionFocus: () => true,
         choose: optionId => chosen.push(optionId),
         text: () => messagesIn('en').player,
         isHeld: () => isHeld.value,
@@ -203,12 +202,11 @@ describe('the option selected as a choice appears', () => {
         expect(menu.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
     })
 
-    it('is pressed by Space only once the arrows moved the focus, Space moving on through the pages before', () => {
+    it('is pressed by Space as by Enter, before any arrow', () => {
         const { menu } = menuOver(choiceOf(3))
 
-        expect(menu.pressKey(key('Space', { focus: 'button' }))).toBe(true)
-        menu.pressKey(key('ArrowDown'))
         expect(menu.pressKey(key('Space', { focus: 'button' }))).toBe(false)
+        expect(menu.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
     })
 })
 
