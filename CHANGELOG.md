@@ -48,11 +48,11 @@
   back to the lane on the way out; the opening names Wren as Hesper's apprentice; in a fight, Bryn's
   moves offer her strike first, like everyone's; when she guards, her turn, and with it her guard's
   line, comes first in the round, so that the line reads in the order things happen: her guard always
-  protected from the moment she picked it. Stairs up right behind the deep vaults' arrival lead back to the
-  undercroft, at the top of the stairs down, and a hatch in the deep vaults' far corner climbs out to
-  the lane; steps up or down stand in every way out. The undercroft door on the lane shows its picture, where the player drew a stand-in
-  house signed "Door". The salve is kept while no one standing is hurt; the flare says it burns light,
-  Garran's binding that it stops poison. The victory, inn and fall tunes, announced in 3.13.0, play,
+  protected from the moment she picked it. Stairs up right behind the deep vaults' arrival lead back
+  to the undercroft, at the top of the stairs down, and a hatch in the deep vaults' far corner climbs
+  out to the lane; steps up or down stand in every way out. The undercroft door on the lane shows its
+  picture, where the player drew a stand-in house signed "Door". The salve is kept while no one
+  standing is hurt; the flare says it burns light, Garran's binding that it stops poison. The victory, inn and fall tunes, announced in 3.13.0, play,
   once each, cut by the next music; the rat's tail is drawn whole.
 - **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, shown on Wren's
   card, the experience bar filling anew at each level and full at level 5, a level reached telling the
