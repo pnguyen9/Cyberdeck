@@ -61,6 +61,23 @@ function readCardCounterId(counterId: string): ReadCardCounter | null {
     return prefix === CARD_COUNTER ? { card: cardOfKey(subject), stat } : { decisionId: subject, stat }
 }
 
+/**
+ * An identifier as it reads once the entries' identifiers are changed, `changes` giving each new one by the old: changed
+ * whole, or, for a foe card's counter or a card picked on the cards, through the character or the decision it is made
+ * from. A change that rewrites stored documents by whole strings alone would leave those pointing at entries gone.
+ */
+export function identifierWithChanges(identifier: string, changes: ReadonlyMap<string, string>): string {
+    const prefix = [CARD_VALUE, CARD_COUNTER, VALUE_CARD_COUNTER].find(candidate => identifier.startsWith(candidate))
+    // The character or the decision comes first after the prefix, up to a card's letter or a stat's name.
+    const inner = prefix === undefined ? undefined : /^[^/#]*/.exec(identifier.slice(prefix.length))?.[0]
+    const changed = inner === undefined ? undefined : changes.get(inner)
+
+    if (prefix === undefined || inner === undefined || changed === undefined) {
+        return changes.get(identifier) ?? identifier
+    }
+    return `${prefix}${changed}${identifier.slice(prefix.length + inner.length)}`
+}
+
 /** Whether a counter's identifier is a foe card's, `HP of Rat A` or `HP of {Aim}`. */
 export function isCardCounterId(counterId: string): boolean {
     return readCardCounterId(counterId) !== null
