@@ -1,5 +1,6 @@
-"""The wall sets of the Candlewick Undercroft, drawn for `candlewick_assets.py`: `brick` for the undercroft and `vault`
-for the older stone of the deep.
+"""The wall sets of the Candlewick Undercroft, drawn for `candlewick_assets.py`: `brick` for the undercroft, `vault`
+for the older stone of the deep, `tile` for the glazed walls of the dipping halls and `comb` for the moths' wax hive,
+its doorways hung with silk.
 
 Every block is shaded by the party's candle, held low in the middle of the passage: lit near it, darker with distance
 and towards the ceiling. Each piece names its gradients with a prefix of its own, since the corridor pictures lay
@@ -16,6 +17,11 @@ BRICK = {'name': 'brick', 'wall': '#8a4430', 'mortar': '#2a140c', 'floor': '#4a3
          'rows': 9, 'joints': 4, 'gap': 0.16}
 VAULT = {'name': 'vault', 'wall': '#66717f', 'mortar': '#1b2028', 'floor': '#363b44', 'ceiling': '#10131a', 'door': '#4d3e2c',
          'rows': 4, 'joints': 2, 'gap': 0.07}
+TILE = {'name': 'tile', 'wall': '#3f8a78', 'mortar': '#d6c8a0', 'floor': '#5a4430', 'ceiling': '#151a18', 'door': '#3c5a40',
+        'rows': 8, 'joints': 3, 'gap': 0.2, 'gloss': True}
+COMB = {'name': 'comb', 'wall': '#c8922c', 'mortar': '#4a2c10', 'floor': '#6a6258', 'ceiling': '#24160a', 'door': '#cfc8bc',
+        'rows': 5, 'joints': 3, 'gap': 0.1, 'cells': True, 'silk': True}
+KINDS = (BRICK, VAULT, TILE, COMB)
 IRON = '#8a9098'
 IRON_DARK = '#24272c'
 # Three faces a block may have, so that a wall is not all one block repeated: a lit top and a shadowed foot, in varying amounts.
@@ -80,7 +86,40 @@ def masonry(defs, corners, depth, kind):
                 continue
             outline = patch(corners, left + gap_across, top + gap_down, right - gap_across, bottom - gap_down)
             blocks.append(polygon(outline, fill) + polygon(outline, faces[(row * 7 + index * 3) % len(FACES)]))
+            if kind.get('gloss'):
+                glint = patch(corners, left + gap_across * 2, top + gap_down * 2, left + (right - left) * 0.45, top + gap_down * 2 + (bottom - top) * 0.12)
+                blocks.append(polygon(glint, '#fff', 'opacity="{0:.2f}"'.format(0.35 * min(1, light(depth)))))
     return ''.join(blocks)
+
+
+def hexagon(corners, centre_across, centre_down, half_across, half_down):
+    """A six-sided cell of the wall around a point, its flat sides up and down, kept within the wall's edges."""
+    points = ((-1, 0), (-0.5, -1), (0.5, -1), (1, 0), (0.5, 1), (-0.5, 1))
+    return [on_wall(corners, min(1, max(0, centre_across + half_across * across)), min(1, max(0, centre_down + half_down * down)))
+            for across, down in points]
+
+
+def comb_cells(defs, corners, depth, kind):
+    """Six-sided cells of wax, every other column half a cell lower, each a lit rim around its dark hollow."""
+    rows = kind['rows']
+    columns = kind['joints'] * (1 if is_side(corners) else 2)
+    fill = wall_light(defs, corners, depth, kind['wall'])
+    hollow = defs.bands('hollow', [(0, '#000', 0.55), (0.6, '#000', 0.3), (1, '#fff', 0.18)])
+    rim = tone('#fff0b0', light(depth))
+    step_across = 1 / columns
+    # Flat-topped cells side by side: one and a half half-widths apart.
+    half_across = step_across / 1.5 * (1 - kind['gap'])
+    half_down = 0.5 / rows * (1 - kind['gap'])
+    cells = []
+    for column in range(-1, columns + 2):
+        across = column * step_across
+        offset = 0.5 / rows if column % 2 else 0
+        for row in range(-1, rows + 1):
+            down = (row + 0.5) / rows + offset
+            outline = hexagon(corners, across, down, half_across, half_down)
+            inside = hexagon(corners, across, down, half_across * 0.62, half_down * 0.62)
+            cells.append(polygon(outline, fill) + polygon(inside, hollow) + line(outline[1], outline[2], rim, max(1, 3 - depth * 0.6)))
+    return ''.join(cells)
 
 
 def gloom_above(defs, corners):
@@ -113,15 +152,35 @@ def wooden_door(defs, corners, depth, kind):
     return frame + planks + seams + bands + ring
 
 
+def silk_door(defs, corners, depth, kind):
+    """A doorway hung with curtains of moth silk, drapes falling in folds to a ragged hem."""
+    inside = door_inside(corners)
+    factor = light(depth)
+    silk = defs.bands('silk', [(0, tone(kind['door'], factor * 0.5)), (0.3, tone(kind['door'], factor * 1.1)),
+                               (0.6, tone(kind['door'], factor)), (1, tone(kind['door'], factor * 0.45))], 1, 0)
+    opening = polygon(inside, '#0a0603')
+    drapes = ''
+    for index, share in enumerate((0, 0.2, 0.4, 0.6, 0.8)):
+        hem = 0.86 + 0.1 * ((index * 3) % 4) / 3
+        top_left, top_right = on_wall(inside, share, 0), on_wall(inside, share + 0.2, 0)
+        foot_right, foot_middle, foot_left = on_wall(inside, share + 0.2, hem - 0.06), on_wall(inside, share + 0.1, hem), on_wall(inside, share, hem - 0.04)
+        drapes += ('<path d="M{0:.1f} {1:.1f} L{2:.1f} {3:.1f} L{4:.1f} {5:.1f} Q{6:.1f} {7:.1f} {8:.1f} {9:.1f} Z" fill="{10}" opacity="0.92"/>').format(
+            *top_left, *top_right, *foot_right, *foot_middle, *foot_left, silk)
+    strands = ''.join(line(on_wall(inside, share, 0), on_wall(inside, share + 0.04, 0.8), tone('#ffffff', factor * 0.8), max(1, 2.5 - depth * 0.5))
+                      for share in (0.12, 0.33, 0.55, 0.71, 0.9))
+    return opening + drapes + '<g opacity="0.35">' + strands + '</g>'
+
+
 def piece_of(kind):
     """How a piece of the wall set of `kind` is drawn: a wall of its masonry, with a door in it for a door piece."""
     def wall_piece(corners, depth, is_door):
         prefix = '{0}-{1}{2:.0f}-{3:.0f}-{4:.0f}-'.format(kind['name'], 'door-' if is_door else '', corners[0][0], corners[1][0], corners[0][1])
         defs = Defs(prefix)
         mortar = polygon(corners, tone(kind['mortar'], light(depth)), 'stroke="{0}" stroke-width="4"'.format(kind['mortar']))
-        body = mortar + masonry(defs, corners, depth, kind) + gloom_above(defs, corners)
+        pattern = comb_cells if kind.get('cells') else masonry
+        body = mortar + pattern(defs, corners, depth, kind) + gloom_above(defs, corners)
         if is_door:
-            body += wooden_door(defs, corners, depth, kind)
+            body += (silk_door if kind.get('silk') else wooden_door)(defs, corners, depth, kind)
         return full_stage(defs.svg() + body)
     return wall_piece
 

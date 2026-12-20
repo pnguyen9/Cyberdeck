@@ -4,11 +4,12 @@ Above ground, Candlewick Lane at dusk (`lane.svg`) and its four buildings, one p
 the street (`shopfront-chandler.svg`, `shopfront-smithy.svg`, `shopfront-inn.svg`, `shopfront-door.svg`, the last
 also the background of the way down, under its own name, `trapdoor.svg`, since a file serves one name), and the
 three rooms the party walk into, the chandlery (`chandlery.svg`), Maud's smithy (`smithy.svg`, with its shopfront, drawn in
-`candlewick_smithy.py`) and the inn's taproom (`taproom.svg`). Below, two floors, each composed by the engine
+`candlewick_smithy.py`) and the inn's taproom (`taproom.svg`). Below, four floors, each composed by the engine
 from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its backdrop
-`brick-backdrop.svg`) and `vault` for the older stone of the deep, as far as a fresh candle lights (four squares); the
-carved door that asks the riddle is a view drawn whole (`carved-door.svg`), and so are the stairs between the floors
-(`stairs.svg`); the steps standing in the ways out, up (`upstairs.svg`) and down (`downstairs.svg`), are drawn in
+`brick-backdrop.svg`), `vault` for the older stone of the deep, `tile` for the dipping halls and `comb` for the wax
+hive, as far as a fresh candle lights (four squares); the carved door that asks the riddle is a view drawn whole
+(`carved-door.svg`), and so are the halls' cold furnace (`furnace.svg`, drawn in `candlewick_furnace.py`) and the
+stairs down to each floor (`stairs.svg` to the deep, `stairs-tile.svg` to the halls, `stairs-comb.svg` to the hive); the steps standing in the ways out, up (`upstairs.svg`) and down (`downstairs.svg`), are drawn in
 `candlewick_steps.py`. A fight plays in the view of the floor it happens on.
 
 The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
@@ -30,7 +31,8 @@ from candlewick_overlays import flames, haze
 from candlewick_people import foes, party
 from candlewick_smithy import smithy, smithy_front
 from candlewick_steps import stair_pictures
-from candlewick_walls import BRICK, FADE_FLOOR, FADE_STEP, VAULT, backdrop, corridor, inner, line, piece_of
+from candlewick_walls import BRICK, COMB, FADE_FLOOR, FADE_STEP, KINDS, TILE, VAULT, backdrop, corridor, inner, line, piece_of
+from candlewick_furnace import furnace
 from gradients import Defs, shine
 from dungeon_views import HEIGHT, WIDTH, along, candle_glow, front_corners, full_stage, glow_layer, polygon, section, shaded, wall_set
 from candlewick_music import PIECES
@@ -138,8 +140,8 @@ def cover():
     return full_stage(corridor(BRICK, 3, inner(piece_of(BRICK)(front_corners(3, 0), 3, True))) + candlelight())
 
 
-def stairs():
-    """The stairs down to the deep: worn steps of old stone between vault walls, each edge pale over the dark drop to the next."""
+def stairs(kind, stone):
+    """Stairs down between the walls of `kind`, the floor they lead to: worn steps of `stone`, each edge pale over the dark drop to the next."""
     steps = []
     for step in range(8):
         depth = step * 0.45 + 0.5
@@ -147,11 +149,11 @@ def stairs():
         far_left, far_right, _, far_bottom = section((step + 1) * 0.45)
         edge_left = along((far_left, far_bottom), (near_left, near_bottom), 0.3)
         edge_right = along((far_right, far_bottom), (near_right, near_bottom), 0.3)
-        tread = polygon([(near_left, near_bottom), (near_right, near_bottom), (far_right, far_bottom), (far_left, far_bottom)], shaded('#5c6470', depth, FADE_FLOOR, FADE_STEP))
+        tread = polygon([(near_left, near_bottom), (near_right, near_bottom), (far_right, far_bottom), (far_left, far_bottom)], shaded(stone, depth, FADE_FLOOR, FADE_STEP))
         drop = polygon([edge_left, edge_right, (far_right, far_bottom), (far_left, far_bottom)], '#07090c', 'opacity="0.85"')
         nosing = line(edge_left, edge_right, shaded('#c8d0dc', depth, FADE_FLOOR, FADE_STEP), max(2, 8 - step))
         steps.append(tread + drop + nosing)
-    return full_stage(corridor(VAULT, 4, ''.join(reversed(steps))) + candlelight())
+    return full_stage(corridor(kind, 4, ''.join(reversed(steps))) + candlelight())
 
 
 def frame(colour, light, dark):
@@ -197,12 +199,13 @@ def main():
         'chandlery.svg': chandlery(),
         'taproom.svg': taproom(),
         'smithy.svg': smithy(),
-        'brick-backdrop.svg': backdrop(BRICK),
-        **wall_set('brick', 4, piece_of(BRICK)),
-        'vault-backdrop.svg': backdrop(VAULT),
-        **wall_set('vault', 4, piece_of(VAULT)),
+        **{'{0}-backdrop.svg'.format(kind['name']): backdrop(kind) for kind in KINDS},
+        **{name: picture for kind in KINDS for name, picture in wall_set(kind['name'], 4, piece_of(kind)).items()},
         'carved-door.svg': carved_door(),
-        'stairs.svg': stairs(),
+        'furnace.svg': full_stage(furnace(TILE) + candlelight()),
+        'stairs.svg': stairs(VAULT, '#5c6470'),
+        'stairs-tile.svg': stairs(TILE, '#6a5844'),
+        'stairs-comb.svg': stairs(COMB, '#8a6a34'),
         **stair_pictures(),
         **party(),
         **foes(),
