@@ -90,8 +90,7 @@ export default async function check(page, { url }) {
     await pause(100)
     await page.screenshot('setting')
     await page.press('Escape')
-    await pause(300)
-    await pause(700)
+    await pause(1000)
     page.check('turned on, the choice shown opens again on the third option, the place picked', await page.evaluate(FOCUSED_OPTION), ['Pasta', true])
 
     await page.press('Enter', { text: '\r' })

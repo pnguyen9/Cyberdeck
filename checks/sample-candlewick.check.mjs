@@ -15,7 +15,7 @@
 // the walk's lines stay French. Before that, a new game takes the west corridor to its dead end, where Corin
 // the lamplighter hangs in a silk cocoon: freed from the moth guarding it, he joins as a fourth card, filling the right
 // column, and in the room's fight he strikes or throws lamp oil.
-import { addSample, createProfile, isEnded, newProfile, openGame, pause, shownStep, switchProfile } from './harness.mjs'
+import { addSample, createProfile, isEnded, newProfile, openGame, pause, pickOption, shownStep, switchProfile } from './harness.mjs'
 import { isWalking, withPinnedRandom } from './walking.mjs'
 
 export const app = 'datajack'
@@ -106,7 +106,7 @@ const targetMarkInsideView = page => page.evaluate(`(() => {
 /** The place heading over the walk's message box. */
 const placeName = page => page.evaluate(`document.querySelector('.viewport .walk-place .walk-place-name')?.textContent.trim() ?? null`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
-/** Whether the building faced is drawn from its picture: one without a file is sketched by the player instead. */
+/** Whether the building faced is drawn from its picture: one without a file is sketched by the player. */
 const drawnFromFile = page => page.evaluate(`!!document.querySelector('.viewport .street .walk-scene:first-child img.street-picture')`)
 
 /**
@@ -134,10 +134,9 @@ async function clickOption(page, text) {
     await pause(400)
 }
 
-/** Clicks the option starting with those words, whatever spaces its values bring. */
-async function clickOptionStarting(page, words) {
-    await page.evaluate(`[...document.querySelectorAll('.viewport .option')]
-  .find(option => option.textContent.trim().startsWith(${JSON.stringify(words)}))?.click()`)
+/** Clicks the option holding those words, whatever spaces its values bring. */
+async function clickOptionHolding(page, words) {
+    await pickOption(page, words)
     await pause(400)
 }
 
@@ -299,7 +298,6 @@ async function answerOptions(page, seen, offered) {
     await pause(250)
 }
 
-/** Presses the arrows of a route one after another, each move's slide over, playing what each step meets. */
 /**
  * From the arrival on the second floor, back up the stairs behind it: the party stands at the top of them on the first
  * floor, facing away, its map as it was; a step through the riddle door and back takes it down again, to the arrival.
@@ -324,6 +322,7 @@ async function climbBackAndDown(page, seen) {
     ], [2, '3,2 east'])
 }
 
+/** Presses the arrows of a route one after another, each move's slide over, playing what each step meets. */
 async function walk(page, route, seen, shots = {}) {
     for (const [index, key] of route.entries()) {
         await page.press(key)
@@ -520,7 +519,7 @@ async function playInFrench(page, url) {
     await page.press('ArrowUp')
     await pause(800)
     await playOn(page, seen, hasOptions)
-    await clickOptionStarting(page, 'Pour Bryn')
+    await clickOptionHolding(page, 'Pour Bryn')
     // Spaces of every kind read alike, the non-breaking ones before colons included.
     page.check('in French, Maud sells Bryn her wares', (await options(page)).map(option => option.replace(/\s/gu, ' ')), [
         'Sabre de ronde, frappe +2 : 12 sous', 'Épée d’armes noircie, frappe +4 : 30 sous', 'Justaucorps clouté, armure 1 : 10 sous',
@@ -528,7 +527,7 @@ async function playInFrench(page, url) {
     ])
     await pause(600)
     await page.screenshot('smithy-fr')
-    await clickOptionStarting(page, 'Quelqu’un d’autre')
+    await clickOptionHolding(page, 'Quelqu’un d’autre')
     await playOn(page, seen, isOnStreet)
     await face(page, 'La porte des caves')
     await page.press('ArrowUp')
