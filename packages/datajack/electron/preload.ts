@@ -30,6 +30,10 @@ const CHANNELS: Record<DesktopChannel, true> = {
     'library:listEarlierManifests': true,
     'library:readEarlierChapter': true,
     'library:removeEarlierGame': true,
+    'gamesFolder:scan': true,
+    'gamesFolder:read': true,
+    'gamesFolder:open': true,
+    'gamesFolder:trash': true,
 }
 
 exposeChannels(DESKTOP_BRIDGE_NAME, CHANNELS)
