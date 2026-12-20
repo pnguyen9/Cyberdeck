@@ -6,6 +6,11 @@ laid into one SVG.
 """
 
 
+def tone(colour, factor):
+    """`colour` with its brightness times `factor`, kept within the colour range."""
+    return '#{0:02x}{1:02x}{2:02x}'.format(*(min(255, int(int(colour[index:index + 2], 16) * factor)) for index in (1, 3, 5)))
+
+
 def stop_list(stops):
     """SVG stops from `(offset, colour)` or `(offset, colour, opacity)` triples."""
     out = ''
