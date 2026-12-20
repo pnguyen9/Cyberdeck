@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy
 
+from gradients import Defs, shine
 from sample_sounds import RATE, glide, noise, seconds, sequence, tone, write_sound
 
 INK = '#2a2230'
@@ -30,32 +31,6 @@ SPRITE_H = FEET_Y + 30 + SPACE_BELOW
 
 
 # ------------------------------------------------------------------------------------- helpers
-
-class Defs:
-    """Gradients of one picture, each named once."""
-
-    def __init__(self):
-        self.items = {}
-
-    def radial(self, name, light, dark, cx=0.35, cy=0.3, radius=0.75):
-        self.items[name] = (f'<radialGradient id="{name}" cx="{cx}" cy="{cy}" r="{radius}">'
-                            f'<stop offset="0" stop-color="{light}"/><stop offset="1" stop-color="{dark}"/></radialGradient>')
-        return f'url(#{name})'
-
-    def linear(self, name, top, bottom, x2=0, y2=1):
-        self.items[name] = (f'<linearGradient id="{name}" x1="0" y1="0" x2="{x2}" y2="{y2}">'
-                            f'<stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>')
-        return f'url(#{name})'
-
-    def svg(self):
-        return '<defs>' + ''.join(self.items.values()) + '</defs>'
-
-
-def shine(cx, cy, rx, ry, rotate=-25, opacity=0.75):
-    """The white gloss on a round thing."""
-    return (f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#fff" opacity="{opacity}" '
-            f'transform="rotate({rotate} {cx} {cy})"/>')
-
 
 def picture(width, height, body, defs):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
