@@ -105,7 +105,6 @@
 [counter: Chest = 0]
 [decision: Odd = Well | Door | Merchant | Plate | Fountain | Bard | Troll | Union | Mushrooms | Shrine | Knight | Rubble | Campfire | Sign | Levers | Mirror | Dice | Library | Heap]
 [decision multi: Seen = Well | Door | Merchant | Plate | Fountain | Bard | Troll | Union | Mushrooms | Shrine | Knight | Rubble | Campfire | Sign | Levers | Mirror | Dice | Library | Heap]
-[counter: Odds seen = 0]
 [decision: Odd choice = A | B | C]
 [counter: Pick = 0]
 [counter: Gained = 0]
@@ -804,6 +803,9 @@ You sleep on a cot exactly knee-high, under a blanket that smells of mothballs, 
 [else if: Bargain is Spare beard]
 [add: Max HP 5]
 [add: HP 5]
+[if: HP > {Max HP}]
+[set: HP = {Max HP}]
+[end]
 — Grizelda: A spare beard, for hiding behind when the first one isn't enough. [style: Good]Five more HP.[style: none]
 [else if: Bargain is Tiny statue]
 — Grizelda: They sell like hot cakes. Well. Like lukewarm cakes. You've bought the only one so far.
@@ -1180,6 +1182,9 @@ Barnaby offers to keep one thing in his cellar for you. Just in case. Cheeses ha
 
 # Scene: Delve
 
+[if: HP > {Max HP}]
+[set: HP = {Max HP}]
+[end]
 [bg: gate]
 [music: delve]
 [enter: dwarf 25%]
@@ -1426,11 +1431,14 @@ On a hill of coins at the bottom of the Hoard, Auntie Ember lies curled round a 
 — Auntie Ember: The oldest, grumpiest dragon there is. He was old when the mountains were gravel. He's gone half to stone, he can't breathe fire any more, only dust, and he's deaf in both ears and one wing. Mind his walking stick.
 [ember: happy]
 — Auntie Ember: Here. A little something for the road.
+[sound: magic]
 [if: Inspired < 3]
 [set: Inspired = 3]
-[end]
-[sound: magic]
 She breathes on you, very gently. You feel [style: Good]toasty and brave[style: none]: two more on your next three rolls.
+[else]
+She breathes on you, very gently. You feel toasty.
+[play: Still inspired]
+[end]
 [exit: ember]
 
 # Scene: Posters
@@ -1538,6 +1546,9 @@ The bounty, {Gained} gold, is pinned to the back of the throne. A second crown r
 [set: Bag = Mouldy crown]
 [add: Max HP 10]
 [add: HP 10]
+[if: HP > {Max HP}]
+[set: HP = {Max HP}]
+[end]
 The bounty, {Gained} gold, is pinned to the back of the throne. Somebody planned ahead. The king's crown rolls to your feet: a bit mouldy, a bit small, and a perfect fit. You feel royally sturdy. [style: Good]{Gained} gold, and ten more HP, in every adventure from now on.[style: none]
 [end]
 [else if: Foe is Rattlebones]
@@ -2131,6 +2142,10 @@ Your feet remember the Quickstout. {Foe name} is still working out what happened
 [end]
 [set: Bonus = 0]
 
+# Scene: Still inspired
+
+You were already inspired, and inspiration doesn't stack: you keep [style: Good]two more on your next {Inspired} rolls[style: none], as before.
+
 # Scene: Fumble
 
 [sound: fumble]
@@ -2616,13 +2631,12 @@ A moth flies out of the chest, looks around, and seems as disappointed as you ar
 
 # Scene: Oddity
 
-[if: Odds seen >= 19]
+[if: Seen is Well and Seen is Door and Seen is Merchant and Seen is Plate and Seen is Fountain and Seen is Bard and Seen is Troll and Seen is Union and Seen is Mushrooms and Seen is Shrine and Seen is Knight and Seen is Rubble and Seen is Campfire and Seen is Sign and Seen is Levers and Seen is Mirror and Seen is Dice and Seen is Library and Seen is Heap]
 [unset: Seen]
-[set: Odds seen = 0]
+[set: Seen = {Odd}]
 [end]
 [set: Odd = random not in Seen]
 [set: Seen = {Odd}]
-[add: Odds seen]
 [if: Odd is Well]
 [play: Wishing well]
 [else if: Odd is Door]
@@ -2821,20 +2835,23 @@ A bard sits on a rock, tuning a lute that has seen better days, and better bards
 > Give her 5 gold for a song [if: Gold >= 5]
 > Ask about the sandwich poem
 > Sneak past before she starts
-[if: Odd choice is A]
+[if: Odd choice is A and Inspired >= 4]
+— Melody: Keep your coin, little hero. You're already humming a better tune than any of mine.
+[play: Still inspired]
+[else if: Odd choice is A]
 [sound: coin]
 [add: Gold -5]
 [sound: magic]
-[if: Inspired < 4]
 [set: Inspired = 4]
-[end]
 [dwarf: happy]
 She sings The Ballad of {Hero} the Mighty, which she makes up on the spot. You feel [style: Good]inspired[style: none]: two more on your next four rolls.
-[else if: Odd choice is B]
-[if: Inspired < 2]
+[else if: Odd choice is B and Inspired < 2]
 [set: Inspired = 2]
-[end]
+[sound: magic]
 She recites all forty verses. By the end, you feel strangely moved, and slightly peckish. [style: Good]Two more on your next two rolls.[style: none]
+[else if: Odd choice is B]
+She recites all forty verses. By the end, you feel strangely moved, and slightly peckish.
+[play: Still inspired]
 [else]
 You tiptoe past. She starts anyway, and follows you for a bit.
 [end]
@@ -2914,6 +2931,9 @@ You feel enormous again! The mushroom has nothing left to teach you, but it is v
 [sound: heal]
 [add: Max HP 3]
 [add: HP 3]
+[if: HP > {Max HP}]
+[set: HP = {Max HP}]
+[end]
 [remember: Mushroom feast]
 [set: Blessings = Mushroom feast: +3 HP]
 [dwarf: happy]
@@ -2926,12 +2946,13 @@ For a while the colours are very loud and the walls want to tell you about their
 [play: Hurt a little]
 Your tummy disagrees, loudly. [style: Hurt]4 damage[style: none].
 [end]
-[else if: Odd choice is B]
+[else if: Odd choice is B and Inspired < 3]
 [sound: magic]
-[if: Inspired < 3]
 [set: Inspired = 3]
-[end]
 The humming swells, the mushrooms sway, and you feel [style: Good]lucky[style: none]: two more on your next three rolls.
+[else if: Odd choice is B]
+The humming swells and the mushrooms sway. It is a lovely tune.
+[play: Still inspired]
 [else]
 The mushrooms hum a little louder as you leave, as if to say good riddance.
 [end]
@@ -2950,12 +2971,13 @@ A little shrine to Saint Gravel, patron of dwarves, lost buttons and things that
 [sound: heal]
 [dwarf: happy]
 A warm glow, a faint smell of biscuits. [style: Good]Back to {Max HP} HP[style: none].
+[else if: Odd choice is B and remembered Gravel wink and Inspired >= 6]
+The statue does not wink. Saint Gravel can see you still glowing from the last one, and nudges your twenty gold back to you with his little stone foot.
+[play: Still inspired]
 [else if: Odd choice is B and remembered Gravel wink]
 [sound: coin]
 [add: Gold -20]
-[if: Inspired < 6]
 [set: Inspired = 6]
-[end]
 [sound: magic]
 [dwarf: happy]
 The statue winks again, twice over. Saints only wink for good once, but twenty gold is twenty gold: [style: Good]two more on your next six rolls[style: none].
@@ -3136,12 +3158,15 @@ You roll [style: Roll]{Roll}[style: none], {Total} against 12. You tell it that 
 [dwarf: hurt]
 You roll [style: Roll]{Roll}[style: none], {Total} against 12. Your comeback arrives about three minutes late. The mirror is still laughing as you leave.
 [end]
-[else if: Odd choice is B]
-[if: Inspired < 3]
+[else if: Odd choice is B and Inspired < 3]
 [set: Inspired = 3]
-[end]
+[sound: magic]
 [dwarf: happy]
 — The Mirror: Ha! Confidence. I respect that. Go get them, beard. [style: Good]Two more on your next three rolls.[style: none]
+[else if: Odd choice is B]
+[dwarf: happy]
+— The Mirror: Ha! Confidence. I respect that. Go get them, beard.
+[play: Still inspired]
 [else]
 — The Mirror: Hey! Hey, that's rude! I'm talking to the wall now! The wall is a better listener anyway!
 [end]
@@ -3198,12 +3223,15 @@ The first chapter is called Stand Up Straight, the second No, Straighter. The hu
 The first chapter is called Stand Up Straight, the second No, Straighter. You learn a great deal. [style: Good]{Gained} XP[style: none].
 [play: Level up]
 [end]
-[else]
-[if: Inspired < 3]
+[else if: Inspired < 3]
 [set: Inspired = 3]
-[end]
+[sound: magic]
 [dwarf: think]
 Now you know what they know about you. Rule one: dwarves hit hard. Rule two: dwarves are short, aim low. You'll aim high, then. [style: Good]Two more on your next three rolls.[style: none]
+[else]
+[dwarf: think]
+Now you know what they know about you. Rule one: dwarves hit hard. Rule two: dwarves are short, aim low. You'll aim high, then.
+[play: Still inspired]
 [end]
 [exit: bookshelf]
 

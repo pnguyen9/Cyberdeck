@@ -63,6 +63,16 @@
   replaces; a harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once,
   cut by the next music; the rat's tail drawn whole.
 - **Sakura Week**: its French speaks of the player character as a woman throughout.
+- **Knee-Deep**: a blessing smaller than the inspiration the hero already holds says that inspiration
+  doesn't stack and how many rolls are left, where the bard, the mushroom ring, the rude mirror, the
+  bookshelf and Auntie Ember promised rolls they did not give; the bard and Saint Gravel's second
+  wink no longer take gold for nothing, and the bard's sandwich poem, the mirror and the bookshelf
+  play the blessing's sound. A new round of oddities starts once every one has been met, counted from
+  the oddities seen themselves: a game saved before 3.13, whose count was lost to its renaming, met
+  the last oddity left, often the bard, again and again until the count caught up. A new round never
+  opens with the oddity the last one ended on. HP never goes above the maximum: the spare beard, the
+  mushroom feast and King Fungus's crown keep it there, and a game saved with more HP than its maximum
+  comes back to it on the way into the Delve.
 
 ## 3.13.0 — 2026-12-19
 
