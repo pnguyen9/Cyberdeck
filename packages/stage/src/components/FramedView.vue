@@ -14,7 +14,8 @@ import StageKey from './StageKey.vue'
  * `--view-top`, `--view-width`, `--view-height`), under the stage's characters, which are drawn inside it. While a
  * scene the walk plays goes on (`isStill`), the view stays, without its buttons or its message box: the text box and
  * the choices take the message box's place. The message box looks like the game's text box, where it stands, so that
- * neither changes as a scene takes over from the walk; the movement buttons are `--pad-button` across.
+ * neither changes as a scene takes over from the walk; the movement buttons are `--pad-button` across. Each slide,
+ * turn or shake ending says so (`settled`, with the class that played it), so that the move ends with its last frame.
  */
 const props = defineProps<{
     /** The view shown, and while a move plays, the one it left. */
@@ -41,7 +42,7 @@ const props = defineProps<{
     /** A scene the walk plays goes on: the view stays, without buttons or message box. */
     isStill?: boolean
 }>()
-const emit = defineEmits<{ press: [command: WalkCommand]; menu: [] }>()
+const emit = defineEmits<{ press: [command: WalkCommand]; menu: []; settled: [motionClass: string | null] }>()
 
 defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknown; place?: () => unknown }>()
 
@@ -57,12 +58,14 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
             class="walk-frame"
             :class="{ bump: motion === 'bump' }"
             aria-hidden="true"
+            @animationend.self="emit('settled', 'bump')"
         >
             <div
                 v-for="shown in scenes"
                 :key="shown.scene.key"
                 class="walk-scene"
                 :class="shown.motionClass"
+                @animationend.self="emit('settled', shown.motionClass)"
             >
                 <slot
                     name="scene"
@@ -143,9 +146,15 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
   background: #050302;
 }
 
+/*
+ * Each view on a layer of its own from the start, drawn apart from the rest of the page: a move only slides, scales
+ * or fades the layers already drawn, the view coming in drawn once as it appears.
+ */
 .walk-scene {
   position: absolute;
   inset: 0;
+  contain: strict;
+  will-change: transform, opacity;
 }
 
 /* A step slides the view towards the viewer or away, a turn swings it a quarter round; the view left goes as the new one comes. */

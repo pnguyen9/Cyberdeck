@@ -4,11 +4,21 @@ import type { ScheduledTask, Scheduler } from '../ports/timers'
 
 /** How long a step's slide or a turn's quarter turn lasts: about a fifth of a second. */
 export const MOTION_MILLISECONDS = 200
+/**
+ * How long a move waits at most for the view to say its motion played to the end. The motion starts with the first
+ * frame that draws the new view, which a slow machine can delay: ending the move at a fixed time would cut it short.
+ */
+export const LONGEST_MOTION_MILLISECONDS = 3 * MOTION_MILLISECONDS
 /** How often a movement key held down moves again: a steady pace, whatever the keyboard's own repeat. */
 export const REPEAT_MILLISECONDS = 280
 
 /** What the view plays after a move: the slide of a step, the quarter turn of a turn, or the small shake of a bump. */
 export type SceneMotion = WalkCommand | 'bump'
+
+/** The class of what plays a motion to its end: the view coming in for a slide or a turn, the frame for a shake. */
+function settlingClass(motion: SceneMotion): string {
+    return motion === 'bump' ? 'bump' : `into-${motion}`
+}
 
 /** A view drawn, coming in or going out as a move plays. */
 export interface ShownScene<Scene> {
@@ -50,6 +60,11 @@ export interface SceneMotionPlayer<Scene> {
     /** A movement key pressed down: it moves now, then again at a steady pace until released, one move waiting at most while one plays. */
     hold: (command: WalkCommand) => void
     release: (command: WalkCommand) => void
+    /**
+     * An animation of the view ended, named by the class that played it: once it is the view coming in (or the frame's
+     * shake), the move is over and the move waiting plays.
+     */
+    settle: (motionClass: string | null) => void
 }
 
 /**
@@ -67,6 +82,7 @@ export function useSceneMotion<Scene>(dependencies: SceneMotionDependencies<Scen
     let waiting: WalkCommand | null = null
 
     function endMotion() {
+        motionEnd?.cancel()
         motionEnd = undefined
         motion.value = null
         previousScene.value = null
@@ -88,7 +104,7 @@ export function useSceneMotion<Scene>(dependencies: SceneMotionDependencies<Scen
         }
         previousScene.value = played === 'bump' ? null : before
         motion.value = played
-        motionEnd = scheduler.start(endMotion, MOTION_MILLISECONDS)
+        motionEnd = scheduler.start(endMotion, LONGEST_MOTION_MILLISECONDS)
     }
 
     /** A move asked by a key: played now, or once the move playing is over, the latest ask waiting alone. */
@@ -135,7 +151,7 @@ export function useSceneMotion<Scene>(dependencies: SceneMotionDependencies<Scen
         shownScenes: computed(() => {
             const current = dependencies.scene()
             const played = motion.value === null || motion.value === 'bump' ? null : motion.value
-            const shown: ShownScene<Scene>[] = current === null ? [] : [{ scene: current, motionClass: played === null ? null : `into-${played}` }]
+            const shown: ShownScene<Scene>[] = current === null ? [] : [{ scene: current, motionClass: played === null ? null : settlingClass(played) }]
 
             return previousScene.value === null || played === null ? shown : [...shown, { scene: previousScene.value, motionClass: `out-${played}` }]
         }),
@@ -158,6 +174,11 @@ export function useSceneMotion<Scene>(dependencies: SceneMotionDependencies<Scen
         release: command => {
             if (heldCommand === command) {
                 stopHolding()
+            }
+        },
+        settle: motionClass => {
+            if (motion.value !== null && motionClass === settlingClass(motion.value)) {
+                endMotion()
             }
         },
     }

@@ -270,6 +270,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :box-classes="boxClasses"
                 :box-frame="boxFrame"
                 @press="game.walk.press"
+                @settled="game.walk.settle"
                 @menu="game.walk.openMenu"
             />
             <CardRows
@@ -303,6 +304,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :box-classes="boxClasses"
                 :box-frame="boxFrame"
                 @press="game.street.press"
+                @settled="game.street.settle"
             />
             <AskForm
                 v-if="askedField !== null"
@@ -481,40 +483,6 @@ const choiceMenu = computed(() => choice.value === null ? null : {
   -webkit-touch-callout: none;
 }
 
-/* The player's accessibility settings, over the game's own styles. */
-/*
- * Pages come cut in Gelasio. The plainer font draws text about as wide on average, so a page nearly
- * always keeps its two lines; one it draws wider makes the text box grow to hold it.
- */
-.readable-font :deep(.textbox .text),
-.readable-font :deep(.textbox .text span),
-.readable-font :deep(.full-text),
-.readable-font :deep(.full-text .paragraph-text span),
-.readable-font :deep(.option),
-.readable-font :deep(.gauge) {
-  font-family: 'Atkinson Hyperlegible', Verdana, 'DejaVu Sans', 'Bitstream Vera Sans', sans-serif !important;
-}
-
-/* Over a game's own looks too: a frame or a busy background gives way to a plain box. */
-.strong-contrast :deep(.textbox),
-.strong-contrast :deep(.walk-message),
-.strong-contrast :deep(.speaker),
-.strong-contrast :deep(.option),
-.strong-contrast :deep(.gauge) {
-  border-image: none !important;
-  background: #000 !important;
-  border: 2px solid rgb(158 234 255 / 0.9) !important;
-}
-
-.strong-contrast :deep(.textbox),
-.strong-contrast :deep(.walk-message) {
-  color: #fff !important;
-}
-
-.strong-contrast :deep(.full-text) {
-  background: #000;
-}
-
 .announcement {
   position: absolute;
   width: 1px;
@@ -524,3 +492,5 @@ const choiceMenu = computed(() => choice.value === null ? null : {
   white-space: nowrap;
 }
 </style>
+
+<style scoped src="./playerAccessibility.css"></style>
