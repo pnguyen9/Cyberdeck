@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from dungeon_views import HEIGHT, WIDTH, full_stage, polygon
+from gradients import Defs
 
 CANDLE = '#ffcf7a'
 EMBER = '#ff8a3a'
@@ -27,19 +28,22 @@ def forge_glow(identifier, centre_x, centre_y, radius, opacity):
             '</radialGradient></defs><circle cx="{3}" cy="{4}" r="{5}" fill="url(#{0})"/>').format(identifier, EMBER, opacity, centre_x, centre_y, radius)
 
 
-def anvil(left, top, scale):
+def anvil(defs, left, top, scale):
     """An anvil on its block, `left` and `top` its horn's tip and its face, drawn at `scale` (1 is 300 pixels long)."""
+    iron = defs.linear('anvil', '#7a828c', '#1e2226')
+    block = defs.bands('block', [(0, WOOD_DARK), (0.4, '#8a5a30'), (1, WOOD_DARK)], 1, 0)
     body = ('<path d="M0 0 H300 V24 Q250 30 236 60 H210 V100 H250 V130 H50 V100 H90 V60 H64 Q50 30 0 18 Z" fill="{0}" stroke="{1}" stroke-width="8"'
             ' stroke-linejoin="round"/><line x1="70" y1="6" x2="290" y2="6" stroke="{2}" stroke-width="6"/>'
             '<rect x="40" y="130" width="220" height="120" fill="{3}" stroke="{4}" stroke-width="8"/>'
-            '<line x1="40" y1="170" x2="260" y2="170" stroke="{4}" stroke-width="5"/>').format(IRON_DARK, INK, IRON, WOOD, WOOD_DARK)
+            '<line x1="40" y1="170" x2="260" y2="170" stroke="{4}" stroke-width="5"/>').format(iron, INK, '#c8d0dc', block, WOOD_DARK)
     return '<g transform="translate({0} {1}) scale({2})">{3}</g>'.format(left, top, scale, body)
 
 
-def hammer(left, top, angle, scale):
+def hammer(defs, left, top, angle, scale):
     """A smith's hammer, its head at `left`, `top`, turned by `angle` degrees."""
+    head = defs.linear('hammer', '#9aa2ac', '#22262c')
     body = ('<rect x="-14" y="10" width="28" height="200" rx="8" fill="#9a6a3a" stroke="{0}" stroke-width="6"/>'
-            '<rect x="-50" y="-30" width="100" height="44" rx="6" fill="{1}" stroke="{0}" stroke-width="7"/>').format(INK, IRON_DARK)
+            '<rect x="-50" y="-30" width="100" height="44" rx="6" fill="{1}" stroke="{0}" stroke-width="7"/>').format(INK, head)
     return '<g transform="translate({0} {1}) rotate({2}) scale({3})">{4}</g>'.format(left, top, angle, scale, body)
 
 
@@ -72,10 +76,14 @@ def kite_shield(left, top, width, colour):
 def smithy_front(street):
     """Ironwright's smithy on the lane: a stone front, its wide forge door open on the fire, an anvil out on the cobbles,
     a chimney breathing smoke and a sign shaped like an anvil. `street` is the lane's own, laying a building on its cobbles."""
-    stones = ''.join('<rect x="{0}" y="{1}" width="130" height="62" fill="#6a625a" stroke="#2a2420" stroke-width="6"/>'.format(
-        360 + column * 140 - (row % 2) * 70, 268 + row * 70) for row in range(7) for column in range(7 if row % 2 == 0 else 8))
-    chimney = ('<rect x="1010" y="60" width="110" height="170" fill="#5a524a" stroke="#2a2420" stroke-width="10"/>'
-               '<circle cx="1060" cy="30" r="40" fill="#8a8494" opacity="0.5"/><circle cx="1110" cy="-10" r="54" fill="#8a8494" opacity="0.35"/>')
+    defs = Defs('smithy-front-')
+    stone = defs.radial('stone', '#8a8278', '#3e3833', 0.35, 0.3, 0.8)
+    smoke = defs.radial('smoke', '#a8a2b0', '#6a6474', 0.4, 0.35, 0.7)
+    stones = ''.join('<rect x="{0}" y="{1}" width="130" height="62" rx="6" fill="{2}" stroke="#2a2420" stroke-width="6"/>'.format(
+        360 + column * 140 - (row % 2) * 70, 268 + row * 70, stone) for row in range(7) for column in range(7 if row % 2 == 0 else 8))
+    chimney = ('<rect x="1010" y="60" width="110" height="170" fill="{0}" stroke="#2a2420" stroke-width="10"/>'
+               '<circle cx="1060" cy="30" r="40" fill="{1}" opacity="0.6"/><circle cx="1110" cy="-10" r="54" fill="{1}" opacity="0.4"/>').format(
+        defs.bands('chimney', [(0, '#3a342e'), (0.4, '#7a7268'), (1, '#2e2a26')], 1, 0), smoke)
     forge_door = ('<path d="M600 760 L600 470 Q800 340 1000 470 L1000 760 Z" fill="#2a120a" stroke="{0}" stroke-width="14"/>'
                   '<rect x="660" y="610" width="280" height="150" fill="#5f5a54" stroke="#2a2724" stroke-width="8"/>'
                   '<ellipse cx="800" cy="612" rx="120" ry="22" fill="{1}"/><ellipse cx="800" cy="610" rx="80" ry="14" fill="{2}"/>'
@@ -86,20 +94,24 @@ def smithy_front(street):
             '<line x1="230" y1="300" x2="230" y2="350" stroke="{0}" stroke-width="4"/>'
             '<line x1="330" y1="300" x2="330" y2="350" stroke="{0}" stroke-width="4"/>'
             '<rect x="200" y="350" width="160" height="96" fill="#4a3220" stroke="{1}" stroke-width="6"/>').format(INK, WOOD_DARK)
-    sign += anvil(218, 372, 0.42)
+    sign += anvil(defs, 218, 372, 0.42)
+    lit = defs.radial('shutter-light', '#ffd08a', '#b8401a', 0.5, 0.8, 0.9)
     shutters = ''.join('<rect x="{0}" y="470" width="120" height="150" fill="#2a1a0c" stroke="{1}" stroke-width="10"/>'
-                       '<rect x="{2}" y="480" width="100" height="130" fill="{3}" opacity="0.55"/>'.format(left, WOOD_DARK, left + 10, EMBER)
+                       '<rect x="{2}" y="480" width="100" height="130" fill="{3}" opacity="0.8"/>'.format(left, WOOD_DARK, left + 10, lit)
                        for left in (430, 1050))
-    return street('<polygon points="340,260 800,110 1260,260" fill="#3e3a40" stroke="#1c1a1e" stroke-width="10"/>' + chimney
+    roof = defs.linear('roof', '#5e5a64', '#1c1a1e')
+    tools = anvil(defs, 1080, 660, 0.5) + hammer(defs, 1180, 644, -70, 0.42)
+    return street(defs.svg() + '<polygon points="340,260 800,110 1260,260" fill="{0}" stroke="#1c1a1e" stroke-width="10"/>'.format(roof) + chimney
                   + '<rect x="380" y="260" width="840" height="500" fill="#5a524a" stroke="#2a2420" stroke-width="10"/>'
                   + '<g clip-path="url(#front-wall)">' + stones + '</g>'
                   + '<defs><clipPath id="front-wall"><rect x="385" y="265" width="830" height="490"/></clipPath></defs>'
-                  + shutters + glow + forge_door + anvil(1080, 660, 0.5) + hammer(1180, 644, -70, 0.42) + sign)
+                  + shutters + glow + forge_door + tools + sign)
 
 
 def smithy():
     """Inside the smithy: the forge glowing under its hood on the left, an anvil and its hammer in the middle, swords in
     a rack and shields on the right-hand wall, a quenching barrel by the fire."""
+    defs = Defs('smithy-')
     wall = '<rect width="{0}" height="640" fill="#3a3430"/>'.format(WIDTH)
     stones = ''.join('<rect x="{0}" y="{1}" width="150" height="70" fill="#4a423c" stroke="#231e1a" stroke-width="6"/>'.format(
         column * 160 - (row % 2) * 80, row * 80) for row in range(8) for column in range(11 if row % 2 == 0 else 12))
@@ -126,8 +138,9 @@ def smithy():
     swords = ''.join(blade(left, 230, 230) for left in (960, 1050, 1140, 1230))
     shields = round_shield(1440, 230, 100, '#7a3b2a') + kite_shield(1380, 370, 120, '#3e4a5a') + round_shield(1480, 760, 90, '#5a4a2a')
     anvil_shadow = '<ellipse cx="820" cy="840" rx="340" ry="40" fill="#000" opacity="0.4"/>'
-    return full_stage(wall + stones + beam + floor + glow + hood + hearth + bellows + barrel + rack + swords + tongs + shields
-                      + anvil_shadow + anvil(640, 570, 1.25) + hammer(900, 545, 64, 0.9)
+    tools = anvil(defs, 640, 570, 1.25) + hammer(defs, 900, 545, 64, 0.9)
+    return full_stage(defs.svg() + wall + stones + beam + floor + glow + hood + hearth + bellows + barrel + rack + swords + tongs + shields
+                      + anvil_shadow + tools
                       + '<rect x="700" y="555" width="120" height="20" rx="8" fill="{0}"/>'.format(EMBER))
 
 
