@@ -91,7 +91,7 @@ function playOn(runtime: StoryRuntime, played: Played) {
             const decisionName = decisionNames.get(step.choice.decisionId) ?? ''
             const answer = played.answers?.[decisionName]?.shift()
             const option = answer !== undefined
-                ? step.choice.options.find(each => valueNames.get(each.valueId) === answer)
+                ? step.choice.options.find(each => (valueNames.get(each.valueId) ?? each.text) === answer)
                 : step.choice.options.at(LEFT_BY_DEFAULT.has(decisionName) ? -1 : 0)
 
             played.moves += answer === undefined && valueNames.get(option?.valueId ?? '') === 'Strike' ? 1 : 0
@@ -113,16 +113,18 @@ function musicOf(runtime: StoryRuntime, story: PlayableStory) {
 /** The sight of the walk shown, how many squares the candle lights. */
 const sightOf = (runtime: StoryRuntime) => runtime.snapshot.step.type === 'walk' ? runtime.snapshot.step.sight : null
 
-/** The values the choice shown offers, by name, and a pick of one of them by its name. */
+/** The values the choice shown offers, by name (a card picked on the cards by its text), and a pick of one of them by its name. */
 function chooser(runtime: StoryRuntime, story: PlayableStory) {
     const valueNames = new Map(story.project.decisions.flatMap(decision => decision.values.map(value => [value.id, value.name])))
     const offered = () => runtime.snapshot.step.type === 'choice'
-        ? runtime.snapshot.step.choice.options.map(option => valueNames.get(option.valueId))
+        ? runtime.snapshot.step.choice.options.map(option => valueNames.get(option.valueId) ?? option.text)
         : []
     const pick = (value: string) => {
         const step = runtime.snapshot.step
 
-        runtime.choose(required(step.type === 'choice' ? step.choice.options.find(option => valueNames.get(option.valueId) === value) : undefined).id)
+        const options = step.type === 'choice' ? step.choice.options : []
+
+        runtime.choose(required(options.find(option => (valueNames.get(option.valueId) ?? option.text) === value)).id)
     }
 
     return { offered, pick }
@@ -146,7 +148,7 @@ function setCounter(runtime: StoryRuntime, story: PlayableStory, name: string, u
 }
 
 describe('the Candlewick Undercroft sample', () => {
-    it('plays the check’s route from the street, through both floors, the moth, the riddle and the Moth Mother, to its ending', () => {
+    it('plays the check’s route from the street, through both floors, the moth, the riddle and the Wax Warden, down to the dipping halls', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
         const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map(), music: new Map() }
@@ -161,45 +163,45 @@ describe('the Candlewick Undercroft sample', () => {
             runtime.walk(command)
             playOn(runtime, played)
         }
-        expect(runtime.snapshot.step.type).toBe('end')
-        // Each moth beaten leaves wax pennies and experience: the second brings a level.
-        expect(played.pages.filter(page => page.startsWith('Stuck in the wax') || page.startsWith('Level '))).toEqual([
-            'Stuck in the wax it leaves behind: 6 wax pennies, stamped with the chandlers\' mark. 9 experience.',
-            'Stuck in the wax it leaves behind: 4 wax pennies, stamped with the chandlers\' mark. 9 experience.',
-            'Level 2! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.',
-        ])
-        // Level 2 adds 1 to every strike: Wren's wick knife, 3 to 6 at level 1, hits for 7 on the Moth Mother.
-        expect(played.pages).toContain('Wren darts in with his wick knife: 7 damage.')
-        // Hesper's twelve pennies and the moths' ten; 18 experience, 10 of it spent on level 2, the next level 15 further
-        // on; Wren's HP grown by 3 a level.
-        expect(['Level', 'XP', 'Next XP', 'Pennies', 'Wren max'].map(name => counterOf(runtime, story, name))).toEqual([2, 8, 15, 22, 21])
+        // Beaten on the stairs down, the Warden lets the party down to the third floor.
+        const step = runtime.snapshot.step
+
+        expect(step.type === 'walk' ? step.dungeon.name : step.type).toBe('Halls')
+        // Each fight won leaves wax pennies and experience, and the first moth brings a level.
+        expect(played.pages.filter(page => page.startsWith('Stuck in the wax')).length).toBeGreaterThan(1)
+        expect(played.pages).toContain('Level 2! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.')
         expect(played.pages).toEqual(expect.arrayContaining([
+            'Moth is beaten.',
             'The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.',
             '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
-            'The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.',
-            'Come in, all three of you. Breakfast is on the house, and so is every candle you will ever need.',
+            'The Warden\'s wicks go out one by one, and it settles into a heap of old candles with a long, waxy sigh.',
+            'Behind where it stood, narrow steps go down into the warm.',
         ]))
-        // The moth in the room, a wandering one on the second floor, the Moth Mother: a choice per member and round.
+        // The Warden and the soot sprite at its feet: a choice per member and round.
         expect(played.moves).toBeGreaterThan(9)
         // The candle burns with every step, and the party sees less and less far.
         expect([sights[0], sights.at(-1)]).toEqual([4, 2])
-        // The chandlery shows its own room; the way down, the undercroft door's arch under its own name, then the stairs to the deep.
+        // The chandlery shows its own room; the way down, the undercroft door's arch under its own name, then the stairs
+        // to the deep and the tiled stairs to the halls.
         const backgroundOf = (start: string) => [...played.backgrounds ?? []].find(([text]) => text.startsWith(start))?.[1]
 
-        expect([backgroundOf('There\'s a trapdoor behind the shop'), backgroundOf('You lift the trapdoor'), backgroundOf('The stairs wind down')])
-            .toEqual(['chandlery', 'trapdoor', 'stairs'])
+        expect([
+            backgroundOf('There\'s a trapdoor behind the shop'),
+            backgroundOf('You lift the trapdoor'),
+            backgroundOf('The stairs wind down'),
+            backgroundOf('Behind the Warden\'s post'),
+        ]).toEqual(['chandlery', 'trapdoor', 'stairs', 'stairs-tile'])
         // A fight won plays the victory once, over the moth's last lines; the floor's own music comes back for the walk.
         const musicOf = (start: string) => [...played.music ?? []].find(([text]) => text.startsWith(start))?.[1]
 
-        expect([musicOf('The moth drops to the floor'), musicOf('Stuck in the wax'), musicOf('“I am tall'), musicOf('The stairs wind down')])
-            .toEqual(['victory once', 'victory once', 'undercroft', 'deep'])
+        expect([musicOf('The moth drops to the floor'), musicOf('“I am tall'), musicOf('The stairs wind down'), musicOf('Behind the Warden\'s post')])
+            .toEqual(['victory once', 'undercroft', 'deep', 'halls'])
     })
 
-    it('finds the lamplighter at the dead end, left once, then freed from a guarding moth, and wins with four and a sabre', () => {
+    it('finds the lamplighter at the dead end, left once, then freed from a guarding moth, and goes down to the halls with four and a sabre', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
-        // Hesper's twelve pennies buy Bryn a sabre at the smithy, put on at the first camp: the four win, where her watch
-        // sword alone leaves the Moth Mother a few HP from beaten.
+        // Hesper's twelve pennies buy Bryn a sabre at the smithy, put on at the first camp.
         const played: Played = {
             story,
             buildings: ['Chandler', 'Smithy', 'Door'],
@@ -223,15 +225,15 @@ describe('the Candlewick Undercroft sample', () => {
             runtime.walk(command)
             playOn(runtime, played)
         }
-        expect(runtime.snapshot.step.type).toBe('end')
+        const step = runtime.snapshot.step
+
+        expect(step.type === 'walk' ? step.dungeon.name : step.type).toBe('Halls')
         expect(played.pages).toEqual(expect.arrayContaining([
             'Oh. No, of course, you have— things to do. I\'ll just… stay. Here. Mind the moths.',
             'Before Bryn\'s blade touches the silk, a wax moth drops from the ceiling and spreads its wings over its catch.',
             'Corin joins the party, weak from his days in the silk: 12 of 20 HP.',
             'He carries three flasks of lamp oil; Hesper will fill them again.',
-            'And my silk. I mean, the silk I was— never mind. Let\'s, um. Let\'s be brave.',
-            'The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.',
-            'And Corin! We thought the cellars had you for good. Come in, all four of you. Breakfast is on the house, and so is every candle you will ever need.',
+            'Behind where it stood, narrow steps go down into the warm.',
         ]))
         expect(played.answers).toEqual({ Cocoon: [], Fitting: [], Ware: [], Camp: [], Outfit: [] })
         expect(played.pages).toEqual(expect.arrayContaining([
@@ -242,9 +244,9 @@ describe('the Candlewick Undercroft sample', () => {
             'Bryn is fitted out: night-watch sabre.',
         ]))
         expect(played.pages.some(page => page.startsWith('Bryn swings her night-watch sabre'))).toBe(true)
-        expect(played.pages.some(page => page.startsWith('Corin jabs with his lamp pole'))).toBe(true)
-        // Rested at the end, to his maximum, grown with the levels reached.
-        expect([counter('Level'), counter('Corin HP'), counter('Corin max')]).toEqual([3, 26, 26])
+        expect(played.pages.some(page => page.startsWith('Corin jabs at '))).toBe(true)
+        // His maximum grown with the levels reached.
+        expect(counter('Corin max')).toBe(20 + 3 * (counter('Level') - 1))
     })
 
     it('asks each member for a move, then for its target, Back returning to the moves', () => {
@@ -259,11 +261,11 @@ describe('the Candlewick Undercroft sample', () => {
         readOn(runtime, [])
         expect(offered()).toEqual(['Strike', 'Flare'])
         pick('Strike')
-        expect(offered()).toEqual(['At foe', 'Back'])
+        expect(offered()).toEqual(['Moth', 'Back'])
         pick('Back')
         expect(offered()).toEqual(['Strike', 'Flare'])
         pick('Strike')
-        pick('At foe')
+        pick('Moth')
         expect(offered()).toEqual(['Strike', 'Guard'])
         pick('Guard')
         expect(offered()).toEqual(['Strike', 'Bind'])
@@ -348,30 +350,30 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
         expect(party()).toMatchObject({ name: 'Deep', square: { column: 3, row: 2 }, facing: 'east' })
     })
 
-    it('fills the experience bar at level 5, the last, whatever the foes still give', () => {
+    it('fills the experience bar at level 6, the last, whatever the foes still give', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
         const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
 
         runtime.start(CHECK_SEED)
         playOn(runtime, played)
-        setCounter(runtime, story, 'Level', 4)
-        setCounter(runtime, story, 'Next XP', 25)
-        setCounter(runtime, story, 'XP', 20)
+        setCounter(runtime, story, 'Level', 5)
+        setCounter(runtime, story, 'Next XP', 30)
+        setCounter(runtime, story, 'XP', 25)
 
         for (const command of UNDERCROFT_ROUTE.slice(0, 7)) {
             runtime.walk(command)
             playOn(runtime, played)
         }
         expect(played.pages).toContain(
-            'Level 5! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.',
+            'Level 6! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.',
         )
-        expect(['Level', 'XP', 'Next XP'].map(name => counterOf(runtime, story, name))).toEqual([5, 30, 30])
+        expect(['Level', 'XP', 'Next XP'].map(name => counterOf(runtime, story, name))).toEqual([6, 35, 35])
     })
 
     it('raises Bryn’s guard before anyone moves, the foe’s blow at another meeting it at half strength', () => {
-        // The seed that sends a rat at the first room, its bite at Wren for 4 when Bryn strikes.
-        const seed = 3
+        // The seed that sends a rat at the first room.
+        const seed = 4
         const firstRound = (brynMove: string[]) => {
             const story = candlewick()
             const runtime = new StoryRuntime(story)
@@ -383,7 +385,7 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
             UNDERCROFT_ROUTE.slice(0, 7).forEach(command => runtime.walk(command))
             readOn(runtime, [])
 
-            for (const move of ['Strike', 'At foe', ...brynMove, 'Strike', 'At foe']) {
+            for (const move of ['Strike', 'Rat', ...brynMove, 'Strike', 'Rat']) {
                 pick(move)
             }
             readOn(runtime, pages)
@@ -391,17 +393,17 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
             return pages.slice(0, 4)
         }
 
-        expect(firstRound(['Strike', 'At foe'])).toEqual([
-            'Wren darts in with his wick knife: 4 damage.',
-            'The rat sinks its teeth into Wren: 4 damage.',
-            'Bryn swings her watch sword: 6 damage.',
-            'Garran brings his old war-axe down on the wax rat: 6 damage.',
+        expect(firstRound(['Strike', 'Rat'])).toEqual([
+            'Wren darts in at Rat with his wick knife: 5 damage.',
+            'Rat sinks its teeth into Wren: 4 damage.',
+            'Bryn swings her watch sword at Rat: 7 damage.',
+            'Rat is beaten.',
         ])
         expect(firstRound(['Guard'])).toEqual([
             'Before anyone else can move, Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
-            'Wren darts in with his wick knife: 4 damage.',
-            'The rat sinks its teeth into Bryn: 2 damage.',
-            'Garran brings his old war-axe down on the wax rat: 6 damage.',
+            'Wren darts in at Rat with his wick knife: 5 damage.',
+            'Rat sinks its teeth into Bryn: 2 damage.',
+            'Garran brings his old war-axe down on Rat: 7 damage.',
         ])
     })
 
@@ -538,7 +540,7 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
             'Garran tucks it into his kit. Salve jars: 1. Wax pennies left: 6.',
             'One jar. Spread it thin: it goes further than you\'d think.',
             'Garran tucks it into his kit. Salve jars: 2. Wax pennies left: 0.',
-            'Six pennies a jar, love, and your purse holds 0. The cellars pay better than I do.',
+            '6 pennies, love, and your purse holds 0. The cellars pay better than I do.',
         ])
         expect(counterOf(runtime, story, 'Salve')).toBe(2)
     })
@@ -592,7 +594,8 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         for (const name of ['Wren HP', 'Bryn HP', 'Garran HP']) {
             setCounter(runtime, story, name, 1)
         }
-        setCounter(runtime, story, 'Foe HP', 99)
+        // Every blow heals the moth instead of hurting it.
+        setCounter(runtime, story, 'Might', -20)
         playOn(runtime, played)
 
         expect(played.pages).toEqual(expect.arrayContaining([

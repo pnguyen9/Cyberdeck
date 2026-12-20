@@ -206,3 +206,31 @@ loops, in the same 16-bit spirit:
   workshop's machines starting up one after another.
 - `hive`: A minor in three, 84 beats a minute, a slow waltz bass under a shimmering arpeggio and a lead that hums;
   the bridge turns to the major before the hive's minor brings it round.
+
+## What the story changed from this plan
+
+Found while writing the story and playing it through (the core test's seeded runs and a scripted run of every floor):
+
+- **Floor 2's way down is `Q` itself.** The Warden's mark plays its fight, and once it is beaten the same mark ends the
+  walk with `[stop walking: Down]`. Coming back up from the halls, the party starts on `Q` facing north.
+- **The hoist is a mark, `X`**, ending the walk with `[stop walking: Lane]` once the furnace is lit. On the lane, the
+  undercroft door then offers the steps or the hoist, so no new shopfront is needed.
+- **The hive's arrival faces east**, along the passage: west faces the stairs up.
+- **The silk bridge leads somewhere:** a ledge with 10 pennies and a jar of salve. Crossing carefully burns 0.4 of the
+  candle; hurrying drops a tallow beetle into a fight. Light or blood, the player's pick.
+- **Codes:** the ledger names the three waxes, and the seal door wants them in order (`tallow bayberry beeswax`); the
+  hum is `dum dee dee dum dee`.
+- **Wren's flare dazzles every foe**, each losing its next turn, since foes come in groups now. The Moth Mother acts
+  once a round, her two grubs beside her; her dust storm takes 3.
+- **The Warden leaves no spare candle.** With it, a straight run finished with five spares unlit; without it, the
+  found candles are the vat's, the shrine's (if taken) and the hoard's.
+- **Foes in a fight:** up to three cards. Each card's stats carry what its kind does (`Armour`, `Ghost`,
+  `Fireproof`, `Wicks`) and what it goes through (`Burning`, `Dazzled`, `Spent`, `Shell`); the story keeps each place
+  in the row in `First foe`, `Second foe`, `Third foe` with its kind, and each member's target as the place it names.
+- **A member bound in silk** skips picking a move and loses the turn; Garran's bind cuts it, and also puts out a
+  will-o'-wick's fire.
+
+Seeded runs of a party that frees Corin, buys gear when it can, camps for salve and candles and takes the straight
+way through every floor (about 125 steps): all won, at level 6, the party's health at its lowest between 25 and 45 %,
+the Moth Mother beaten in 7 to 12 rounds, two spare candles lit and four left. A party that wanders twice as far
+lights about four.

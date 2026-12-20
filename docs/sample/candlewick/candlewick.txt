@@ -1,22 +1,57 @@
 [import: story en]
 
 [character: Mother as Moth Mother]
+[character: Wick as Will-o'-wick]
 
 [style: Ending = gold, large, fade-in]
 
+[stats: Mother has HP 160, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+[stats: Warden has HP 60, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 1, Marked 0]
+[stats: Rat has HP 12, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+[stats: Moth has HP 18, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+[stats: Sprite has HP 10, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+[stats: Bat has HP 9, Armour 0, Ghost 0, Fireproof 1, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+[stats: Beetle has HP 26, Armour 2, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+[stats: Grub has HP 16, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+[stats: Wick has HP 14, Armour 0, Ghost 1, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+
 [decision: Quest = Given]
-[decision: Floor = Undercroft | Deep]
-[decision: Foe = Rat as the wax rat | Moth as the wax moth | Mother as the Moth Mother]
+[decision: Floor = Undercroft | Deep | Halls | Hive | Lane]
+[decision: Arrival = Top | Bottom | Hoist]
+[decision: Descent = Steps | Hoist]
+[decision: Kind = Mother | Warden | Rat | Moth | Sprite | Bat | Beetle | Grub | Wick]
+[decision: First kind = Mother | Warden | Rat | Moth | Sprite | Bat | Beetle | Grub | Wick]
+[decision: Second kind = Mother | Warden | Rat | Moth | Sprite | Bat | Beetle | Grub | Wick]
+[decision: Third kind = Mother | Warden | Rat | Moth | Sprite | Bat | Beetle | Grub | Wick]
+[decision: First foe = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
+[decision: Second foe = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
+[decision: Third foe = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
+[decision: Acting = Mother as Moth Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick as Will-o'-wick]
+[decision: Aim = Mother as Moth Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick as Will-o'-wick | Back]
+[decision: Wren aim = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
+[decision: Bryn aim = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
+[decision: Garran aim = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
+[decision: Corin aim = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
 [decision: Result = Going | Won | Lost]
 [decision: Fallen = Yes | No]
 [decision: Moth = Beaten]
+[decision: Warden = Beaten]
 [decision: Mother = Beaten]
 [decision: Lamplighter = Freed]
 [decision: Cocoon = Free | Leave]
+[decision: Furnace = Lit]
+[decision: Shrine = Take | Leave]
+[decision: Nursery = Burn | Leave]
+[decision: Bridge = Careful | Hurry]
+[decision: Lamps = Found]
+[decision: Racks = Cleared]
+[decision: Larder = Cleared]
+[decision: Nest = Cleared]
+[decision: Pip = Found]
 [decision: Picking = Wren | Bryn | Garran | Corin]
-[decision: Action = Strike | Flare | Guard | Bind | Oil | At foe | Wren | Bryn | Garran | Corin | Back]
+[decision: Action = Strike | Flare | Guard | Bind | Oil | Wren | Bryn | Garran | Corin | Back]
 [decision: Mended = Wren | Bryn | Garran | Corin]
-[decision: Camp = Party | Salve | Look | On]
+[decision: Camp = Party | Salve | Candle | Look | On]
 [decision: Wren action = Strike | Flare]
 [decision: Bryn action = Strike | Guard]
 [decision: Garran action = Strike | Bind]
@@ -35,10 +70,11 @@
 [decision: Slot = Weapon | Armour]
 [decision: Fitting = Wren | Bryn | Garran | Corin | Leave]
 [decision: Outfit = Wren | Bryn | Garran | Corin | Back]
-[decision: Purchase = Salve | Leave]
+[decision: Purchase = Salve | Spare | Leave]
 [decision: Forge = Met]
 
 [counter: Candle = 4.00]
+[counter: Spare candles = 0]
 [counter: Wren HP = 18]
 [counter: Bryn HP = 30]
 [counter: Garran HP = 28]
@@ -47,11 +83,25 @@
 [counter: Bryn poison = 0]
 [counter: Garran poison = 0]
 [counter: Corin poison = 0]
-[counter: Foe HP = 0]
-[counter: Foe max = 0]
-[counter: Foe speed = 0]
+[counter: Wren burning = 0]
+[counter: Bryn burning = 0]
+[counter: Garran burning = 0]
+[counter: Corin burning = 0]
+[counter: Wren bound = 0]
+[counter: Bryn bound = 0]
+[counter: Garran bound = 0]
+[counter: Corin bound = 0]
+[counter: Slots = 0]
+[counter: Top 1 = 0]
+[counter: Top 2 = 0]
+[counter: Top 3 = 0]
+[counter: Kind HP = 0]
+[counter: Kind speed = 0]
+[counter: Kind bulk = 0]
+[counter: Boss = 0]
 [counter: Bryn speed = 3]
 [counter: Damage = 0]
+[counter: Missed = 0]
 [counter: Round = 0]
 [counter: Storm = 0]
 [counter: Picker = 0]
@@ -63,11 +113,9 @@
 [counter: Standing = 0]
 [counter: Poisoned = 0]
 [counter: Guarding = 0]
-[counter: Dazzled = 0]
 [counter: Danger = 0]
 [counter: Safe steps = 0]
 [counter: Oil = 0]
-[counter: Burning = 0]
 [counter: Level = 1]
 [counter: XP = 0]
 [counter: Next XP = 10]
@@ -91,9 +139,9 @@
 [counter: Garran ward = 0]
 [counter: Corin ward = 0]
 
-[shown: Level, XP as Experience, Pennies as Wax pennies, Salve as Salve jars, Wren wields as Wren's weapon, Wren wears as Wren's armour, Bryn wields as Bryn's weapon, Bryn wears as Bryn's armour, Garran wields as Garran's weapon, Garran wears as Garran's armour, Corin wields as Corin's weapon, Corin wears as Corin's armour, Gear as Gear bought]
+[shown: Level, XP as Experience, Pennies as Wax pennies, Salve as Salve jars, Spare candles, Wren wields as Wren's weapon, Wren wears as Wren's armour, Bryn wields as Bryn's weapon, Bryn wears as Bryn's armour, Garran wields as Garran's weapon, Garran wears as Garran's armour, Corin wields as Corin's weapon, Corin wears as Corin's armour, Gear as Gear bought]
 
-[list: Speed = 7 | 0 | 1 | 0 | 2 | 0]
+[list: Speed = 7 | 3 | 1 | 2 | 0 | 0 | 0]
 [list: Turns]
 
 [dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right, named The undercroft]
@@ -115,7 +163,7 @@
 [at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Wandering rat, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Undercroft foes, only if Danger is 1 and Safe steps < 0]
 [view: Undercroft 8,6 facing south = carved-door]
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named The deep vaults]
@@ -130,10 +178,60 @@
 # # # # # # # # #
 [end]
 [at P: play Rotten floor, once]
-[at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
+[at Q: play Warden stairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Wandering foe, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Deep foes, only if Danger is 1 and Safe steps < 0]
+
+[dungeon: Halls, walls of tile, seeing {Candle} squares, map top right, named The dipping halls]
+# # # # # # # # # # #
+# U S . . V # X . . #
+# . # # # . # # # . #
+# T . F # . . . R B #
+# # # . # # # . # . #
+# M . . . P . . # K #
+# . # # # # # . # . #
+# W . . . . # E # D #
+# # # # # # # # # # #
+[end]
+[at U: way out = Up, show Upstairs, shown on the map]
+[at V: play Dipping vat, once]
+[at T: play Tally ledger, once]
+[at F: play Rendering furnace, only if Furnace is not Lit]
+[at M: play Drying racks, only if Racks is not Cleared]
+[at P: play Pewter moulds, once]
+[at W: play Oil cellar, once]
+[at E: play Echo well, when observed]
+[at R: door, locked until Seals is right, play Seal door, shown on the map]
+[at B: play Beetle larder, only if Larder is not Cleared]
+[at X: play Hoist cage, shown on the map]
+[at K: play Shrine candle, once]
+[at D: way out = Down, show Downstairs, shown on the map]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Halls foes, only if Danger is 1 and Safe steps < 0]
+[view: Halls 4,5 facing north = furnace]
+
+[dungeon: Hive, walls of comb, seeing {Candle} squares, map top right, named The wax hive]
+# # # # # # # # # # #
+# G . . . # # U S . #
+# . # # . # # # # . #
+# W . L . . . . . . #
+# # # . # # # . # N #
+# C . . . B # E # # #
+# . # # # # # # # # #
+# . . . R . Q . . . #
+# # # # # # # # # # #
+[end]
+[at U: way out = Up, show Upstairs, shown on the map]
+[at N: play Nursery, once]
+[at E: play The hum, when observed]
+[at G: play Grub nest, only if Nest is not Cleared]
+[at W: play Weeping candle, once]
+[at L: play Lamp hoard, once]
+[at C: play Sleepy cocoon, once]
+[at B: play Silk bridge, once]
+[at R: door, locked until Hum is right, play Comb door, shown on the map]
+[at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Hive foes, only if Danger is 1 and Safe steps < 0]
 
 # Candlewick Lane
 [game mode]
@@ -151,6 +249,7 @@
 [gauge: Garran HP / {Garran max} numbers on Garran = HP]
 [gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]
 [gauge: Candle / 4 top left gold = Candle]
+[gauge: Spare candles / 4 top left gold numbers = Spare candles]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
 Tonight, Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
 Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first. The party shares one level, shown on Wren's card.
@@ -169,30 +268,29 @@ Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fi
 [else if: Quest is not Given]
 The trapdoor behind the chandlery is bolted. Hesper keeps the key.
 [else]
-[set: Floor = Undercroft]
-[bg: trapdoor]
-[music: undercroft]
-You lift the trapdoor behind the chandlery and go down the old steps, Wren's candle held out in front.
-[walk: Undercroft from S facing south, menu Camp]
+[play: Way down]
 [loop]
-[if: Undercroft is not Down]
-[break]
-[end]
-[set: Floor = Deep]
-[bg: stairs]
-[music: deep]
-The stairs wind down a long way, into older stone. The air smells of smoke and dust, and somewhere ahead, something rustles.
-[walk: Deep from S facing east, menu Camp]
-[if: Deep is Lane]
-In the corner, rusted rungs climb a narrow shaft to a hatch. Garran shoulders it open.
-[end]
-[if: Deep is not Up]
-[break]
-[end]
-[set: Floor = Undercroft]
-[music: undercroft]
-You climb the long stairs back into the undercroft.
+[if: Floor is Undercroft and Arrival is Top]
+[walk: Undercroft from S facing south, menu Camp]
+[else if: Floor is Undercroft]
 [walk: Undercroft from D facing north, menu Camp]
+[else if: Floor is Deep and Arrival is Top]
+[walk: Deep from S facing east, menu Camp]
+[else if: Floor is Deep]
+[walk: Deep from Q facing north, menu Camp]
+[else if: Floor is Halls and Arrival is Top]
+[walk: Halls from S facing east, menu Camp]
+[else if: Floor is Halls and Arrival is Bottom]
+[walk: Halls from D facing north, menu Camp]
+[else if: Floor is Halls]
+[walk: Halls from X facing east, menu Camp]
+[else]
+[walk: Hive from S facing east, menu Camp]
+[end]
+[play: Leave floor]
+[if: Floor is Lane]
+[break]
+[end]
 [end]
 [if: Fallen is Yes]
 [play: Carried home]
@@ -208,8 +306,22 @@ You climb back up into Candlewick Lane. The night air is cool after the cellars.
 [bg: lane]
 [music: lane]
 [play: Rest]
-You climb out into Candlewick Lane as the sky turns pale. Behind you, the undercroft is quiet at last.
-— Hesper: A nest, full of my wax? Then there's enough down there for a year of candles.
+You climb out into Candlewick Lane as the sky turns pale. Behind you, the cellars are quiet at last.
+— Hesper: A hive, built of my wax? Then there's enough down there for a year of candles.
+[if: Lamps is Found]
+— Hesper: And the lamps' wicks, every one! So that's why the lane went dark. The moths were lighting their own little sky down there.
+[end]
+[if: Pip is Found]
+Bryn sets down the bundle she carried all the way up. Pip, the inn's cat, yawns, stretches, and walks off to the Lantern as if she had never been away.
+[end]
+[if: Shrine is Leave]
+— Wren: There's a candle still burning in the halls, under the chandlers' mark. A hundred years, and we left it lit.
+— Hesper: Then I'll go down and see it. My grandmother told me about that one.
+[end]
+[if: Nursery is Leave]
+— Garran: We left the eggs. A hive of moths that know where the wax is, under our feet.
+— Hesper: Then we'll leave them a block now and then, and they'll leave the shop alone. Wax for a truce. I can live with that.
+[end]
 [if: Lamplighter is Freed]
 — Hesper: And Corin! We thought the cellars had you for good. Come in, all four of you. Breakfast is on the house, and so is every candle you will ever need.
 — Corin: Oh, I— thank you. Only, the lamps first, I think. Then breakfast. Then, well… the lamps again, probably.
@@ -218,6 +330,74 @@ Down the lane, one by one, the lamps come back to life.
 — Hesper: Come in, all three of you. Breakfast is on the house, and so is every candle you will ever need.
 [end]
 [ending: The wax runs true]
+
+# Scene: Way down
+[set: Floor = Undercroft]
+[set: Arrival = Top]
+[if: Furnace is Lit]
+[choice: Descent]
+> The old steps, down to the undercroft = Steps
+> The hoist, down to the dipping halls = Hoist
+[end]
+[if: Furnace is Lit and Descent is Hoist]
+[set: Floor = Halls]
+[set: Arrival = Hoist]
+[bg: stairs-tile]
+[music: halls]
+The hoist's cage rattles down its chains, past the undercroft and the vaults, and stops with a bump in the warm, green-tiled halls.
+[else]
+[bg: trapdoor]
+[music: undercroft]
+You lift the trapdoor behind the chandlery and go down the old steps, Wren's candle held out in front.
+[end]
+
+# Scene: Leave floor
+[if: Fallen is Yes]
+[set: Floor = Lane]
+[else if: Floor is Undercroft and Undercroft is Down]
+[set: Floor = Deep]
+[set: Arrival = Top]
+[bg: stairs]
+[music: deep]
+The stairs wind down a long way, into older stone. The air smells of smoke and dust, and somewhere ahead, something rustles.
+[else if: Floor is Undercroft]
+[set: Floor = Lane]
+[else if: Floor is Deep and Deep is Down]
+[set: Floor = Halls]
+[set: Arrival = Top]
+[bg: stairs-tile]
+[music: halls]
+Behind the Warden's post, narrow steps go down to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers' workshop.
+[else if: Floor is Deep and Deep is Up]
+[set: Floor = Undercroft]
+[set: Arrival = Bottom]
+[music: undercroft]
+You climb the long stairs back into the undercroft.
+[else if: Floor is Deep]
+[set: Floor = Lane]
+In the corner, rusted rungs climb a narrow shaft to a hatch. Garran shoulders it open.
+[else if: Floor is Halls and Halls is Down]
+[set: Floor = Hive]
+[set: Arrival = Top]
+[bg: stairs-comb]
+[music: hive]
+The last stairs are not stone but wax, soft underfoot and warm. They lead down into a cavern that glows gold in the candlelight, every wall a honeycomb.
+[else if: Floor is Halls and Halls is Up]
+[set: Floor = Deep]
+[set: Arrival = Bottom]
+[music: deep]
+You climb back up to the deep vaults, where the Warden kept its watch.
+[else if: Floor is Halls]
+[set: Floor = Lane]
+The furnace's boiler hisses, the chains take up the slack, and the hoist's cage lifts you all the way up to Hesper's back cellar.
+[else if: Hive is Up]
+[set: Floor = Halls]
+[set: Arrival = Bottom]
+[music: halls]
+You climb the soft wax stairs back to the dipping halls.
+[else]
+[set: Floor = Lane]
+[end]
 
 # Scene: At the chandlery
 [bg: chandlery]
@@ -233,6 +413,10 @@ Down the lane, one by one, the lamps come back to life.
 [end]
 [set: Candle = 4.00]
 Wren sets a fresh candle in his lantern. It lights four squares ahead, fewer as it burns down.
+[if: Spare candles < 2]
+[set: Spare candles = 2]
+Hesper tucks spare candles into Wren's satchel, to be lit at camp: {Spare candles} now.
+[end]
 [if: Lamplighter is Freed]
 [set: Oil = 3]
 Hesper fills Corin's three flasks with lamp oil, and his kettle with tea he will forget to drink while it's hot.
@@ -240,21 +424,39 @@ Hesper fills Corin's three flasks with lamp oil, and his kettle with tea he will
 [loop]
 [choice: Purchase]
 > A jar of salve: 6 wax pennies (purse: {Pennies}) = Salve [if: Salve < 5]
+> A spare candle: 4 wax pennies (satchel: {Spare candles}) = Spare [if: Spare candles < 4]
 > Thank Hesper and go = Leave [cancel]
 [if: Purchase is Leave]
 [break]
 [end]
-[if: Pennies >= 6]
-[add: Pennies -6]
-[add: Salve]
+[play: Price of purchase]
+[if: Pennies >= {Price}]
+[add: Pennies -{Price}]
 [sound: chime]
-— Hesper: One jar. Spread it thin: it goes further than you'd think.
-Garran tucks it into his kit. Salve jars: {Salve}. Wax pennies left: {Pennies}.
+[play: Hand over purchase]
 [else]
-— Hesper: Six pennies a jar, love, and your purse holds {Pennies}. The cellars pay better than I do.
+— Hesper: {Price} pennies, love, and your purse holds {Pennies}. The cellars pay better than I do.
 [end]
 [end]
 [bg: lane]
+
+# Scene: Price of purchase
+[if: Purchase is Salve]
+[set: Price = 6]
+[else]
+[set: Price = 4]
+[end]
+
+# Scene: Hand over purchase
+[if: Purchase is Salve]
+[add: Salve]
+— Hesper: One jar. Spread it thin: it goes further than you'd think.
+Garran tucks it into his kit. Salve jars: {Salve}. Wax pennies left: {Pennies}.
+[else]
+[add: Spare candles]
+— Hesper: One of my best. Light it before the old one's out, not after.
+Wren wraps it in the satchel. Spare candles: {Spare candles}. Wax pennies left: {Pennies}.
+[end]
 
 # Scene: At the smithy
 [bg: smithy]
@@ -362,22 +564,34 @@ You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, a
 — Garran: We pushed too far. We rest, and then we go again, slower. I'm too old to be carried twice.
 [bg: lane]
 
+
 # Scene: Rest
 [set: Wren HP = {Wren max}]
 [set: Bryn HP = {Bryn max}]
 [set: Garran HP = {Garran max}]
-[set: Wren poison = 0]
-[set: Bryn poison = 0]
-[set: Garran poison = 0]
+[play: Clear ailments]
 [wren: normal]
 [bryn: normal]
 [garran: normal]
 [if: Lamplighter is Freed]
 [set: Corin HP = {Corin max}]
-[set: Corin poison = 0]
 [corin: normal]
 [end]
 [play: Party layers]
+
+# Scene: Clear ailments
+[set: Wren poison = 0]
+[set: Bryn poison = 0]
+[set: Garran poison = 0]
+[set: Corin poison = 0]
+[set: Wren burning = 0]
+[set: Bryn burning = 0]
+[set: Garran burning = 0]
+[set: Corin burning = 0]
+[set: Wren bound = 0]
+[set: Bryn bound = 0]
+[set: Garran bound = 0]
+[set: Corin bound = 0]
 
 # Scene: Sealed crate
 A crate sealed with red wax, the chandlers' mark pressed into it. Inside, packed in straw, are jars of salve.
@@ -402,8 +616,7 @@ At the end of the passage hangs a bundle of grey silk as long as a man. A dented
 [else]
 [exit: corin fade]
 Before Bryn's blade touches the silk, a wax moth drops from the ceiling and spreads its wings over its catch.
-[set: Foe = Moth]
-[play: Fight]
+[play: Cocoon moth]
 [if: Result is Won]
 [play: Corin joins]
 [end]
@@ -448,32 +661,378 @@ A door of black oak bars the way, with a face carved into it. As the candle come
 The floor gives way with a crack. You slide down a chute of old wax, and land in a heap in a wide, dark chamber.
 [place party: Deep 4,6 facing south]
 
-# Scene: Wandering rat
-[set: Foe = Rat]
-A wax rat the size of a terrier comes squealing out of the dark, its fur matted with tallow.
-[play: Fight]
-
-# Scene: Wandering foe
-[set: Danger = random 1 2]
-[if: Danger is 1]
-[set: Foe = Rat]
-A wax rat the size of a terrier comes squealing out of the dark, its fur matted with tallow.
-[else]
-[set: Foe = Moth]
-A wax moth flutters out of the dark, drawn by the candle.
-[end]
-[play: Fight]
 
 # Scene: Wax moth
 Something white beats against the lantern's glass: a moth as big as a dog, its wings thick with wax dust.
 — Bryn: Stay behind me.
 — Garran: Shield up, Bryn. Elbow in. Good.
-[set: Foe = Moth]
+[play: New fight]
+[set: Kind = Moth]
+[play: Add foe]
 [play: Fight]
 [if: Result is Won]
 [set: Moth = Beaten]
 — Bryn: Did you see that, Sergeant?
 — Garran: I saw. Your guard dropped on the second swing.
+[end]
+
+# Scene: Undercroft foes
+[play: New fight]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[set: Kind = Rat]
+[play: Add foe]
+A wax rat the size of a terrier comes squealing out of the dark, its fur matted with tallow.
+[else if: Danger is 2]
+[set: Kind = Rat]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+Two wax rats come squealing out of the dark, their fur matted with tallow.
+[else]
+[set: Kind = Moth]
+[play: Add foe]
+A wax moth flutters out of the dark, drawn by the candle.
+[end]
+[play: Fight]
+
+# Scene: Deep foes
+[play: New fight]
+[set: Danger = random 1 4]
+[set: Kind = Rat]
+[if: Danger is 1]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+Two wax rats come squealing out of the dark, their fur matted with tallow.
+[else if: Danger is 2]
+[play: Add foe]
+[set: Kind = Moth]
+[play: Add foe]
+A wax rat comes squealing out of the dark, and a wax moth flutters after it, drawn by the candle.
+[else if: Danger is 3]
+[play: Add foe]
+[set: Kind = Sprite]
+[play: Add foe]
+A wax rat scurries out of the dark, a soot sprite riding on its back like a puff of smoke with ember eyes.
+[else]
+[set: Kind = Sprite]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+Two soot sprites tumble out of a crack in the vault, giggling, and make straight for the candle.
+[end]
+[play: Fight]
+
+# Scene: Halls foes
+[play: New fight]
+[set: Danger = random 1 4]
+[if: Danger is 1]
+[set: Kind = Bat]
+[play: Add foe]
+[play: Add foe]
+[play: Add foe]
+[play: Three lettered]
+Three ember bats drop from a furnace flue, glowing like coals, and wheel round the candle.
+[else if: Danger is 2]
+[set: Kind = Beetle]
+[play: Add foe]
+A tallow beetle trundles out from under a vat, its creamy shell gleaming.
+[else if: Danger is 3]
+[set: Kind = Sprite]
+[play: Add foe]
+[set: Kind = Beetle]
+[play: Add foe]
+A tallow beetle trundles out from under a vat, a soot sprite riding on its shell.
+[else]
+[set: Kind = Moth]
+[play: Add foe]
+[set: Kind = Bat]
+[play: Add foe]
+A wax moth flutters out of a rack of wicks, an ember bat at its tail.
+[end]
+[play: Fight]
+
+# Scene: Hive foes
+[play: New fight]
+[set: Danger = random 1 5]
+[if: Danger is 1]
+[set: Kind = Grub]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+Two silk grubs wriggle out of the comb, plump and pale and very pleased to see you.
+[else if: Danger is 2]
+[set: Kind = Wick]
+[play: Add foe]
+A will-o'-wick drifts out of a cell in the comb, a blue flame with a sly little face.
+[else if: Danger is 3]
+[set: Kind = Grub]
+[play: Add foe]
+[set: Kind = Wick]
+[play: Add foe]
+A silk grub wriggles out of the comb, lit from behind by a will-o'-wick.
+[else if: Danger is 4]
+[set: Kind = Beetle]
+[play: Add foe]
+[set: Kind = Wick]
+[play: Add foe]
+A tallow beetle trundles out of the dark, a will-o'-wick bobbing over it like a lantern.
+[else]
+[set: Kind = Moth]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+[set: Kind = Grub]
+[play: Add foe]
+Two wax moths burst out of the comb, a silk grub wriggling after them.
+[end]
+[play: Fight]
+
+# Scene: Two lettered
+[if: Kind is Rat]
+[set: First foe = Rat A]
+[set: Second foe = Rat B]
+[else if: Kind is Moth]
+[set: First foe = Moth A]
+[set: Second foe = Moth B]
+[else if: Kind is Sprite]
+[set: First foe = Sprite A]
+[set: Second foe = Sprite B]
+[else if: Kind is Beetle]
+[set: First foe = Beetle A]
+[set: Second foe = Beetle B]
+[else if: Kind is Grub and Slots is 3]
+[set: Second foe = Grub A]
+[set: Third foe = Grub B]
+[else]
+[set: First foe = Grub A]
+[set: Second foe = Grub B]
+[end]
+
+# Scene: Three lettered
+[set: First foe = Bat A]
+[set: Second foe = Bat B]
+[set: Third foe = Bat C]
+
+# Scene: Cocoon moth
+[play: New fight]
+[set: Kind = Moth]
+[play: Add foe]
+[play: Fight]
+
+# Scene: Warden stairs
+[if: Warden is Beaten]
+Behind the Warden's empty post, the narrow steps go down into the warm.
+[stop walking: Down]
+[else]
+In the middle of the chamber stands a figure of stacked candles, tall as a door, three wicks burning on its head. It turns, slowly, to face the light. A soot sprite peeks out from behind its legs.
+— Garran: The old chandlers' watchman. Somebody's gone and lit it.
+— Wren: It's made of Hesper's wax. Look, the moths have patched it up.
+[play: New fight]
+[set: Kind = Warden]
+[play: Add foe]
+[set: Kind = Sprite]
+[play: Add foe]
+[set: Boss = 1]
+[play: Fight]
+[if: Result is Won]
+[set: Warden = Beaten]
+Behind where it stood, narrow steps go down into the warm.
+[stop walking: Down]
+[end]
+[end]
+
+# Scene: Dipping vat
+A rack of wicks hangs over a vat of cold tallow, on a crank. Wren turns it, and the rack dips, and rises, and dips again, until a candle hangs on every wick.
+Most come out lumpy. One comes out whole.
+[add: Spare candles]
+— Wren: Hesper would make me melt the rest down. A spare candle, then: {Spare candles} in the satchel.
+
+# Scene: Tally ledger
+On a lectern lies the chandlers' book, its pages stiff with old wax. The last entry, in a careful hand: “Tallow for the lane, bayberry for the feast, beeswax for the altar.”
+Beside it, someone has pressed three wax seals into the margin: white, green and gold.
+
+# Scene: Rendering furnace
+The great rendering furnace fills the end of the hall, its door hanging open, its grate cold.
+[if: Lamplighter is Freed and Oil > 0]
+— Corin: Oh, I know this sort. Lamp oil on the kindling, a spark, and— sorry, stand back a bit.
+[add: Oil -1]
+[set: Furnace = Lit]
+[sound: flare]
+[flash: white]
+The furnace roars into life. Warmth rolls through the halls, and somewhere a boiler starts to hiss.
+— Corin: That'll be the hoist. It runs up to Hesper's back cellar. Well, it did, when I was small.
+[else if: Lamplighter is Freed]
+— Corin: A flask of lamp oil would light it. I'm out, though. Sorry.
+[else]
+— Garran: Cold as a grave. A splash of lamp oil would get it going, if we had any.
+[end]
+
+# Scene: Drying racks
+Something rustles in the drying racks. Out bursts a wax moth, and two ember bats behind it, sparks trailing from their wings.
+[play: New fight]
+[set: Kind = Moth]
+[play: Add foe]
+[set: Kind = Bat]
+[play: Add foe]
+[play: Add foe]
+[set: Second foe = Bat A]
+[set: Third foe = Bat B]
+[play: Fight]
+[if: Result is Won]
+[set: Racks = Cleared]
+[end]
+
+# Scene: Pewter moulds
+Shelves of pewter moulds, a hundred at least. In one, a candle never taken out: a little old woman, with Hesper's nose.
+[if: Lamplighter is Freed]
+— Corin: That's her grandmother. She made one every year. For luck. Sorry, I'll put it back.
+[else]
+— Wren: That's Hesper's nose. That's exactly Hesper's nose.
+[end]
+[add: Pennies 15]
+Under the bench, someone's forgotten purse: 15 wax pennies.
+
+# Scene: Oil cellar
+Barrels of lamp oil stand in rows, their taps still sound.
+[if: Lamplighter is Freed]
+[set: Oil = 3]
+Corin fills his three flasks, humming.
+[else]
+— Garran: Lamp oil, and plenty of it. If only we had a lamplighter.
+[end]
+
+# Scene: Echo well
+Wren drops a penny down the old well. It rings for a long time. Then, far below, something hums, like bees in summer.
+
+# Scene: Seal door
+A door of green tile, sealed with three wax seals: white, green and gold. Letters are pressed into the wax above them: “Name what we made, in order.”
+[ask code: Seals = tallow bayberry beeswax | tallow, bayberry, beeswax | tallow, bayberry and beeswax | tallow bayberry and beeswax]
+[if: Seals is right]
+The seals crack one after the other, white, green, gold, and the door swings open.
+[else]
+Nothing happens. The seals stay whole.
+[end]
+
+# Scene: Beetle larder
+Two tallow beetles are grazing on a heap of wax scraps. They look up, chewing.
+[play: New fight]
+[set: Kind = Beetle]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+[play: Fight]
+[if: Result is Won]
+[set: Larder = Cleared]
+[add: Pennies 12]
+In the heap of scraps: 12 wax pennies.
+[end]
+
+# Scene: Hoist cage
+An iron cage hangs on chains, big enough for four.
+[if: Furnace is Lit]
+The boiler hisses. The cage is ready to rise.
+[stop walking: Lane]
+[else]
+— Garran: Dead as a doornail. Something has to drive those chains.
+[end]
+
+# Scene: Shrine candle
+In a niche under the chandlers' mark, a stub of candle is burning. The wax around it is a hundred years thick.
+[choice: Shrine]
+> Take it: it would light the way = Take
+> Leave it burning = Leave
+[if: Shrine is Take]
+[add: Spare candles]
+Wren pinches it out, gently, and wraps it in the satchel. Spare candles: {Spare candles}.
+[else]
+You leave it burning. The niche looks warmer for it.
+[end]
+
+# Scene: Nursery
+Moth eggs cover the comb here, each the size of a plum, and warm.
+[if: Lamplighter is Freed and Oil > 0]
+[choice: Nursery]
+> Burn them with a flask of oil = Burn
+> Leave them be = Leave
+[if: Nursery is Burn]
+[add: Oil -1]
+[sound: flare]
+Corin pours, and Wren holds out the candle. The eggs pop and hiss like chestnuts.
+[else]
+— Bryn: They haven't done anything yet. Let them be.
+[end]
+[else]
+[set: Nursery = Leave]
+— Bryn: They haven't done anything yet. Let them be.
+[end]
+
+# Scene: The hum
+The comb here hums, softly, the same five notes over and over: dum, dee, dee, dum, dee.
+
+# Scene: Grub nest
+A nest of silk, and in it, two plump grubs and a will-o'-wick keeping them warm.
+[play: New fight]
+[set: Kind = Grub]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+[set: Kind = Wick]
+[play: Add foe]
+[play: Fight]
+[if: Result is Won]
+[set: Nest = Cleared]
+[end]
+
+# Scene: Weeping candle
+A candle as tall as Garran stands in the comb, its wax running down into the cells like tears. The moths built the whole hive around it.
+Words are cut into it in the chandlers' square letters: “Light is a thing you give away.”
+
+# Scene: Lamp hoard
+A heap of lamp wicks and little jars of oil, carried down one at a time: every lamp in the lane, by the look of it.
+[set: Lamps = Found]
+[add: Spare candles]
+Wren finds a candle in the heap too, a good one: {Spare candles} in the satchel.
+[if: Lamplighter is Freed]
+[set: Oil = 3]
+— Corin: My wicks! And my oil. Oh, they kept it all so neatly.
+[end]
+
+# Scene: Sleepy cocoon
+A small bundle of silk, snoring. Bryn pulls it open: a tabby cat, very fat, very asleep.
+— Bryn: It's Pip! The Lantern's cat. She's been gone a fortnight.
+[set: Pip = Found]
+Bryn tucks her into her shield arm. Pip does not wake.
+
+# Scene: Silk bridge
+A crevice cuts across the passage, spanned by ropes of grey silk. On the far side, something glints.
+[choice: Bridge]
+> Cross carefully, rope by rope (burns some light) = Careful
+> Hurry across = Hurry
+[if: Bridge is Careful]
+[add: Candle -0.4]
+Garran tests every rope before anyone puts a foot on it. It takes a long time, and the candle burns lower, but nothing gives.
+[else]
+Halfway across, the ropes sway, and a tallow beetle drops off them onto the far edge.
+[play: New fight]
+[set: Kind = Beetle]
+[play: Add foe]
+[play: Fight]
+[end]
+[if: Fallen is not Yes]
+[add: Pennies 10]
+[add: Salve]
+On the far side, in a fold of silk: 10 wax pennies and a jar of salve.
+[end]
+
+# Scene: Comb door
+A wall of comb blocks the way, humming faintly. It seems to be waiting for something.
+[ask code: Hum = dum dee dee dum dee | dum, dee, dee, dum, dee]
+[if: Hum is right]
+You hum the tune back. The comb hums it once more, louder, and parts like a curtain.
+[else]
+The comb goes quiet, then starts its tune again from the beginning.
 [end]
 
 # Scene: The Moth Mother
@@ -483,15 +1042,93 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 — Corin: And my silk. I mean, the silk I was— never mind. Let's, um. Let's be brave.
 [end]
 — Garran: Then that's the one we came for. Together, now, and nobody plays the hero.
-[set: Foe = Mother]
+[play: New fight]
+[set: Kind = Mother]
+[play: Add foe]
+[set: Kind = Grub]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+[set: Boss = 1]
 [play: Fight]
 [if: Result is Won]
 [set: Mother = Beaten]
 [stop walking: Won]
 [end]
 
+# Scene: New fight
+[foes: none]
+[set: Slots = 0]
+[set: Boss = 0]
+[set: Speed 5 = -1]
+[set: Speed 6 = -1]
+[set: Speed 7 = -1]
+
+# Scene: Add foe
+[add: Slots]
+[foes: add {Kind}]
+[play: Kind stats]
+[if: Lamplighter is Freed]
+[add: Kind HP {Kind bulk}]
+[end]
+[if: Slots is 1]
+[set: First kind = {Kind}]
+[set: First foe = {Kind}]
+[set: Speed 5 = {Kind speed}]
+[set: Top 1 = {Kind HP}]
+[else if: Slots is 2]
+[set: Second kind = {Kind}]
+[set: Second foe = {Kind}]
+[set: Speed 6 = {Kind speed}]
+[set: Top 2 = {Kind HP}]
+[else]
+[set: Third kind = {Kind}]
+[set: Third foe = {Kind}]
+[set: Speed 7 = {Kind speed}]
+[set: Top 3 = {Kind HP}]
+[end]
+
+# Scene: Kind stats
+[if: Kind is Rat]
+[set: Kind HP = 12]
+[set: Kind speed = 4]
+[set: Kind bulk = 3]
+[else if: Kind is Moth]
+[set: Kind HP = 18]
+[set: Kind speed = 8]
+[set: Kind bulk = 4]
+[else if: Kind is Sprite]
+[set: Kind HP = 10]
+[set: Kind speed = 9]
+[set: Kind bulk = 2]
+[else if: Kind is Warden]
+[set: Kind HP = 60]
+[set: Kind speed = 2]
+[set: Kind bulk = 12]
+[else if: Kind is Bat]
+[set: Kind HP = 9]
+[set: Kind speed = 10]
+[set: Kind bulk = 2]
+[else if: Kind is Beetle]
+[set: Kind HP = 26]
+[set: Kind speed = 3]
+[set: Kind bulk = 5]
+[else if: Kind is Grub]
+[set: Kind HP = 16]
+[set: Kind speed = 5]
+[set: Kind bulk = 3]
+[else if: Kind is Wick]
+[set: Kind HP = 14]
+[set: Kind speed = 7]
+[set: Kind bulk = 3]
+[else]
+[set: Kind HP = 160]
+[set: Kind speed = 6]
+[set: Kind bulk = 30]
+[end]
+
 # Scene: Fight
-[if: Foe is Mother]
+[if: Boss is 1]
 [music: boss]
 [else]
 [music: battle]
@@ -500,9 +1137,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Round = 0]
 [set: Storm = 0]
 [set: Guarding = 0]
-[set: Dazzled = 0]
-[set: Burning = 0]
-[play: Foe stats]
+[play: Ready foes]
 [loop]
 [add: Round]
 [play: Pick actions]
@@ -513,59 +1148,46 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [if: Result is Going]
 [play: Burn]
 [end]
+[if: Result is Going]
+[play: Kindled]
+[end]
 [if: Result is not Going]
 [break]
 [end]
 [end]
-[gauge: Foe HP none]
 [set: Guarding = 0]
 [set: Safe steps = 3]
 [if: Result is Won]
 [play: Foe beaten]
-[if: Floor is Undercroft]
-[music: undercroft]
-[else]
-[music: deep]
-[end]
+[play: Floor music]
 [else]
 [play: Party fallen]
 [end]
 
-# Scene: Foe stats
-[if: Foe is Rat]
-[set: Foe HP = 12]
-[set: Foe speed = 4]
-[foes: Rat]
-[enter: rat center fade]
-[frame: border on rat]
-[gauge: Foe HP / {Foe max} numbers on Rat = HP]
-[else if: Foe is Moth]
-[set: Foe HP = 18]
-[set: Foe speed = 8]
-[foes: Moth]
-[enter: moth center fade]
-[frame: border on moth]
-[gauge: Foe HP / {Foe max} numbers on Moth = HP]
+# Scene: Floor music
+[if: Floor is Undercroft]
+[music: undercroft]
+[else if: Floor is Deep]
+[music: deep]
+[else if: Floor is Halls]
+[music: halls]
 [else]
-[set: Foe HP = 100]
-[set: Foe speed = 6]
-[foes: Mother]
-[enter: mother center fade]
-[frame: border on mother]
-[gauge: Foe HP / {Foe max} numbers on Mother = HP]
+[music: hive]
 [end]
-[if: Lamplighter is Freed]
-[play: Foe stats for four]
-[end]
-[set: Foe max = {Foe HP}]
 
-# Scene: Foe stats for four
-[if: Foe is Rat]
-[add: Foe HP 3]
-[else if: Foe is Moth]
-[add: Foe HP 4]
-[else]
-[add: Foe HP 20]
+# Scene: Ready foes
+[set: HP of {First foe} = {Top 1}]
+[frame: border on {First foe}]
+[gauge: HP of {First foe} / {Top 1} numbers on {First foe} = HP]
+[if: Slots > 1]
+[set: HP of {Second foe} = {Top 2}]
+[frame: border on {Second foe}]
+[gauge: HP of {Second foe} / {Top 2} numbers on {Second foe} = HP]
+[end]
+[if: Slots > 2]
+[set: HP of {Third foe} = {Top 3}]
+[frame: border on {Third foe}]
+[gauge: HP of {Third foe} / {Top 3} numbers on {Third foe} = HP]
 [end]
 
 # Scene: Pick actions
@@ -585,13 +1207,10 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 > {Picking} strikes = Strike
 > Wren flares the candle (burns some light) = Flare [if: Picker is 1 and Candle > 1]
 > Bryn shields the others = Guard [if: Picker is 2]
-> Garran binds a wound (and stops poison) = Bind [if: Picker is 3]
-> Corin throws lamp oil ({Oil} left) = Oil [if: Picker is 4 and Oil > 0]
+> Garran binds a wound (stops poison, fire and silk) = Bind [if: Picker is 3]
+> Corin throws lamp oil over the foes ({Oil} left) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
-[choice: Action on foes]
-> Rat = At foe
-> Moth = At foe
-> Moth Mother = At foe
+[choice: Aim on foes]
 > Other move = Back [cancel]
 [else]
 [choice: Action on party]
@@ -623,25 +1242,25 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Standing = 0]
 [if: Picker is 1]
 [set: Picking = Wren]
-[if: Wren HP > 0]
+[if: Wren HP > 0 and Wren bound is 0]
 [set: Standing = 1]
 [frame: chosen on Wren]
 [end]
 [else if: Picker is 2]
 [set: Picking = Bryn]
-[if: Bryn HP > 0]
+[if: Bryn HP > 0 and Bryn bound is 0]
 [set: Standing = 1]
 [frame: chosen on Bryn]
 [end]
 [else if: Picker is 3]
 [set: Picking = Garran]
-[if: Garran HP > 0]
+[if: Garran HP > 0 and Garran bound is 0]
 [set: Standing = 1]
 [frame: chosen on Garran]
 [end]
 [else]
 [set: Picking = Corin]
-[if: Corin HP > 0]
+[if: Corin HP > 0 and Corin bound is 0]
 [set: Standing = 1]
 [frame: chosen on Corin]
 [end]
@@ -651,10 +1270,13 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 
 # Scene: Keep action
-[if: Action is Back]
+[if: Aiming is 1 and Aim is Back]
 [set: Aiming = 0]
 [else if: Aiming is 1]
+[play: Keep aim]
 [set: Picked = 1]
+[else if: Action is Back]
+[set: Aiming = 0]
 [else if: Aiming is 2]
 [set: Mended = {Action}]
 [set: Picked = 1]
@@ -682,8 +1304,27 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 [end]
 
+# Scene: Keep aim
+[set: Marked of {Aim} = 1]
+[if: Marked of {First foe} is 1]
+[set: Aim = {First foe}]
+[else if: Slots > 1 and Marked of {Second foe} is 1]
+[set: Aim = {Second foe}]
+[else]
+[set: Aim = {Third foe}]
+[end]
+[set: Marked of {Aim} = 0]
+[if: Picker is 1]
+[set: Wren aim = {Aim}]
+[else if: Picker is 2]
+[set: Bryn aim = {Aim}]
+[else if: Picker is 3]
+[set: Garran aim = {Aim}]
+[else]
+[set: Corin aim = {Aim}]
+[end]
+
 # Scene: Round
-[set: Speed 4 = {Foe speed}]
 [if: Bryn action is Guard]
 [set: Speed 2 = 99]
 [else]
@@ -701,12 +1342,20 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [play: Bryn acts]
 [else if: Who is 3 and Garran HP > 0]
 [play: Garran acts]
-[else if: Who is 4]
-[play: Foe acts]
-[else if: Who is 5 and Corin HP > 0]
+[else if: Who is 4 and Corin HP > 0]
 [play: Corin acts]
-[else if: Who is 6 and Foe is Mother]
-[play: Foe acts]
+[else if: Who is 5]
+[set: Acting = {First foe}]
+[set: Kind = {First kind}]
+[play: Foe turn]
+[else if: Who is 6 and Slots > 1]
+[set: Acting = {Second foe}]
+[set: Kind = {Second kind}]
+[play: Foe turn]
+[else if: Who is 7 and Slots > 2]
+[set: Acting = {Third foe}]
+[set: Kind = {Third kind}]
+[play: Foe turn]
 [end]
 [play: Check fight]
 [if: Result is not Going]
@@ -728,145 +1377,427 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [if: Corin HP > 0]
 [add: Standing]
 [end]
-[if: Foe HP < 1]
+[if: no foes are left]
 [set: Result = Won]
 [else if: Standing is 0]
 [set: Result = Lost]
 [end]
 
+# Scene: Silk holds
+Wrapped in the grub's silk, {Picking} struggles and tears free, but the turn is lost.
+
 # Scene: Wren acts
+[set: Picking = Wren]
+[if: Wren bound is 1]
+[set: Wren bound = 0]
+[play: Silk holds]
+[play: Party layers]
+[else if: Wren action is Flare]
 [wren: attack]
-[if: Wren action is Flare]
 [add: Candle -0.5]
-[set: Dazzled = 1]
 [sound: flare]
 [flash: white]
-Wren lifts the lantern high and the flame flares white. Dazzled, {Foe} reels back.
+[play: Dazzle foes]
+Wren lifts the lantern high and the flame flares white. Dazzled, the foes reel back.
+[wren: normal]
 [else]
+[wren: attack]
+[set: Aim = {Wren aim}]
+[play: Find aim]
 [set: Damage = random 3 6]
 [add: Damage {Might}]
 [add: Damage {Wren edge}]
+[play: Ward of foe]
+[if: Missed is 0]
 [play: Hit foe]
-Wren darts in with his {Wren wields}: {Damage} damage.
+Wren darts in at {Aim} with his {Wren wields}: {Damage} damage.
+[play: Foe falls]
 [end]
 [wren: normal]
+[end]
 
 # Scene: Bryn acts
+[set: Picking = Bryn]
+[if: Bryn bound is 1]
+[set: Bryn bound = 0]
+[play: Silk holds]
+[play: Party layers]
+[else if: Bryn action is Guard]
 [bryn: attack]
-[if: Bryn action is Guard]
 [sound: guard]
 Before anyone else can move, Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.
+[bryn: normal]
 [else]
+[bryn: attack]
+[set: Aim = {Bryn aim}]
+[play: Find aim]
 [set: Damage = random 4 8]
 [add: Damage {Might}]
 [add: Damage {Bryn edge}]
+[play: Ward of foe]
+[if: Missed is 0]
 [play: Hit foe]
-Bryn swings her {Bryn wields}: {Damage} damage.
+Bryn swings her {Bryn wields} at {Aim}: {Damage} damage.
+[play: Foe falls]
 [end]
 [bryn: normal]
+[end]
 
 # Scene: Garran acts
+[set: Picking = Garran]
+[if: Garran bound is 1]
+[set: Garran bound = 0]
+[play: Silk holds]
+[play: Party layers]
+[else if: Garran action is Bind]
 [garran: attack]
-[if: Garran action is Bind]
 [set: Damage = 8]
 [add: Damage {Might}]
 [sound: chime]
 [play: Mend one]
-Garran opens his old field kit and binds up {Mended}, quick and tight: {Damage} HP back, and no more poison.
+Garran opens his old field kit and binds up {Mended}, quick and tight: {Damage} HP back, and no more poison, fire or silk.
+[garran: normal]
 [else]
+[garran: attack]
+[set: Aim = {Garran aim}]
+[play: Find aim]
 [set: Damage = random 5 8]
 [add: Damage {Might}]
 [add: Damage {Garran edge}]
+[play: Ward of foe]
+[if: Missed is 0]
 [play: Hit foe]
-Garran brings his {Garran wields} down on {Foe}: {Damage} damage.
+Garran brings his {Garran wields} down on {Aim}: {Damage} damage.
+[play: Foe falls]
 [end]
 [garran: normal]
+[end]
 
 # Scene: Corin acts
+[set: Picking = Corin]
+[if: Corin bound is 1]
+[set: Corin bound = 0]
+[play: Silk holds]
+[play: Party layers]
+[else if: Corin action is Oil]
 [corin: attack]
-[if: Corin action is Oil]
 [add: Oil -1]
-[set: Burning = 2]
-[set: Damage = random 2 3]
 [sound: flare]
-[play: Hit foe]
-Corin flings a flask of lamp oil, and the wax catches: {Damage} damage, and {Foe} burns.
+Corin flings a flask of lamp oil high over the foes, and it bursts into flame as it lands.
+[set: Aim = {First foe}]
+[play: Oil one]
+[if: Slots > 1]
+[set: Aim = {Second foe}]
+[play: Oil one]
+[end]
+[if: Slots > 2]
+[set: Aim = {Third foe}]
+[play: Oil one]
+[end]
+[corin: normal]
 [else]
+[corin: attack]
+[set: Aim = {Corin aim}]
+[play: Find aim]
 [set: Damage = random 2 5]
 [add: Damage {Might}]
 [add: Damage {Corin edge}]
+[play: Ward of foe]
+[if: Missed is 0]
 [play: Hit foe]
-Corin jabs with his {Corin wields}, apologising as he does: {Damage} damage.
+Corin jabs at {Aim} with his {Corin wields}, apologising as he does: {Damage} damage.
+[play: Foe falls]
 [end]
 [corin: normal]
+[end]
 
-# Scene: Burn
-[if: Burning > 0]
-[add: Burning -1]
-[set: Damage = 2]
+# Scene: Oil one
+[if: HP of {Aim} > 0 and Fireproof of {Aim} is 1]
+{Aim} shakes the burning oil off its wings, unharmed: ember bats are made of fire.
+[else if: HP of {Aim} > 0]
+[set: Damage = random 2 3]
 [play: Hit foe]
-The oil still burns on {Foe}: 2 damage.
-[play: Check fight]
+[set: Burning of {Aim} = 2]
+[overlay: flames on {Aim}]
+{Aim} catches fire: {Damage} damage, and it burns.
+[play: Foe falls]
+[end]
+
+# Scene: Find aim
+[if: HP of {Aim} < 1]
+[set: Aim = {First foe}]
+[end]
+[if: HP of {Aim} < 1 and Slots > 1]
+[set: Aim = {Second foe}]
+[end]
+[if: HP of {Aim} < 1 and Slots > 2]
+[set: Aim = {Third foe}]
+[end]
+
+# Scene: Ward of foe
+[set: Missed = 0]
+[if: Ghost of {Aim} is 1 and Dazzled of {Aim} is 0]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[set: Missed = 1]
+The blow passes right through {Aim}, as if through smoke. Wren's flare would pin it down.
+[end]
+[end]
+[if: Armour of {Aim} > 0]
+[add: Damage -2]
+[if: Shell of {Aim} is 1]
+[set: Damage = {Damage} * 0.5]
+[end]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [end]
 
 # Scene: Hit foe
-[add: Foe HP -{Damage}]
-[if: Foe HP < 0]
-[set: Foe HP = 0]
-[end]
+[add: HP of {Aim} -{Damage}]
 [sound: strike]
-[if: Foe is Rat]
-[shake: rat]
-[flash: red on rat]
-[else if: Foe is Moth]
-[shake: moth]
-[flash: red on moth]
+[shake: {Aim}]
+[flash: red on {Aim}]
+
+# Scene: Foe falls
+[if: Wicks of {Aim} is 1 and Spent of {Aim} is 0 and HP of {Aim} > 0 and HP of {Aim} < 34]
+[set: Spent of {Aim} = 1]
+[play: Relight]
+[end]
+[if: HP of {Aim} < 1]
+[set: HP of {Aim} = 0]
+[overlay: none on {Aim}]
+[frame: none on {Aim}]
+[gauge: HP of {Aim} none]
+[foes: remove {Aim}]
+{Aim} is beaten.
+[end]
+
+# Scene: Relight
+[if: Burning of {Aim} > 0]
+The Warden's three wicks flare as it tries to set its running wax hard again, but Corin's oil keeps it soft.
 [else]
-[shake: mother]
-[flash: red on mother]
+[add: HP of {Aim} 15]
+[sound: flare]
+The Warden's three wicks flare up, and its running wax sets hard again: 15 HP back.
+[end]
+
+# Scene: Dazzle foes
+[set: Aim = {First foe}]
+[play: Dazzle one]
+[if: Slots > 1]
+[set: Aim = {Second foe}]
+[play: Dazzle one]
+[end]
+[if: Slots > 2]
+[set: Aim = {Third foe}]
+[play: Dazzle one]
+[end]
+
+# Scene: Dazzle one
+[if: HP of {Aim} > 0]
+[set: Dazzled of {Aim} = 1]
+[end]
+
+# Scene: Burn
+[set: Aim = {First foe}]
+[play: Burn one]
+[if: Slots > 1]
+[set: Aim = {Second foe}]
+[play: Burn one]
+[end]
+[if: Slots > 2]
+[set: Aim = {Third foe}]
+[play: Burn one]
+[end]
+[play: Check fight]
+
+# Scene: Burn one
+[if: HP of {Aim} > 0 and Burning of {Aim} > 0]
+[add: Burning of {Aim} -1]
+[set: Damage = 2]
+[play: Hit foe]
+[if: Burning of {Aim} < 1]
+[overlay: none on {Aim}]
+The oil still burns on {Aim}: 2 damage, and the flames go out.
+[else]
+The oil still burns on {Aim}: 2 damage.
+[end]
+[play: Foe falls]
+[end]
+
+# Scene: Foe turn
+[if: HP of {Acting} > 0 and Dazzled of {Acting} is 1]
+[set: Dazzled of {Acting} = 0]
+Blinded by the light, {Acting} stumbles, its turn lost.
+[else if: HP of {Acting} > 0]
+[play: Foe acts]
 [end]
 
 # Scene: Foe acts
-[if: Dazzled is 1]
-[set: Dazzled = 0]
-Blinded by the light, {Foe} stumbles, its turn lost.
-[else if: Foe is Rat]
+[if: Kind is Rat]
+[play: Rat acts]
+[else if: Kind is Moth]
+[play: Moth acts]
+[else if: Kind is Sprite]
+[play: Sprite acts]
+[else if: Kind is Warden]
+[play: Warden acts]
+[else if: Kind is Bat]
+[play: Bat acts]
+[else if: Kind is Beetle]
+[play: Beetle acts]
+[else if: Kind is Grub]
+[play: Grub acts]
+[else if: Kind is Wick]
+[play: Wick acts]
+[else]
+[play: Mother acts]
+[end]
+
+# Scene: Rat acts
+[rat: attack]
 [play: Pick target]
 [set: Damage = random 2 4]
-[rat: attack]
+[sound: bite]
 [play: Hurt target]
-The rat sinks its teeth into {Target name}: {Damage} damage.
+{Acting} sinks its teeth into {Target name}: {Damage} damage.
+[if: Spent of {Acting} is 0 and HP of {Acting} < 7]
+[set: Spent of {Acting} = 1]
+[play: Pick target]
+[set: Damage = random 2 4]
+[sound: bite]
+[play: Hurt target]
+Cornered, {Acting} flies into a frenzy and bites again: {Damage} damage to {Target name}.
+[end]
 [rat: normal]
-[else if: Foe is Moth]
+
+# Scene: Moth acts
+[moth: attack]
 [play: Pick target]
 [set: Danger = random 1 2]
-[moth: attack]
 [if: Danger is 1]
 [set: Damage = 1]
+[sound: dust]
 [play: Hurt target]
 [play: Poison target]
-The moth beats its wings over {Target name}, and a choking dust falls: {Damage} damage, and poisoned.
+{Acting} beats its wings over {Target name}, and a choking dust falls: {Damage} damage, and poisoned.
 [else]
 [set: Damage = random 2 4]
+[sound: sting]
 [play: Hurt target]
-The moth batters {Target name} with its wings: {Damage} damage.
+{Acting} batters {Target name} with its wings: {Damage} damage.
 [end]
 [moth: normal]
+
+# Scene: Sprite acts
+[sprite: attack]
+[set: Danger = random 1 3]
+[if: Danger is 1 and Candle > 0.5]
+[add: Candle -0.4]
+[sound: sting]
+{Acting} darts at the lantern and pinches the wick. The candle gutters, and burns lower.
 [else]
+[play: Pick target]
+[set: Damage = random 1 3]
+[sound: sting]
+[play: Hurt target]
+{Acting} flicks hot soot into {Target name}'s eyes: {Damage} damage.
+[end]
+[sprite: normal]
+
+# Scene: Warden acts
+[warden: attack]
+[play: Pick target]
+[set: Damage = random 6 9]
+[sound: great-wing]
+[play: Hurt target]
+{Acting} brings an arm of candles down on {Target name}: {Damage} damage.
+[warden: normal]
+
+# Scene: Bat acts
+[bat: attack]
+[set: Danger = random 1 3]
+[play: Pick target]
+[set: Damage = random 2 3]
+[sound: bite]
+[play: Hurt target]
+[if: Danger is 1]
+{Acting} swoops low, claws first, raking {Target name}: {Damage} damage…
+[play: Pick target]
+[set: Damage = random 2 3]
+[play: Hurt target]
+…and {Target name} on the way back up: {Damage} damage.
+[else]
+{Acting} nips {Target name} with ember-hot teeth: {Damage} damage.
+[end]
+[bat: normal]
+
+# Scene: Beetle acts
+[set: Shell of {Acting} = 0]
+[beetle: attack]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[set: Shell of {Acting} = 1]
+[sound: guard]
+{Acting} pulls in its legs and shuts its shell tight. Blows will glance off it until its next turn, but fire won't.
+[else]
+[play: Pick target]
+[set: Damage = random 3 5]
+[sound: bite]
+[play: Hurt target]
+{Acting} snaps its mandibles on {Target name}: {Damage} damage.
+[end]
+[beetle: normal]
+
+# Scene: Grub acts
+[grub: attack]
+[play: Pick target]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[sound: sting]
+[play: Bind target]
+{Acting} spits a rope of silk round {Target name}, who will lose a turn unless Garran cuts it.
+[else]
+[set: Damage = random 1 3]
+[sound: sting]
+[play: Hurt target]
+{Acting} butts {Target name} with its soft head: {Damage} damage.
+[end]
+[grub: normal]
+
+# Scene: Wick acts
+[wick: attack]
+[play: Pick target]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[sound: flare]
+[play: Kindle target]
+{Acting} leaps onto {Target name} and sets them alight: 2 damage at the end of each round, for two rounds.
+[else]
+[set: Damage = random 3 5]
+[sound: sting]
+[play: Hurt target]
+{Acting} licks at {Target name} with a cold blue flame: {Damage} damage.
+[end]
+[wick: normal]
+
+# Scene: Mother acts
 [add: Storm]
 [mother: attack]
 [if: Storm > 2]
 [set: Storm = 0]
+[sound: dust]
 [play: Dust storm]
-The Moth Mother beats her great wings, and a storm of dust fills the chamber. Everyone standing loses 2 HP and is poisoned.
+The Moth Mother beats her great wings, and a storm of dust fills the chamber. Everyone standing loses 3 HP and is poisoned.
 [else]
 [play: Pick target]
-[set: Damage = random 6 9]
+[set: Damage = random 8 11]
+[sound: great-wing]
 [play: Hurt target]
 The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [end]
 [mother: normal]
-[end]
 
 # Scene: Pick target
 [if: Lamplighter is Freed]
@@ -883,14 +1814,27 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [set: Target = 1]
 [end]
 [end]
+[play: Name target]
+
+# Scene: Name target
+[if: Target is 1]
+[set: Target name = Wren]
+[else if: Target is 2]
+[set: Target name = Bryn]
+[else if: Target is 3]
+[set: Target name = Garran]
+[else]
+[set: Target name = Corin]
+[end]
 
 # Scene: Hurt target
 [if: Target is not 2 and Guarding is 1 and Bryn HP > 0]
 [set: Target = 2]
 [set: Damage = {Damage} * 0.5]
 [end]
+[play: Name target]
+[sound: hurt]
 [if: Target is 1]
-[set: Target name = Wren]
 [add: Damage -{Wren ward}]
 [if: Damage < 1]
 [set: Damage = 1]
@@ -899,7 +1843,6 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [shake: Wren]
 [flash: red on Wren]
 [else if: Target is 2]
-[set: Target name = Bryn]
 [add: Damage -{Bryn ward}]
 [if: Damage < 1]
 [set: Damage = 1]
@@ -908,7 +1851,6 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [shake: Bryn]
 [flash: red on Bryn]
 [else if: Target is 3]
-[set: Target name = Garran]
 [add: Damage -{Garran ward}]
 [if: Damage < 1]
 [set: Damage = 1]
@@ -917,7 +1859,6 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [shake: Garran]
 [flash: red on Garran]
 [else]
-[set: Target name = Corin]
 [add: Damage -{Corin ward}]
 [if: Damage < 1]
 [set: Damage = 1]
@@ -940,22 +1881,49 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [end]
 [play: Party layers]
 
+# Scene: Bind target
+[if: Target is 1]
+[set: Wren bound = 1]
+[else if: Target is 2]
+[set: Bryn bound = 1]
+[else if: Target is 3]
+[set: Garran bound = 1]
+[else]
+[set: Corin bound = 1]
+[end]
+
+# Scene: Kindle target
+[if: Target is 1]
+[set: Wren burning = 2]
+[else if: Target is 2]
+[set: Bryn burning = 2]
+[else if: Target is 3]
+[set: Garran burning = 2]
+[else]
+[set: Corin burning = 2]
+[end]
+[play: Party layers]
+
 # Scene: Dust storm
 [if: Wren HP > 0]
 [set: Wren poison = 1]
-[add: Wren HP -2]
+[add: Wren HP -3]
+[shake: Wren]
 [end]
 [if: Bryn HP > 0]
 [set: Bryn poison = 1]
-[add: Bryn HP -2]
+[add: Bryn HP -3]
+[shake: Bryn]
 [end]
 [if: Garran HP > 0]
 [set: Garran poison = 1]
-[add: Garran HP -2]
+[add: Garran HP -3]
+[shake: Garran]
 [end]
 [if: Corin HP > 0]
 [set: Corin poison = 1]
-[add: Corin HP -2]
+[add: Corin HP -3]
+[shake: Corin]
 [end]
 [play: Party layers]
 
@@ -982,8 +1950,42 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [add: Poisoned]
 [end]
 [if: Poisoned > 0]
+[sound: hurt]
 [play: Party layers]
 The dust burns in the lungs of the poisoned: 1 damage each. Garran's field kit can stop it.
+[play: Check fight]
+[end]
+
+# Scene: Kindled
+[set: Poisoned = 0]
+[if: Wren burning > 0 and Wren HP > 0]
+[add: Wren burning -1]
+[add: Wren HP -2]
+[shake: Wren]
+[add: Poisoned]
+[end]
+[if: Bryn burning > 0 and Bryn HP > 0]
+[add: Bryn burning -1]
+[add: Bryn HP -2]
+[shake: Bryn]
+[add: Poisoned]
+[end]
+[if: Garran burning > 0 and Garran HP > 0]
+[add: Garran burning -1]
+[add: Garran HP -2]
+[shake: Garran]
+[add: Poisoned]
+[end]
+[if: Corin burning > 0 and Corin HP > 0]
+[add: Corin burning -1]
+[add: Corin HP -2]
+[shake: Corin]
+[add: Poisoned]
+[end]
+[if: Poisoned > 0]
+[sound: hurt]
+[play: Party layers]
+The wick's fire still clings to those it caught: 2 damage each.
 [play: Check fight]
 [end]
 
@@ -991,15 +1993,23 @@ The dust burns in the lungs of the poisoned: 1 damage each. Garran's field kit c
 [if: Mended is Wren and Wren HP > 0]
 [add: Wren HP {Damage}]
 [set: Wren poison = 0]
+[set: Wren burning = 0]
+[set: Wren bound = 0]
 [else if: Mended is Bryn and Bryn HP > 0]
 [add: Bryn HP {Damage}]
 [set: Bryn poison = 0]
+[set: Bryn burning = 0]
+[set: Bryn bound = 0]
 [else if: Mended is Garran and Garran HP > 0]
 [add: Garran HP {Damage}]
 [set: Garran poison = 0]
+[set: Garran burning = 0]
+[set: Garran bound = 0]
 [else if: Mended is Corin and Corin HP > 0]
 [add: Corin HP {Damage}]
 [set: Corin poison = 0]
+[set: Corin burning = 0]
+[set: Corin bound = 0]
 [end]
 [play: Cap health]
 
@@ -1013,6 +2023,7 @@ You set the lantern down and stop to catch your breath. Party level {Level}; wax
 [choice: Camp]
 > Look the party over, change gear = Party
 > Share a jar of salve ({Salve} left) = Salve [if: Salve > 0]
+> Light a spare candle ({Spare candles} left) = Candle [if: Spare candles > 0]
 > Look around = Look
 > Go on = On [cancel]
 [if: Camp is On]
@@ -1024,6 +2035,11 @@ You set the lantern down and stop to catch your breath. Party level {Level}; wax
 [play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise "Nothing here but dust and old wax."]
+[else if: Camp is Candle]
+[add: Spare candles -1]
+[set: Candle = 4.00]
+[sound: flare]
+Wren lights a spare candle from the stub of the old one. The light reaches four squares again. Spare candles left: {Spare candles}.
 [else if: Hurt is 0]
 No one standing needs it. Garran keeps the jar for later.
 [else]
@@ -1192,8 +2208,11 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [if: Wren HP < 1]
 [set: Wren HP = 0]
 [set: Wren poison = 0]
+[set: Wren burning = 0]
 [wren: down]
 [overlay: none on Wren]
+[else if: Wren burning > 0]
+[overlay: flames on Wren]
 [else if: Wren poison is 1]
 [overlay: haze on Wren]
 [else]
@@ -1202,8 +2221,11 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [if: Bryn HP < 1]
 [set: Bryn HP = 0]
 [set: Bryn poison = 0]
+[set: Bryn burning = 0]
 [bryn: down]
 [overlay: none on Bryn]
+[else if: Bryn burning > 0]
+[overlay: flames on Bryn]
 [else if: Bryn poison is 1]
 [overlay: haze on Bryn]
 [else]
@@ -1212,8 +2234,11 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [if: Garran HP < 1]
 [set: Garran HP = 0]
 [set: Garran poison = 0]
+[set: Garran burning = 0]
 [garran: down]
 [overlay: none on Garran]
+[else if: Garran burning > 0]
+[overlay: flames on Garran]
 [else if: Garran poison is 1]
 [overlay: haze on Garran]
 [else]
@@ -1227,56 +2252,114 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [if: Corin HP < 1]
 [set: Corin HP = 0]
 [set: Corin poison = 0]
+[set: Corin burning = 0]
 [corin: down]
 [overlay: none on Corin]
+[else if: Corin burning > 0]
+[overlay: flames on Corin]
 [else if: Corin poison is 1]
 [overlay: haze on Corin]
 [else]
 [overlay: none on Corin]
 [end]
 
+# Scene: Clear foe marks
+[set: Aim = {First foe}]
+[play: Clear one mark]
+[if: Slots > 1]
+[set: Aim = {Second foe}]
+[play: Clear one mark]
+[end]
+[if: Slots > 2]
+[set: Aim = {Third foe}]
+[play: Clear one mark]
+[end]
+[foes: none]
+
+# Scene: Clear one mark
+[overlay: none on {Aim}]
+[frame: none on {Aim}]
+[gauge: HP of {Aim} none]
+
 # Scene: Foe beaten
 [music: victory, once]
-[set: Wren poison = 0]
-[set: Bryn poison = 0]
-[set: Garran poison = 0]
-[set: Corin poison = 0]
+[play: Clear ailments]
 [play: Party layers]
-[if: Foe is Rat]
-[exit: rat fade]
-[foes: none]
-The rat squeals and bolts into a crack in the wall. The way is clear.
-[else if: Foe is Moth]
-[exit: moth fade]
-[foes: none]
-The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.
-[else]
-[exit: mother fade]
-[foes: none]
+[play: Clear foe marks]
+[if: Boss is 1 and First kind is Mother]
 The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.
+[else if: Boss is 1]
+The Warden's wicks go out one by one, and it settles into a heap of old candles with a long, waxy sigh.
+[else if: First kind is Rat]
+The rat squeals and bolts into a crack in the wall. The way is clear.
+[else if: First kind is Moth]
+The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.
+[else if: First kind is Sprite]
+The soot sprites puff apart into harmless smudges on the floor.
+[else if: First kind is Bat]
+The ember bats fizzle out like sparks in the rain.
+[else if: First kind is Beetle]
+The beetle rolls onto its back, legs waving, and goes still.
+[else if: First kind is Grub]
+The grubs curl up into tidy grey balls and fall asleep.
+[else]
+The will-o'-wick shrinks to a blue spark, and winks out.
 [end]
 [play: Spoils]
 
 # Scene: Spoils
-[if: Foe is Rat]
-[set: Gained = 4]
-[set: Loot = random 2 4]
-[else if: Foe is Moth]
-[set: Gained = 9]
-[set: Loot = random 4 7]
-[else]
 [set: Gained = 0]
+[set: Loot = 0]
+[set: Kind = {First kind}]
+[play: Kind spoils]
+[if: Slots > 1]
+[set: Kind = {Second kind}]
+[play: Kind spoils]
+[end]
+[if: Slots > 2]
+[set: Kind = {Third kind}]
+[play: Kind spoils]
 [end]
 [if: Gained > 0]
 [add: XP {Gained}]
 [add: Pennies {Loot}]
-Stuck in the wax it leaves behind: {Loot} wax pennies, stamped with the chandlers' mark. {Gained} experience.
+Stuck in the wax left behind: {Loot} wax pennies, stamped with the chandlers' mark. {Gained} experience.
 [play: Level up]
 [end]
 
+# Scene: Kind spoils
+[if: Kind is Rat]
+[add: Gained 4]
+[set: Danger = random 2 4]
+[else if: Kind is Moth]
+[add: Gained 9]
+[set: Danger = random 4 7]
+[else if: Kind is Sprite]
+[add: Gained 5]
+[set: Danger = random 2 3]
+[else if: Kind is Warden]
+[add: Gained 30]
+[set: Danger = 20]
+[else if: Kind is Bat]
+[add: Gained 3]
+[set: Danger = random 1 3]
+[else if: Kind is Beetle]
+[add: Gained 10]
+[set: Danger = random 5 8]
+[else if: Kind is Grub]
+[add: Gained 6]
+[set: Danger = random 2 4]
+[else if: Kind is Wick]
+[add: Gained 8]
+[set: Danger = random 4 6]
+[else]
+[set: Danger = 0]
+[end]
+[add: Loot {Danger}]
+
 # Scene: Level up
 [loop]
-[if: Level >= 5 or XP < {Next XP}]
+[if: Level >= 6 or XP < {Next XP}]
 [break]
 [end]
 [add: Level]
@@ -1307,23 +2390,14 @@ Level {Level}! Max HP: Wren {Wren max} (+3), Bryn {Bryn max} (+5), Garran {Garra
 Level {Level}! Max HP: Wren {Wren max} (+3), Bryn {Bryn max} (+5), Garran {Garran max} (+4); every blow +{Might} damage.
 [end]
 [end]
-[if: Level is 5]
+[if: Level is 6]
 [set: XP = {Next XP}]
 [gauge: XP / {Next XP} blue on Wren = Level {Level}]
 [end]
 
 # Scene: Party fallen
 [music: fallen, once]
-[if: Foe is Rat]
-[exit: rat fade]
-[foes: none]
-[else if: Foe is Moth]
-[exit: moth fade]
-[foes: none]
-[else]
-[exit: mother fade]
-[foes: none]
-[end]
+[play: Clear foe marks]
 [set: Fallen = Yes]
 The last of you falls. The lantern rolls across the floor, and its flame gutters out.
 [stop walking: Fallen]
