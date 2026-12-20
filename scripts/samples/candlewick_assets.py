@@ -15,7 +15,8 @@ The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a p
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
 The foes breathe, flap and hover in a loop, SVG animations a browser plays in any picture (`rat.svg`, `moth.svg`,
 `mother.svg`), and lunge in their `attack` pose. A bronze card frame goes around a foe (`border.svg`), a gold one
-around the member picking a move (`chosen.svg`), and a haze of moth dust drifts over the poisoned (`haze.svg`). The
+around the member picking a move (`chosen.svg`); two overlays, drawn in `candlewick_overlays.py`, lick flames up a
+burning foe (`flames.svg`) and drift a green haze of moth dust over the poisoned (`haze.svg`). The
 sounds: a strike, the candle's flare, the shield raised and the chime of a remedy; the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
 """
 import sys
@@ -25,6 +26,7 @@ from pathlib import Path
 import numpy
 
 from candlewick_lane import candle, chandler, inn, lane, street, undercroft_door, window
+from candlewick_overlays import flames, haze
 from candlewick_people import foes, party
 from candlewick_smithy import smithy, smithy_front
 from candlewick_steps import stair_pictures
@@ -163,17 +165,6 @@ def frame(colour, light, dark):
                 across, down, light, dark) for across in (40, 260) for down in (40, 260)))
 
 
-def haze():
-    """A green haze of moth dust drifting over the poisoned, its motes rising and falling in a loop."""
-    clouds = ''.join(('<ellipse cx="{0}" cy="{1}" rx="{2}" ry="{3}" fill="#9ccf5a" opacity="0.28">'
-                      '<animateTransform attributeName="transform" type="translate" values="0 0;{4} -20;0 0" dur="{5}s" repeatCount="indefinite"/></ellipse>').format(
-        across, down, width, height, drift, duration) for across, down, width, height, drift, duration in ((200, 520, 220, 120, 40, 3.2), (430, 400, 210, 130, -40, 2.8),
-                                                                             (320, 640, 260, 110, 30, 3.6), (300, 260, 180, 100, -30, 3.0)))
-    motes = ''.join(('<circle cx="{0}" cy="{1}" r="7" fill="#d8f0a0"><animate attributeName="cy" values="{1};{2};{1}" dur="{3}s" repeatCount="indefinite"/>'
-                     '</circle>').format(across, down, down - 120, duration) for across, down, duration in ((140, 600, 2.2), (260, 520, 2.6), (380, 640, 2.0), (500, 560, 2.8), (320, 420, 2.4)))
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="810" viewBox="0 0 640 810">{0}{1}</svg>'.format(clouds, motes)
-
-
 def sounds():
     """A blade striking home, the candle's flare, a shield raised, and the chime of a remedy."""
     generator = numpy.random.default_rng(23)
@@ -217,6 +208,7 @@ def main():
         **foes(),
         'border.svg': frame('#8a5a2a', '#e0b070', '#3a2410'),
         'chosen.svg': frame('#d8a830', '#fff0a0', '#6a4a10'),
+        'flames.svg': flames(),
         'haze.svg': haze(),
         **sounds(),
         **{'{0}.ogg'.format(name): tune_bytes(name, tune) for name, tune in PIECES.items()},
