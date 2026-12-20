@@ -1989,6 +1989,20 @@ aim` scene. The engine should let a decision holding a card be set from another 
 the Candlewick then drops the workaround. Small to medium: importer, runtime, saves (card values by name already),
 a core test.
 
+### Candlewick doors a child or a non-native player can open (asked 2026-12-20)
+
+The rewrite's seal door wants `tallow bayberry beeswax` typed from a ledger read once, and the comb door's tune is
+only heard after Look around on one square: rare English words and a hidden clue, too hard for children and for
+players reading a second language. Decided (free hand on the crawler):
+- Seal door: three coloured seals (white, green, gold); the ledger names the colours with the waxes; the player
+  presses the seals in order as choices, not typed words. The ledger can be read again.
+- Comb door: the hum is tapped as five "dum" / "dee" buttons (French « dom » / « di »); the tune plays each time the
+  party passes its square, not only when observed.
+- The floor 1 riddle stays the sample's typed code (answer: candle / bougie); after two wrong tries Wren looks at
+  the candle in his hand.
+- After three wrong tries at any door, a party member offers to work it out: no dead end.
+Both languages, parallel structure; the core test and the check follow. Runs after the rewrite's tests and check.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
@@ -4739,3 +4753,17 @@ One line per task, added in the task's own commit.
   Open: renaming a value leaves pictures named after it (recommended: a note under the field when one exists).
 - Archives keep `[if: no foes are left]` (2026-12-20, bddded3): the archive's node check lacked the `noFoes`
   condition, found by the Candlewick rewrite's French pass.
+- Rename on a value warns about its pictures (2026-12-20, 6714b6b): a note under the field lists the pictures named
+  after the value (`picturesNamedByValue`, sharing play's own lookups), which keep their names.
+- A picked card copied into another decision done (2026-12-20, 820d89da): `[set: Marked = {Aim}]` gives any
+  decision the card `Aim` holds, along chains of copies too; saves keep it by name; a card copied into a counter or
+  a list place is the error `cardNeedsDecision`; guide paragraph in "Several foes". Left: the Candlewick drops its
+  `Marked` stat and `Keep aim` workaround (with the doors task).
+- Editor shows foe stats (2026-12-20, 70da36ee): the Index lists each kind's stats ("Stats of foes", with how a
+  card's counter is named, `HP of Rat A`); `[add]`, `[set]`, gauges and conditions suggest the card counters (`HP of
+  Rat A` to C, `HP of {Aim}` for decisions picked on foes); the names index reads a decision naming a card as shown,
+  so it is no longer flagged as given and never tested; stats stay non-renamable; definitions check extended.
+- Editor shows foe stats (2026-12-20, 70da36ee): the Index lists each kind's stats ("Stats of foes", with how a
+  card's counter is named, `HP of Rat A`); `[add]`, `[set]`, gauges and conditions suggest the card counters (`HP of
+  Rat A` to C, `HP of {Aim}` for decisions picked on foes); the names index reads a decision naming a card as shown,
+  so it is no longer flagged as given and never tested; stats stay non-renamable; definitions check extended.

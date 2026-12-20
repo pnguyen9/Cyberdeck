@@ -12,7 +12,7 @@ import {
     withNewBranch,
     type TagVocabulary,
 } from '../../src/editing/tagText'
-import { cyberdeckLanguages } from '../../src/i18n/messages'
+import { cyberdeckLanguages, messagesIn } from '../../src/i18n/messages'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const VOCABULARY: TagVocabulary = {
@@ -48,6 +48,21 @@ describe('suggestions in a gauge', () => {
         expect(suggest('[gauge: Trust / 10 top |')?.labels).toEqual(['left', 'right', 'numbers', 'green', 'blue', 'red', 'gold', 'purple'])
         expect(suggest('[gauge: Trust / 10 top red numbers |')?.labels).toEqual(['left', 'right'])
         expect(suggest('[gauge: Trust / 10 = |')).toBeNull()
+    })
+})
+
+describe('suggestions of the foe cards’ counters', () => {
+    const vocabulary: TagVocabulary = { ...VOCABULARY, foeCounters: ['HP of Rat A', 'HP of {Aim}'] }
+    const { counter, foeCounter } = messagesIn('en').tagText.details
+    const offered = (textWithCaret: string) =>
+        completionAt(textWithCaret.replace('|', ''), textWithCaret.indexOf('|'), vocabulary, 'en')?.items.map(item => [item.label, item.detail])
+
+    it('offer them after the project’s counters wherever a counter is changed, tested or shown on a bar', () => {
+        expect(offered('[add: |')).toEqual([['Trust', counter], ['HP of Rat A', foeCounter], ['HP of {Aim}', foeCounter]])
+        expect(offered('[gauge: HP|')).toEqual([['HP of Rat A', foeCounter], ['HP of {Aim}', foeCounter]])
+        expect(offered('[set: HP of R|')).toEqual([['HP of Rat A', foeCounter]])
+        expect(offered('[if: HP|')).toEqual([['HP of Rat A', foeCounter], ['HP of {Aim}', foeCounter]])
+        expect(offered('[if: HP of Rat A |')?.map(([label]) => label)).toEqual(['>=', '<=', '>', '<', 'is'])
     })
 })
 

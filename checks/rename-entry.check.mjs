@@ -1,5 +1,6 @@
 // Rename on an Index entry: a counter and a decision's value renamed, the text following them, a name refused with
-// its reason; a preview save made before the renaming still loads both values, and the old name goes back by Undo.
+// its reason, a value naming a picture noted as leaving it named as it is; a preview save made before the renaming still
+// loads both values, and the old name goes back by Undo.
 import { advanceUntil, createProjectWithStory, openChapterBoard, pause, shownStep } from './harness.mjs'
 
 export const app = 'cyberdeck'
@@ -9,6 +10,7 @@ const STORY = `[counter: Gold = 3]
 # Market
 [add: Gold 2]
 [set: Mood = Sad]
+[bg: {Mood}]
 You have {Gold} gold.
 Still here.
 [if: Mood is Sad]
@@ -79,6 +81,12 @@ export default async function check(page, { url }) {
     await openEntry('Mood')
     await page.evaluate(`[...document.querySelectorAll('.name-entry.open .value-button')].find(button => button.textContent.trim() === 'Sad')?.click()`)
     await pause(200)
+    page.check(
+        'a value naming a picture says the picture keeps its name',
+        await page.evaluate(`document.querySelector('.rename-pictures')?.textContent.trim()`),
+        'The picture Sad is named after this value: it keeps its name, and the story will stop finding it unless you rename it too.',
+    )
+    await page.screenshot('picture-note')
     await renameTo('Gloomy')
     page.check(
         'the value is renamed, among the decision\'s values',

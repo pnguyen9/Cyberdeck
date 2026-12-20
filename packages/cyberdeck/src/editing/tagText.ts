@@ -4,6 +4,7 @@ import {
     CHARACTER_DIRECTIVE_NAMES,
     CONTROL_DIRECTIVE_NAMES,
     DIRECTIVE_ALIASES,
+    foeCounterNames,
     GAUGE_COLORS,
     importText,
     MARK_DIRECTIVE,
@@ -25,6 +26,7 @@ import {
     completingWord,
     completion,
     conditionWords,
+    counterWords,
     sameName,
     startsWith,
     tagArgument,
@@ -59,7 +61,11 @@ const TAG_PATTERN = /\[([^[\]\n]*)\]/g
 /** Directives completion leaves out: other spellings of offered ones, and those the import refuses. */
 const HIDDEN_DIRECTIVES: ReadonlySet<string> = new Set([...Object.keys(DIRECTIVE_ALIASES), ...REFUSED_DIRECTIVE_NAMES])
 
-export function vocabularyOf(project: ProjectDocument, scenes: readonly ChapterDocument[]): TagVocabulary {
+/**
+ * The names an author may type in tags: the project's, the scenes', and the foe cards' counters, `HP of {Aim}` for a
+ * decision the documents pick on the foes.
+ */
+export function vocabularyOf(project: ProjectDocument, scenes: readonly ChapterDocument[], documents: readonly ChapterDocument[]): TagVocabulary {
     return {
         characters: project.characters.map(character => ({
             name: character.name,
@@ -73,6 +79,7 @@ export function vocabularyOf(project: ProjectDocument, scenes: readonly ChapterD
         positions: project.positions.map(position => position.name),
         decisions: project.decisions.map(decision => ({ name: decision.name, values: decision.values.map(value => value.name) })),
         counters: project.counters.map(counter => counter.name),
+        foeCounters: foeCounterNames(project, documents),
         endings: project.endings.map(ending => ending.name),
         memories: project.memories.map(memory => memory.name),
         scenes: scenes.map(scene => scene.title ?? ''),
@@ -285,7 +292,7 @@ function gaugeCompletion(argument: TagArgument): Completion | null {
         // A counter, or once one is named, none to take its bar away.
         return argument.previousWords.length > 0
             ? completingWord(argument, closing(['none'], details.gauge))
-            : completingArgument(argument, [...words(vocabulary.counters, details.counter), ...closing(['none'], details.gauge)])
+            : completingArgument(argument, [...counterWords(vocabulary, details), ...closing(['none'], details.gauge)])
     }
     const afterSlash = text.slice(text.indexOf('/') + 1)
 
@@ -340,7 +347,7 @@ function setCompletion(argument: TagArgument): Completion | null {
     const equals = text.indexOf('=')
 
     if (equals === -1) {
-        const counters = argument.name === 'set' ? words(vocabulary.counters, details.counter) : []
+        const counters = argument.name === 'set' ? counterWords(vocabulary, details) : []
 
         return completingArgument(argument, [...words(vocabulary.decisions.map(decision => decision.name), details.decision), ...counters])
     }
@@ -476,7 +483,7 @@ const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['remember', closingName(vocabulary => vocabulary.memories, 'memory')],
     ['forget', closingName(vocabulary => vocabulary.memories, 'memory')],
     ['choice', choiceCompletion],
-    ['add', argument => completingArgument(argument, words(argument.vocabulary.counters, argument.details.counter))],
+    ['add', argument => completingArgument(argument, counterWords(argument.vocabulary, argument.details))],
     ['gauge', gaugeCompletion],
     ['shown', shownCompletion],
     ['shown after an ending', shownCompletion],

@@ -4,6 +4,7 @@ import { onMounted } from 'vue'
 import { storyWords } from '../i18n/storyWords'
 import { useEditorNavigation } from './session/editorNavigation'
 import { useEditorSurroundings } from './editorSurroundings'
+import FoeStatsSection from './FoeStatsSection.vue'
 import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
@@ -24,6 +25,8 @@ const {
     showKind,
     toggleSection,
     sections,
+    foeStats,
+    toggleFoeStats,
     endingsShown,
     find,
     toggle,
@@ -215,7 +218,7 @@ onMounted(showAskedName)
                                 :value="renaming.name"
                                 autocomplete="off"
                                 :aria-invalid="renaming.problemText !== null"
-                                aria-describedby="rename-problem"
+                                aria-describedby="rename-problem rename-pictures"
                                 @input="writeName(($event.target as HTMLInputElement).value)"
                                 @keydown.escape="cancelRenaming"
                             >
@@ -235,6 +238,11 @@ onMounted(showAskedName)
                             class="rename-problem error"
                             role="alert"
                         >{{ renaming.problemText }}</p>
+                        <p
+                            v-if="renaming.picturesNote !== null"
+                            id="rename-pictures"
+                            class="rename-pictures muted"
+                        >{{ renaming.picturesNote }}</p>
                     </form>
                     <div
                         v-if="entry.details.marks.length > 0"
@@ -299,6 +307,14 @@ onMounted(showAskedName)
                 </div>
             </article>
         </FoldedSection>
+        <FoeStatsSection
+            v-if="foeStats !== null"
+            :entries="foeStats.entries"
+            :example="foeStats.example"
+            :empty-text="foeStats.emptyText"
+            :open="foeStats.isOpen"
+            @toggle="toggleFoeStats"
+        />
     </section>
 </template>
 
@@ -478,7 +494,8 @@ onMounted(showAskedName)
   margin: 0 0 8px;
 }
 
-.rename-problem {
+.rename-problem,
+.rename-pictures {
   flex-basis: 100%;
   margin: 0;
 }

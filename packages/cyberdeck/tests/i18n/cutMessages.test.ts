@@ -11,6 +11,7 @@ const cutMessages: Readonly<Record<string, (text: Messages) => number[]>> = {
         text => text.definitions.titleCardsHelp,
         ['chapterTitle', 'ending', 'example', 'chapterTitleClass', 'endingClass'],
     ),
+    'index.foeStatsIntro': cutAround(text => text.index.foeStatsIntro, ['example']),
     'projects.folder': cutAround(text => text.projects.folder, ['folder']),
     'storyLevel.noChapters': cutAround(text => text.storyLevel.noChapters, ['importText']),
     'storyLevel.scenesIntro': cutAround(text => text.storyLevel.scenesIntro, ['tag']),

@@ -179,12 +179,66 @@ describe('index tab', () => {
     })
 })
 
+describe('the stats of foes in the index', () => {
+    const FIGHT = [
+        '# One',
+        '[stats: Rat has HP 12, Speed 1.50]',
+        '[stats: Moth has Wings 2]',
+        '[foes: Rat, Rat, Moth]',
+        '[choice: Aim on foes]',
+        '> Run = Run [cancel]',
+        '[add: HP of {Aim} -3]',
+        '[flash: red on {Aim}]',
+    ].join('\n')
+
+    it('lists each kind with what its stats start at, under a card\'s counter as an example', async () => {
+        const { indexTab } = await indexTabOver(FIGHT)
+
+        expect(indexTab.foeStats.value).toEqual({
+            entries: [
+                { key: expect.any(String) as string, name: 'Rat', statsText: 'HP starts at 12 and Speed starts at 1.50' },
+                { key: expect.any(String) as string, name: 'Moth', statsText: 'Wings starts at 2' },
+            ],
+            example: 'HP of Rat A',
+            emptyText: null,
+            isOpen: false,
+        })
+        indexTab.toggleFoeStats(true)
+        expect(indexTab.foeStats.value?.isOpen).toBe(true)
+    })
+
+    it('finds a kind by its name or a stat\'s, and steps aside while one kind of name is shown alone', async () => {
+        const { indexTab } = await indexTabOver(FIGHT)
+
+        indexTab.find('wing')
+        expect([indexTab.foeStats.value?.entries.map(entry => entry.name), indexTab.foeStats.value?.isOpen]).toEqual([['Moth'], true])
+        indexTab.find('nothing')
+        expect(indexTab.foeStats.value?.emptyText).toBe(messagesIn('en').index.noFoeStatsOfThatName)
+        indexTab.find('')
+        indexTab.showKind('decision')
+        expect(indexTab.foeStats.value).toBeNull()
+    })
+
+    it('takes a decision naming the card aimed at as read, never as given and not tested', async () => {
+        const { indexTab } = await indexTabOver(FIGHT)
+
+        expect(indexTab.warnings.value.map(warning => warning.name.name)).toEqual([])
+        expect(entriesOf(indexTab, 'decision').map(entry => [entry.name.name, entry.summaryText])).toEqual([['Aim', expect.stringContaining('shown')]])
+    })
+
+    it('has no stats of foes for a story giving none', async () => {
+        const { indexTab } = await indexTabOver()
+
+        expect(indexTab.foeStats.value).toBeNull()
+    })
+})
+
 describe('renaming from the index', () => {
     const pageTexts = (model: Awaited<ReturnType<typeof indexTabOver>>['model']) =>
         model.chapters.value.flatMap(chapter => flattenStoredNodes(chapter.nodes)).flatMap(node => node.type === 'page' ? [node.text] : [])
 
-    async function openedOn(kind: NameKind, name: string) {
-        const over = await indexTabOver()
+    async function openedOn(kind: NameKind, name: string, story = STORY) {
+        const over = await indexTabOver(story)
         const entry = required(entriesOf(over.indexTab, kind).find(candidate => candidate.name.name === name))
 
         over.indexTab.toggle(entry.name)
@@ -234,6 +288,20 @@ describe('renaming from the index', () => {
         await indexTab.confirmRenaming()
         expect(model.project.value.decisions.find(decision => decision.name === 'Mood')?.values.map(value => [value.name, value.formerNames]))
             .toEqual([['Calm', undefined], ['Furious', ['Angry']]])
+    })
+
+    it('notes the pictures found by a value\'s name, which keep theirs, and nothing for a value naming none', async () => {
+        const story = ['# One', '[decision: Foe = rat | moth]', '[set: Foe = moth]', '[enter: foe attack-{Foe}]', '[bg: lair-{Foe}]', 'It strikes.']
+        const { indexTab, details } = await openedOn('decision', 'Foe', story.join('\n'))
+        const value = (name: string) => required(details.values.find(candidate => candidate.name === name))
+
+        indexTab.startRenaming(required(value('moth').entry), 'moth')
+        expect(indexTab.renaming.value?.picturesNote).toBe(
+            'The pictures attack-moth (foe) and lair-moth are named after this value: they keep their names, '
+            + 'and the story will stop finding them unless you rename them too.',
+        )
+        indexTab.startRenaming(required(details.renamable), 'Foe')
+        expect(indexTab.renaming.value?.picturesNote).toBeNull()
     })
 
     it('refuses the name of another kind of entry, and closes on the name it bears or on cancelling', async () => {

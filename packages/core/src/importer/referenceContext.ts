@@ -14,6 +14,8 @@ export interface ReferenceContext {
     readonly counters: ReadonlySet<string>
     /** Whether a name is a foe card's counter, `HP of Rat A` or `HP of {Aim}`, which no set lists. */
     readonly isFoeCounter: (name: string) => boolean
+    /** The decisions that may hold a card picked on the cards, `[choice: Aim on foes]`. */
+    readonly cardDecisions: ReadonlySet<string>
     readonly memories: ReadonlySet<string>
     readonly endings: ReadonlySet<string>
     /** The decimals each counter keeps. */

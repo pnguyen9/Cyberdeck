@@ -1,5 +1,5 @@
 import { letteredName } from '../format/cardNames'
-import { normalizeName } from '../format/names'
+import { findNamed } from '../format/names'
 import { pictureNameOf, valueNamedIn, valuePictureIn } from '../format/valueTags'
 import type { PictureWords, PositionWord, StageInstruction } from '../importer/stageInstruction'
 import type {
@@ -402,8 +402,4 @@ export class StageRegistry {
             ...(instruction.turn === null ? {} : { turn: instruction.turn }),
         }
     }
-}
-
-function findNamed<Entry extends { name: string }>(entries: Entry[], name: string): Entry | undefined {
-    return entries.find(entry => normalizeName(entry.name) === normalizeName(name))
 }

@@ -469,7 +469,7 @@ The wind on the rooftop was cold.</pre>
   <a href="images/definitions.png"><img src="images/definitions.png" alt="The Definitions tab: the project's declarations as text, then the CSS of the styles, title cards, and the declarations kept in chapters with their places." loading="lazy"></a>
 </figure>
 <p><strong>Index</strong> lists every decision, counter and memory, with every place that sets or tests it. Click a place to see the card. At the top, it points out what looks forgotten: a value tested but never given, so that condition is never true; an ending no path reaches; a memory nobody checks.</p>
-<p>To rename a decision, a counter or a value, open it in the Index and click <strong>Rename</strong>, or click the value. Every text showing it, <code>{Gold}</code>, follows in every language, and the tags name it anew. Saves made before still find it: the old name is kept as a former name. A name already used, or one the tags couldn't read, is refused with the reason, and <strong>Undo</strong> gives the old name back. Renaming it in the text instead makes a new one, and saves forget the old one's value.</p>
+<p>To rename a decision, a counter or a value, open it in the Index and click <strong>Rename</strong>, or click the value. Every text showing it, <code>{Gold}</code>, follows in every language, and the tags name it anew. Saves made before still find it: the old name is kept as a former name. A name already used, or one the tags couldn't read, is refused with the reason, and <strong>Undo</strong> gives the old name back. Renaming it in the text instead makes a new one, and saves forget the old one's value. Pictures named after a value, such as <code>lair-rat</code> for <code>[bg: lair-{Foe}]</code>, keep their names: when you rename the value, the pictures it names are listed under the field, as the story stops finding them unless you rename them too.</p>
 <figure>
   <a href="images/index.png"><img src="images/index.png" alt="The Index: “To look at” finds nothing forgotten; below, each decision with where it's declared, how it's used, and its values: Answer, made by its choices; Visited, declared in Chapter 2." loading="lazy"></a>
 </figure>
@@ -1083,7 +1083,8 @@ The floor gives way. You slide down into the dark.
 [break]
 [end]
 [end]</pre>
-<p>Every tag aimed at a card takes the value instead of a name: <code>HP of {Aim}</code>, <code>on {Aim}</code> for a flash, a frame, an overlay or a gauge, <code>[shake: {Aim}]</code>, <code>[foes: remove {Aim}]</code>. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. <code>[if: no foes are left]</code> ends the fight.</p>
+<p>Every tag aimed at a card takes the value instead of a name: <code>HP of {Aim}</code>, <code>on {Aim}</code> for a flash, a frame, an overlay or a gauge, <code>[shake: {Aim}]</code>, <code>[foes: remove {Aim}]</code>. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. <code>[if: no foes are left]</code> ends the fight. The Index lists each kind's stats, and the suggestions in a tag offer the cards' counters wherever a counter goes.</p>
+<p>The next pick replaces the card in <code>Aim</code>. To keep it, say the foe a spell marked, copy it into another decision: <code>[set: Marked = {Aim}]</code> gives <code>Marked</code> the same card, and <code>HP of {Marked}</code> or <code>on {Marked}</code> aim at it until it is set again. Declare that decision with a value for the time it holds no card, <code>[decision: Marked = nobody]</code>; a counter or a place of a list cannot keep a card.</p>
 
 </main>
 </body>

@@ -1004,6 +1004,8 @@ export interface Messages {
             readonly counters: string
             /** Every command aimed at a card takes a value naming it; the end of a fight is a condition on the row. */
             readonly aimed: string
+            /** How a card picked is kept in another decision, so that a later pick does not replace it. */
+            readonly kept: string
         }
     }
 }

@@ -964,7 +964,9 @@ A **project** holds the whole game. Its screens:
   filter by kind; each with its values (a dungeon its marks, `R` · `play Rats, once`) and every place that declares, gives, empties, tests or shows it
   (`Chapter 2 · page 7a`, `after 5`), grouped by use, a click away. A dungeon's marks use names at
   every walk of the dungeon, worded by their letter (`played by mark R`, `given Drain by mark D`). The search finds names and
-  values: `Truth` finds the decision `Answer`. First, what looks forgotten across the whole story,
+  values: `Truth` finds the decision `Answer`. Below them, **Stats of foes** lists each kind's stats with what its
+  cards' counters start at (`Rat` · `HP starts at 12 and Speed starts at 4`), each card counting in its own,
+  `HP of Rat A`; a decision naming the card aimed at (`HP of {Aim}`, `on {Aim}`) counts as shown. First, what looks forgotten across the whole story,
   as an IDE would point it out, each with what to do: a decision or value tested but never given
   (that condition is never true), a memory tested but never remembered, an ending no path reaches, a
   scene never played; and, less pressing, a dungeon nobody walks, what is declared or given but never used (tested nor shown), a
@@ -976,7 +978,9 @@ A **project** holds the whole game. Its screens:
   old name joins its former names, so that saves made before still find it. A name another entry bears
   (or bore), an empty one, or one the tags would not read back is refused with the reason; **Undo**
   gives the old name back. The clock's counters, a dungeon's decision and foes' stats are not renamed
-  there.
+  there. Pictures named after a value (`[bg: lair-{Foe}]`'s `lair-rat`, a street's buildings, a grid's
+  tiles, a foe or a card named like it) keep their names: renaming a value lists them under the field,
+  since the story stops finding them unless they are renamed too.
 - **Shortcuts** (the header button, or `?`): every shortcut by screen; click one and press the new
   keys to change it, Cyberdeck asking before taking keys another action uses. Changes are kept in
   the browser; *Default* and *Reset every shortcut* bring the defaults back. **Alt+PageUp** and

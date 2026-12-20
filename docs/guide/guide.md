@@ -365,7 +365,7 @@ You can declare a decision or a style anywhere, and use it everywhere. Two tabs 
 
 **Index** lists every decision, counter and memory, with every place that sets or tests it. Click a place to see the card. At the top, it points out what looks forgotten: a value tested but never given, so that condition is never true; an ending no path reaches; a memory nobody checks.
 
-To rename a decision, a counter or a value, open it in the Index and click **Rename**, or click the value. Every text showing it, `{Gold}`, follows in every language, and the tags name it anew. Saves made before still find it: the old name is kept as a former name. A name already used, or one the tags couldn't read, is refused with the reason, and **Undo** gives the old name back. Renaming it in the text instead makes a new one, and saves forget the old one's value.
+To rename a decision, a counter or a value, open it in the Index and click **Rename**, or click the value. Every text showing it, `{Gold}`, follows in every language, and the tags name it anew. Saves made before still find it: the old name is kept as a former name. A name already used, or one the tags couldn't read, is refused with the reason, and **Undo** gives the old name back. Renaming it in the text instead makes a new one, and saves forget the old one's value. Pictures named after a value, such as `lair-rat` for `[bg: lair-{Foe}]`, keep their names: when you rename the value, the pictures it names are listed under the field, as the story stops finding them unless you rename them too.
 
 ![The Index: “To look at” finds nothing forgotten; below, each decision with where it's declared, how it's used, and its values: Answer, made by its choices; Visited, declared in Chapter 2.](images/index.png)
 
@@ -1271,4 +1271,6 @@ Each card counts in `HP of Rat A`, `Speed of Moth`, which start at their stats a
 [end]
 ```
 
-Every tag aimed at a card takes the value instead of a name: `HP of {Aim}`, `on {Aim}` for a flash, a frame, an overlay or a gauge, `[shake: {Aim}]`, `[foes: remove {Aim}]`. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. `[if: no foes are left]` ends the fight.
+Every tag aimed at a card takes the value instead of a name: `HP of {Aim}`, `on {Aim}` for a flash, a frame, an overlay or a gauge, `[shake: {Aim}]`, `[foes: remove {Aim}]`. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. `[if: no foes are left]` ends the fight. The Index lists each kind's stats, and the suggestions in a tag offer the cards' counters wherever a counter goes.
+
+The next pick replaces the card in `Aim`. To keep it, say the foe a spell marked, copy it into another decision: `[set: Marked = {Aim}]` gives `Marked` the same card, and `HP of {Marked}` or `on {Marked}` aim at it until it is set again. Declare that decision with a value for the time it holds no card, `[decision: Marked = nobody]`; a counter or a place of a list cannot keep a card.

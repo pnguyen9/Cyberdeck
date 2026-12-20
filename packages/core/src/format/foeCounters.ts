@@ -1,7 +1,8 @@
 import { cardName, cardNamed, shownCardName } from './cardNames'
 import { normalizeName } from './names'
 import { cardKey, type CardRef } from './stageFormat'
-import type { Counter, FoeStat, ProjectDocument } from './storyFormat'
+import type { Counter, FoeStat, ProjectDocument, StoredNode } from './storyFormat'
+import { commandsOf } from './storyNodes'
 import { valueNamedIn } from './valueTags'
 
 /**
@@ -33,6 +34,11 @@ export function cardValueId(card: CardRef): string {
     return `${CARD_VALUE}${cardKey(card)}`
 }
 
+/** Whether a decision's value is a card picked on the cards, `[choice: Aim on foes]`, not one of the decision's own values. */
+export function isCardValueId(valueId: string): boolean {
+    return valueId.startsWith(CARD_VALUE)
+}
+
 function cardOfKey(key: string): CardRef {
     const [characterId = '', letter] = key.split('/')
 
@@ -60,6 +66,22 @@ export function isCardCounterId(counterId: string): boolean {
     return readCardCounterId(counterId) !== null
 }
 
+/** The decision whose value names the card of a foe's counter, `Aim` in `HP of {Aim}`. Undefined for any other counter. */
+export function decisionNamingCardCounter(counterId: string): string | undefined {
+    const read = readCardCounterId(counterId)
+
+    return read !== null && 'decisionId' in read ? read.decisionId : undefined
+}
+
+/** The decisions whose values name the cards a node aims at: an effect, a frame or an overlay `on {Aim}`, a gauge on it, foes taken off by it. */
+export function decisionsNamingCards(node: StoredNode): string[] {
+    const gauge = node.type === 'gauge' && node.shown?.cardFrom !== undefined ? [node.shown.cardFrom] : []
+    const commands = commandsOf(node).flatMap(command => command.type === 'removeFoes' ? command.cardsFrom ?? []
+        : 'cardFrom' in command ? [command.cardFrom] : [])
+
+    return [...gauge, ...commands]
+}
+
 /** A stat of a character, by name ignoring case. */
 export function foeStatOf(project: Pick<ProjectDocument, 'foeStats'>, characterId: string, stat: string): FoeStat | undefined {
     return project.foeStats?.find(stats => stats.characterId === characterId)?.stats.find(candidate => normalizeName(candidate.name) === normalizeName(stat))
@@ -76,7 +98,7 @@ export function cardOfValue(project: FoeCountersProject, decisionId: string, val
         return undefined
     }
 
-    if (valueId.startsWith(CARD_VALUE)) {
+    if (isCardValueId(valueId)) {
         return cardOfKey(valueId.slice(CARD_VALUE.length))
     }
     const value = project.decisions.find(decision => decision.id === decisionId)?.values.find(candidate => candidate.id === valueId)
@@ -189,7 +211,7 @@ export function cardCounterIdsOf(project: Pick<ProjectDocument, 'foeStats'>, car
 
 /** A card value's name as written, `Rat A`, and as players read it in the language the project is read in. */
 export function cardValueNames(project: ProjectDocument, valueId: string): { name: string; shown: string } | undefined {
-    if (!valueId.startsWith(CARD_VALUE)) {
+    if (!isCardValueId(valueId)) {
         return undefined
     }
     const card = cardOfKey(valueId.slice(CARD_VALUE.length))

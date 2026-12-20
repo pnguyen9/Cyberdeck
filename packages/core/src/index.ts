@@ -169,6 +169,7 @@ export {
     type RenameProblem,
     type Renaming,
 } from './project/entryRenaming'
+export { picturesNamedByValue, type ValuePicture } from './project/valuePictures'
 export { renameProject, setShown, setShownEndings, shownWhen, updateDetails, updateGameWordIn } from './project/projectEdits'
 export { setDrawnFacing, setFraming, setNameColor } from './project/characterEdits'
 export { unusedAssetIds, withoutAssets } from './project/assetEdits'
@@ -185,6 +186,7 @@ export {
     type StoryFlow,
     type UseRole,
 } from './project/nameIndex'
+export { foeCounterNames } from './project/foeCounterNames'
 export { nameWarnings, type NameWarning, type NameWarningCode } from './project/nameWarnings'
 export { knownNamesForEdit } from './project/nodeEdits'
 export { applyDefinitions, definitionsOf, definitionsText, previewDefinitions, type DefinitionsPreview } from './project/definitionEdits'
