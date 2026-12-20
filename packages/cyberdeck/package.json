@@ -1,6 +1,6 @@
 {
   "name": "@cyberdeck/cyberdeck",
-  "version": "3.13.1",
+  "version": "3.14.0",
   "license": "MIT",
   "private": true,
   "description": "Cyberdeck, the engine: imports stories, previews them with Datajack's stage, exports them as games",

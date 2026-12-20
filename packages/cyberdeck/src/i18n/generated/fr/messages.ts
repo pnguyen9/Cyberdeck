@@ -891,7 +891,7 @@ export const messages: Messages = {
         newNameOf: (parameters) => "Nouveau nom pour " + String(parameters.name),
         renameEmpty: "Donnez-lui un nom.",
         renameInvalid: (parameters) => "« " + String(parameters.name) + " » ne se lirait pas comme un seul nom dans les balises : évitez les signes comme = [ ] { } et les mots comme « is ».",
-        renameTaken: (parameters) => select(parameters.holder, [["counter", "Un compteur s’appelle déjà « " + String(parameters.name) + " »."], ["decision", "Une décision s’appelle déjà « " + String(parameters.name) + " »."], ["list", "Une liste s’appelle déjà « " + String(parameters.name) + " »."], ["askedName", "Un nom demandé s’appelle déjà « " + String(parameters.name) + " »."], ["clock", "« " + String(parameters.name) + " » est lu sur l’horloge du joueur."], ["foeCounter", "« " + String(parameters.name) + " » désigne un compteur de carte d’adversaire."], ["value", "Une autre valeur s’appelle déjà « " + String(parameters.name) + " »."]], "« " + String(parameters.name) + " » est déjà pris."),
+        renameTaken: (parameters) => select(parameters.holder, [["counter", "Un compteur s’appelle déjà « " + String(parameters.name) + " »."], ["decision", "Une décision s’appelle déjà « " + String(parameters.name) + " »."], ["list", "Une liste s’appelle déjà « " + String(parameters.name) + " »."], ["askedName", "Un nom demandé s’appelle déjà « " + String(parameters.name) + " »."], ["clock", "« " + String(parameters.name) + " » est lu sur l’horloge du joueur."], ["foeCounter", "« " + String(parameters.name) + " » désigne un compteur de carte d’ennemi."], ["value", "Une autre valeur s’appelle déjà « " + String(parameters.name) + " »."]], "« " + String(parameters.name) + " » est déjà pris."),
         renameFormerlyTaken: (parameters) => String(parameters.current) + " s’appelait « " + String(parameters.name) + " » auparavant : les sauvegardes faites alors le donneraient à celui-ci. Choisissez un autre nom.",
         renamed: (parameters) => String(parameters.from) + " s’appelle désormais " + String(parameters.to) + ". Le texte suit, et les sauvegardes déjà faites le retrouvent.",
         undoRenaming: (parameters) => "Annuler : " + String(parameters.to) + " redevient " + String(parameters.from),
@@ -996,7 +996,7 @@ export const messages: Messages = {
             elsewhere: (parameters) => "La décision « " + String(parameters.subject) + " » est déjà déclarée dans " + String(parameters.suggestion) + " : modifiez-la à cet endroit, ou commencez par la déplacer dans Définitions.",
         },
         invalidCounter: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Nom = 0, un nombre (0.00 pour compter en centièmes), ou le nom seul pour commencer à 0.",
-        invalidStats: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Rat has HP 12, Speed 4, l’ennemi, puis chaque statistique suivie de son nombre, aucune nommée deux fois.",
+        invalidStats: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Rat has PV 12, Vitesse 4, l’ennemi, puis chaque statistique suivie de son nombre, aucune nommée deux fois.",
         invalidAdd: {
             blank: "[add: …] attend le nom d’un compteur, suivi du nombre à ajouter s’il est différent de 1 : [add: Confiance 2], [add: Confiance -1].",
             written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Compteur 2, Compteur -1, ou le compteur seul pour ajouter 1.",

@@ -1,5 +1,108 @@
 # Changelog
 
+## 3.14.0 — 2026-12-20
+
+### Both applications
+- **Several foes, each with its own counters**: `[stats: Rat has HP 12, Speed 4]` gives every card
+  of a character in the foes' row its own counters, `HP of Rat A` (a lone card's `HP of Rat`), each
+  starting at its stat as the card enters the row and working as any counter: tested, shown as
+  `{HP of Rat A}`, in gauges, lists and saves. `[foes: add Rat]` or `[foes: add {Kind}]` adds one
+  card at the end of the row, lettered as the whole row would be: a lone Rat becomes Rat A, its
+  counters with it, as Rat B enters. A choice on foes with no option naming a card,
+  `[choice: Aim on foes]` with only a `[cancel]` option say, offers every card of the row and keeps
+  the one picked in its decision, `{Aim}` showing its name. Every tag aimed at a card takes the
+  value: `[add: HP of {Aim} -{Damage}]`, `[if: HP of {Aim} <= 0]`, `[flash: red on {Aim}]`,
+  `[shake: {Aim}]`, a frame, an overlay or a gauge `on {Aim}`, `[foes: remove {Aim}]`, each reading
+  the card the value holds as it plays, so the party's turns and the foes' mix in one loop sorted by
+  speed. `[if: no foes are left]` (or `foes are left`) tests the row. A stat named twice, or a line
+  without numbers, is reported. Needs Datajack 3.14.
+- **A card picked kept apart**: `[set: Marked = {Aim}]` copies the card a choice on the cards picked
+  into another decision, which keeps it through later picks, `HP of {Marked}` and `on {Marked}`
+  aiming at it until it is set again; saves keep it. Declared with a value for the time it holds no
+  card, `[decision: Marked = nobody]`. A card copied into a counter or a place of a list is reported,
+  with the decision to declare. Needs Datajack 3.14.
+- A save finds a counter, a decision, a value, a list or a name asked for by the name it bore before
+  a rename, so that a save made then loads its values.
+- **Progress shared across languages**: a translation's choices, options, branches and pages count
+  as the first language's they line up with in the story, so that the map, the pages read and the
+  saves carry over when the player switches languages; a page a language has more of counts in that
+  language only. A translation imported before shares them once its project opens in Cyberdeck, the
+  previews' progress and saves following, and Datajack moves a profile's progress and saves along
+  when a newer export of the game is installed.
+- A card's picture with a frame laid on it is drawn inside the frame's edges, where the frame hid
+  the picture's edges: a wide foe's nose, tail or ears.
+- During a walk, a step's slide and a turn's swing play to their end, where a slow first frame cut
+  the motion short and the view jumped to where it ends.
+
+### Cyberdeck
+- **Rename** on an Index entry: a decision or a counter opened in the Index, or one of a decision's
+  values clicked, takes a new name. Every `{…}` showing it is written again in every language and
+  the tags name it anew; saves made before still find it by its old name. A name another entry bears
+  or bore, an empty one, or one the tags would not read back is refused with the reason, and
+  **Undo** gives the old name back. Renaming a value lists the pictures named after it
+  (`lair-rat` for `[bg: lair-{Foe}]`, a street's buildings, a grid's tiles, a foe or a card), which
+  keep their names: the story stops finding them unless they are renamed too. The clock's counters,
+  a dungeon's decision and foes' stats are not renamed there.
+- The Index lists **Stats of foes**: each kind's stats with what its cards' counters start at, and
+  how a card's counter is named. The suggestions in `[add]`, `[set]`, gauges and conditions offer the
+  cards' counters, `HP of Rat A` and `HP of {Aim}`, and the Index counts a decision naming a card
+  (`HP of {Aim}`, `on {Aim}`, `[foes: add {Kind}]`) as shown.
+
+### Datajack
+- **Games folders**: the desktop application installs the games it finds in a `Games` folder in
+  its data folder, which *Open games folder* in the library opens (making it if needed), and, when
+  Steam installed Datajack, in Steam's DLC folder. Each profile looks through the folders as its
+  library opens, after its PIN when it has one, and again on *Look for new games*. A file it has
+  not installed yet installs, and so does a file whose content changed, as a new release. The
+  status line says how many games came ("No new games in the games folders." only when the player
+  asked) and names the files that couldn't be installed.
+- A game removed from the library stays out while its file is still in a games folder: the library
+  lists it under *Removed from your library*, with *Install again* beside it. Removing a game that
+  came from the player's own `Games` folder asks whether to move its file to the system's trash too
+  (*Move to the trash* or *Keep the file*). Files placed by Steam are left to Steam.
+- The About panel of the Steam build has no link to download Datajack elsewhere; other builds keep
+  *Download the latest Datajack*.
+
+### Samples
+- **The Candlewick Undercroft** goes two floors deeper. Under the deep vaults lie the dipping halls
+  (*Les salles de trempage*), the old chandlers' workshop of green glazed tile, cold tallow vats and
+  a great rendering furnace, and below them the wax hive (*La ruche de cire*), a cavern of amber comb
+  hung with silk, built by the moths from Hesper's stolen wax. Each floor has its own walls, its own
+  stairs and its own music: a busy, bouncing loop for the halls and a slow, humming waltz for the
+  hive. The Moth Mother waits at the bottom of the hive, and the Wax Warden, a figure of stacked
+  candles, guards the vaults' way down; its wicks flare to mend it once, unless Corin's oil keeps it
+  burning. Corin can light the halls' furnace, and its hoist then runs between the halls and the
+  lane. On the way: a dipping vat, the chandlers' tally ledger, an oil cellar that refills Corin's
+  flasks, a shrine candle to take or leave burning, a nursery of moth eggs to burn or leave, a silk
+  bridge to cross with care (some light) or in a hurry (a tallow beetle), the lane's lost lamp wicks
+  in a hoard, and Pip, the Lantern's missing cat, asleep in a cocoon. The ending in the lane says
+  what the party found and chose. The party reaches level 6.
+- **The Candlewick Undercroft**: fights of one to three foes, each with its own card, every foe
+  acting in turn among the party by speed. Six new foes join the rats and moths, each with a move of
+  its own: the soot sprite, which pinches the candle's wick; the Wax Warden; the ember bat, which
+  always acts first, swoops on two members and shrugs off fire; the tallow beetle, whose shell takes
+  the edge off every blow; the silk grub, whose silk costs a member a turn; and the will-o'-wick,
+  which some blows pass through and which sets members alight. Corin's oil sets every foe it can
+  burn alight, Wren's flare dazzles them all, Garran's binding stops poison, fire and silk, and the
+  Moth Mother's dust storm hits the whole party every third turn. Foes bite, sting and beat their
+  wings out loud, and a hit taken has its sound. No wandering foe comes in the three steps after a
+  fight.
+- **The Candlewick Undercroft**: spare candles in Wren's satchel, shown beside the candle gauge and
+  lit at camp to restore the light. Hesper tops the satchel up to 2 at every visit and sells more,
+  up to 3, at 4 wax pennies each; candles found below bring it to 6.
+- **The Candlewick Undercroft**: the halls' seal door and the hive's comb door are pressed as
+  choices: three coloured seals in the order the ledger gives, and a five-note tune the comb hums
+  in a passage nearby. After three wrong tries at any door, a member offers to work it out; after
+  two wrong answers to the carved door's riddle, Wren looks at the candle in his lantern.
+- **The Candlewick Undercroft** is shaded in soft gradients. Its brick and vault walls brighten near
+  the candle, its lane glows with lit windows and lamps, and its party cards and foes have shine
+  and depth. Each foe has an idle loop that stays inside its frame and a pose for its attack.
+  Burning characters stand in flickering flames and the poisoned in a drifting green haze, both
+  still seen through them.
+- **The Candlewick Undercroft** and **Sakura Week**: the French text shares the English one's places,
+  so the map, the text already read and saved games carry over when the language changes.
+- **Knee-Deep**: a game saved before 3.13 keeps the values of entries since renamed.
+
 ## 3.13.1 — 2026-12-20
 
 ### Both applications
