@@ -169,6 +169,7 @@ export {
     type RenameProblem,
     type Renaming,
 } from './project/entryRenaming'
+export { picturesNamedByValue, type ValuePicture } from './project/valuePictures'
 export { renameProject, setShown, setShownEndings, shownWhen, updateDetails, updateGameWordIn } from './project/projectEdits'
 export { setDrawnFacing, setFraming, setNameColor } from './project/characterEdits'
 export { unusedAssetIds, withoutAssets } from './project/assetEdits'

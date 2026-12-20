@@ -891,6 +891,8 @@ export const messages: Messages = {
         renamed: (parameters) => String(parameters.from) + " is now " + String(parameters.to) + ". The text follows, and saves made before still find it.",
         undoRenaming: (parameters) => "Undo: " + String(parameters.to) + " back to " + String(parameters.from),
         renamingUndone: (parameters) => String(parameters.name) + " has its name back.",
+        renameKeepsPictures: (parameters) => plural(cardinal, parameters.count, [["one", "The picture " + String(parameters.pictures) + " is named after this value: it keeps its name, and the story will stop finding it unless you rename it too."]], "The pictures " + String(parameters.pictures) + " are named after this value: they keep their names, and the story will stop finding them unless you rename them too."),
+        pictureOfCharacter: (parameters) => String(parameters.picture) + " (" + String(parameters.character) + ")",
         shownToPlayers: "In the players’ journal",
         shownNever: "never",
         shownAlways: "always",

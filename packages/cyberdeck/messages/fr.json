@@ -814,6 +814,8 @@
     "index.renamed": "{from} s’appelle désormais {to}. Le texte suit, et les sauvegardes déjà faites le retrouvent.",
     "index.undoRenaming": "Annuler\u00a0: {to} redevient {from}",
     "index.renamingUndone": "{name} retrouve son nom.",
+    "index.renameKeepsPictures": "{count, plural, one {L’image {pictures} porte le nom de cette valeur\u00a0: elle garde son nom, et l’histoire ne la trouvera plus si vous ne la renommez pas aussi.} other {Les images {pictures} portent le nom de cette valeur\u00a0: elles gardent leur nom, et l’histoire ne les trouvera plus si vous ne les renommez pas aussi.}}",
+    "index.pictureOfCharacter": "{picture} ({character})",
     "index.shownToPlayers": "Dans le journal des joueurs",
     "index.shownNever": "jamais",
     "index.shownAlways": "toujours",

@@ -69,11 +69,19 @@ export function entriesNamedByValue(command: StageCommand, project: ProjectDocum
     if (!isValueCommand(command)) {
         return []
     }
-    const names = new Set(
-        project.decisions.find(decision => decision.id === command.from)?.values.map(value => normalizeName(pictureNameOf(value.name, command.around))) ?? [],
-    )
+    const values = project.decisions.find(decision => decision.id === command.from)?.values ?? []
 
-    return picturesFor(command, project).filter(entry => names.has(normalizeName(entry.name))).map(entry => entry.id)
+    return values.flatMap(value => picturesOfValue(command, project, value.name)).map(entry => entry.id)
+}
+
+/** The pictures a tag choosing by value shows for a value so named: those named like it, with the words around it. */
+export function picturesOfValue(command: StageCommand, project: ProjectDocument, valueName: string): readonly { id: string; name: string }[] {
+    if (!isValueCommand(command)) {
+        return []
+    }
+    const wanted = normalizeName(pictureNameOf(valueName, command.around))
+
+    return picturesFor(command, project).filter(entry => normalizeName(entry.name) === wanted)
 }
 
 /**
@@ -95,8 +103,7 @@ export function withValueChosen(
     if (valueName === undefined) {
         return command
     }
-    const wanted = normalizeName(pictureNameOf(valueName, command.around))
-    const pictureId = picturesFor(command, project).find(entry => normalizeName(entry.name) === wanted)?.id
+    const pictureId = picturesOfValue(command, project, valueName)[0]?.id
 
     if (pictureId === undefined) {
         return command

@@ -976,7 +976,9 @@ A **project** holds the whole game. Its screens:
   old name joins its former names, so that saves made before still find it. A name another entry bears
   (or bore), an empty one, or one the tags would not read back is refused with the reason; **Undo**
   gives the old name back. The clock's counters, a dungeon's decision and foes' stats are not renamed
-  there.
+  there. Pictures named after a value (`[bg: lair-{Foe}]`'s `lair-rat`, a street's buildings, a grid's
+  tiles, a foe or a card named like it) keep their names: renaming a value lists them under the field,
+  since the story stops finding them unless they are renamed too.
 - **Shortcuts** (the header button, or `?`): every shortcut by screen; click one and press the new
   keys to change it, Cyberdeck asking before taking keys another action uses. Changes are kept in
   the browser; *Default* and *Reset every shortcut* bring the defaults back. **Alt+PageUp** and

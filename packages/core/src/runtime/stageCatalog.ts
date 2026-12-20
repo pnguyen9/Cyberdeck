@@ -1,4 +1,5 @@
 import { shownCharacterName } from '../format/cardNames'
+import { findNamed } from '../format/names'
 import { expressionAssetId, type Facing, type Framing, type Frames } from '../format/storyFormat'
 import type { PlayableStory } from './playableStory'
 
@@ -61,8 +62,7 @@ export function createStageCatalog(story: PlayableStory): StageCatalog {
             urlOf(expressionAssetId(project.characters, characters.get(characterId), expressionOf(characterId, expressionId))),
         expressionUrlByName: (characterId, name) => {
             const character = characters.get(characterId)
-            const wanted = name.trim().toLowerCase()
-            const expression = character?.expressions.find(candidate => candidate.name.trim().toLowerCase() === wanted)
+            const expression = character === undefined ? undefined : findNamed(character.expressions, name)
 
             return urlOf(expressionAssetId(project.characters, character, expression))
         },

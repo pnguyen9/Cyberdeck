@@ -1729,6 +1729,10 @@ export interface Messages {
         readonly undoRenaming: (parameters: { readonly to: string | number; readonly from: string | number }) => string
         /** Said once a renaming is undone; {name} is the name given back. */
         readonly renamingUndone: (parameters: { readonly name: string | number }) => string
+        /** Under the field renaming a decision's value, when pictures or cards are found by its name; {pictures} lists them, {count} counts them. */
+        readonly renameKeepsPictures: (parameters: { readonly count: number; readonly pictures: string | number }) => string
+        /** A character's picture in the list under the field renaming a value; {picture} is its name, {character} the character's. */
+        readonly pictureOfCharacter: (parameters: { readonly picture: string | number; readonly character: string | number }) => string
         /** The label of when players see a name in their journal. */
         readonly shownToPlayers: string
         /** Never. */

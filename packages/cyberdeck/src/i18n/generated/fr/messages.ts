@@ -891,6 +891,8 @@ export const messages: Messages = {
         renamed: (parameters) => String(parameters.from) + " s’appelle désormais " + String(parameters.to) + ". Le texte suit, et les sauvegardes déjà faites le retrouvent.",
         undoRenaming: (parameters) => "Annuler : " + String(parameters.to) + " redevient " + String(parameters.from),
         renamingUndone: (parameters) => String(parameters.name) + " retrouve son nom.",
+        renameKeepsPictures: (parameters) => plural(cardinal, parameters.count, [["one", "L’image " + String(parameters.pictures) + " porte le nom de cette valeur : elle garde son nom, et l’histoire ne la trouvera plus si vous ne la renommez pas aussi."]], "Les images " + String(parameters.pictures) + " portent le nom de cette valeur : elles gardent leur nom, et l’histoire ne les trouvera plus si vous ne les renommez pas aussi."),
+        pictureOfCharacter: (parameters) => String(parameters.picture) + " (" + String(parameters.character) + ")",
         shownToPlayers: "Dans le journal des joueurs",
         shownNever: "jamais",
         shownAlways: "toujours",

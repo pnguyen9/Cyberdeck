@@ -75,7 +75,7 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
     const { open, project, chapters, scenes, documents, act, openStoryboard, takeIndexFocus, locale, messages, common, words, screen } = dependencies
 
     const index = computed(() => indexNames(project.value, documents.value))
-    const entryRenaming = useEntryRenaming({ open, project, act, messages, focusRenameField: () => { screen.focusRenameField() } })
+    const entryRenaming = useEntryRenaming({ open, project, documents, act, locale, messages, focusRenameField: () => { screen.focusRenameField() } })
     const { renaming } = entryRenaming
     const isRenaming = (entry: RenamedEntry | null) => entry !== null && renaming.value !== null && isSameEntry(renaming.value.entry, entry)
     const placeOf = computed(() => placeDescriber(documents.value, project.value, words()))

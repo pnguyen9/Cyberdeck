@@ -183,8 +183,8 @@ describe('renaming from the index', () => {
     const pageTexts = (model: Awaited<ReturnType<typeof indexTabOver>>['model']) =>
         model.chapters.value.flatMap(chapter => flattenStoredNodes(chapter.nodes)).flatMap(node => node.type === 'page' ? [node.text] : [])
 
-    async function openedOn(kind: NameKind, name: string) {
-        const over = await indexTabOver()
+    async function openedOn(kind: NameKind, name: string, story = STORY) {
+        const over = await indexTabOver(story)
         const entry = required(entriesOf(over.indexTab, kind).find(candidate => candidate.name.name === name))
 
         over.indexTab.toggle(entry.name)
@@ -234,6 +234,20 @@ describe('renaming from the index', () => {
         await indexTab.confirmRenaming()
         expect(model.project.value.decisions.find(decision => decision.name === 'Mood')?.values.map(value => [value.name, value.formerNames]))
             .toEqual([['Calm', undefined], ['Furious', ['Angry']]])
+    })
+
+    it('notes the pictures found by a value\'s name, which keep theirs, and nothing for a value naming none', async () => {
+        const story = ['# One', '[decision: Foe = rat | moth]', '[set: Foe = moth]', '[enter: foe attack-{Foe}]', '[bg: lair-{Foe}]', 'It strikes.']
+        const { indexTab, details } = await openedOn('decision', 'Foe', story.join('\n'))
+        const value = (name: string) => required(details.values.find(candidate => candidate.name === name))
+
+        indexTab.startRenaming(required(value('moth').entry), 'moth')
+        expect(indexTab.renaming.value?.picturesNote).toBe(
+            'The pictures attack-moth (foe) and lair-moth are named after this value: they keep their names, '
+            + 'and the story will stop finding them unless you rename them too.',
+        )
+        indexTab.startRenaming(required(details.renamable), 'Foe')
+        expect(indexTab.renaming.value?.picturesNote).toBeNull()
     })
 
     it('refuses the name of another kind of entry, and closes on the name it bears or on cancelling', async () => {
