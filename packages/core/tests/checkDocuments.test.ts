@@ -97,6 +97,13 @@ describe('checkChapterDocument reads every kind of node', () => {
             type: 'condition', id: 'condition',
             branches: [ifBranch, { id: 'else', condition: null, nodes: [] }],
         }],
+        ['a condition on the foes left', {
+            type: 'condition', id: 'condition',
+            branches: [{ id: 'if', condition: { type: 'noFoes', negated: false }, nodes: [] }],
+        }, {
+            type: 'condition', id: 'condition',
+            branches: [{ id: 'if', condition: { type: 'noFoes', negated: false }, nodes: [] }],
+        }],
     ])('%s', (_title, node, expected) => {
         expect(nodeRead(node)).toEqual(expected)
     })
@@ -127,7 +134,7 @@ describe('checkChapterDocument refuses a faulty node', () => {
         ],
         ['an option condition of no known type', {
             type: 'choice', id: 'choice', decisionId: 'mood', options: [{ id: 'option', text: 'Yes', valueId: 'yes', condition: { type: 'maybe' } }],
-        }, 'chapter.nodes[0].options[0].condition.type: expected is, counter, remembered, endingSeen, and or or'],
+        }, 'chapter.nodes[0].options[0].condition.type: expected is, counter, remembered, endingSeen, noFoes, and or or'],
         [
             'a list change of no known type',
             { type: 'list', id: 'list', listId: 'board', change: { type: 'sort' } },

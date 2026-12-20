@@ -159,6 +159,16 @@ export {
     withChapterCondition,
 } from './project/chapterEdits'
 export { refersOnlyToKnownDefinitions } from './project/knownDefinitions'
+export {
+    cleanName,
+    renameEntry,
+    renameProblem,
+    withRenamingUndone,
+    type NameHolder,
+    type RenamedEntry,
+    type RenameProblem,
+    type Renaming,
+} from './project/entryRenaming'
 export { renameProject, setShown, setShownEndings, shownWhen, updateDetails, updateGameWordIn } from './project/projectEdits'
 export { setDrawnFacing, setFraming, setNameColor } from './project/characterEdits'
 export { unusedAssetIds, withoutAssets } from './project/assetEdits'

@@ -378,6 +378,8 @@ export interface Messages {
         readonly definitionsImage: string
         /** Section 12, “Keeping track of decisions”: a paragraph. */
         readonly indexLists: string
+        /** Section 12, “Keeping track of decisions”: a paragraph on renaming from the Index. */
+        readonly indexRename: string
         /** Section 12, “Keeping track of decisions”: the text alternative of the screenshot images/index.png, read aloud in its place and shown when it cannot load. */
         readonly indexImage: string
         /** Section 12, “Keeping track of decisions”: a paragraph. */

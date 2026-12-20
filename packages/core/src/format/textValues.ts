@@ -94,16 +94,33 @@ export function givenName(typed: string): string {
 /** What `{name}` shows, or undefined for a name the story does not know, which is left as written. */
 export type ValueOf = (name: string) => string | undefined
 
+/**
+ * How a `{…}` is written again: given it as written and what it holds, `name` undefined for a `{{`, the text put in
+ * its place.
+ */
+export type PlaceholderReplacement = (placeholder: string, name: string | undefined) => string
+
+/** What a `{…}` shows: the value the story knows, else the placeholder as written; a brace for `{{`. */
+const shownFor = (valueOf: ValueOf): PlaceholderReplacement => (placeholder, name) =>
+    name === undefined ? '{' : valueOf(name.trim()) ?? placeholder
+
 /** The text with each `{…}` the story knows replaced by its value, and `{{` by a brace. */
 export function withValues(text: string, valueOf: ValueOf): string {
-    return text.includes('{')
-        ? text.replace(PLACEHOLDER, (placeholder, name: string | undefined) =>
-            name === undefined ? '{' : (valueOf(name.trim()) ?? placeholder))
-        : text
+    return withPlaceholders(text, shownFor(valueOf))
+}
+
+/** The text with each `{…}`, and each `{{`, written again by `replace`. */
+export function withPlaceholders(text: string, replace: PlaceholderReplacement): string {
+    return text.includes('{') ? text.replace(PLACEHOLDER, (placeholder, name: string | undefined) => replace(placeholder, name)) : text
 }
 
 /** The page as shown: its values in place, its styles and inline commands moved with the text. */
 export function pageWithValues(page: StoredPage, valueOf: ValueOf): StoredPage {
+    return pageWithPlaceholders(page, shownFor(valueOf))
+}
+
+/** The page with each `{…}`, and each `{{`, written again by `replace`, its styles and inline commands moved with the text. */
+export function pageWithPlaceholders(page: StoredPage, replace: PlaceholderReplacement): StoredPage {
     if (!page.text.includes('{')) {
         return page
     }
@@ -111,7 +128,7 @@ export function pageWithValues(page: StoredPage, valueOf: ValueOf): StoredPage {
     const shifts: { from: number; to: number; delta: number }[] = []
     let delta = 0
     const text = page.text.replace(PLACEHOLDER, (placeholder, name: string | undefined, offset: number) => {
-        const shown = name === undefined ? '{' : valueOf(name.trim()) ?? placeholder
+        const shown = replace(placeholder, name)
 
         delta += shown.length - placeholder.length
         shifts.push({ from: offset, to: offset + placeholder.length, delta })

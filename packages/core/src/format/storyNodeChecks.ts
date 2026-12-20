@@ -64,6 +64,10 @@ export function condition(value: unknown, path: string, depth: number): StoredCo
         return object({ type: oneOf('endingSeen'), endingId: string, negated: boolean })(value, path)
     }
 
+    if (fields.type === 'noFoes') {
+        return object({ type: oneOf('noFoes'), negated: boolean })(value, path)
+    }
+
     if (fields.type === 'counter') {
         return withOptional(
             'otherCounterId',
@@ -98,7 +102,7 @@ export function condition(value: unknown, path: string, depth: number): StoredCo
             conditions: conditions.map((part, index) => condition(part, `${path}.conditions[${String(index)}]`, depth + 1)),
         }
     }
-    return fail(`${path}.type`, 'is, counter, remembered, endingSeen, and or or')
+    return fail(`${path}.type`, 'is, counter, remembered, endingSeen, noFoes, and or or')
 }
 
 type NodeOf<Type extends StoredNode['type']> = Extract<StoredNode, { type: Type }>

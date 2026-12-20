@@ -1981,6 +1981,14 @@ member taking a hit. No decision made the foes silent. The fix is in the sample:
 or claw, a wing beat, the dust storm, a hit taken), each played by `[sound: …]` in `Foe acts`, `Hurt target`,
 `Poison target` and `Dust storm`, in both languages' texts; rebuild the assets zip. Small.
 
+### A picked card copied into another decision (found 2026-12-20 by the Candlewick rewrite)
+
+The Candlewick's rewrite could not keep the card picked by `[choice: Aim on foes]` in another decision (`[set:
+Target = {Aim}]` does not take a card), so it carries the pick through a `Marked` stat on every foe and a `Keep
+aim` scene. The engine should let a decision holding a card be set from another (`[set: First foe = {Aim}]`), and
+the Candlewick then drops the workaround. Small to medium: importer, runtime, saves (card values by name already),
+a core test.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
@@ -4723,3 +4731,11 @@ One line per task, added in the task's own commit.
 - Maintainer decisions (2026-12-20): the editor gets an explicit Rename on an entry in its entries view (Index /
   Definitions), keeping the id and adding the old name to `formerNames`; the Candlewick's floors 3 and 4 follow
   `DESIGN.md`, with free creative hand on the crawler.
+- Rename on an entry done (2026-12-20, a55a474, e6bca83, 0f6cac9, 2f84366): Rename on an opened decision or counter
+  in the Index, or a click on a decision's value; the id stays, every `{…}` naming it is rewritten in every
+  language, the old name joins `formerNames` (renaming back takes it off); empty names, names the tags would not
+  read back, names in use and another entry's former names are refused with the reason; Undo in the Index (shared
+  with Ctrl+Z). Foe stats, clock counters and a dungeon's decision are not renamable. New `rename-entry` check.
+  Open: renaming a value leaves pictures named after it (recommended: a note under the field when one exists).
+- Archives keep `[if: no foes are left]` (2026-12-20, bddded3): the archive's node check lacked the `noFoes`
+  condition, found by the Candlewick rewrite's French pass.
