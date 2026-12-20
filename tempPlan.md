@@ -1880,6 +1880,12 @@ as a group of their own, then prints one summary of failures with their log line
   - a foe at 0 HP is removed and drops out of the targets;
   - the fight is won when no foe is left.
   Decided 2026-12-20: the engine helps (counters kept per foe card, filled from a stats table per kind of foe).
+  Syntax decided 2026-12-20 (card names from a value, not an each-foe loop, so party and foe turns stay mixed by
+  speed): `[stats: Rat has HP 12, Speed 4]` gives each `[foes: …]` card its own counters (`HP of Rat A`), usable as
+  ordinary counters; `[foes: add {Kind}]` adds one card; `[choice: Aim on foes]` puts the card picked into `Aim`;
+  every command aimed at a card takes a value (`[add: HP of {Aim} -{Damage}]`, `[flash: red on {Aim}]`,
+  `[foes: remove {Aim}]`); `[if: no foes are left]` ends the fight. Split in two tasks: the engine (importer,
+  runtime, export, editor, saves, guide, Vocabulary), then the Candlewick rewrite in both languages.
   Before it was decided, the question was whether the engine should help. Without help, the author writes
   every counter and branch by hand for each place in the row. One option is counters kept per foe card, such as
   `HP of Rat A`, set from a table of stats for each kind of foe. A picture name built from a value (done in
@@ -4678,3 +4684,9 @@ One line per task, added in the task's own commit.
   `checks/output/durations.json`, offsets from `CHECKS_PORT_OFFSET` upward, shared dev servers; `checks:all` puts the
   desktop checks and `online` in a group of their own; one failure summary; a stopped run leaves no port held. Full
   web run 10 min 35 s, all passed (was about 40 min). Desktop checks not run in the agent's worktree (no Electron).
+- Games folder done (2026-12-20, 674852b, cb1c9c0, 251a2bb, 7e50516, 32d3207, 610a940): the player's own Games
+  folder plus Steam DLC and Workshop folders found by the main process, looked through at profile open and by "Look
+  for new games", files taken kept per profile by hash, removed games listed with "Install again", own-folder files
+  offered to the trash, `DATAJACK_STORE=steam` builds without the downloads link; desktop checks (new
+  `games-folder-desktop`) and Datajack web checks pass. Open: `STEAM_APP_ID` is a placeholder, `STEAM_DLC_FOLDER`
+  must match the depots, the README does not yet say how to build for Steam.
