@@ -818,7 +818,7 @@
     "@fights.ward.overlay": "Section 29, “Fights as scenes”, under “A ward's shimmer”: a paragraph leading into the example of story text below it, which stays in English.",
     "fights.ward.overlay": "An overlay lays a picture over a character, scaled to it, on the stage and on its card: a ward's shimmer, a glow, a haze, still or animated. It stays until taken away:",
     "@fights.ward.frame": "Section 29, “Fights as scenes”, under “A ward's shimmer”: a paragraph following an example of story text, which stays in English.",
-    "fights.ward.frame": "<code>[overlay: Mist behind Wren]</code> puts it behind instead. A frame is a picture laid around a character as a border, <code>[frame: Gilded on Wren]</code>, for the one whose turn it is or a foe singled out. One of each per character, kept by saves.",
+    "fights.ward.frame": "<code>[overlay: Mist behind Wren]</code> puts it behind instead. A frame is a picture laid around a character as a border, <code>[frame: Gilded on Wren]</code>, for the one whose turn it is or a foe singled out. The frame hugs the picture as it stands still, so an animated picture keeps every moving part (a tail, a wing) inside that still outline, or the part swings past the frame. One of each per character, kept by saves.",
     "@fights.menu": "The part of section 29, “Fights as scenes”, headed “A fight menu that stays”.",
     "@fights.menu.heading": "The heading of this part of the section.",
     "fights.menu.heading": "A fight menu that stays",

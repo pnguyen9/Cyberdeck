@@ -1176,7 +1176,7 @@ An overlay lays a picture over a character, scaled to it, on the stage and on it
 [overlay: none on Wren]
 ```
 
-`[overlay: Mist behind Wren]` puts it behind instead. A frame is a picture laid around a character as a border, `[frame: Gilded on Wren]`, for the one whose turn it is or a foe singled out. One of each per character, kept by saves.
+`[overlay: Mist behind Wren]` puts it behind instead. A frame is a picture laid around a character as a border, `[frame: Gilded on Wren]`, for the one whose turn it is or a foe singled out. The frame hugs the picture as it stands still, so an animated picture keeps every moving part (a tail, a wing) inside that still outline, or the part swings past the frame. One of each per character, kept by saves.
 
 ### A fight menu that stays
 

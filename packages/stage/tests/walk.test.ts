@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { effectScope, shallowRef, type EffectScope } from 'vue'
 import { dungeonsOf, StoryRuntime, type WalkCommand, type WalkOutcome } from '@cyberdeck/core'
 import { messagesIn } from '../src/i18n/messages'
-import { MOTION_MILLISECONDS, REPEAT_MILLISECONDS } from '../src/player/useSceneMotion'
+import { LONGEST_MOTION_MILLISECONDS, MOTION_MILLISECONDS, REPEAT_MILLISECONDS } from '../src/player/useSceneMotion'
 import { useWalk } from '../src/player/useWalk'
 import { filesAround } from '../src/player/walkScene'
 import { walkSight } from '../src/player/walkSight'
@@ -108,7 +108,7 @@ describe('the walk presenter', () => {
             .toEqual([['3,2 east', 'into-forward'], ['2,2 east', 'out-forward']])
         walk.press('forward')
         expect(square()).toEqual({ column: 3, row: 2 })
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(walk.isMoving.value).toBe(false)
         expect(walk.shownScenes.value.map(shown => shown.motionClass)).toEqual([null])
         walk.press('turnRight')
@@ -121,21 +121,21 @@ describe('the walk presenter', () => {
         const { walk, timers, heard, square } = walkTheCellar()
 
         walk.press('turnLeft')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.press('turnLeft')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.press('forward')
         expect(walk.motion.value).toBe('bump')
         expect(walk.caption.value).toBe('You bump into the wall.')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.press('turnRight')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.press('turnRight')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.press('forward')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.press('forward')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.press('forward')
         expect(square()).toEqual({ column: 4, row: 2 })
         expect(walk.caption.value).toBe('The door opens.')
@@ -148,7 +148,9 @@ describe('the walk presenter', () => {
 
         walk.hold('forward')
         expect(square()).toEqual({ column: 3, row: 2 })
-        await timers.pass(REPEAT_MILLISECONDS)
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.settle('into-forward')
+        await timers.pass(REPEAT_MILLISECONDS - MOTION_MILLISECONDS)
         expect(square()).toEqual({ column: 4, row: 2 })
         walk.release('forward')
         await timers.pass(REPEAT_MILLISECONDS * 3)
@@ -163,7 +165,7 @@ describe('the walk presenter', () => {
         walk.release('turnRight')
         walk.hold('turnLeft')
         expect(facing()).toBe('south')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(facing()).toBe('east')
     })
 
@@ -198,12 +200,17 @@ describe('the walk presenter', () => {
         const { walk, timers, runtime, square } = walkTheCellar()
 
         walk.hold('forward')
-        await timers.pass(REPEAT_MILLISECONDS * 3)
+
+        for (let repeat = 0; repeat < 3; repeat++) {
+            await timers.pass(MOTION_MILLISECONDS)
+            walk.settle('into-forward')
+            await timers.pass(REPEAT_MILLISECONDS - MOTION_MILLISECONDS)
+        }
         walk.release('forward')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(square()).toEqual({ column: 5, row: 2 })
         walk.press('turnRight')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.press('forward')
         expect(runtime.snapshot.step.type).toBe('page')
         expect(walk.walking.value).toBeNull()
@@ -219,7 +226,7 @@ describe('the walk presenter', () => {
 
         for (const command of ['forward', 'forward', 'forward', 'forward', 'turnRight'] as const) {
             walk.press(command)
-            await timers.pass(MOTION_MILLISECONDS)
+            await timers.pass(LONGEST_MOTION_MILLISECONDS)
         }
         walk.press('forward')
         expect(runtime.snapshot.step.type).toBe('page')
@@ -238,11 +245,43 @@ describe('the walk presenter', () => {
 
             for (const command of ['forward', 'forward', 'forward', 'forward', 'turnRight', 'forward'] as const) {
                 walk.press(command)
-                await timers.pass(MOTION_MILLISECONDS)
+                await timers.pass(LONGEST_MOTION_MILLISECONDS)
             }
             expect(runtime.snapshot.step.type).toBe('page')
             expect(walk.underWay.value?.sight).toBe(3)
         }
+    })
+})
+
+describe('the end of a move', () => {
+    it('ends a move as the view coming in or the frame’s shake ends, or after the longest wait, a move waiting then playing', async () => {
+        const { walk, timers, facing } = walkTheCellar()
+
+        walk.press('turnRight')
+        walk.hold('turnLeft')
+        walk.release('turnLeft')
+        walk.settle('out-turnRight')
+        walk.settle(null)
+        walk.settle('into-turnLeft')
+        expect([facing(), walk.motion.value]).toEqual(['south', 'turnRight'])
+        walk.settle('into-turnRight')
+        expect([facing(), walk.motion.value]).toEqual(['east', 'turnLeft'])
+        walk.settle('into-turnLeft')
+        expect(walk.isMoving.value).toBe(false)
+        walk.press('turnLeft')
+        walk.settle('into-forward')
+        expect(walk.motion.value).toBe('turnLeft')
+        walk.settle('into-turnLeft')
+        walk.press('forward')
+        expect(walk.motion.value).toBe('bump')
+        walk.settle('bump')
+        expect(walk.isMoving.value).toBe(false)
+        walk.press('turnRight')
+        await timers.pass(LONGEST_MOTION_MILLISECONDS - 1)
+        expect(walk.isMoving.value).toBe(true)
+        await timers.pass(1)
+        expect(walk.isMoving.value).toBe(false)
+        expect(timers.waitingCount()).toBe(0)
     })
 })
 
@@ -315,13 +354,13 @@ describe('what the party sees along its lane', () => {
         const { walk, timers } = walkTheCellar({ story: [...story.slice(0, 7), '[at W: "Wax on the floor."]', ...story.slice(7)] })
 
         walk.press('forward')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(walk.caption.value).toBe('You step forward.')
         walk.press('forward')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(walk.caption.value).toBe('Wax on the floor.')
         walk.press('turnLeft')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(walk.caption.value).not.toBe('Wax on the floor.')
     })
 })
@@ -342,7 +381,7 @@ describe('the sounds of a walk', () => {
         const { walk, timers, runtime, snapshot } = walkTheCellar({ story: [...story, '# Scene: Camp', 'The party rests.'] })
 
         walk.press('forward')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(walk.caption.value).toBe('You step forward.')
         walk.openMenu()
         runtime.next()
@@ -359,7 +398,7 @@ describe('the sounds of a walk', () => {
         walk.press('forward')
         walk.openMenu()
         expect(walk.walking.value).not.toBeNull()
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         walk.openMenu()
         expect(walk.walking.value).toBeNull()
         expect(walk.hasMenu.value).toBe(false)

@@ -41,7 +41,7 @@ const props = defineProps<{
     boxClasses: readonly string[]
     boxFrame: string | null
 }>()
-const emit = defineEmits<{ press: [command: WalkCommand]; menu: [] }>()
+const emit = defineEmits<{ press: [command: WalkCommand]; menu: []; settled: [motionClass: string | null] }>()
 const messages = useStageMessages()
 const keys = useActionKeys(() => props.bindings)
 
@@ -75,6 +75,7 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
         :box-classes="boxClasses"
         :box-frame="boxFrame"
         @press="emit('press', $event)"
+        @settled="emit('settled', $event)"
         @menu="emit('menu')"
     >
         <template #place>

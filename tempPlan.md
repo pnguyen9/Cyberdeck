@@ -4771,3 +4771,8 @@ One line per task, added in the task's own commit.
   a foe card's counter (`HP of {Aim}`) and a card picked (`card:`) unchanged, so Candlewick's fights from its archive
   never ended; core's `identifierWithChanges` now rewrites them and the build's leftover check looks inside every
   string; a core round-trip test plays a fight of several foes from its archive as from its text.
+- Guide on idle loops and frames (2026-12-20): a frame hugs the still picture, so an animated picture keeps every
+  moving part inside that outline (`fights.ward.frame`).
+- Smooth walk moves (2026-12-20, 8e8259af): a move ends with its animation's last frame (the view reports
+  `settled`, `settle()` in useSceneMotion, 600 ms fallback), views on their own layers (`will-change`, `contain`);
+  slowed-down Chromium frames over 34 ms 26 → 0, moves no longer cut short. To confirm by playing in Firefox.

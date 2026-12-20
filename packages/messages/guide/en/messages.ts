@@ -531,7 +531,7 @@ export const messages: Messages = {
         ward: {
             heading: "A ward's shimmer",
             overlay: "An overlay lays a picture over a character, scaled to it, on the stage and on its card: a ward's shimmer, a glow, a haze, still or animated. It stays until taken away:",
-            frame: "<code>[overlay: Mist behind Wren]</code> puts it behind instead. A frame is a picture laid around a character as a border, <code>[frame: Gilded on Wren]</code>, for the one whose turn it is or a foe singled out. One of each per character, kept by saves.",
+            frame: "<code>[overlay: Mist behind Wren]</code> puts it behind instead. A frame is a picture laid around a character as a border, <code>[frame: Gilded on Wren]</code>, for the one whose turn it is or a foe singled out. The frame hugs the picture as it stands still, so an animated picture keeps every moving part (a tail, a wing) inside that still outline, or the part swings past the frame. One of each per character, kept by saves.",
         },
         menu: {
             heading: "A fight menu that stays",

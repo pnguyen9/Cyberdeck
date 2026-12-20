@@ -3,7 +3,7 @@ import { ref, shallowRef } from 'vue'
 import { StoryRuntime, valueShown, type StoredChoice } from '@cyberdeck/core'
 import { messagesIn } from '../src/i18n/messages'
 import { ARMING_DELAY_MILLISECONDS } from '../src/player/useArming'
-import { MOTION_MILLISECONDS } from '../src/player/useSceneMotion'
+import { LONGEST_MOTION_MILLISECONDS } from '../src/player/useSceneMotion'
 import { useStreet } from '../src/player/useStreet'
 import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
@@ -70,9 +70,9 @@ describe('the street presenter', () => {
             .toEqual([['Well', 'into-turnRight'], ['Chandler', 'out-turnRight']])
         street.press('turnRight')
         expect(street.building.value?.value).toBe('Well')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         street.press('turnLeft')
-        await timers.pass(MOTION_MILLISECONDS)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         street.press('turnLeft')
         expect(street.building.value?.value).toBe('Cellar')
         expect(street.description.value).toBe('The cellar stairs: building 3 of 3.')
