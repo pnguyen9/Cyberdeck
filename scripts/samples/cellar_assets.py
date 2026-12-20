@@ -1,13 +1,13 @@
 """Makes the pictures and the music of the Cellar sample, from code alone: python3 cellar_assets.py <folder>.
 
-Two views drawn for the walk, a cellar corridor lit by a candle (`cellar-corridor.svg`) and the iron door
+Two views drawn for the walk, a cellar corridor lit by a lantern (`cellar-corridor.svg`) and the iron door
 in front of the stairs (`iron-door.svg`), and a cover. Every other view is composed by the engine from the
 wall set `stone`: a piece per place of a view (`stone-front-1.svg`, `stone-left-0.svg`, `stone-door-front-2.svg`…,
 `stone-far-left-2.svg` for the side walls of the room one lane further out, the right-hand ones mirrored by the engine) and the backdrop (`stone-backdrop.svg`). The barrel standing in a
-square is `barrel.svg`. Above the cellar, the street's buildings, one picture of `shopfront` per value
-(`shopfront-chandler.svg`, `shopfront-well.svg`); the cellar door has none, so the engine draws its own.
+square is `barrel.svg`. Above the cellar, Hollin Farm's yard turned past as a street, one picture of `farmyard` per value
+(`farmyard-press.svg`, `farmyard-well.svg`); the cellar door has none, so the engine draws its own.
 Its music, `cellar.ogg`, is a short loop, sneaking and curious, written here as a score for `sample_music`. The party's one
-member, Wren, has her card picture (`wren.svg`), and the rats met in the cellar theirs (`rat.svg`).
+member, Linnet, has her card picture (`linnet.svg`), and the rats met in the cellar theirs (`rat.svg`).
 """
 import sys
 import zipfile
@@ -18,7 +18,7 @@ from sample_music import Tune, tune_bytes
 
 STONE = '#3b3128'
 MORTAR = '#21190f'
-CANDLE = '#ffcf7a'
+LANTERN = '#ffcf7a'
 # How the stone darkens with distance: by a fifth a square, down to a quarter of its colour.
 FADE_FLOOR = 0.25
 FADE_STEP = 0.2
@@ -44,8 +44,8 @@ def walls(depth):
 
 
 def picture(body):
-    """A view drawn whole: its dark ceiling and stone floor, `body` over them, lit by the candle."""
-    return full_stage(candle_glow(CANDLE, 85, 75, 0.35)
+    """A view drawn whole: its dark ceiling and stone floor, `body` over them, lit by the lantern."""
+    return full_stage(candle_glow(LANTERN, 85, 75, 0.35)
                       + '<rect width="{0}" height="{1}" fill="#120d09"/><rect y="{1}" width="{0}" height="{1}" fill="{2}"/>'.format(WIDTH, HEIGHT / 2, STONE)
                       + body + glow_layer())
 
@@ -79,20 +79,26 @@ def iron_door():
 
 
 def street(body):
-    """A building of Candlewick Lane at dusk, on its cobbles."""
+    """A building of the farmyard at dusk, on its cobbles."""
     return full_stage('<rect width="{0}" height="{1}" fill="#1b2340"/><rect y="760" width="{0}" height="140" fill="#3a3632"/>{2}'.format(WIDTH, HEIGHT, body))
 
 
-def chandler():
-    """The chandler's shop: a timber front, candles lit in its windows, a door between them."""
-    candles = ''.join('<rect x="{0}" y="500" width="22" height="90" fill="#f3ead2"/><ellipse cx="{1}" cy="488" rx="9" ry="16" fill="{2}"/>'.format(
-        left, left + 11, CANDLE) for left in (480, 540, 600, 1000, 1060, 1120))
-    return street('<polygon points="340,260 800,80 1260,260" fill="#6b2f22"/>'
-                  '<rect x="380" y="260" width="840" height="500" fill="#7a5a3a" stroke="#2e1d10" stroke-width="10"/>'
-                  '<rect x="440" y="440" width="230" height="200" fill="#2a1a0c" stroke="#2e1d10" stroke-width="10"/>'
-                  '<rect x="930" y="440" width="230" height="200" fill="#2a1a0c" stroke="#2e1d10" stroke-width="10"/>'
-                  + candles + '<rect x="710" y="440" width="180" height="320" fill="#4a2c14" stroke="#2e1d10" stroke-width="10"/>'
-                  '<circle cx="860" cy="610" r="10" fill="#c9a46a"/>')
+def press_house():
+    """The press house: a stone barn with wide double doors open on the apple press, baskets of apples by the wall."""
+    apples = ''.join('<circle cx="{0}" cy="{1}" r="13" fill="{2}" stroke="#3a1208" stroke-width="3"/>'.format(
+        left + column * 26, 642 - row * 20, '#b8352a' if (column + row) % 2 == 0 else '#8fae3a')
+        for left in (430, 1050) for row in range(2) for column in range(4 - row))
+    baskets = ''.join('<path d="M{0} 650 L{1} 650 L{2} 750 L{3} 750 Z" fill="#a0783e" stroke="#3e2512" stroke-width="6"/>'.format(
+        left - 30, left + 108, left + 92, left - 14) for left in (430, 1050))
+    return street('<polygon points="360,300 800,110 1240,300" fill="#4d3a2c" stroke="#231810" stroke-width="10"/>'
+                  '<rect x="400" y="300" width="800" height="460" fill="#8a8178" stroke="#3a342e" stroke-width="10"/>'
+                  '<rect x="620" y="400" width="360" height="360" fill="#1e140c" stroke="#3a342e" stroke-width="10"/>'
+                  '<rect x="740" y="520" width="120" height="240" fill="#6b4422" stroke="#2a1708" stroke-width="6"/>'
+                  '<rect x="700" y="490" width="200" height="34" fill="#4a2c14" stroke="#2a1708" stroke-width="6"/>'
+                  '<line x1="800" y1="430" x2="800" y2="490" stroke="#55606b" stroke-width="14"/>'
+                  '<polygon points="570,400 620,400 620,760 570,740" fill="#6b4422" stroke="#2a1708" stroke-width="6"/>'
+                  '<polygon points="980,400 1030,400 1030,740 980,760" fill="#6b4422" stroke="#2a1708" stroke-width="6"/>'
+                  + baskets + apples)
 
 
 def well():
@@ -107,7 +113,7 @@ def well():
 
 
 def cover():
-    title = '<text x="800" y="160" text-anchor="middle" font-family="Georgia, serif" font-size="130" font-weight="bold" fill="{0}">The Cellar</text>'.format(CANDLE)
+    title = '<text x="800" y="160" text-anchor="middle" font-family="Georgia, serif" font-size="130" font-weight="bold" fill="{0}">The Cellar</text>'.format(LANTERN)
     return picture(walls(3) + wooden_door(3)).replace('</svg>', title + '</svg>')
 
 
@@ -152,7 +158,7 @@ def barrel():
 
 
 def rat():
-    """A grey cellar rat on its haunches, long tail curled round, red eyes catching the candle."""
+    """A grey cellar rat on its haunches, long tail curled round, red eyes catching the lantern light."""
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">'
             '<path d="M290 330 Q380 320 360 250 Q345 205 300 230" fill="none" stroke="#8d6f63" stroke-width="10" stroke-linecap="round"/>'
             '<ellipse cx="200" cy="270" rx="110" ry="85" fill="#6d6a68" stroke="#2c2a29" stroke-width="6"/>'
@@ -164,19 +170,23 @@ def rat():
             '<path d="M150 345 L140 372 M250 345 L260 372" stroke="#c9a19a" stroke-width="12" stroke-linecap="round"/></svg>')
 
 
-def wren():
-    """Wren, the candle-bearer: a hooded face lit from below by the candle she holds."""
+def linnet():
+    """Linnet, Old Hollin's niece: a face under a russet headscarf, a lantern held up beside it."""
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">'
-            '<path d="M70 400 Q70 250 200 240 Q330 250 330 400 Z" fill="#3c5a3a" stroke="#1a2618" stroke-width="6"/>'
-            '<path d="M95 230 Q90 70 200 60 Q310 70 305 230 Q260 270 200 270 Q140 270 95 230 Z" fill="#46683f" stroke="#1a2618" stroke-width="6"/>'
-            '<ellipse cx="200" cy="175" rx="70" ry="80" fill="#e8c39e" stroke="#5a3a22" stroke-width="5"/>'
-            '<circle cx="175" cy="165" r="8" fill="#2a1a10"/><circle cx="225" cy="165" r="8" fill="#2a1a10"/>'
-            '<path d="M180 210 Q200 222 220 210" fill="none" stroke="#5a3a22" stroke-width="5" stroke-linecap="round"/>'
-            '<rect x="250" y="300" width="22" height="70" rx="4" fill="#f4ead2" stroke="#5a3a22" stroke-width="4"/>'
-            '<path d="M261 262 Q248 285 261 298 Q274 285 261 262 Z" fill="{0}"/></svg>').format(CANDLE)
+            '<path d="M60 400 Q65 260 190 250 Q300 255 320 400 Z" fill="#5b6f8c" stroke="#1f2a3a" stroke-width="6"/>'
+            '<ellipse cx="190" cy="170" rx="72" ry="84" fill="#d9a77c" stroke="#5a3a22" stroke-width="5"/>'
+            '<path d="M112 175 Q100 70 190 66 Q282 70 270 175 Q258 120 190 112 Q122 120 112 175 Z" fill="#a8502e" stroke="#4a1e10" stroke-width="6"/>'
+            '<path d="M262 150 L300 205 L276 212 Z" fill="#a8502e" stroke="#4a1e10" stroke-width="5"/>'
+            '<circle cx="165" cy="172" r="8" fill="#2a1a10"/><circle cx="215" cy="172" r="8" fill="#2a1a10"/>'
+            '<circle cx="150" cy="200" r="7" fill="#c9765a"/><circle cx="230" cy="200" r="7" fill="#c9765a"/>'
+            '<path d="M172 218 Q190 230 208 218" fill="none" stroke="#5a3a22" stroke-width="5" stroke-linecap="round"/>'
+            '<line x1="318" y1="250" x2="318" y2="278" stroke="#2c2a29" stroke-width="6"/>'
+            '<rect x="294" y="278" width="48" height="66" rx="6" fill="{0}" stroke="#2c2a29" stroke-width="7"/>'
+            '<line x1="318" y1="282" x2="318" y2="340" stroke="#2c2a29" stroke-width="5"/>'
+            '<rect x="288" y="338" width="60" height="12" rx="3" fill="#2c2a29"/></svg>').format(LANTERN)
 
 
-# Tiptoeing under the lane: detached notes over a walking bass, a question answered in eight bars.
+# Tiptoeing among the barrels: detached notes over a walking bass, a question answered in eight bars.
 CELLAR_TUNE = Tune(
     tempo=108, beats=4, bass='walk', legato=0.55, pad=False,
     drums={'kick': 'X.......X.......', 'hat': '..x...x...x...x.'},
@@ -193,12 +203,12 @@ def main():
         'cellar-corridor.svg': picture(walls(3) + wooden_door(3)),
         'iron-door.svg': picture(iron_door()),
         'cover.svg': cover(),
-        'shopfront-chandler.svg': chandler(),
-        'shopfront-well.svg': well(),
+        'farmyard-press.svg': press_house(),
+        'farmyard-well.svg': well(),
         'stone-backdrop.svg': backdrop(),
         'barrel.svg': barrel(),
         'rat.svg': rat(),
-        'wren.svg': wren(),
+        'linnet.svg': linnet(),
         **wall_set('stone', 3, wall_piece),
         'cellar.ogg': tune_bytes('cellar', CELLAR_TUNE),
     }

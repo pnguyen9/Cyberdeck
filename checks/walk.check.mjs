@@ -20,8 +20,8 @@ import { isWalking, placeParty, untilWalking, withPinnedRandom } from './walking
 export const app = 'datajack'
 
 const LOCKED = 'This part is played as a game: no going back, saving or loading until it ends.'
-const GNAWED = 'Something has been gnawing the candle stubs here.'
-const CELLAR_NAME = 'The cellar under the lane'
+const GNAWED = 'Something has been gnawing the apple crates here.'
+const CELLAR_NAME = 'The cider cellar'
 
 /** Clicks the button, the game started from it taking the seed of `Math.random` pinned to 0.5. */
 function startPinned(page, label) {
@@ -227,7 +227,7 @@ async function continueAndLeave(page) {
     page.check(
         'the way out leaves the cellar, the story going on after the walk',
         await shownStep(page),
-        'The iron door swings open on the stairs. You climb out into the garden, candle still burning.',
+        'The iron door swings open on the stairs. You climb out into the orchard, lantern still burning.',
     )
 
     for (let press = 0; press < 4 && !await isEnded(page); press++) {
@@ -271,7 +271,7 @@ async function previewGoesBack(page, cyberdeck) {
     )
     await page.screenshot('preview-state-walk')
     await placeParty(page, '3,8', 'south')
-    page.check('the room’s entrance names the place from there on', (await placePanel(page))?.[0], 'The wax hoard')
+    page.check('the room’s entrance names the place from there on', (await placePanel(page))?.[0], 'The apple store')
     await placeParty(page, '3,9', 'north')
     page.check(
         'the room seen from its centre, its side walls one lane further out included, is composed of the wall set’s pieces alone',
@@ -282,7 +282,7 @@ async function previewGoesBack(page, cyberdeck) {
         ],
         ['3,9 north', true, 0],
     )
-    page.check('still in the room, its name stays, the needle pointing north', await placePanel(page), ['The wax hoard', 'N', 'rotate(0deg)'])
+    page.check('still in the room, its name stays, the needle pointing north', await placePanel(page), ['The apple store', 'N', 'rotate(0deg)'])
     await page.evaluate(`document.querySelector('.state-panel .close').click()`)
     await pause(300)
     await page.screenshot('walk-room-centre')

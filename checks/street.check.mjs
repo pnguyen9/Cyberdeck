@@ -71,14 +71,14 @@ export default async function check(page, { url }) {
     )
     await keys(page, 'ArrowRight')
     page.check('right turns to the next building, the author’s picture', [await building(page), await announced(page)], [
-        { sign: 'The chandler\'s', picture: true, drawnName: null },
-        'The chandler\'s: building 2 of 3.',
+        { sign: 'The press house', picture: true, drawnName: null },
+        'The press house: building 2 of 3.',
     ])
-    await page.screenshot('street-chandler')
+    await page.screenshot('street-press-house')
     await keys(page, 'ArrowUp')
     page.check('up goes in, which picks the building', [await isOnStreet(page), await shownStep(page)], [
         false,
-        'The chandler looks up from her moulds. "Something down there eats my wax. Take a candle, and mind the rats."',
+        'Old Hollin looks up from the apple press. "Something down there is at my cider. Take the lantern, and mind the rats."',
     ])
     await untilStreet(page)
     page.check('the street comes back on its first building', (await building(page))?.sign, 'The cellar door')
@@ -88,7 +88,7 @@ export default async function check(page, { url }) {
     page.check('left from the first building turns round to the last', (await building(page))?.sign, 'The old well')
     await page.press('Enter', { text: '\r' })
     await pause(300)
-    page.check('Enter goes in too', await shownStep(page), 'You lean over the old well. Far below, the water gives your candle back to you.')
+    page.check('Enter goes in too', await shownStep(page), 'You lean over the old well. Far below, the water gives your lantern back to you.')
     await untilStreet(page)
     page.check('with the option remembered, the street opens on the building picked last', (await building(page))?.sign, 'The old well')
 
