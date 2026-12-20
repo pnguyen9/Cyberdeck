@@ -1,6 +1,7 @@
 // A story in two languages: written in English, a French text laid over it, chapters matched by their
 // place and the one not translated yet hollow; the language shown switched in the editor; the game
-// exported with both once complete, then played in French in Datajack, its ending named in French.
+// exported with both once complete, then played in French in Datajack, its ending named in French and counted in
+// English too.
 import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, showStory, shownStep } from './harness.mjs'
 
 const ENGLISH = `[import: story en]
@@ -169,4 +170,19 @@ export default async function check(page, { url, serve }) {
         await pause(500)
     }
     page.check('its ending named in French', (await shownStep(page)).includes('La Chambre vide'), true)
+
+    // The ending reached in French is reached in English too.
+    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await pause(800)
+    await page.evaluate(`(() => {
+    const select = document.querySelector('.story-language select')
+    select.value = 'en'
+    select.dispatchEvent(new Event('change'))
+  })()`)
+    await pause(300)
+    page.check(
+        'switched to English, the card counts the ending reached in French',
+        await page.evaluate(`document.querySelector('.chapters')?.textContent.trim().endsWith('endings reached: 1 of 1')`),
+        true,
+    )
 }

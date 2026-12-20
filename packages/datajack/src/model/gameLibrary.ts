@@ -17,8 +17,10 @@ import {
     uncountedEndingIds,
     countedEndingCount,
     writeInstalledGameArchive,
+    type IdChanges,
 } from '@cyberdeck/core'
 import { gameNamesOf, type GameNames } from './gameNames'
+import { installedIdChanges } from './installedIdChanges'
 
 /**
  * Another tab or window of Datajack, from before the library changed shape, still holds it open: the
@@ -120,6 +122,11 @@ export interface GameLibraryOptions {
      * were no earlier games.
      */
     adopted?: (profileIds: readonly string[]) => void
+    /**
+     * Told the node identifiers a newer export of a game changed (`installedIdChanges`), for the profile's progress
+     * and saves that name them. Its failure leaves them as they were: the game is installed all the same.
+     */
+    idsChanged?: (profileId: string, gameId: string, changes: IdChanges) => Promise<void>
 }
 
 /**
@@ -248,6 +255,10 @@ export class GameLibrary {
         const storedManifest = await this.storage.readManifest(profileId, gameId)
         const installed = storedManifest == null ? null : checkGameManifest(storedManifest)
         const { manifest, chapterIdsToWrite } = mergeManifests(installed, archive.manifest)
+        const isNewer = manifest.exportedAt === archive.manifest.exportedAt
+        const idChanges = installed === null || !isNewer
+            ? new Map<string, string>()
+            : await this.changedIds(installed, profileId, [...archive.chapters.filter(chapter => chapterIdsToWrite.has(chapter.id)), ...archive.scenes])
 
         /** Those found stored: another profile removing its last game using one may delete it meanwhile. */
         const foundStored: [string, Uint8Array<ArrayBuffer>][] = []
@@ -272,12 +283,16 @@ export class GameLibrary {
         }
 
         // Every archive carries every scene. Those of the newer export are the ones its chapters play.
-        if (manifest.exportedAt === archive.manifest.exportedAt) {
+        if (isNewer) {
             for (const scene of archive.scenes) {
                 await this.storage.writeChapter(profileId, gameId, scene)
             }
         }
         await this.storage.writeManifest(profileId, gameId, manifest)
+
+        if (idChanges.size > 0) {
+            await this.options.idsChanged?.(profileId, gameId, idChanges).catch(() => undefined)
+        }
 
         // Once the manifest names them, they are kept. One deleted before that is written again.
         for (const [fileName, content] of foundStored) {
@@ -299,6 +314,15 @@ export class GameLibrary {
             updatedChapters: written.filter(chapterId => wasInstalled.has(chapterId)).map(titleOf),
             wasOlder: installed !== null && archive.manifest.exportedAt < installed.exportedAt,
         }
+    }
+
+    /** The identifiers the documents written over the installed ones change: none when those cannot be read. */
+    private async changedIds(installed: GameManifest, profileId: string, written: readonly ChapterDocument[]): Promise<IdChanges> {
+        const gameId = installed.project.id
+        const documents = await readDocuments(installed, chapterId => this.storage.readChapter(profileId, gameId, chapterId), true)
+            .catch(() => ({ chapters: [], scenes: [] }))
+
+        return installedIdChanges([...documents.chapters, ...documents.scenes], written)
     }
 
     /** Removes the game from the profile's library, and the files no game of any profile uses any more. */

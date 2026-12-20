@@ -130,7 +130,8 @@ function* partsOf(value: Json): Generator<{ [key: string]: Json } & { id: string
 
 /**
  * The identifiers of a chapter's pages, branches and options, in its first language then in each translation: the
- * chapter's, the translation's language, a hash of what they hold, a number for repeats.
+ * chapter's, the translation's language, a hash of what they hold, a number for repeats. A translation's part sharing
+ * its identifier with one of the first language's shares the first language's stable one.
  */
 function partChanges(chapter: ChapterDocument): Map<string, string> {
     const changes = new Map<string, string>()
@@ -144,6 +145,11 @@ function partChanges(chapter: ChapterDocument): Map<string, string> {
 
         for (const part of partsOf({ nodes } as unknown as Json)) {
             const { id, ...own } = part
+
+            // A translation's part sharing the identifier of the first language's it lines up with keeps sharing it.
+            if (changes.has(id)) {
+                continue
+            }
             // What the part holds, without the parts inside it: editing a page leaves the choice around it as it was.
             const shallow = Object.fromEntries(
                 Object.entries(own).filter(([, value]) => !(Array.isArray(value) ? value : [value]).some(isIdentified)),

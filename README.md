@@ -1076,6 +1076,11 @@ story in a language other than the first (`[import: story fr]`) lays its chapter
 their place, those already translated included; the Import tab says where chapters go before importing.
 Text exports always write their language, so that a text sent to a translator comes back as a
 translation. Removing a chapter removes it in every language, as its confirmation says.
+What players reach counts in every language: an imported translation's choices, options, branches and pages
+share the identifiers of the first language's they line up with by the story's structure (`withFirstLanguageIds`),
+so that the map, the pages read and the saves carry over when players switch; a page a language has more of counts
+in that language only. A translation imported under identifiers of its own shares them once its project opens, and Datajack moves a
+profile's progress and saves along when a newer export is installed.
 Pages are cut by each language's rules; in languages written without spaces between words (Chinese,
 Japanese, Thai…), lines break between the words the browser finds, never before a closing mark nor
 after an opening one. The words players read that the player itself writes (the end, the endings

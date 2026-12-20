@@ -1,6 +1,7 @@
-import { countingEnvironment, checkReferences, createProject, importText, storeImport, StoryRuntime, toSave } from '@cyberdeck/core'
+import { countingEnvironment, checkReferences, createProject, emptyProgressOf, importText, storeImport, StoryRuntime, toSave } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { createStorageSaveStore } from '../src/platform/storageSaveStore'
+import { keepWithIds } from '../src/shared/saveStore'
 import { memoryStorage } from './memoryStorage'
 
 const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
@@ -66,5 +67,20 @@ describe('createStorageSaveStore', () => {
 
         expect(await store.write('game', '1', someSave())).toBe(false)
         expect(await store.read('game', '1')).toBeNull()
+    })
+
+    it('changes the node identifiers a game\'s saves and progress name, leaving the other games\' alone', async () => {
+        const storage = memoryStorage()
+        const store = createStorageSaveStore(() => storage, 'saves:')
+        const save = someSave()
+        const nodeId = save.page?.nodeId ?? ''
+
+        await store.write('game', '1', save)
+        await store.write('other game', '1', save)
+        await store.writeProgress('game', { ...emptyProgressOf(save.game), readPageIds: [nodeId] })
+        await keepWithIds(store, 'game', new Map([[nodeId, 'shared']]))
+
+        expect([(await store.read('game', '1'))?.page?.nodeId, (await store.read('other game', '1'))?.page?.nodeId]).toEqual(['shared', nodeId])
+        expect((await store.readProgress('game'))?.readPageIds).toEqual(['shared'])
     })
 })

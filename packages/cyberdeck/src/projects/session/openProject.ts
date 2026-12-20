@@ -25,6 +25,9 @@ import {
     languagesOf,
     required,
     withTextOf,
+    withFirstLanguageIds,
+    withTranslationsSharingIds,
+    firstLanguageOf,
     setShown,
     setShownEndings,
     updateDetails,
@@ -41,6 +44,7 @@ import {
     type GameWordsInLanguage,
     type ImportPreview,
     type ImportTarget,
+    type IdChanges,
     type NodeEditTarget,
     type PlayableStory,
     type ProjectDocument,
@@ -269,10 +273,31 @@ export class OpenProject {
         return this.textsOf(this.storedDocuments)
     }
 
-    static async open(store: ProjectStore, projectId: string, environment: Environment): Promise<OpenProject> {
+    /**
+     * Translations imported before a story's languages shared their identifiers take the first language's on
+     * opening: `idsChanged` is told the identifiers changed, for the progress and saves of the previews that name them.
+     */
+    static async open(
+        store: ProjectStore,
+        projectId: string,
+        environment: Environment,
+        idsChanged: (changes: IdChanges) => Promise<void> = () => Promise.resolve(),
+    ): Promise<OpenProject> {
         const project = checkProjectDocument(await store.readProject(projectId), 'project')
-        const chapters = (await store.readChapters(projectId)).map(value => checkChapterDocument(value, 'chapter'))
+        const read = (await store.readChapters(projectId)).map(value => checkChapterDocument(value, 'chapter'))
+        const changes = new Map<string, string>()
+        const chapters: ChapterDocument[] = []
 
+        for (const chapter of read) {
+            const shared = withTranslationsSharingIds(chapter)
+
+            if (shared.chapter !== chapter) {
+                await store.writeChapter(projectId, shared.chapter)
+                shared.changes.forEach((sharedId, ownId) => changes.set(ownId, sharedId))
+            }
+            chapters.push(shared.chapter)
+        }
+        await idsChanged(changes)
         return new OpenProject(store, project, chapters, environment)
     }
 
@@ -310,15 +335,15 @@ export class OpenProject {
     async importText(preview: ImportPreview, target: ImportTarget, fileName: string | null): Promise<ChapterDocument[]> {
         // Laid over the chapters in the text's language, which the editor then shows, once imported.
         const applied = applyImport(preview, this.currentProject, this.documentsIn(preview.language), target, { fileName }, this.environment)
-        // The text of each chapter goes into its document, in the import's language, the other languages kept.
-        const stored = applied.chapters.map(chapter => ({
-            ...withTextOf(
-                this.storedChapters.find(candidate => candidate.id === chapter.id),
-                chapter,
-                applied.project,
-            ),
-            formatVersion: FORMAT_VERSION,
-        }))
+        // The text of each chapter goes into its document, in the import's language, the other languages kept. A
+        // translation takes the identifiers of the first language's nodes, so that what is played counts in both.
+        const isTranslation = preview.language !== firstLanguageOf(applied.project)
+        const stored = applied.chapters.map(chapter => {
+            const kept = this.storedChapters.find(candidate => candidate.id === chapter.id)
+            const text = isTranslation && kept !== undefined ? { ...chapter, nodes: withFirstLanguageIds(kept.nodes, chapter.nodes) } : chapter
+
+            return { ...withTextOf(kept, text, applied.project), formatVersion: FORMAT_VERSION }
+        })
 
         for (const chapter of stored) {
             await this.store.writeChapter(this.currentProject.id, chapter)
