@@ -4755,3 +4755,7 @@ One line per task, added in the task's own commit.
   condition, found by the Candlewick rewrite's French pass.
 - Rename on a value warns about its pictures (2026-12-20, 6714b6b): a note under the field lists the pictures named
   after the value (`picturesNamedByValue`, sharing play's own lookups), which keep their names.
+- A picked card copied into another decision done (2026-12-20, 820d89da): `[set: Marked = {Aim}]` gives any
+  decision the card `Aim` holds, along chains of copies too; saves keep it by name; a card copied into a counter or
+  a list place is the error `cardNeedsDecision`; guide paragraph in "Several foes". Left: the Candlewick drops its
+  `Marked` stat and `Keep aim` workaround (with the doors task).
