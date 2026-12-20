@@ -335,13 +335,13 @@ const STORY_NODES: { [Type in StoredNode['type']]: NodeCheck<Type> } = {
         type: oneOf('gauge'),
         id: string,
         counterId: nullable(string),
-        shown: nullable(withOptional('letter', string, withOptional('characterId', string, object({
+        shown: nullable(withOptional('cardFrom', string, withOptional('letter', string, withOptional('characterId', string, object({
             maximum: askBound,
             place: oneOf(...GAUGE_PLACES),
             color: nullable(oneOf(...GAUGE_COLORS)),
             numbers: boolean,
             label: nullable(string),
-        })))),
+        }))))),
     }),
     askNumber: object({
         type: oneOf('askNumber'),

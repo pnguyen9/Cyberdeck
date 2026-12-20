@@ -108,6 +108,20 @@ describe('a fight of several foes in a game archive', () => {
         expect(fromText.filter(stop => stop.includes(' is beaten.'))).toHaveLength(3)
         expect(foughtThrough(await fromArchive(story))).toEqual(fromText)
     })
+
+    it('keeps a gauge on the card a decision\'s value names', async () => {
+        const runtime = new StoryRuntime(await fromArchive(story))
+
+        runtime.start(0)
+
+        while (runtime.snapshot.step.type !== 'choice') {
+            runtime.next()
+        }
+        runtime.choose(required(runtime.snapshot.step.choice.options[0]).id)
+        const card = required(runtime.snapshot.stage.foes[0])
+
+        expect(runtime.gaugesShown().map(gauge => [gauge.characterId, gauge.letter])).toEqual([[card.characterId, card.letter ?? null]])
+    })
 })
 
 describe('an identifier made of others', () => {
