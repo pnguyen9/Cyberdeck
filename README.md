@@ -292,9 +292,20 @@ development server, runs each `checks/<name>.check.mjs` in a fresh profile and w
 and results to `checks/output/<name>/`. Chrome is `google-chrome` unless `CHROME` names another.
 A check exporting `app = 'datajack'` opens Datajack's server instead; those of the desktop builds
 (`cyberdeck-desktop`, `datajack-desktop`) build and start Electron with a home folder of their own,
-and run only by name or with `npm run checks:desktop`. The `online` check builds the site of
+and run only by name, with `npm run checks:desktop`, or with `npm run checks:all`, which runs every
+check. The `online` check builds the site of
 `npm run pages` and serves it under `/Cyberdeck/` as GitHub Pages does (port 4179): both
 applications from their folders, their service workers, offline, and a new version offered.
+
+A whole run splits the checks into 4 groups that run at the same time (`--groups=<count>`, or
+`CHECKS_GROUPS`, sets another count; checks named run in one group unless it is given), each with
+its own browser on its own port offset, from `CHECKS_PORT_OFFSET` (0 by default) upward, and all
+sharing one development server per application. The groups are balanced by each check's duration
+in the last run, kept in `checks/output/durations.json`. In `npm run checks:all`, the desktop checks
+make one group of their own, with the `online` check, since both build the applications into their
+`dist/` folders. Each group writes its output to `checks/output/group-<number>.log`; the run prints
+the checks of each group, a line as each group ends, then the failures with their lines. Stopping a
+run (Ctrl-C or SIGTERM) stops every group, browser and server it started.
 `checks/fixtures/story.docx` and `plain.docx` are `story.html` and `plain.html` saved by LibreOffice,
 documents as a word processor writes them; `node checks/make-test-assets.mjs <folder>` writes backgrounds, sprites and a tone to
 try the Cast & files screen with.
@@ -485,8 +496,7 @@ Then, for each release, from `main` with nothing left to commit:
    nvm use
    npm test
    npm run typecheck
-   npm run checks          # browser checks, headless Chrome
-   npm run checks:desktop  # the desktop builds' checks, Electron
+   npm run checks:all      # browser checks (headless Chrome) and desktop builds' checks (Electron)
    ```
 
 2. **Set the version** of the workspace and its five packages, and the lock, in one go (here 3.4.1;
