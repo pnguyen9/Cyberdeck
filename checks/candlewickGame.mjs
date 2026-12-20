@@ -241,8 +241,11 @@ export async function answerOptions(page, seen, offered) {
         seen.presses ??= new Map()
         const pressed = seen.presses.get(door) ?? 0
 
-        seen.presses.set(door, pressed + 1)
-        await clickOption(page, door[pressed])
+        // Options just shown take no click until their menu is armed: a press counts once an option takes it.
+        if (await page.clickButton(door[pressed], '.viewport .choice-menu.armed .option:not([aria-disabled=true])')) {
+            seen.presses.set(door, pressed + 1)
+        }
+        await pause(400)
         return
     }
     const leaving = offered.find(option => LEAVING.some(words => option.startsWith(words)))

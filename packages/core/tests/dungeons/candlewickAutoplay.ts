@@ -121,7 +121,7 @@ class Run {
         const { foes, layers } = this.runtime.snapshot.stage
         const nameOf = (characterId: string) => this.story.project.characters.find(character => character.id === characterId)?.name ?? characterId
         const aims = this.story.project.decisions.find(decision => decision.name === 'Aim')?.values ?? []
-        const shownName = (name: string) => Object.values(aims.find(value => value.name === name)?.shownAs ?? {})[0] ?? name
+        const shownName = (name: string) => aims.find(value => value.name === name)?.shownAs?.en ?? name
         const named = foes.map(foe => ({
             name: shownName(foe.letter === undefined ? nameOf(foe.characterId) : `${nameOf(foe.characterId)} ${foe.letter}`),
             overlay: layers[foe.letter === undefined ? foe.characterId : `${foe.characterId}/${foe.letter}`]?.overlay,
