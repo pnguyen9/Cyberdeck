@@ -1989,6 +1989,20 @@ aim` scene. The engine should let a decision holding a card be set from another 
 the Candlewick then drops the workaround. Small to medium: importer, runtime, saves (card values by name already),
 a core test.
 
+### Candlewick doors a child or a non-native player can open (asked 2026-12-20)
+
+The rewrite's seal door wants `tallow bayberry beeswax` typed from a ledger read once, and the comb door's tune is
+only heard after Look around on one square: rare English words and a hidden clue, too hard for children and for
+players reading a second language. Decided (free hand on the crawler):
+- Seal door: three coloured seals (white, green, gold); the ledger names the colours with the waxes; the player
+  presses the seals in order as choices, not typed words. The ledger can be read again.
+- Comb door: the hum is tapped as five "dum" / "dee" buttons (French « dom » / « di »); the tune plays each time the
+  party passes its square, not only when observed.
+- The floor 1 riddle stays the sample's typed code (answer: candle / bougie); after two wrong tries Wren looks at
+  the candle in his hand.
+- After three wrong tries at any door, a party member offers to work it out: no dead end.
+Both languages, parallel structure; the core test and the check follow. Runs after the rewrite's tests and check.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
