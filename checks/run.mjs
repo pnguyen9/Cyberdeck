@@ -1,120 +1,107 @@
-// Runs the browser checks: `npm run checks [-- name…]`, or `npm run checks:desktop` for those of the desktop builds.
+// Runs the browser checks: `npm run checks` for those of the web pages, `npm run checks:desktop` for those of the
+// desktop builds, `npm run checks:all` for both, `npm run checks -- name…` for some by name.
 // A check runs against Cyberdeck's development server unless it exports another `app`: 'datajack', or a
-// desktop build, 'cyberdeck-desktop' or 'datajack-desktop', which runs only when named or with --desktop.
+// desktop build, 'cyberdeck-desktop' or 'datajack-desktop', which runs only when named or with --desktop or --all.
 // Each check gets a fresh Chrome profile, or a fresh home folder for a desktop build; screenshots and
 // results land in checks/output/<check>/. A check exporting `firefox = true` also runs in a headless
 // Firefox, as `<check> (Firefox)`, its output in checks/output/<check>-firefox/.
+//
+// The checks run in groups at the same time, each a group.mjs process on its own port offset, from
+// `CHECKS_PORT_OFFSET` upward: by default 4 groups for a whole run, 1 for checks asked by name; `--groups=<count>`
+// (or `CHECKS_GROUPS`) sets another count. Groups are balanced by each check's duration in the last run. The desktop
+// checks, and the checks that build the applications as they do, make a group of their own. Each group writes its
+// output to checks/output/group-<number>.log, then the run prints one summary of the failures. The development
+// servers are this process's, shared by the groups. Stopping the run (Ctrl-C, SIGTERM) stops every group and
+// server with what they started.
 import { spawn } from 'node:child_process'
-import { mkdirSync, openSync, readdirSync, rmSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
-import { openBrowser, openElectron, openFirefox, pause, portOf } from './harness.mjs'
+import { mkdirSync, openSync, readFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { checkNames, checksFolder, outputFolder, rootFolder, runsOf } from './checkRuns.mjs'
+import { balance, readDurations, saveDurations } from './groups.mjs'
+import { pause, portOf } from './harness.mjs'
+import { environment, runNode, stopGroup } from './processes.mjs'
 
-const checksFolder = dirname(fileURLToPath(import.meta.url))
-const rootFolder = join(checksFolder, '..')
-const outputFolder = join(checksFolder, 'output')
-/** Ports shifted by `CHECKS_PORT_OFFSET` (`portOf`), so that runs from several copies of the repository can share a machine. */
-const CHROME_PORT = portOf(9334)
-const ELECTRON_PORT = portOf(9335)
-const FIREFOX_PORT = portOf(9336)
-/** Development servers; ports outside the list browsers refuse to fetch from. */
+const DEFAULT_GROUP_COUNT = 4
+const BASE_OFFSET = Number(process.env.CHECKS_PORT_OFFSET ?? 0)
+/** Development servers, at the run's own offset; ports outside the list browsers refuse to fetch from. */
 const SERVERS = {
     cyberdeck: { port: portOf(4178), folder: join(rootFolder, 'packages/cyberdeck') },
     datajack: { port: portOf(4177), folder: join(rootFolder, 'packages/datajack') },
 }
-const DESKTOP_APPS = {
-    'cyberdeck-desktop': join(rootFolder, 'packages/cyberdeck'),
-    'datajack-desktop': join(rootFolder, 'packages/datajack'),
-}
+const vite = join(rootFolder, 'node_modules/vite/bin/vite.js')
 
-const isDesktopRun = process.argv.includes('--desktop')
-const asked = process.argv.slice(2).filter(argument => argument !== '--desktop')
-const checkNames = readdirSync(checksFolder)
-    .filter(candidate => candidate.endsWith('.check.mjs'))
-    .map(fileName => fileName.slice(0, -'.check.mjs'.length))
-    .sort()
-const unknownNames = asked.filter(name => !checkNames.includes(name))
+const flags = process.argv.slice(2).filter(argument => argument.startsWith('--'))
+const asked = process.argv.slice(2).filter(argument => !argument.startsWith('--'))
+const askedGroups = flags.find(flag => flag.startsWith('--groups='))?.slice('--groups='.length) ?? process.env.CHECKS_GROUPS
+const allNames = checkNames()
+const unknownNames = asked.filter(name => !allNames.includes(name))
 
 if (unknownNames.length > 0) {
     console.error(`No check named ${unknownNames.join(', ')}`)
     process.exit(1)
 }
-const checks = []
 
-for (const name of checkNames) {
-    const module = await import(pathToFileURL(join(checksFolder, `${name}.check.mjs`)).href)
-    const app = module.app ?? 'cyberdeck'
-    const isDesktop = app in DESKTOP_APPS
-
-    if (asked.length > 0 ? asked.includes(name) : isDesktop === isDesktopRun) {
-        checks.push({ name, app, check: module.default, browser: 'chrome' })
-
-        if (module.firefox === true && !isDesktop) {
-            checks.push({ name: `${name} (Firefox)`, folder: `${name}-firefox`, app, check: module.default, browser: 'firefox' })
-        }
+/** The runs asked for: those named, else those of the web pages, the desktop builds (--desktop) or both (--all). */
+async function askedRuns() {
+    if (asked.length > 0) {
+        return await runsOf(asked)
     }
+    const runs = await runsOf(allNames)
+
+    return flags.includes('--all') ? runs : runs.filter(run => run.isDesktop === flags.includes('--desktop'))
 }
 
-if (checks.length === 0) {
+const runs = await askedRuns()
+const groupCount = Math.max(1, Number(askedGroups ?? (asked.length > 0 ? 1 : DEFAULT_GROUP_COUNT)) || 1)
+
+if (runs.length === 0) {
     console.error('No checks to run')
     process.exit(1)
 }
 
-// Inherited from VS Code's terminal, this setting would make Vite's and Electron's child processes plain Node.
-const environment = { ...process.env }
+/**
+ * The groups of the run: balanced by duration, but with the desktop checks and the checks building the applications
+ * (whose builds would overwrite each other's) together in a group of their own when there are several groups.
+ */
+function planGroups(durations) {
+    const apart = groupCount > 1 && runs.some(run => run.isDesktop) ? runs.filter(run => run.isDesktop || run.writesBuilds) : []
 
-delete environment.ELECTRON_RUN_AS_NODE
-mkdirSync(outputFolder, { recursive: true })
-const vite = join(rootFolder, 'node_modules/vite/bin/vite.js')
-
-/** Runs a command with this Node (the one first on the PATH may be another version), its output in a log. */
-function runNode(argumentsList, folder, logName) {
-    const log = openSync(join(outputFolder, logName), 'w')
-
-    return spawn(process.execPath, argumentsList, { cwd: folder, env: environment, stdio: ['ignore', log, log] })
+    if (apart.length === 0 || apart.length === runs.length) {
+        return balance(runs, groupCount, durations)
+    }
+    return [...balance(runs.filter(run => !apart.includes(run)), groupCount - 1, durations), ...balance(apart, 1, durations)]
 }
 
+mkdirSync(outputFolder, { recursive: true })
+const durations = readDurations()
+const groups = planGroups(durations)
+const isSingle = groups.length === 1
 const servers = new Map()
 
 /** The address of an application's development server, started on first use. */
-async function serve(app) {
+function serve(app) {
     if (!servers.has(app)) {
         const { port, folder } = SERVERS[app]
         const url = `http://127.0.0.1:${port}/`
-        const server = runNode([vite, '--host', '127.0.0.1', '--port', String(port), '--strictPort'], folder, `server-${app}.log`)
+        const server = runNode([vite, '--host', '127.0.0.1', '--port', String(port), '--strictPort'], folder, `server-${app}.log`, { detached: true })
 
-        servers.set(app, { server, url })
-
-        for (let attempt = 0; ; attempt++) {
-            try {
-                await fetch(url)
-                break
-            } catch (error) {
-                if (attempt === 100) {
-                    const cause = error.cause?.message ?? error.message
-
-                    throw new Error(`The development server of ${app} did not start on port ${port} (${cause}): see checks/output/server-${app}.log`)
-                }
-                await pause(200)
-            }
-        }
+        servers.set(app, { server, ready: waitForServer(app, port, url) })
     }
-    return servers.get(app).url
+    return servers.get(app).ready
 }
 
-/** Builds a desktop application as `npm run build:desktop` does: the page, then each Electron process. */
-async function buildDesktop(app) {
-    const folder = DESKTOP_APPS[app]
+async function waitForServer(app, port, url) {
+    for (let attempt = 0; ; attempt++) {
+        try {
+            await fetch(url)
+            return url
+        } catch (error) {
+            if (attempt === 100) {
+                const cause = error.cause?.message ?? error.message
 
-    for (const [step, argumentsList] of [
-        ['page', [vite, 'build']],
-        ['main', [vite, 'build', '--config', 'vite.electron.config.ts', '--mode', 'main']],
-        ['preload', [vite, 'build', '--config', 'vite.electron.config.ts', '--mode', 'preload']],
-    ]) {
-        const exitCode = await new Promise(resolve => runNode(argumentsList, folder, `build-${app}.log`).on('exit', resolve))
-
-        if (exitCode !== 0) {
-            throw new Error(`Building ${app} failed at its ${step}: see checks/output/build-${app}.log`)
+                throw new Error(`The development server of ${app} did not start on port ${port} (${cause}): see checks/output/server-${app}.log`)
+            }
+            await pause(200)
         }
     }
 }
@@ -133,51 +120,136 @@ async function writeAssets() {
     return assets
 }
 
-let failures = 0
+/** Answers a group's messages: a request for a development server, or a finished run with its results. */
+function answer(group, child, message) {
+    if (message.serve !== undefined) {
+        serve(message.serve).then(
+            url => child.send({ served: message.serve, url }),
+            error => child.send({ served: message.serve, error: error.message }),
+        )
+        return
+    }
+    group.finished.push(message)
+}
+
+/** Starts a group's process, which leads a process group of its own; resolves with its exit code once it ends. */
+function startGroup(group, index, assets) {
+    const output = isSingle ? 'inherit' : openSync(join(outputFolder, group.log), 'w')
+    const child = spawn(process.execPath, [join(checksFolder, 'group.mjs')], {
+        cwd: rootFolder,
+        env: {
+            ...environment,
+            CHECKS_PORT_OFFSET: String(BASE_OFFSET + index),
+            CHECKS_RUNS: JSON.stringify(group.runs.map(run => run.name)),
+            CHECKS_ASSETS: assets,
+        },
+        stdio: ['ignore', output, output, 'ipc'],
+        detached: true,
+    })
+
+    group.child = child
+    child.on('message', message => answer(group, child, message))
+    return new Promise(resolve => child.on('exit', code => resolve(code)))
+}
+
+const formatSeconds = seconds => `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, '0')} s`
+const failuresOf = finished => finished.results.filter(result => result.startsWith('FAIL'))
+
+/** The lines a group printed last, for a group that ended before its last check. */
+function lastLines(group) {
+    if (isSingle) {
+        return []
+    }
+    return readFileSync(join(outputFolder, group.log), 'utf8').split('\n').filter(line => line.trim() !== '').slice(-20)
+}
+
+/** The summary of the run: each failing check with its failed lines, and each group that ended early. */
+function summarise(started) {
+    const lines = []
+    let failures = 0
+
+    for (const group of groups) {
+        for (const finished of group.finished) {
+            const failed = failuresOf(finished)
+
+            failures += failed.length
+
+            if (failed.length > 0) {
+                lines.push(`${finished.name} (${group.label})`, ...failed.map(result => `  ${result}`))
+            }
+        }
+
+        if (group.finished.length < group.runs.length) {
+            failures += 1
+            const missing = group.runs.slice(group.finished.length).map(run => run.name)
+
+            lines.push(`FAIL ${group.label} ended with code ${group.exitCode} before ${missing.join(', ')}`, ...lastLines(group).map(line => `  ${line}`))
+        }
+    }
+    const took = formatSeconds(Math.round((Date.now() - started) / 1000))
+
+    if (lines.length > 0) {
+        console.log(`\nFailures:\n${lines.join('\n')}`)
+    }
+    console.log(failures === 0 ? `\nAll checks passed in ${took}.` : `\n${failures} failed, in ${took}.`)
+    return failures
+}
+
+/** Stops every group and server with all they started, so that no port stays held. */
+async function stopEverything() {
+    const children = [...groups.map(group => group.child), ...[...servers.values()].map(({ server }) => server)]
+
+    await Promise.all(children.filter(child => child !== undefined).map(stopGroup))
+}
+
+/** The stop a signal asked for, with the exit code it ends the run with: none until a signal comes. */
+let stop = null
+
+for (const [signal, exitCode] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) {
+    process.on(signal, () => {
+        if (stop === null) {
+            console.error(`\nStopping the checks (${signal})…`)
+            stop = { exitCode, stopped: stopEverything() }
+            stop.stopped.then(() => process.exit(exitCode))
+        }
+    })
+}
+
+const started = Date.now()
+let failures = 1
 
 try {
     const assets = await writeAssets()
-    const built = new Set()
 
-    for (const { name, folder, app, check, browser } of checks) {
-        const output = join(outputFolder, folder ?? name)
-        const context = { fixtures: join(checksFolder, 'fixtures'), assets, output, serve, portOf }
-        let page
+    groups.forEach((group, index) => {
+        group.label = `group ${index + 1}`
+        group.log = `group-${index + 1}.log`
+        group.finished = []
+    })
 
-        if (app in DESKTOP_APPS) {
-            if (!built.has(app)) {
-                await buildDesktop(app)
-                built.add(app)
-            }
-            const home = join(output, 'home')
+    if (!isSingle) {
+        for (const [index, group] of groups.entries()) {
+            const names = group.runs.map(run => run.name)
 
-            rmSync(home, { recursive: true, force: true })
-            page = await openElectron(output, ELECTRON_PORT, {
-                electron: join(rootFolder, 'node_modules/electron/dist/electron'),
-                appFolder: DESKTOP_APPS[app],
-                home,
-            })
-            context.home = home
-        } else {
-            context.url = await serve(app)
-            page = browser === 'firefox' ? await openFirefox(output, FIREFOX_PORT) : await openBrowser(output, CHROME_PORT)
+            console.log(`${group.label} (offset ${BASE_OFFSET + index}, about ${formatSeconds(group.seconds)}): ${names.join(', ')}`)
         }
-
-        try {
-            await check(page, context)
-        } catch (error) {
-            page.results.push(`FAIL ${name} stopped: ${error instanceof Error ? error.message : error}`)
-        } finally {
-            await page.close()
-        }
-        failures += page.results.filter(result => result.startsWith('FAIL')).length
-        console.log(`\n${name}\n${page.results.map(result => `  ${result}`).join('\n')}`)
-        await pause(300)
     }
+    await Promise.all(groups.map(async (group, index) => {
+        group.exitCode = await startGroup(group, index, assets)
+        const failed = group.finished.filter(finished => failuresOf(finished).length > 0).length
+
+        if (!isSingle && stop === null) {
+            console.log(`${group.label} done: ${group.finished.length} of ${group.runs.length} checks, ${failed} failing, see checks/output/${group.log}`)
+        }
+    }))
+    saveDurations(durations, Object.fromEntries(groups.flatMap(group => group.finished.map(finished => [finished.name, finished.seconds]))))
+
+    if (stop === null) {
+        failures = summarise(started)
+    }
+} catch (error) {
+    console.error(error instanceof Error ? error.message : error)
 } finally {
-    for (const { server } of servers.values()) {
-        server.kill()
-    }
+    await (stop?.stopped ?? stopEverything())
 }
-console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} failed.`)
-process.exit(failures === 0 ? 0 : 1)
+process.exit(stop?.exitCode ?? (failures === 0 ? 0 : 1))

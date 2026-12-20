@@ -13,6 +13,7 @@
     "lint": "eslint . --max-warnings 0 && node scripts/importCycles.mjs",
     "checks": "node checks/run.mjs",
     "checks:desktop": "node checks/run.mjs --desktop",
+    "checks:all": "node checks/run.mjs --all",
     "guide": "npm run messages && node scripts/buildGuide.mjs",
     "guide:images": "npm run guide && node checks/run.mjs guide-images && node checks/copy-guide-images.mjs",
     "release": "node scripts/packageRelease.mjs",

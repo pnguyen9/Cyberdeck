@@ -12,6 +12,9 @@ import { createProfile, createProject, pause, portOf } from './harness.mjs'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const site = join(root, 'site')
 const PORT = portOf(4179)
+
+/** The site's build writes each application's dist/ folder, as a desktop build does: run.mjs keeps them apart. */
+export const writesBuilds = true
 const MEDIA_TYPES = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript',
