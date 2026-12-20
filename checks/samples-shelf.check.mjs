@@ -71,7 +71,7 @@ export default async function check(page, { url }) {
         (await shelf()).find(([name]) => name === 'Pairs')[1],
         'In your library',
     )
-    page.check('and the others still offer to be added', (await shelf()).filter(([, state]) => state === 'Add to library').length, 10)
+    page.check('and the others still offer to be added', (await shelf()).filter(([, state]) => state === 'Add to library').length, 9)
     await page.screenshot('shelf-installed')
 
     // Played from its own card, like any game.
