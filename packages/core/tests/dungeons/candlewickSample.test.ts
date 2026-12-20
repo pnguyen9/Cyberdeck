@@ -407,6 +407,45 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
 
 })
 
+describe('the Candlewick Undercroft sample’s wandering foes', () => {
+    it('meets no wandering rat in the three steps after a fight, even when the step\'s draw calls one', () => {
+        const ratComes = 'A wax rat the size of a terrier comes squealing out of the dark, its fur matted with tallow.'
+        let safeDrawsOfOne = 0
+        let safeSteps = 0
+
+        for (let seed = 0; seed < 40; seed++) {
+            const story = candlewick()
+            const runtime = new StoryRuntime(story)
+            const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
+
+            runtime.start(seed)
+            playOn(runtime, played)
+
+            for (const command of UNDERCROFT_ROUTE) {
+                if (runtime.snapshot.step.type !== 'walk') {
+                    break
+                }
+                const isSafe = command === 'forward' && (counterOf(runtime, story, 'Safe steps') ?? 0) > 0
+                const pagesBefore = played.pages.length
+
+                runtime.walk(command)
+                playOn(runtime, played)
+
+                if (isSafe) {
+                    const metThere = played.pages.slice(pagesBefore)
+
+                    safeSteps += 1
+                    safeDrawsOfOne += metThere.length === 0 && counterOf(runtime, story, 'Danger') === 1 ? 1 : 0
+                    expect(metThere).not.toContain(ratComes)
+                }
+            }
+        }
+        // The draw called a rat on some of those steps: without the safe steps, a fight would have followed.
+        expect(safeSteps).toBeGreaterThan(20)
+        expect(safeDrawsOfOne).toBeGreaterThan(0)
+    })
+})
+
 describe('the Candlewick Undercroft sample’s shops and inn', () => {
     it('sells wares at the smithy, every ware bought kept, the purse paying for them, and puts them on at camp', () => {
         const story = candlewick()

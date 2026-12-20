@@ -65,6 +65,7 @@
 [counter: Guarding = 0]
 [counter: Dazzled = 0]
 [counter: Danger = 0]
+[counter: Safe steps = 0]
 [counter: Oil = 0]
 [counter: Burning = 0]
 [counter: Level = 1]
@@ -114,7 +115,7 @@
 [at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, set Danger = random 1 12, play Wandering rat, only if Danger is 1]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Wandering rat, only if Danger is 1 and Safe steps < 0]
 [view: Undercroft 8,6 facing south = carved-door]
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named The deep vaults]
@@ -132,7 +133,7 @@
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
-[every step: add Candle -0.06, set Danger = random 1 10, play Wandering foe, only if Danger is 1]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Wandering foe, only if Danger is 1 and Safe steps < 0]
 
 # Candlewick Lane
 [game mode]
@@ -518,6 +519,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 [gauge: Foe HP none]
 [set: Guarding = 0]
+[set: Safe steps = 3]
 [if: Result is Won]
 [play: Foe beaten]
 [if: Floor is Undercroft]

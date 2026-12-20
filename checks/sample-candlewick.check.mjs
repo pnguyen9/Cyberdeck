@@ -411,7 +411,16 @@ export default async function check(page, { url }) {
     await walk(page, UNDERCROFT_ROUTE.slice(1, 6), seen)
     page.check('in the 3 × 3 room, its walls composed too', [await arrow(page), await composed(page)], ['4,5 east', true])
     await page.screenshot('room')
-    await walk(page, UNDERCROFT_ROUTE.slice(6), seen, Object.fromEntries([8, 9, 10].map(index => [index, `undercroft-downstairs-${String(index)}`])))
+    await walk(page, UNDERCROFT_ROUTE.slice(6, 7), seen)
+    const pagesAfterMoth = seen.pages.length
+
+    await walk(page, UNDERCROFT_ROUTE.slice(7, 10), seen)
+    page.check(
+        'the three steps after the moth\'s fight meet no wandering rat',
+        seen.pages.slice(pagesAfterMoth).filter(text => text.includes('comes squealing out of the dark')),
+        [],
+    )
+    await walk(page, UNDERCROFT_ROUTE.slice(10), seen, Object.fromEntries([4, 5, 6].map(index => [index, `undercroft-downstairs-${String(index + 4)}`])))
     page.check(
         'the moth in the room is a fight: each member picks a move, then its target on the foes\' cards, a gold frame around the one picking',
         seen.picks.map(pick => ({ options: pick.options, targets: pick.targets ?? [], framed: pick.framed })),
