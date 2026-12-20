@@ -19,6 +19,7 @@ import {
     createStorageLanguageChoices,
     currentDate,
     desktopBridgeAt,
+    keepWithIds,
     LESS_MOTION,
     localeOfChoice,
     MapView,
@@ -126,6 +127,7 @@ const libraryStorage = desktop === undefined ? createIndexedDbLibraryStorage() :
 const library = new GameLibrary(libraryStorage, {
     knownProfiles: async () => (await profileStore.list()).profiles.map(listed => listed.id),
     adopted: profileIds => sampleRecord.adoptEarlier(profileIds),
+    idsChanged: (profileId, gameId, changes) => keepWithIds(profileStore.saveStore(profileId), gameId, changes),
 })
 /** Profiles to files and back, with their games, saves and what the page keeps for them. */
 const transfer = createProfileTransfer({
