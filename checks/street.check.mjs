@@ -1,9 +1,10 @@
-// The Cellar sample's street, in Datajack: a choice shown one building at a time in the walk's frame, its sign under
+// The street of cellarGame.mjs's Cellar, in Datajack: a choice shown one building at a time in the walk's frame, its sign under
 // it, the author's picture or the engine's own drawing with the value written on it, the building said in words.
 // Left and right turn past the buildings with the walk's turn, round from the last to the first; up goes in, which
 // picks its option, and Enter does too. Played as a game: no going back. With "Remember the option I picked", the
 // street opens on the building picked last. The cellar door leads down to the walk.
-import { addSample, createProfile, openGame, pause, shownStep } from './harness.mjs'
+import { installCellar } from './cellarGame.mjs'
+import { openGame, pause, shownStep } from './harness.mjs'
 import { isWalking, untilWalking } from './walking.mjs'
 
 export const app = 'datajack'
@@ -56,9 +57,8 @@ async function rememberOption(page) {
     await page.evaluate(`document.activeElement?.blur()`)
 }
 
-export default async function check(page, { url }) {
-    await createProfile(page, url, 'Pascal')
-    await addSample(page, 'Cellar')
+export default async function check(page, { serve, output }) {
+    await installCellar(page, { serve, output })
     await openGame(page, 'Cellar')
     await page.clickButton('Play', '.button')
     await page.waitFor('.viewport .text')

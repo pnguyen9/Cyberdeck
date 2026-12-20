@@ -1,4 +1,4 @@
-// The Cellar sample walked in Datajack: the framed view above its message box, the author's drawn view where
+// The Cellar of cellarGame.mjs walked in Datajack: the framed view above its message box, the author's drawn view where
 // there is one and elsewhere the view composed of its stone wall set, a barrel standing in a corridor; steps and
 // turns by the arrows and the buttons, a bump, a door opened, a mark's scene played and the walk back after it.
 // The walk is played as a game: no going back, saving or loading there, with the usual reason, its notice under
@@ -9,24 +9,18 @@
 // The Map key opens the dungeon map over the walk: the squares seen only, the party's arrow on its square, the same in
 // words; the corner map follows the party. Reloading the page mid-walk and continuing finds the party where it stood.
 // A square's line, counting the steps the dungeon's every step adds, shows in the walk's caption; the way out's letter,
-// shown on the map, appears on the corner map once seen. Every step may also draw a wandering rat: the game's draws
-// follow from the seed it takes when it starts, and the seed `Math.random` pinned to 0.5 gives meets no rat on this
-// route (the Cellar sample's core test walks the same route from it). The message box is headed by the place's name,
-// the dungeon's for players, told to screen readers as the walk shows, and a compass whose needle points the way faced;
+// shown on the map, appears on the corner map once seen. The message box is headed by the place's name, the
+// dungeon's for players, told to screen readers as the walk shows, and a compass whose needle points the way faced;
 // the room's entrance names it from there on.
-import { addSample, createProfile, isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
-import { isWalking, placeParty, untilWalking, withPinnedRandom } from './walking.mjs'
+import { createCellarProject, installCellar } from './cellarGame.mjs'
+import { isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
+import { isWalking, placeParty, untilWalking } from './walking.mjs'
 
 export const app = 'datajack'
 
 const LOCKED = 'This part is played as a game: no going back, saving or loading until it ends.'
 const GNAWED = 'Something has been gnawing the apple crates here.'
 const CELLAR_NAME = 'The cider cellar'
-
-/** Clicks the button, the game started from it taking the seed of `Math.random` pinned to 0.5. */
-function startPinned(page, label) {
-    return withPinnedRandom(page, () => page.clickButton(label, '.button'))
-}
 
 const notice = page => page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`)
 /** The dungeon map's arrow, `6,6 south`, in the full map or the corner one. */
@@ -238,16 +232,9 @@ async function continueAndLeave(page) {
 }
 
 /** Cyberdeck's preview: going back from the walk returns the party to where the walk began; the State panel moves the party, into the room too. */
-async function previewGoesBack(page, cyberdeck) {
-    await page.navigate(cyberdeck)
-    await page.waitFor('.samples .sample')
-    await page.evaluate(`[...document.querySelectorAll('.samples .sample')]
-  .find(card => card.querySelector('h3').textContent === 'Cellar')
-  .querySelector('button')
-  .click()`)
-    await page.waitFor('.tab')
-    await pause(800)
-    await startPinned(page, 'Preview ▶')
+async function previewGoesBack(page, cyberdeck, output) {
+    await createCellarProject(page, cyberdeck, output, 'Cellar preview')
+    await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .text')
     await pause(600)
     await untilWalking(page)
@@ -288,15 +275,14 @@ async function previewGoesBack(page, cyberdeck) {
     await page.screenshot('walk-room-centre')
 }
 
-export default async function check(page, { url, serve }) {
-    await createProfile(page, url, 'Pascal')
-    await addSample(page, 'Cellar')
+export default async function check(page, { serve, output }) {
+    await installCellar(page, { serve, output })
     await openGame(page, 'Cellar')
-    await startPinned(page, 'Play')
+    await page.clickButton('Play', '.button')
     await page.waitFor('.viewport .text')
     await pause(600)
     await walkToTheKey(page)
     await reloadMidWalk(page)
     await continueAndLeave(page)
-    await previewGoesBack(page, await serve('cyberdeck'))
+    await previewGoesBack(page, await serve('cyberdeck'), output)
 }

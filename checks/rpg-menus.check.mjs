@@ -3,12 +3,13 @@
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
 // to card, around the foe's picture on the stage too. The cards are one stop of the focus: Tab goes to the button backing
 // out, which hides the red rectangles and leaves the arrows idle, Shift+Tab back to the cards; with the keys shown, the
-// button shows Escape, as the walk's Menu button shows E. The right button backs out (`[cancel]`). In the Cellar
-// sample, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
+// button shows Escape, as the walk's Menu button shows E. The right button backs out (`[cancel]`). In the Cellar of
+// cellarGame.mjs, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
 // until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) says at once
 // the apple store's line marked `when observed`, or the otherwise line elsewhere, then the camp's menu comes back; the rats' fight picks Attack, then
 // a rat on its card: Escape backs out to the actions, Attack selected again, and Enter or a click on a card picks the
 // rat, which leaves the row.
+import { createCellarProject } from './cellarGame.mjs'
 import { advanceUntil, createProjectWithStory, pause, pickOption, shownStep } from './harness.mjs'
 import { isWalking, placeParty, untilWalking } from './walking.mjs'
 
@@ -143,16 +144,9 @@ async function lookAround(page) {
     return [said, isMenuBack, await isWalking(page)]
 }
 
-/** The Cellar sample: camp from the walk, then the rats' fight on their cards. */
-async function cellarCampAndRats(page, url) {
-    await page.navigate(url)
-    await page.waitFor('.samples .sample')
-    await page.evaluate(`[...document.querySelectorAll('.samples .sample')]
-  .find(card => card.querySelector('h3').textContent === 'Cellar')
-  .querySelector('button')
-  .click()`)
-    await page.waitFor('.tab')
-    await pause(800)
+/** The Cellar of cellarGame.mjs: camp from the walk, then the rats' fight on their cards. */
+async function cellarCampAndRats(page, url, output) {
+    await createCellarProject(page, url, output)
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .text')
     await pause(600)
@@ -236,7 +230,7 @@ async function cellarCampAndRats(page, url) {
     page.check('a click on a card picks it', [await shownStep(page), await foeCards(page)], ['Your boot catches Rat B. It squeals and flees.', ['Rat A']])
 }
 
-export default async function check(page, { url }) {
+export default async function check(page, { url, output }) {
     await foesInAWalk(page, url)
-    await cellarCampAndRats(page, url)
+    await cellarCampAndRats(page, url, output)
 }

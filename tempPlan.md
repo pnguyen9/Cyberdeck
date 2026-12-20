@@ -1822,7 +1822,7 @@ playing Sakura Week in one language, then its map, read text and a save in the o
 Played in Knee-Deep: a 3.12 save loaded in 3.13 reset every counter and decision 3.13 renamed (`MaxHP` → `Max HP`,
 `To hit`, `Armour class`, `Next level XP`…), while values that kept their names (`HP`, `Seen`) came back, which
 showed as HP above its maximum and an oddity drawn twenty times in a row (both repaired in the sample for 3.13.1).
-The Cellar's renamed values (3.13.1) and any author's rename do the same. Cause: `stateFromSave`
+Any author's rename does the same. Cause: `stateFromSave`
 (`packages/core/src/saves/saveData.ts`) matches saved values to the story by name; `previous-names.json` keeps
 internal ids stable but the save loader never reads it.
 

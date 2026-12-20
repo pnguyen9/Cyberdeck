@@ -180,6 +180,46 @@ describe('marks played only when observed', () => {
         expect(camp(resumed)).toEqual(['Nothing here.', 'You rest a moment.', 'walk 4,2'])
     })
 
+    it('says the line at once from a camp menu\'s option, then offers the menu again, the walk resuming where the party stood', () => {
+        const withMenu = [
+            ...CORRIDOR.slice(0, CORRIDOR.indexOf('# Scene: Camp') + 1),
+            'You rest a moment.',
+            '[loop]',
+            '[choice: Camp menu]',
+            '> Look around = Look',
+            '> Close = Close [cancel]',
+            '[if: Camp menu is Look]',
+            '[observe: otherwise "Nothing here."]',
+            '[else]',
+            '[break]',
+            '[end]',
+            '[end]',
+        ]
+        const runtime = walking(storyFromText(withMenu))
+        const pick = (text: string) => {
+            const { step } = runtime.snapshot
+
+            runtime.choose(required(step.type === 'choice' ? step.choice.options.find(option => option.text === text) : undefined).id)
+        }
+        const lookAround = () => {
+            runtime.openWalkMenu()
+            runtime.next()
+            pick('Look around')
+            const said = shown(runtime)
+
+            runtime.next()
+            const after = runtime.snapshot.step.type
+
+            pick('Close')
+            return [said, after, shown(runtime)]
+        }
+
+        expect(lookAround()).toEqual(['Nothing here.', 'choice', 'walk 2,2'])
+        runtime.walk('forward')
+        runtime.walk('forward')
+        expect(lookAround()).toEqual(['Wax runs down the wall.', 'choice', 'walk 4,2'])
+    })
+
     it('does nothing outside a walk', () => {
         const runtime = walking(storyFromText(['[observe: otherwise "Nothing here."]', 'Hello.']))
 

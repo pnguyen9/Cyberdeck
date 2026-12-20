@@ -1393,7 +1393,7 @@ the SHA-256 in their name; and only save folders the player picked in the system
 files: **Sakura Week**, a week of school before a festival, in `sakura-week/` (its pictures and
 sounds were made outside this repository: the zip is their only source), **Knee-Deep**, a dungeon
 crawl in `knee-deep/`, **The Candlewick Undercroft**, a crawler walked square by square, in
-`candlewick/`, and eight mini games in `minigames/`, showing what conditions, loops, scenes,
+`candlewick/`, and seven mini games in `minigames/`, showing what conditions, loops, scenes,
 counters and decisions can do beyond a story. The pictures and sounds of all but Sakura Week are made by
 code, `scripts/samples/`, so that nothing is downloaded and all of it is as free as the rest of the
 repository. A sample written in several languages has a text per language beside its own,
@@ -1490,7 +1490,7 @@ imports each sample the normal way and compares every page's end.
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a
   bronze frame (`[frame: border on rat]`), breathe and flap in a loop, SVG animations, and lunge in
   their `attack` pose; all of it drawn by `scripts/samples/candlewick_assets.py` (the party and
-  foes in `candlewick_people.py`, the view geometry it shares with the Cellar in
+  foes in `candlewick_people.py`, the view geometry in
   `dungeon_views.py`), with its strike, flare, shield and chime; its steps are silent. Its music is original, in the
   manner of the 16-bit role-playing games, scored bar by bar in `candlewick_music.py` and played by
   `sample_music.py`, a small band of pulse lead, counter-melody, pad, triangle bass and noise drums with an echo
@@ -1507,24 +1507,6 @@ imports each sample the normal way and compares every page's end.
   pet, let it nap, or just watch it live its own little life; lasting hunger, mood and energy, kept
   between 0 and 10. Never dies, only sulks a while; gladder to see players the longer they were
   away (`time away`); its room tinted at night (`hour`).
-- **Cellar** (`cellar/`): Hollin Farm at dusk, where something drinks the cider by night. Its yard
-  above, turned past as a street (`as a street of farmyard`), three buildings, the press house and the
-  old well drawn, the cellar door left to the engine's own drawing and leading down; then the cider cellar of corridors and a small 3 × 3 room walked square by square (`[walk]`), played as a game;
-  a door to open, an old key on a nail (a mark playing its scene once), an iron door locked until the
-  key is found, and the stairs out (a way out), with a corner map (`map top right`). Two views drawn by `scripts/samples/cellar_assets.py`
-  (`[view]`), the start and the iron door, with the yard's two buildings; every other view is composed from the
-  stone wall set it draws too (`walls of stone`), the room's side walls one lane further out among its pieces, a barrel standing in a corridor (`show barrel`). Every step counts
-  (`[every step: add Steps, …]`) and draws a wandering rat one time in ten (`random 1 10`), the steps themselves silent
-  under a short loop of music the generator scores too (`[music: cellar]`); a square's line counts the steps so far, a loose flagstone drops the
-  party at the far end (`[place party]`), and the stairs out show their letter on the map (`shown on the map`). The
-  message box is headed by the cellar's name (`named The cider cellar`) and a compass; the room's entrance names it
-  The apple store (`[at H: named The apple store]`), and the corridor's square before it names the cellar again.
-  Linnet, Old Hollin's niece, walks it with a lantern, her card beside the view with her HP (`[party: Linnet]`); three rats (`[foes: Rat, Rat, Rat]`) are
-  fought on their cards: Attack, then a rat (`[choice: Target on foes]`), Back returning to Attack (`[cancel]`),
-  each rat struck leaving the row (`[foes: remove Rat B]`); E or the Menu button makes camp (`menu Camp`), its
-  Party showing Linnet's card full screen (`[check party]`), Items told, Look around observing the square (`[observe]`):
-  in The apple store, a tally scratched into the wall (`when observed`), elsewhere nothing but dust (`otherwise`); Close
-  goes back to the walk.
 - **Blackjack** (`blackjack/`): a shoe of 1, 2, 4, 6 or 8 real decks, a list of 52 cards each,
   shuffled, dealt from the front (`[take]`), shuffled again between hands once a quarter is left;
   $1,000.00 to start (a lasting counter with decimals), bets chosen or typed, hit, stand, double
