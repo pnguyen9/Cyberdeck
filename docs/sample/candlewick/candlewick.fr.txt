@@ -251,10 +251,12 @@ Derrière le poste du Gardien, des marches étroites descendent jusqu’à une p
 [else if: Floor is Deep and Deep is Up]
 [set: Floor = Undercroft]
 [set: Arrival = Bottom]
+[bg: stairs]
 [music: undercroft]
 Vous remontez le long escalier jusqu’aux caves.
 [else if: Floor is Deep]
 [set: Floor = Lane]
+[bg: trapdoor]
 Dans le coin, des barreaux rouillés montent dans un puits étroit jusqu’à une trappe. Garran la soulève d’un coup d’épaule.
 [else if: Floor is Halls and Halls is Down]
 [set: Floor = Hive]
@@ -265,14 +267,17 @@ Les dernières marches ne sont pas de pierre mais de cire, molles et tièdes sou
 [else if: Floor is Halls and Halls is Up]
 [set: Floor = Deep]
 [set: Arrival = Bottom]
+[bg: stairs-tile]
 [music: deep]
 Vous remontez jusqu’aux voûtes profondes, où le Gardien montait la garde.
 [else if: Floor is Halls]
 [set: Floor = Lane]
+[bg: stairs-tile]
 La chaudière du fourneau siffle, les chaînes se tendent, et la cage du monte-charge vous hisse jusqu’à l’arrière-cave de Hesper.
 [else if: Hive is Up]
 [set: Floor = Halls]
 [set: Arrival = Bottom]
+[bg: stairs-comb]
 [music: halls]
 Vous remontez les marches de cire molle jusqu’aux salles de trempage.
 [else]

@@ -381,10 +381,12 @@ Behind the Warden's post, narrow steps go down to a door of green glazed tile. B
 [else if: Floor is Deep and Deep is Up]
 [set: Floor = Undercroft]
 [set: Arrival = Bottom]
+[bg: stairs]
 [music: undercroft]
 You climb the long stairs back into the undercroft.
 [else if: Floor is Deep]
 [set: Floor = Lane]
+[bg: trapdoor]
 In the corner, rusted rungs climb a narrow shaft to a hatch. Garran shoulders it open.
 [else if: Floor is Halls and Halls is Down]
 [set: Floor = Hive]
@@ -395,14 +397,17 @@ The last stairs are not stone but wax, soft underfoot and warm. They lead down i
 [else if: Floor is Halls and Halls is Up]
 [set: Floor = Deep]
 [set: Arrival = Bottom]
+[bg: stairs-tile]
 [music: deep]
 You climb back up to the deep vaults, where the Warden kept its watch.
 [else if: Floor is Halls]
 [set: Floor = Lane]
+[bg: stairs-tile]
 The furnace's boiler hisses, the chains take up the slack, and the hoist's cage lifts you all the way up to Hesper's back cellar.
 [else if: Hive is Up]
 [set: Floor = Halls]
 [set: Arrival = Bottom]
+[bg: stairs-comb]
 [music: halls]
 You climb the soft wax stairs back to the dipping halls.
 [else]

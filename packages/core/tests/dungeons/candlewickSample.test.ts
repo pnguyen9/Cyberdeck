@@ -291,6 +291,7 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
             'In the corner, rusted rungs climb a narrow shaft to a hatch. Garran shoulders it open.',
             climbed,
         ]))
+        expect(played.backgrounds?.get('In the corner, rusted rungs climb a narrow shaft to a hatch. Garran shoulders it open.')).toBe('trapdoor')
         expect([played.backgrounds?.get(climbed), played.music?.get(climbed)]).toEqual(['lane', 'lane'])
         expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
     })
@@ -298,7 +299,7 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
     it('climbs the stairs behind the deep\'s arrival back to the undercroft, its crate and map kept, and goes down again', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
-        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, music: new Map() }
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map(), music: new Map() }
         const walkTo = (commands: readonly WalkCommand[]) => {
             for (const command of commands) {
                 expect(runtime.snapshot.step.type).toBe('walk')
@@ -332,7 +333,7 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
 
         walkTo(upTheStairs.slice(-1))
         expect(played.pages).toContain(climbedBack)
-        expect(played.music?.get(climbedBack)).toBe('undercroft')
+        expect([played.backgrounds?.get(climbedBack), played.music?.get(climbedBack)]).toEqual(['stairs', 'undercroft'])
         expect(party()).toMatchObject({ name: 'Undercroft', square: { column: 8, row: 8 }, facing: 'north' })
         // Each floor's map still holds what the party saw there before.
         expect(seenSquares()).toEqual(expect.arrayContaining(undercroftSeen))
