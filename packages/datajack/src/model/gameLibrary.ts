@@ -101,6 +101,7 @@ export interface LibraryEntry {
 }
 
 export interface InstallOutcome {
+    gameId: string
     game: GameNames
     release: string
     isNewGame: boolean
@@ -290,6 +291,7 @@ export class GameLibrary {
         const written = manifest.chapters.map(chapter => chapter.id).filter(chapterId => chapterIdsToWrite.has(chapterId))
 
         return {
+            gameId,
             game: gameNamesOf(manifest.project),
             release: manifest.release,
             isNewGame: installed === null,

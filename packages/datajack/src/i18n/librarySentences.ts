@@ -95,6 +95,10 @@ export function describeLibraryStatus(status: LibraryStatus, words: LibraryStatu
             return text.removed({ gameName: nameOf(status.game) })
         case 'erasedAll':
             return status.withSaves ? text.erasedWithSaves : text.erased
+        case 'folderInstalled':
+            return text.folderInstalled({ count: status.count })
+        case 'folderFilesTrashed':
+            return text.folderFilesTrashed({ gameName: nameOf(status.game) })
         case 'pin':
             return pinOutcomeSentence(words.pin, status.outcome)
     }
@@ -112,6 +116,8 @@ export function describeLibraryProblem(problem: LibraryProblem, { text, locale }
             return text.fileError({ fileName: problem.fileName, error: problem.isProfileFile ? text.profileNotGame : errorText(problem.error) })
         case 'notASave':
             return text.notASave({ fileName: problem.fileName })
+        case 'folderFilesFailed':
+            return text.folderFilesFailed({ count: problem.fileNames.length, fileNames: listText(problem.fileNames, locale) })
         case 'saveOfGameNotInstalled':
             return text.gameNotInstalled({ fileName: problem.fileName, gameName: problem.gameName })
         case 'progressOfGameNotInstalled':

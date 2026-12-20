@@ -1,10 +1,11 @@
 import { startSecureApp, type ChannelContext, type ChannelHandlers } from '@cyberdeck/desktop/app'
 import { dialogMessages } from '@cyberdeck/desktop/dialogLanguage'
-import { app } from 'electron'
+import { app, shell } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { INSTALLED_ASSETS_PATH, type DesktopChannels } from '../shared/bridge.js'
+import { gamesFolderPlaces, GamesFolders, installFolderOf, STEAM_APP_ID } from './gamesFolders.js'
 import { LibraryFiles, mediaTypeOfAsset } from './libraryFiles.js'
 import { ProfileFiles } from './profileFiles.js'
 
@@ -22,9 +23,14 @@ startSecureApp({
             createId: randomUUID,
             now: () => new Date().toISOString(),
         })
+        const gamesFolders = new GamesFolders({
+            places: gamesFolderPlaces(app.getPath('userData'), installFolderOf(app.getPath('exe')), STEAM_APP_ID),
+            openFolder: path => shell.openPath(path),
+            trash: path => shell.trashItem(path),
+        })
 
         return {
-            channels: channelsOf(profileFiles, libraryFiles, context),
+            channels: channelsOf({ profileFiles, libraryFiles, gamesFolders }, context),
             routes: [{
                 prefix: INSTALLED_ASSETS_PATH,
                 // A name the library refuses rejects the promise, which the route answers as not found.
@@ -38,8 +44,20 @@ startSecureApp({
     },
 })
 
-/** The player's channels: profiles and their saves, and the library of installed games; save folders only as picked. */
-function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { chooseFolder, pickedFolder }: ChannelContext): ChannelHandlers<DesktopChannels> {
+/** What the player's channels reach on the disk. */
+interface PlayerFiles {
+    profileFiles: ProfileFiles
+    libraryFiles: LibraryFiles
+    gamesFolders: GamesFolders
+}
+
+/**
+ * The player's channels: profiles and their saves, the library of installed games and the games folders it installs
+ * from; save folders only as picked.
+ */
+function channelsOf(files: PlayerFiles, { chooseFolder, pickedFolder }: ChannelContext): ChannelHandlers<DesktopChannels> {
+    const { profileFiles, libraryFiles, gamesFolders } = files
+
     return {
         'profiles:list': async () => profileFiles.list(),
         'profiles:defaultSaveFolder': async (_event, name) => profileFiles.defaultSaveFolder(name),
@@ -72,5 +90,9 @@ function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { ch
         'library:listEarlierManifests': async () => libraryFiles.listEarlierManifests(),
         'library:readEarlierChapter': async (_event, gameId, chapterId) => libraryFiles.readEarlierChapter(gameId, chapterId),
         'library:removeEarlierGame': async (_event, gameId) => libraryFiles.removeEarlierGame(gameId),
+        'gamesFolder:scan': async () => gamesFolders.scan(),
+        'gamesFolder:read': async (_event, source, path) => gamesFolders.read(source, path),
+        'gamesFolder:open': async () => gamesFolders.open(),
+        'gamesFolder:trash': async (_event, path) => gamesFolders.trashOwnFile(path),
     }
 }

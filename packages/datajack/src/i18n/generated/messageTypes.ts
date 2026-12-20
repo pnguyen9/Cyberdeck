@@ -53,6 +53,30 @@ export interface Messages {
         readonly addGame: string
         /** The button choosing a save or a game's progress file to load. */
         readonly loadSave: string
+        /** The desktop button opening the player's own games folder, whose game archives install in every profile. */
+        readonly openGamesFolder: string
+        /** The desktop button looking through the games folders (the player's own, Steam's DLC and Workshop items) for games not installed yet. */
+        readonly lookForGames: string
+        /** The look-for-games button's words while it looks and installs. */
+        readonly lookingForGames: string
+        /** How many games a look through the games folders installed, new ones or new releases; =0 only when the player asked. */
+        readonly folderInstalled: (parameters: { readonly count: number }) => string
+        /** Archives of the games folders that could not be read or installed; {fileNames} lists their names. */
+        readonly folderFilesFailed: (parameters: { readonly count: number; readonly fileNames: string | number }) => string
+        /** Title of the list of games still in the games folders that the player removed from the library. */
+        readonly removedGames: string
+        /** A game of the games folders the player removed: it is not installed again unless asked. */
+        readonly removedInFolder: (parameters: { readonly gameName: string | number }) => string
+        /** The button installing again a game the player removed, from its file in the games folders. */
+        readonly installAgain: string
+        /** Asked once a game that came from the player's own games folder was removed. */
+        readonly trashFileQuestion: (parameters: { readonly gameName: string | number }) => string
+        /** The answer moving a removed game's file to the system's trash. */
+        readonly trashFile: string
+        /** The answer leaving a removed game's file in the games folder. */
+        readonly keepFile: string
+        /** Once a removed game's file left the player's games folder for the trash. */
+        readonly folderFilesTrashed: (parameters: { readonly gameName: string | number }) => string
         /** Under the add buttons. {game} and {save} are the file extensions of a game and of a save, shown as code. */
         readonly dropHint: (parameters: { readonly game: string | number; readonly save: string | number }) => string
         /** The heading of the grid of installed games. */

@@ -26,6 +26,8 @@ export interface LibraryGamesDependencies {
     /** A game opened on its map or its gallery. */
     show: (story: PlayableStory, view: 'map' | 'gallery') => void
     status: Pick<LibraryStatusLine, 'tell' | 'fail'>
+    /** Told once a game left the library at the player's request. */
+    removed: (entry: LibraryEntry) => void
     questions: Pick<LibraryQuestions, 'questionFor' | 'ask' | 'cancelQuestion' | 'askEraseAll'>
 }
 
@@ -183,6 +185,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         try {
             await library().remove(entry.id, profileId())
             status.tell({ kind: 'removed', game: entry })
+            dependencies.removed(entry)
         } catch (error) {
             status.fail({ kind: 'failed', error })
         }

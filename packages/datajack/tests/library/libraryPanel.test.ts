@@ -167,7 +167,7 @@ describe('the shelf of samples', () => {
         cover: null,
     }
     const outcome: InstallOutcome = {
-        game: { name: 'Knee Deep' }, release: '1.0', isNewGame: true, addedChapters: [], updatedChapters: [], wasOlder: false,
+        gameId: 'knee-deep', game: { name: 'Knee Deep' }, release: '1.0', isNewGame: true, addedChapters: [], updatedChapters: [], wasOlder: false,
     }
 
     /** The shelf over a library that installs with `install`, samples loaded by `loadSample`, Datajack running as `howItRuns` in `locale`. */

@@ -38,7 +38,9 @@ import {
 import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
 import { datajackLanguages, useDatajackMessages } from './i18n/messages'
 import { createLanguageChoice } from './profiles/profileLanguage'
+import { createDesktopGamesFolder } from './platform/desktopGamesFolder'
 import { createDesktopLibraryStorage } from './platform/desktopLibraryStorage'
+import { createTakenFilesRecord } from './library/takenFilesRecord'
 import { builtInSamples } from './library/builtInSamples'
 import { provideLibrarySurroundings } from './library/librarySurroundings'
 import { GameLibrary } from './model/gameLibrary'
@@ -108,6 +110,7 @@ provideLibrarySurroundings({
     galleryScreen: createBrowserGalleryScreen,
     pageFiles: browserLibraryPageFiles,
     samples: builtInSamples,
+    gamesFolder: desktop === undefined ? null : { folder: createDesktopGamesFolder(desktop), record: createTakenFilesRecord(() => window.localStorage) },
 })
 const loadSample = createSampleLoader(document, scheduler)
 const profileStore: ProfileStore = desktop === undefined
@@ -155,7 +158,7 @@ watchEffect(() => {
 })
 /**
  * What the application provides to every screen:
- * - the version and how the page runs, for the library and the profiles;
+ * - the version and how the page runs, for the library and the profiles, and the links of the About panel;
  * - the service worker of the web build;
  * - Datajack's own look, never a game's. Each profile has its own look, and a profile that never
  *   chose one takes the device's. The profiles screen shows the last look chosen.
@@ -166,7 +169,8 @@ provideApp({
     isDevelopmentServer: import.meta.env.DEV,
     page,
     scheduler,
-    aboutLinks: 'downloads',
+    // Steam updates the build it installed, and its players get their stories there.
+    aboutLinks: __DATAJACK_STORE__ === 'steam' ? 'none' : 'downloads',
     keepSafe: Object.fromEntries(
         Object.entries(datajackLanguages).map(([locale, language]) => [locale, language.messages.app.keepSafe]),
     ) as Record<keyof typeof datajackLanguages, string>,

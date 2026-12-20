@@ -39,3 +39,6 @@ export const pinKey = (profileId: string) => `datajack:pin:${profileId}`
 
 /** In the browser, each save and progress under `<this><game>:<slot>`. */
 export const savesKeyPrefix = (profileId: string) => `datajack:profile:${profileId}:save:`
+
+/** On the desktop, what the profile installed from the games folders. */
+export const takenFilesKey = (profileId: string) => `datajack:games-folder:${profileId}`

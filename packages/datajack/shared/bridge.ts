@@ -1,5 +1,6 @@
 import type { DialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
 import type { ChannelBridge } from '@cyberdeck/desktop/invoke'
+import type { GamesFolderScan, GamesFolderSource } from './gamesFolder.js'
 import type { FolderTaken, SaveFolderChange } from './saveFolderChange.js'
 
 /**
@@ -56,6 +57,13 @@ export interface DesktopChannels {
     'library:listEarlierManifests': () => string[]
     'library:readEarlierChapter': (gameId: string, chapterId: string) => string | null
     'library:removeEarlierGame': (gameId: string) => void
+    /** The game archives in the games folders: the player's own and those a store fills. */
+    'gamesFolder:scan': () => GamesFolderScan
+    'gamesFolder:read': (source: GamesFolderSource, path: string) => Uint8Array
+    /** Opens the player's own games folder in the system's file manager. */
+    'gamesFolder:open': () => void
+    /** Moves a file of the player's own games folder to the system's trash. */
+    'gamesFolder:trash': (path: string) => void
 }
 
 /** Where the page loads installed assets from, by file name. */

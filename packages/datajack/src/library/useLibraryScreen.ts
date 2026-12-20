@@ -1,11 +1,13 @@
 import type { PlayableStory } from '@cyberdeck/core'
 import type { SampleIndexEntry } from '@cyberdeck/stage'
 import { usePinAsk } from '../profiles/pinAsk'
+import type { GamesFolder, TakenFilesRecord } from '../model/folderGames'
 import type { GameLibrary } from '../model/gameLibrary'
 import type { ProfileLocks } from '../model/profileLocks'
 import type { Profile } from '../model/profileStore'
 import type { LibraryScreen } from './libraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
+import { useGamesFolder } from './useGamesFolder'
 import { useLibraryFiles, type LibraryFilesDependencies } from './useLibraryFiles'
 import { useLibraryGames, type LibraryGamesDependencies } from './useLibraryGames'
 import { useLibraryPanel } from './useLibraryPanel'
@@ -34,16 +36,20 @@ export interface LibraryScreenDependencies
     /** What the shelf installed in each profile's library. */
     sampleRecord: SampleShelfDependencies['record']
     screen: LibraryScreen
+    /** The games folders the desktop player installs from, and what each profile took from them. Null in a browser. */
+    gamesFolder: { folder: GamesFolder; record: TakenFilesRecord } | null
 }
 
 /**
  * The library screen's presenters, each given the others it works with: the status line the others
  * report in, the questions asked before what cannot be undone, the games, the files taken in and
- * given out, the PIN button telling in the status line, the panel over the games' cards, and the
- * shelf of samples refreshing the games it adds. The PIN dialog is shown while `pinAsked` is not null.
+ * given out, the games folders of the desktop player, the PIN button telling in the status line, the
+ * panel over the games' cards, and the shelf of samples refreshing the games it adds. The PIN dialog
+ * is shown while `pinAsked` is not null. The library opens only once the profile's PIN was entered,
+ * so a locked profile installs nothing from the games folders before.
  */
 export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
-    const { showMap, showGallery, profile, locks, openGames, sampleRecord, screen, locale, messages } = dependencies
+    const { showMap, showGallery, profile, locks, openGames, sampleRecord, screen, locale, messages, gamesFolder } = dependencies
     const profileId = () => profile().id
     /** A profile with a PIN asks for it again before its saves or progress are erased, and before its PIN is changed. */
     const { asked, withPin, managePin, pinDone, pinClosed } = usePinAsk(locks)
@@ -55,6 +61,9 @@ export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
         status,
         questions,
         withPin: action => withPin(profile(), 'confirm', action),
+        removed: entry => {
+            folderGames?.gameRemoved(entry)
+        },
         show: (story, view) => {
             if (view === 'map') {
                 showMap(story)
@@ -65,6 +74,9 @@ export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
     })
     const { entries, progressByGame, refresh, play } = games
     const files = useLibraryFiles({ ...dependencies, profileId, entries, progressByGame, refresh, play, status })
+    const folderGames = gamesFolder === null
+        ? null
+        : useGamesFolder({ ...dependencies, ...gamesFolder, profileId, entries, isLoaded: games.isLoaded, refresh, status })
     const pin = useLibraryPin({
         isLocked: () => locks.isLocked(profileId()),
         managePin: then => managePin(profile(), then),
@@ -73,5 +85,5 @@ export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
     const panel = useLibraryPanel({ games, questions, profileId, openGames, screen, locale, messages })
     const sampleShelf = useSampleShelf({ ...dependencies, profileId, entries: games.entries, record: sampleRecord, refresh: games.refresh })
 
-    return { status, questions, games, files, pin, panel, sampleShelf, pinAsked: asked, pinDone, pinClosed }
+    return { status, questions, games, files, folderGames, pin, panel, sampleShelf, pinAsked: asked, pinDone, pinClosed }
 }

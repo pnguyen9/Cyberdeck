@@ -27,6 +27,7 @@ import type { Profile } from '../model/profileStore'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import { SAVE_FILE_EXTENSION } from '../../shared/saveFiles'
 import { GAME_FILE_EXTENSION } from './libraryCards'
+import GamesFolderSection from './GamesFolderSection.vue'
 import LibraryGameGrid from './LibraryGameGrid.vue'
 import LibraryGamePanel from './LibraryGamePanel.vue'
 import LibraryHeader from './LibraryHeader.vue'
@@ -72,7 +73,7 @@ const gameGrid = useTemplateRef<InstanceType<typeof LibraryGameGrid>>('gameGrid'
 /** One panel at most is open. */
 const gamePanel = useTemplateRef<InstanceType<typeof LibraryGamePanel>>('gamePanel')
 const reportElements = renderedElements(HTMLElement)
-const { libraryScreen, pageFiles, samples } = useLibrarySurroundings()
+const { libraryScreen, pageFiles, samples, gamesFolder } = useLibrarySurroundings()
 const screen = libraryScreen({
     gameList: () => gameGrid.value?.list() ?? null,
     card: gameId => gameGrid.value?.cardButton(gameId),
@@ -81,7 +82,7 @@ const screen = libraryScreen({
     sampleReport: sampleId => reportElements.get(sampleId),
 })
 
-const { status, questions, games, files, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibraryScreen({
+const { status, questions, games, files, folderGames, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibraryScreen({
     library: () => props.library,
     saveStore: () => props.saveStore,
     profile: () => props.profile,
@@ -101,6 +102,7 @@ const { status, questions, games, files, pin, panel, sampleShelf, pinAsked, pinD
     loadSample: props.loadSample,
     about: useAboutApp(),
     screen,
+    gamesFolder,
 })
 const { statusText, problemText } = status
 const { isConfirmingErase, ask, askEraseAll } = questions
@@ -111,7 +113,11 @@ const { openIndex, selectedIndex, shownCredits, panelText } = panel
 const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
 const { shelf, loadingSampleId, shownReport: sampleReport, add: addSample } = sampleShelf
 
-onMounted(panel.start)
+onMounted(() => {
+    void panel.start()
+    // Each time a profile opens its library, the games folders are looked through for what it does not have yet.
+    void folderGames?.look(false)
+})
 
 function installChosen(event: Event) {
     void files.install(pageFiles.picked(event))
@@ -174,6 +180,18 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                 v-bind="dropHint"
             />
         </div>
+        <GamesFolderSection
+            v-if="folderGames !== null"
+            :look-label="folderGames.lookLabel.value"
+            :is-looking="folderGames.isLooking.value"
+            :trash-question="folderGames.trashQuestion.value"
+            :removed-games="folderGames.removedGames.value"
+            @look="folderGames.look(true)"
+            @open="folderGames.openFolder"
+            @trash="folderGames.trashFiles"
+            @keep="folderGames.keepFiles"
+            @install-again="folderGames.installAgain"
+        />
         <p
             v-if="statusText !== null"
             class="message"
