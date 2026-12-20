@@ -1,6 +1,17 @@
 [import: story fr]
 
-[decision: Foe = Rat as le rat de cire | Moth as la teigne de cire | Mother as la Mère-Teigne]
+[character: Mother as Mère-Teigne]
+[character: Warden as Gardien de cire]
+[character: Rat as Rat]
+[character: Moth as Teigne]
+[character: Sprite as Lutin de suie]
+[character: Bat as Chauve-souris de braise]
+[character: Beetle as Scarabée de suif]
+[character: Grub as Larve à soie]
+[character: Wick as Feu follet]
+
+[decision: Acting = Mother as Mère-Teigne | Warden as Gardien de cire | Rat as Rat | Rat A as Rat A | Rat B as Rat B | Moth as Teigne | Moth A as Teigne A | Moth B as Teigne B | Sprite as Lutin de suie | Sprite A as Lutin de suie A | Sprite B as Lutin de suie B | Bat as Chauve-souris de braise | Bat A as Chauve-souris de braise A | Bat B as Chauve-souris de braise B | Bat C as Chauve-souris de braise C | Beetle as Scarabée de suif | Beetle A as Scarabée de suif A | Beetle B as Scarabée de suif B | Grub as Larve à soie | Grub A as Larve à soie A | Grub B as Larve à soie B | Wick as Feu follet]
+[decision: Aim = Mother as Mère-Teigne | Warden as Gardien de cire | Rat as Rat | Rat A as Rat A | Rat B as Rat B | Moth as Teigne | Moth A as Teigne A | Moth B as Teigne B | Sprite as Lutin de suie | Sprite A as Lutin de suie A | Sprite B as Lutin de suie B | Bat as Chauve-souris de braise | Bat A as Chauve-souris de braise A | Bat B as Chauve-souris de braise B | Bat C as Chauve-souris de braise C | Beetle as Scarabée de suif | Beetle A as Scarabée de suif A | Beetle B as Scarabée de suif B | Grub as Larve à soie | Grub A as Larve à soie A | Grub B as Larve à soie B | Wick as Feu follet | Back]
 [decision: Wren wields = Knife as couteau à mèches | Snuffer as crochet à moucher | Taper as fer à cierges]
 [decision: Wren wears = Apron as tablier de toile | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli]
 [decision: Bryn wields = Sword as épée du guet | Sabre as sabre de ronde | Blackened as épée d’armes noircie]
@@ -11,9 +22,7 @@
 [decision: Corin wears = Coat as long manteau | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
 [decision multi: Gear = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
 [decision: Ware = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu | Back]
-[shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Wren wields as Arme de Wren, Wren wears as Armure de Wren, Bryn wields as Arme de Bryn, Bryn wears as Armure de Bryn, Garran wields as Arme de Garran, Garran wears as Armure de Garran, Corin wields as Arme de Corin, Corin wears as Armure de Corin, Gear as Équipement acheté]
-[character: Moth as Teigne]
-[character: Mother as Mère-Teigne]
+[shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Spare candles as Bougies de rechange, Wren wields as Arme de Wren, Wren wears as Armure de Wren, Bryn wields as Arme de Bryn, Bryn wears as Armure de Bryn, Garran wields as Arme de Garran, Garran wears as Armure de Garran, Corin wields as Arme de Corin, Corin wears as Armure de Corin, Gear as Équipement acheté]
 
 [dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right, named Les caves]
 # # # # # # # # #
@@ -34,7 +43,7 @@
 [at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Wandering rat, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Undercroft foes, only if Danger is 1 and Safe steps < 0]
 [view: Undercroft 8,6 facing south = carved-door]
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named Les voûtes profondes]
@@ -49,10 +58,60 @@
 # # # # # # # # #
 [end]
 [at P: play Rotten floor, once]
-[at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
+[at Q: play Warden stairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Wandering foe, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Deep foes, only if Danger is 1 and Safe steps < 0]
+
+[dungeon: Halls, walls of tile, seeing {Candle} squares, map top right, named Les salles de trempage]
+# # # # # # # # # # #
+# U S . . V # X . . #
+# . # # # . # # # . #
+# T . F # . . . R B #
+# # # . # # # . # . #
+# M . . . P . . # K #
+# . # # # # # . # . #
+# W . . . . # E # D #
+# # # # # # # # # # #
+[end]
+[at U: way out = Up, show Upstairs, shown on the map]
+[at V: play Dipping vat, once]
+[at T: play Tally ledger, once]
+[at F: play Rendering furnace, only if Furnace is not Lit]
+[at M: play Drying racks, only if Racks is not Cleared]
+[at P: play Pewter moulds, once]
+[at W: play Oil cellar, once]
+[at E: play Echo well, when observed]
+[at R: door, locked until Seals is right, play Seal door, shown on the map]
+[at B: play Beetle larder, only if Larder is not Cleared]
+[at X: play Hoist cage, shown on the map]
+[at K: play Shrine candle, once]
+[at D: way out = Down, show Downstairs, shown on the map]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Halls foes, only if Danger is 1 and Safe steps < 0]
+[view: Halls 4,5 facing north = furnace]
+
+[dungeon: Hive, walls of comb, seeing {Candle} squares, map top right, named La ruche de cire]
+# # # # # # # # # # #
+# G . . . # # U S . #
+# . # # . # # # # . #
+# W . L . . . . . . #
+# # # . # # # . # N #
+# C . . . B # E # # #
+# . # # # # # # # # #
+# . . . R . Q . . . #
+# # # # # # # # # # #
+[end]
+[at U: way out = Up, show Upstairs, shown on the map]
+[at N: play Nursery, once]
+[at E: play The hum, when observed]
+[at G: play Grub nest, only if Nest is not Cleared]
+[at W: play Weeping candle, once]
+[at L: play Lamp hoard, once]
+[at C: play Sleepy cocoon, once]
+[at B: play Silk bridge, once]
+[at R: door, locked until Hum is right, play Comb door, shown on the map]
+[at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Hive foes, only if Danger is 1 and Safe steps < 0]
 
 # La ruelle des Mèches
 [game mode]
@@ -70,6 +129,7 @@
 [gauge: Garran HP / {Garran max} numbers on Garran = PV]
 [gauge: XP / {Next XP} blue numbers on Wren = Niveau {Level}]
 [gauge: Candle / 4 top left gold = Bougie]
+[gauge: Spare candles / 4 top left gold numbers = Bougies de rechange]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
 Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
 En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier. Le groupe partage un même niveau, affiché sur la carte de Wren.
@@ -88,30 +148,29 @@ En bas, les flèches vous font avancer dans les caves, et la touche E ou le bout
 [else if: Quest is not Given]
 La trappe derrière la chandellerie est verrouillée. C’est Hesper qui garde la clé.
 [else]
-[set: Floor = Undercroft]
-[bg: trapdoor]
-[music: undercroft]
-Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant lui.
-[walk: Undercroft from S facing south, menu Camp]
+[play: Way down]
 [loop]
-[if: Undercroft is not Down]
-[break]
-[end]
-[set: Floor = Deep]
-[bg: stairs]
-[music: deep]
-L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
-[walk: Deep from S facing east, menu Camp]
-[if: Deep is Lane]
-Dans le coin, des barreaux rouillés montent dans un puits étroit jusqu’à une trappe. Garran la soulève d’un coup d’épaule.
-[end]
-[if: Deep is not Up]
-[break]
-[end]
-[set: Floor = Undercroft]
-[music: undercroft]
-Vous remontez le long escalier jusqu’aux caves.
+[if: Floor is Undercroft and Arrival is Top]
+[walk: Undercroft from S facing south, menu Camp]
+[else if: Floor is Undercroft]
 [walk: Undercroft from D facing north, menu Camp]
+[else if: Floor is Deep and Arrival is Top]
+[walk: Deep from S facing east, menu Camp]
+[else if: Floor is Deep]
+[walk: Deep from Q facing north, menu Camp]
+[else if: Floor is Halls and Arrival is Top]
+[walk: Halls from S facing east, menu Camp]
+[else if: Floor is Halls and Arrival is Bottom]
+[walk: Halls from D facing north, menu Camp]
+[else if: Floor is Halls]
+[walk: Halls from X facing east, menu Camp]
+[else]
+[walk: Hive from S facing east, menu Camp]
+[end]
+[play: Leave floor]
+[if: Floor is Lane]
+[break]
+[end]
 [end]
 [if: Fallen is Yes]
 [play: Carried home]
@@ -128,7 +187,21 @@ Vous remontez dans la ruelle des Mèches. L’air de la nuit est frais, après l
 [music: lane]
 [play: Rest]
 Vous ressortez dans la ruelle des Mèches alors que le ciel pâlit. Derrière vous, les caves se taisent enfin.
-— Hesper : Un nid, plein de ma cire ? Alors il y a là-dessous de quoi faire des chandelles pendant un an.
+— Hesper : Une ruche, bâtie avec ma cire ? Alors il y a là-dessous de quoi faire des chandelles pendant un an.
+[if: Lamps is Found]
+— Hesper : Et les mèches des réverbères, jusqu’à la dernière ! Voilà pourquoi la ruelle restait dans le noir. Les teignes s’allumaient leur petit ciel à elles, là-dessous.
+[end]
+[if: Pip is Found]
+Bryn pose le paquet qu’elle a porté tout le long de la remontée. Pip, la chatte de l’auberge, bâille, s’étire et repart vers la Lanterne comme si elle ne l’avait jamais quittée.
+[end]
+[if: Shrine is Leave]
+— Wren : Il y a une bougie qui brûle encore dans les salles, sous la marque des chandeliers. Cent ans, et on l’a laissée allumée.
+— Hesper : Alors j’irai la voir. Ma grand-mère m’en avait parlé, de celle-là.
+[end]
+[if: Nursery is Leave]
+— Garran : On a laissé les œufs. Toute une ruche de teignes qui savent où trouver la cire, sous nos pieds.
+— Hesper : Alors on leur laissera un bloc de temps en temps, et elles laisseront la boutique tranquille. De la cire contre la paix. Ça me va.
+[end]
 [if: Lamplighter is Freed]
 — Hesper : Et Corin ! On croyait que les caves t’avaient gardé pour de bon. Entrez, tous les quatre. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
 — Corin : Oh, je… merci. Seulement, les réverbères d’abord, je crois. Ensuite le petit déjeuner. Ensuite, enfin… encore les réverbères, sans doute.
@@ -137,6 +210,74 @@ Le long de la ruelle, un à un, les réverbères se rallument.
 — Hesper : Entrez, tous les trois. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
 [end]
 [ending: The wax runs true = La cire retrouvée]
+
+# Scene: Way down
+[set: Floor = Undercroft]
+[set: Arrival = Top]
+[if: Furnace is Lit]
+[choice: Descent]
+> Les vieilles marches, jusqu’aux caves = Steps
+> Le monte-charge, jusqu’aux salles de trempage = Hoist
+[end]
+[if: Furnace is Lit and Descent is Hoist]
+[set: Floor = Halls]
+[set: Arrival = Hoist]
+[bg: stairs-tile]
+[music: halls]
+La cage du monte-charge descend en cliquetant le long de ses chaînes, passe les caves et les voûtes, et s’arrête d’un cahot dans les salles tièdes, carrelées de vert.
+[else]
+[bg: trapdoor]
+[music: undercroft]
+Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant lui.
+[end]
+
+# Scene: Leave floor
+[if: Fallen is Yes]
+[set: Floor = Lane]
+[else if: Floor is Undercroft and Undercroft is Down]
+[set: Floor = Deep]
+[set: Arrival = Top]
+[bg: stairs]
+[music: deep]
+L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
+[else if: Floor is Undercroft]
+[set: Floor = Lane]
+[else if: Floor is Deep and Deep is Down]
+[set: Floor = Halls]
+[set: Arrival = Top]
+[bg: stairs-tile]
+[music: halls]
+Derrière le poste du Gardien, des marches étroites descendent jusqu’à une porte de carreaux vernissés verts. Au-delà, des salles et des salles de cuves et de séchoirs : l’ancien atelier des chandeliers.
+[else if: Floor is Deep and Deep is Up]
+[set: Floor = Undercroft]
+[set: Arrival = Bottom]
+[music: undercroft]
+Vous remontez le long escalier jusqu’aux caves.
+[else if: Floor is Deep]
+[set: Floor = Lane]
+Dans le coin, des barreaux rouillés montent dans un puits étroit jusqu’à une trappe. Garran la soulève d’un coup d’épaule.
+[else if: Floor is Halls and Halls is Down]
+[set: Floor = Hive]
+[set: Arrival = Top]
+[bg: stairs-comb]
+[music: hive]
+Les dernières marches ne sont pas de pierre mais de cire, molles et tièdes sous le pied. Elles descendent dans une caverne qui luit comme de l’or à la lueur de la bougie, chaque paroi taillée en rayons.
+[else if: Floor is Halls and Halls is Up]
+[set: Floor = Deep]
+[set: Arrival = Bottom]
+[music: deep]
+Vous remontez jusqu’aux voûtes profondes, où le Gardien montait la garde.
+[else if: Floor is Halls]
+[set: Floor = Lane]
+La chaudière du fourneau siffle, les chaînes se tendent, et la cage du monte-charge vous hisse jusqu’à l’arrière-cave de Hesper.
+[else if: Hive is Up]
+[set: Floor = Halls]
+[set: Arrival = Bottom]
+[music: halls]
+Vous remontez les marches de cire molle jusqu’aux salles de trempage.
+[else]
+[set: Floor = Lane]
+[end]
 
 # Scene: At the chandlery
 [bg: chandlery]
@@ -152,6 +293,10 @@ Le long de la ruelle, un à un, les réverbères se rallument.
 [end]
 [set: Candle = 4.00]
 Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant, moins à mesure qu’elle se consume.
+[if: Spare candles < 2]
+[set: Spare candles = 2]
+Hesper glisse des bougies de rechange dans la besace de Wren, à allumer à la halte : {Spare candles} désormais.
+[end]
 [if: Lamplighter is Freed]
 [set: Oil = 3]
 Hesper remplit d’huile à lampe les trois flacons de Corin, et sa bouilloire d’un thé qu’il oubliera de boire chaud.
@@ -159,21 +304,39 @@ Hesper remplit d’huile à lampe les trois flacons de Corin, et sa bouilloire d
 [loop]
 [choice: Purchase]
 > Un pot d’onguent : 6 sous de cire (bourse : {Pennies}) = Salve [if: Salve < 5]
+> Une bougie de rechange : 4 sous de cire (besace : {Spare candles}) = Spare [if: Spare candles < 4]
 > Remercier Hesper et partir = Leave [cancel]
 [if: Purchase is Leave]
 [break]
 [end]
-[if: Pennies >= 6]
-[add: Pennies -6]
-[add: Salve]
+[play: Price of purchase]
+[if: Pennies >= {Price}]
+[add: Pennies -{Price}]
 [sound: chime]
-— Hesper : Un pot. Étale-le en couche fine : il fait plus d’usage qu’on ne croit.
-Garran le range dans sa trousse. Pots d’onguent : {Salve}. Sous de cire restants : {Pennies}.
+[play: Hand over purchase]
 [else]
-— Hesper : Six sous le pot, mon grand, et ta bourse en contient {Pennies}. Les caves paient mieux que moi.
+— Hesper : {Price} sous, mon grand, et ta bourse en contient {Pennies}. Les caves paient mieux que moi.
 [end]
 [end]
 [bg: lane]
+
+# Scene: Price of purchase
+[if: Purchase is Salve]
+[set: Price = 6]
+[else]
+[set: Price = 4]
+[end]
+
+# Scene: Hand over purchase
+[if: Purchase is Salve]
+[add: Salve]
+— Hesper : Un pot. Étale-le en couche fine : il fait plus d’usage qu’on ne croit.
+Garran le range dans sa trousse. Pots d’onguent : {Salve}. Sous de cire restants : {Pennies}.
+[else]
+[add: Spare candles]
+— Hesper : Une de mes meilleures. Allume-la avant que l’autre s’éteigne, pas après.
+Wren l’enveloppe dans sa besace. Bougies de rechange : {Spare candles}. Sous de cire restants : {Pennies}.
+[end]
 
 # Scene: At the smithy
 [bg: smithy]
@@ -281,22 +444,34 @@ Vous vous réveillez à l’auberge de la Lanterne. Hesper vous a trouvés au pi
 — Garran : On est allés trop loin. On se repose, puis on y retourne, plus lentement. Je suis trop vieux pour qu’on me porte deux fois.
 [bg: lane]
 
+
 # Scene: Rest
 [set: Wren HP = {Wren max}]
 [set: Bryn HP = {Bryn max}]
 [set: Garran HP = {Garran max}]
-[set: Wren poison = 0]
-[set: Bryn poison = 0]
-[set: Garran poison = 0]
+[play: Clear ailments]
 [wren: normal]
 [bryn: normal]
 [garran: normal]
 [if: Lamplighter is Freed]
 [set: Corin HP = {Corin max}]
-[set: Corin poison = 0]
 [corin: normal]
 [end]
 [play: Party layers]
+
+# Scene: Clear ailments
+[set: Wren poison = 0]
+[set: Bryn poison = 0]
+[set: Garran poison = 0]
+[set: Corin poison = 0]
+[set: Wren burning = 0]
+[set: Bryn burning = 0]
+[set: Garran burning = 0]
+[set: Corin burning = 0]
+[set: Wren bound = 0]
+[set: Bryn bound = 0]
+[set: Garran bound = 0]
+[set: Corin bound = 0]
 
 # Scene: Sealed crate
 Une caisse scellée à la cire rouge, la marque des chandeliers imprimée dessus. À l’intérieur, dans la paille, des pots d’onguent.
@@ -321,8 +496,7 @@ Au bout du passage pend un paquet de soie grise de la taille d’un homme. Une b
 [else]
 [exit: corin fade]
 Avant que la lame de Bryn n’effleure la soie, une teigne de cire tombe du plafond et déploie ses ailes sur sa prise.
-[set: Foe = Moth]
-[play: Fight]
+[play: Cocoon moth]
 [if: Result is Won]
 [play: Corin joins]
 [end]
@@ -367,32 +541,378 @@ Une porte de chêne noir barre le passage, un visage sculpté dans son bois. Qua
 Le sol cède dans un craquement. Vous glissez le long d’un boyau de vieille cire, et atterrissez en tas dans une salle large et sombre.
 [place party: Deep 4,6 facing south]
 
-# Scene: Wandering rat
-[set: Foe = Rat]
-Un rat de cire, gros comme un fox-terrier, surgit de l’ombre en couinant, le pelage collé de suif.
-[play: Fight]
-
-# Scene: Wandering foe
-[set: Danger = random 1 2]
-[if: Danger is 1]
-[set: Foe = Rat]
-Un rat de cire, gros comme un fox-terrier, surgit de l’ombre en couinant, le pelage collé de suif.
-[else]
-[set: Foe = Moth]
-Une teigne de cire sort de l’ombre en voletant, attirée par la bougie.
-[end]
-[play: Fight]
 
 # Scene: Wax moth
 Quelque chose de blanc bat contre la vitre de la lanterne : une teigne grosse comme un chien, les ailes chargées de poussière de cire.
 — Bryn : Restez derrière moi.
 — Garran : Bouclier haut, Bryn. Le coude rentré. Bien.
-[set: Foe = Moth]
+[play: New fight]
+[set: Kind = Moth]
+[play: Add foe]
 [play: Fight]
 [if: Result is Won]
 [set: Moth = Beaten]
 — Bryn : Vous avez vu ça, sergent ?
 — Garran : J’ai vu. Ta garde est tombée au deuxième coup.
+[end]
+
+# Scene: Undercroft foes
+[play: New fight]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[set: Kind = Rat]
+[play: Add foe]
+Un rat de cire, gros comme un fox-terrier, surgit de l’ombre en couinant, le pelage collé de suif.
+[else if: Danger is 2]
+[set: Kind = Rat]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+Deux rats de cire surgissent de l’ombre en couinant, le pelage collé de suif.
+[else]
+[set: Kind = Moth]
+[play: Add foe]
+Une teigne de cire sort de l’ombre en voletant, attirée par la bougie.
+[end]
+[play: Fight]
+
+# Scene: Deep foes
+[play: New fight]
+[set: Danger = random 1 4]
+[set: Kind = Rat]
+[if: Danger is 1]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+Deux rats de cire surgissent de l’ombre en couinant, le pelage collé de suif.
+[else if: Danger is 2]
+[play: Add foe]
+[set: Kind = Moth]
+[play: Add foe]
+Un rat de cire surgit de l’ombre en couinant, et une teigne de cire le suit en voletant, attirée par la bougie.
+[else if: Danger is 3]
+[play: Add foe]
+[set: Kind = Sprite]
+[play: Add foe]
+Un rat de cire détale hors de l’ombre, un lutin de suie sur le dos, comme une bouffée de fumée aux yeux de braise.
+[else]
+[set: Kind = Sprite]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+Deux lutins de suie dégringolent d’une fente de la voûte en ricanant, et filent droit sur la bougie.
+[end]
+[play: Fight]
+
+# Scene: Halls foes
+[play: New fight]
+[set: Danger = random 1 4]
+[if: Danger is 1]
+[set: Kind = Bat]
+[play: Add foe]
+[play: Add foe]
+[play: Add foe]
+[play: Three lettered]
+Trois chauves-souris de braise tombent d’un conduit de fourneau, rougeoyantes comme des charbons, et tournoient autour de la bougie.
+[else if: Danger is 2]
+[set: Kind = Beetle]
+[play: Add foe]
+Un scarabée de suif sort de sous une cuve à pas lourds, sa carapace crème toute luisante.
+[else if: Danger is 3]
+[set: Kind = Sprite]
+[play: Add foe]
+[set: Kind = Beetle]
+[play: Add foe]
+Un scarabée de suif sort de sous une cuve à pas lourds, un lutin de suie juché sur sa carapace.
+[else]
+[set: Kind = Moth]
+[play: Add foe]
+[set: Kind = Bat]
+[play: Add foe]
+Une teigne de cire s’échappe d’un séchoir à mèches en voletant, une chauve-souris de braise à ses trousses.
+[end]
+[play: Fight]
+
+# Scene: Hive foes
+[play: New fight]
+[set: Danger = random 1 5]
+[if: Danger is 1]
+[set: Kind = Grub]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+Deux larves à soie se tortillent hors des rayons, dodues, pâles et ravies de vous voir.
+[else if: Danger is 2]
+[set: Kind = Wick]
+[play: Add foe]
+Un feu follet glisse hors d’une alvéole, une flamme bleue au petit visage sournois.
+[else if: Danger is 3]
+[set: Kind = Grub]
+[play: Add foe]
+[set: Kind = Wick]
+[play: Add foe]
+Une larve à soie se tortille hors des rayons, éclairée par-derrière par un feu follet.
+[else if: Danger is 4]
+[set: Kind = Beetle]
+[play: Add foe]
+[set: Kind = Wick]
+[play: Add foe]
+Un scarabée de suif sort de l’ombre à pas lourds, un feu follet dansant au-dessus de lui comme une lanterne.
+[else]
+[set: Kind = Moth]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+[set: Kind = Grub]
+[play: Add foe]
+Deux teignes de cire jaillissent des rayons, une larve à soie se tortillant derrière elles.
+[end]
+[play: Fight]
+
+# Scene: Two lettered
+[if: Kind is Rat]
+[set: First foe = Rat A]
+[set: Second foe = Rat B]
+[else if: Kind is Moth]
+[set: First foe = Moth A]
+[set: Second foe = Moth B]
+[else if: Kind is Sprite]
+[set: First foe = Sprite A]
+[set: Second foe = Sprite B]
+[else if: Kind is Beetle]
+[set: First foe = Beetle A]
+[set: Second foe = Beetle B]
+[else if: Kind is Grub and Slots is 3]
+[set: Second foe = Grub A]
+[set: Third foe = Grub B]
+[else]
+[set: First foe = Grub A]
+[set: Second foe = Grub B]
+[end]
+
+# Scene: Three lettered
+[set: First foe = Bat A]
+[set: Second foe = Bat B]
+[set: Third foe = Bat C]
+
+# Scene: Cocoon moth
+[play: New fight]
+[set: Kind = Moth]
+[play: Add foe]
+[play: Fight]
+
+# Scene: Warden stairs
+[if: Warden is Beaten]
+Derrière le poste vide du Gardien, les marches étroites descendent vers la chaleur.
+[stop walking: Down]
+[else]
+Au milieu de la salle se dresse une silhouette faite de bougies empilées, haute comme une porte, trois mèches allumées sur la tête. Elle se tourne lentement vers la lumière. Un lutin de suie risque un œil de derrière ses jambes.
+— Garran : Le vieux gardien des chandeliers. Quelqu’un l’a rallumé.
+— Wren : Il est fait de la cire de Hesper. Regardez, les teignes l’ont rapiécé.
+[play: New fight]
+[set: Kind = Warden]
+[play: Add foe]
+[set: Kind = Sprite]
+[play: Add foe]
+[set: Boss = 1]
+[play: Fight]
+[if: Result is Won]
+[set: Warden = Beaten]
+Derrière l’endroit où il se tenait, des marches étroites descendent vers la chaleur.
+[stop walking: Down]
+[end]
+[end]
+
+# Scene: Dipping vat
+Un cadre à mèches pend au-dessus d’une cuve de suif froid, au bout d’une manivelle. Wren la tourne : le cadre plonge, remonte, replonge, jusqu’à ce qu’une bougie pende à chaque mèche.
+La plupart sortent toutes bosselées. Une seule sort entière.
+[add: Spare candles]
+— Wren : Hesper me ferait refondre le reste. Une bougie de rechange, alors : {Spare candles} dans la besace.
+
+# Scene: Tally ledger
+Sur un lutrin repose le registre des chandeliers, aux pages raidies de vieille cire. La dernière ligne, d’une écriture soignée : « Le suif pour la ruelle, le laurier pour la fête, la cire d’abeille pour l’autel. »
+À côté, quelqu’un a pressé trois sceaux de cire dans la marge : un blanc, un vert et un doré.
+
+# Scene: Rendering furnace
+Le grand fourneau à fondre emplit le fond de la salle, la porte entrebâillée, la grille froide.
+[if: Lamplighter is Freed and Oil > 0]
+— Corin : Oh, je connais ce modèle. De l’huile à lampe sur le petit bois, une étincelle, et… pardon, reculez un peu.
+[add: Oil -1]
+[set: Furnace = Lit]
+[sound: flare]
+[flash: white]
+Le fourneau s’éveille dans un rugissement. La chaleur roule à travers les salles, et quelque part, une chaudière se met à siffler.
+— Corin : Ça doit être le monte-charge. Il remonte jusqu’à l’arrière-cave de Hesper. Enfin, il remontait, quand j’étais petit.
+[else if: Lamplighter is Freed]
+— Corin : Un flacon d’huile à lampe suffirait à l’allumer. Seulement, je n’en ai plus. Pardon.
+[else]
+— Garran : Froid comme une tombe. Un peu d’huile à lampe le ferait repartir, si on en avait.
+[end]
+
+# Scene: Drying racks
+Quelque chose bruisse dans les séchoirs. Une teigne de cire en jaillit, deux chauves-souris de braise sur ses talons, des étincelles plein les ailes.
+[play: New fight]
+[set: Kind = Moth]
+[play: Add foe]
+[set: Kind = Bat]
+[play: Add foe]
+[play: Add foe]
+[set: Second foe = Bat A]
+[set: Third foe = Bat B]
+[play: Fight]
+[if: Result is Won]
+[set: Racks = Cleared]
+[end]
+
+# Scene: Pewter moulds
+Des étagères de moules en étain, une centaine au moins. Dans l’un d’eux, une bougie jamais démoulée : une petite vieille, avec le nez de Hesper.
+[if: Lamplighter is Freed]
+— Corin : C’est sa grand-mère. Elle en faisait une chaque année. Pour la chance. Pardon, je la remets.
+[else]
+— Wren : C’est le nez de Hesper. C’est exactement le nez de Hesper.
+[end]
+[add: Pennies 15]
+Sous l’établi, une bourse oubliée : 15 sous de cire.
+
+# Scene: Oil cellar
+Des tonneaux d’huile à lampe s’alignent en rangs, les robinets encore étanches.
+[if: Lamplighter is Freed]
+[set: Oil = 3]
+Corin remplit ses trois flacons en fredonnant.
+[else]
+— Garran : De l’huile à lampe, et en quantité. Si seulement on avait un allumeur.
+[end]
+
+# Scene: Echo well
+Wren laisse tomber un sou dans le vieux puits. Il tinte longtemps. Puis, tout au fond, quelque chose bourdonne, comme des abeilles en été.
+
+# Scene: Seal door
+Une porte de carreaux verts, scellée de trois sceaux de cire : un blanc, un vert et un doré. Au-dessus, des lettres sont pressées dans la cire : « Nommez ce que nous faisions, dans l’ordre. »
+[ask code: Seals = suif laurier abeille | suif, laurier, abeille | suif, laurier et abeille | suif laurier et abeille | suif laurier cire d’abeille | suif, laurier, cire d’abeille | suif, laurier et cire d’abeille | suif laurier cire d'abeille | suif, laurier, cire d'abeille | suif, laurier et cire d'abeille]
+[if: Seals is right]
+Les sceaux se brisent l’un après l’autre, blanc, vert, doré, et la porte s’ouvre.
+[else]
+Rien ne se passe. Les sceaux restent intacts.
+[end]
+
+# Scene: Beetle larder
+Deux scarabées de suif broutent un tas de rognures de cire. Ils lèvent la tête en mâchonnant.
+[play: New fight]
+[set: Kind = Beetle]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+[play: Fight]
+[if: Result is Won]
+[set: Larder = Cleared]
+[add: Pennies 12]
+Dans le tas de rognures : 12 sous de cire.
+[end]
+
+# Scene: Hoist cage
+Une cage de fer pend à des chaînes, assez grande pour quatre.
+[if: Furnace is Lit]
+La chaudière siffle. La cage est prête à monter.
+[stop walking: Lane]
+[else]
+— Garran : Mort et bien mort. Il faut quelque chose pour entraîner ces chaînes.
+[end]
+
+# Scene: Shrine candle
+Dans une niche, sous la marque des chandeliers, un bout de bougie brûle. La cire, autour, a cent ans d’épaisseur.
+[choice: Shrine]
+> La prendre : elle éclairerait le chemin = Take
+> La laisser brûler = Leave
+[if: Shrine is Take]
+[add: Spare candles]
+Wren la mouche doucement du bout des doigts et l’enveloppe dans sa besace. Bougies de rechange : {Spare candles}.
+[else]
+Vous la laissez brûler. La niche en paraît plus chaude.
+[end]
+
+# Scene: Nursery
+Des œufs de teigne couvrent les rayons, chacun gros comme une prune, et tiède.
+[if: Lamplighter is Freed and Oil > 0]
+[choice: Nursery]
+> Les brûler avec un flacon d’huile = Burn
+> Les laisser tranquilles = Leave
+[if: Nursery is Burn]
+[add: Oil -1]
+[sound: flare]
+Corin verse l’huile, et Wren tend la bougie. Les œufs éclatent en sifflant comme des châtaignes.
+[else]
+— Bryn : Ils n’ont encore rien fait. Laissez-les.
+[end]
+[else]
+[set: Nursery = Leave]
+— Bryn : Ils n’ont encore rien fait. Laissez-les.
+[end]
+
+# Scene: The hum
+Ici, les rayons bourdonnent doucement, les cinq mêmes notes, encore et encore : dom, di, di, dom, di.
+
+# Scene: Grub nest
+Un nid de soie, et dedans, deux larves dodues et un feu follet qui les tient au chaud.
+[play: New fight]
+[set: Kind = Grub]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+[set: Kind = Wick]
+[play: Add foe]
+[play: Fight]
+[if: Result is Won]
+[set: Nest = Cleared]
+[end]
+
+# Scene: Weeping candle
+Une bougie aussi haute que Garran se dresse dans les rayons, sa cire coulant dans les alvéoles comme des larmes. Les teignes ont bâti toute la ruche autour d’elle.
+Des mots y sont taillés, dans les lettres carrées des chandeliers : « La lumière est une chose qu’on donne. »
+
+# Scene: Lamp hoard
+Un tas de mèches de réverbère et de petits pots d’huile, descendus un à un : tous les réverbères de la ruelle, à ce qu’il semble.
+[set: Lamps = Found]
+[add: Spare candles]
+Wren trouve aussi une bougie dans le tas, une bonne : {Spare candles} dans la besace.
+[if: Lamplighter is Freed]
+[set: Oil = 3]
+— Corin : Mes mèches ! Et mon huile. Oh, elles ont tout rangé si soigneusement.
+[end]
+
+# Scene: Sleepy cocoon
+Un petit paquet de soie, qui ronfle. Bryn l’ouvre : une chatte tigrée, très grosse, très endormie.
+— Bryn : C’est Pip ! La chatte de la Lanterne. Elle a disparu depuis quinze jours.
+[set: Pip = Found]
+Bryn la cale contre son bras de bouclier. Pip ne se réveille pas.
+
+# Scene: Silk bridge
+Une crevasse coupe le passage, enjambée par des cordes de soie grise. De l’autre côté, quelque chose brille.
+[choice: Bridge]
+> Traverser prudemment, corde par corde (coûte un peu de lumière) = Careful
+> Traverser en vitesse = Hurry
+[if: Bridge is Careful]
+[add: Candle -0.4]
+Garran éprouve chaque corde avant que quiconque y pose le pied. C’est très long, et la bougie baisse, mais rien ne cède.
+[else]
+À mi-chemin, les cordes oscillent, et un scarabée de suif s’en détache pour tomber sur le bord opposé.
+[play: New fight]
+[set: Kind = Beetle]
+[play: Add foe]
+[play: Fight]
+[end]
+[if: Fallen is not Yes]
+[add: Pennies 10]
+[add: Salve]
+De l’autre côté, dans un pli de soie : 10 sous de cire et un pot d’onguent.
+[end]
+
+# Scene: Comb door
+Un mur de rayons barre le chemin, bourdonnant faiblement. On dirait qu’il attend quelque chose.
+[ask code: Hum = dom di di dom di | dom, di, di, dom, di | dum di di dum di | dum, di, di, dum, di]
+[if: Hum is right]
+Vous fredonnez l’air en retour. Les rayons le reprennent une fois, plus fort, et s’écartent comme un rideau.
+[else]
+Les rayons se taisent, puis reprennent leur air depuis le début.
 [end]
 
 # Scene: The Moth Mother
@@ -402,15 +922,93 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 — Corin : Et ma soie. Enfin, la soie où j’étais… peu importe. Soyons, euh. Soyons courageux.
 [end]
 — Garran : Alors c’est elle qu’on est venus chercher. Ensemble, maintenant, et personne ne joue les héros.
-[set: Foe = Mother]
+[play: New fight]
+[set: Kind = Mother]
+[play: Add foe]
+[set: Kind = Grub]
+[play: Add foe]
+[play: Add foe]
+[play: Two lettered]
+[set: Boss = 1]
 [play: Fight]
 [if: Result is Won]
 [set: Mother = Beaten]
 [stop walking: Won]
 [end]
 
+# Scene: New fight
+[foes: none]
+[set: Slots = 0]
+[set: Boss = 0]
+[set: Speed 5 = -1]
+[set: Speed 6 = -1]
+[set: Speed 7 = -1]
+
+# Scene: Add foe
+[add: Slots]
+[foes: add {Kind}]
+[play: Kind stats]
+[if: Lamplighter is Freed]
+[add: Kind HP {Kind bulk}]
+[end]
+[if: Slots is 1]
+[set: First kind = {Kind}]
+[set: First foe = {Kind}]
+[set: Speed 5 = {Kind speed}]
+[set: Top 1 = {Kind HP}]
+[else if: Slots is 2]
+[set: Second kind = {Kind}]
+[set: Second foe = {Kind}]
+[set: Speed 6 = {Kind speed}]
+[set: Top 2 = {Kind HP}]
+[else]
+[set: Third kind = {Kind}]
+[set: Third foe = {Kind}]
+[set: Speed 7 = {Kind speed}]
+[set: Top 3 = {Kind HP}]
+[end]
+
+# Scene: Kind stats
+[if: Kind is Rat]
+[set: Kind HP = 12]
+[set: Kind speed = 4]
+[set: Kind bulk = 3]
+[else if: Kind is Moth]
+[set: Kind HP = 18]
+[set: Kind speed = 8]
+[set: Kind bulk = 4]
+[else if: Kind is Sprite]
+[set: Kind HP = 10]
+[set: Kind speed = 9]
+[set: Kind bulk = 2]
+[else if: Kind is Warden]
+[set: Kind HP = 60]
+[set: Kind speed = 2]
+[set: Kind bulk = 12]
+[else if: Kind is Bat]
+[set: Kind HP = 9]
+[set: Kind speed = 10]
+[set: Kind bulk = 2]
+[else if: Kind is Beetle]
+[set: Kind HP = 26]
+[set: Kind speed = 3]
+[set: Kind bulk = 5]
+[else if: Kind is Grub]
+[set: Kind HP = 16]
+[set: Kind speed = 5]
+[set: Kind bulk = 3]
+[else if: Kind is Wick]
+[set: Kind HP = 14]
+[set: Kind speed = 7]
+[set: Kind bulk = 3]
+[else]
+[set: Kind HP = 160]
+[set: Kind speed = 6]
+[set: Kind bulk = 30]
+[end]
+
 # Scene: Fight
-[if: Foe is Mother]
+[if: Boss is 1]
 [music: boss]
 [else]
 [music: battle]
@@ -419,9 +1017,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [set: Round = 0]
 [set: Storm = 0]
 [set: Guarding = 0]
-[set: Dazzled = 0]
-[set: Burning = 0]
-[play: Foe stats]
+[play: Ready foes]
 [loop]
 [add: Round]
 [play: Pick actions]
@@ -432,59 +1028,46 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [if: Result is Going]
 [play: Burn]
 [end]
+[if: Result is Going]
+[play: Kindled]
+[end]
 [if: Result is not Going]
 [break]
 [end]
 [end]
-[gauge: Foe HP none]
 [set: Guarding = 0]
 [set: Safe steps = 3]
 [if: Result is Won]
 [play: Foe beaten]
-[if: Floor is Undercroft]
-[music: undercroft]
-[else]
-[music: deep]
-[end]
+[play: Floor music]
 [else]
 [play: Party fallen]
 [end]
 
-# Scene: Foe stats
-[if: Foe is Rat]
-[set: Foe HP = 12]
-[set: Foe speed = 4]
-[foes: Rat]
-[enter: rat center fade]
-[frame: border on rat]
-[gauge: Foe HP / {Foe max} numbers on Rat = PV]
-[else if: Foe is Moth]
-[set: Foe HP = 18]
-[set: Foe speed = 8]
-[foes: Moth]
-[enter: moth center fade]
-[frame: border on moth]
-[gauge: Foe HP / {Foe max} numbers on Moth = PV]
+# Scene: Floor music
+[if: Floor is Undercroft]
+[music: undercroft]
+[else if: Floor is Deep]
+[music: deep]
+[else if: Floor is Halls]
+[music: halls]
 [else]
-[set: Foe HP = 100]
-[set: Foe speed = 6]
-[foes: Mother]
-[enter: mother center fade]
-[frame: border on mother]
-[gauge: Foe HP / {Foe max} numbers on Mother = PV]
+[music: hive]
 [end]
-[if: Lamplighter is Freed]
-[play: Foe stats for four]
-[end]
-[set: Foe max = {Foe HP}]
 
-# Scene: Foe stats for four
-[if: Foe is Rat]
-[add: Foe HP 3]
-[else if: Foe is Moth]
-[add: Foe HP 4]
-[else]
-[add: Foe HP 20]
+# Scene: Ready foes
+[set: HP of {First foe} = {Top 1}]
+[frame: border on {First foe}]
+[gauge: HP of {First foe} / {Top 1} numbers on {First foe} = PV]
+[if: Slots > 1]
+[set: HP of {Second foe} = {Top 2}]
+[frame: border on {Second foe}]
+[gauge: HP of {Second foe} / {Top 2} numbers on {Second foe} = PV]
+[end]
+[if: Slots > 2]
+[set: HP of {Third foe} = {Top 3}]
+[frame: border on {Third foe}]
+[gauge: HP of {Third foe} / {Top 3} numbers on {Third foe} = PV]
 [end]
 
 # Scene: Pick actions
@@ -504,13 +1087,10 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 > {Picking} frappe = Strike
 > Wren ravive la bougie (coûte un peu de lumière) = Flare [if: Picker is 1 and Candle > 1]
 > Bryn protège les autres = Guard [if: Picker is 2]
-> Garran panse une blessure (et arrête le poison) = Bind [if: Picker is 3]
-> Corin lance de l’huile à lampe (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]
+> Garran panse une blessure (et arrête poison, feu et soie) = Bind [if: Picker is 3]
+> Corin lance de l’huile à lampe sur les ennemis (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
-[choice: Action on foes]
-> Rat = At foe
-> Teigne = At foe
-> Mère-Teigne = At foe
+[choice: Aim on foes]
 > Autre action = Back [cancel]
 [else]
 [choice: Action on party]
@@ -542,25 +1122,25 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [set: Standing = 0]
 [if: Picker is 1]
 [set: Picking = Wren]
-[if: Wren HP > 0]
+[if: Wren HP > 0 and Wren bound is 0]
 [set: Standing = 1]
 [frame: chosen on Wren]
 [end]
 [else if: Picker is 2]
 [set: Picking = Bryn]
-[if: Bryn HP > 0]
+[if: Bryn HP > 0 and Bryn bound is 0]
 [set: Standing = 1]
 [frame: chosen on Bryn]
 [end]
 [else if: Picker is 3]
 [set: Picking = Garran]
-[if: Garran HP > 0]
+[if: Garran HP > 0 and Garran bound is 0]
 [set: Standing = 1]
 [frame: chosen on Garran]
 [end]
 [else]
 [set: Picking = Corin]
-[if: Corin HP > 0]
+[if: Corin HP > 0 and Corin bound is 0]
 [set: Standing = 1]
 [frame: chosen on Corin]
 [end]
@@ -570,10 +1150,13 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 
 # Scene: Keep action
-[if: Action is Back]
+[if: Aiming is 1 and Aim is Back]
 [set: Aiming = 0]
 [else if: Aiming is 1]
+[play: Keep aim]
 [set: Picked = 1]
+[else if: Action is Back]
+[set: Aiming = 0]
 [else if: Aiming is 2]
 [set: Mended = {Action}]
 [set: Picked = 1]
@@ -601,8 +1184,27 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 [end]
 
+# Scene: Keep aim
+[set: Marked of {Aim} = 1]
+[if: Marked of {First foe} is 1]
+[set: Aim = {First foe}]
+[else if: Slots > 1 and Marked of {Second foe} is 1]
+[set: Aim = {Second foe}]
+[else]
+[set: Aim = {Third foe}]
+[end]
+[set: Marked of {Aim} = 0]
+[if: Picker is 1]
+[set: Wren aim = {Aim}]
+[else if: Picker is 2]
+[set: Bryn aim = {Aim}]
+[else if: Picker is 3]
+[set: Garran aim = {Aim}]
+[else]
+[set: Corin aim = {Aim}]
+[end]
+
 # Scene: Round
-[set: Speed 4 = {Foe speed}]
 [if: Bryn action is Guard]
 [set: Speed 2 = 99]
 [else]
@@ -620,12 +1222,20 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [play: Bryn acts]
 [else if: Who is 3 and Garran HP > 0]
 [play: Garran acts]
-[else if: Who is 4]
-[play: Foe acts]
-[else if: Who is 5 and Corin HP > 0]
+[else if: Who is 4 and Corin HP > 0]
 [play: Corin acts]
-[else if: Who is 6 and Foe is Mother]
-[play: Foe acts]
+[else if: Who is 5]
+[set: Acting = {First foe}]
+[set: Kind = {First kind}]
+[play: Foe turn]
+[else if: Who is 6 and Slots > 1]
+[set: Acting = {Second foe}]
+[set: Kind = {Second kind}]
+[play: Foe turn]
+[else if: Who is 7 and Slots > 2]
+[set: Acting = {Third foe}]
+[set: Kind = {Third kind}]
+[play: Foe turn]
 [end]
 [play: Check fight]
 [if: Result is not Going]
@@ -647,145 +1257,427 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [if: Corin HP > 0]
 [add: Standing]
 [end]
-[if: Foe HP < 1]
+[if: no foes are left]
 [set: Result = Won]
 [else if: Standing is 0]
 [set: Result = Lost]
 [end]
 
+# Scene: Silk holds
+Ligoté dans la soie de la larve, {Picking} se débat et finit par s’en arracher, mais son tour est perdu.
+
 # Scene: Wren acts
+[set: Picking = Wren]
+[if: Wren bound is 1]
+[set: Wren bound = 0]
+[play: Silk holds]
+[play: Party layers]
+[else if: Wren action is Flare]
 [wren: attack]
-[if: Wren action is Flare]
 [add: Candle -0.5]
-[set: Dazzled = 1]
 [sound: flare]
 [flash: white]
-Wren lève haut la lanterne, et la flamme jaillit, toute blanche. La lumière éblouit {Foe}, qui recule.
+[play: Dazzle foes]
+Wren lève haut la lanterne, et la flamme jaillit, toute blanche. Éblouis, les ennemis reculent.
+[wren: normal]
 [else]
+[wren: attack]
+[set: Aim = {Wren aim}]
+[play: Find aim]
 [set: Damage = random 3 6]
 [add: Damage {Might}]
 [add: Damage {Wren edge}]
+[play: Ward of foe]
+[if: Missed is 0]
 [play: Hit foe]
-Wren se fend, {Wren wields} au poing : {Foe} perd {Damage} PV.
+Wren se fend sur {Aim}, {Wren wields} au poing : {Damage} PV en moins.
+[play: Foe falls]
 [end]
 [wren: normal]
+[end]
 
 # Scene: Bryn acts
+[set: Picking = Bryn]
+[if: Bryn bound is 1]
+[set: Bryn bound = 0]
+[play: Silk holds]
+[play: Party layers]
+[else if: Bryn action is Guard]
 [bryn: attack]
-[if: Bryn action is Guard]
 [sound: guard]
 Plus prompte que tous, Bryn plante son bouclier devant les autres. Les coups qui les visent le rencontreront à leur place, deux fois moins forts.
+[bryn: normal]
 [else]
+[bryn: attack]
+[set: Aim = {Bryn aim}]
+[play: Find aim]
 [set: Damage = random 4 8]
 [add: Damage {Might}]
 [add: Damage {Bryn edge}]
+[play: Ward of foe]
+[if: Missed is 0]
 [play: Hit foe]
-Bryn frappe, {Bryn wields} au poing : {Foe} perd {Damage} PV.
+Bryn frappe {Aim}, {Bryn wields} au poing : {Damage} PV en moins.
+[play: Foe falls]
 [end]
 [bryn: normal]
+[end]
 
 # Scene: Garran acts
+[set: Picking = Garran]
+[if: Garran bound is 1]
+[set: Garran bound = 0]
+[play: Silk holds]
+[play: Party layers]
+[else if: Garran action is Bind]
 [garran: attack]
-[if: Garran action is Bind]
 [set: Damage = 8]
 [add: Damage {Might}]
 [sound: chime]
 [play: Mend one]
-Garran ouvre sa vieille trousse et panse {Mended}, vite et serré : {Damage} PV de plus, et plus de poison.
+Garran ouvre sa vieille trousse et panse {Mended}, vite et serré : {Damage} PV de plus, et plus de poison, de feu ni de soie.
+[garran: normal]
 [else]
+[garran: attack]
+[set: Aim = {Garran aim}]
+[play: Find aim]
 [set: Damage = random 5 8]
 [add: Damage {Might}]
 [add: Damage {Garran edge}]
+[play: Ward of foe]
+[if: Missed is 0]
 [play: Hit foe]
-Garran abat sa {Garran wields} sur {Foe}, qui perd {Damage} PV.
+Garran abat sa {Garran wields} sur {Aim} : {Damage} PV en moins.
+[play: Foe falls]
 [end]
 [garran: normal]
+[end]
 
 # Scene: Corin acts
+[set: Picking = Corin]
+[if: Corin bound is 1]
+[set: Corin bound = 0]
+[play: Silk holds]
+[play: Party layers]
+[else if: Corin action is Oil]
 [corin: attack]
-[if: Corin action is Oil]
 [add: Oil -1]
-[set: Burning = 2]
-[set: Damage = random 2 3]
 [sound: flare]
-[play: Hit foe]
-Corin lance un flacon d’huile à lampe, et la cire s’embrase : {Foe} perd {Damage} PV et se met à brûler.
+Corin lance bien haut un flacon d’huile à lampe au-dessus des ennemis, et le flacon s’embrase en retombant.
+[set: Aim = {First foe}]
+[play: Oil one]
+[if: Slots > 1]
+[set: Aim = {Second foe}]
+[play: Oil one]
+[end]
+[if: Slots > 2]
+[set: Aim = {Third foe}]
+[play: Oil one]
+[end]
+[corin: normal]
 [else]
+[corin: attack]
+[set: Aim = {Corin aim}]
+[play: Find aim]
 [set: Damage = random 2 5]
 [add: Damage {Might}]
 [add: Damage {Corin edge}]
+[play: Ward of foe]
+[if: Missed is 0]
 [play: Hit foe]
-Corin pique avec sa {Corin wields}, tout en s’excusant : {Foe} perd {Damage} PV.
+Corin pique {Aim} avec sa {Corin wields}, tout en s’excusant : {Damage} PV en moins.
+[play: Foe falls]
 [end]
 [corin: normal]
+[end]
 
-# Scene: Burn
-[if: Burning > 0]
-[add: Burning -1]
-[set: Damage = 2]
+# Scene: Oil one
+[if: HP of {Aim} > 0 and Fireproof of {Aim} is 1]
+{Aim} secoue l’huile en flammes de ses ailes sans le moindre mal : les chauves-souris de braise sont faites de feu.
+[else if: HP of {Aim} > 0]
+[set: Damage = random 2 3]
 [play: Hit foe]
-L’huile brûle encore sur {Foe}, qui perd 2 PV.
-[play: Check fight]
+[set: Burning of {Aim} = 2]
+[overlay: flames on {Aim}]
+{Aim} prend feu : {Damage} PV en moins, et les flammes ne lâchent pas prise.
+[play: Foe falls]
+[end]
+
+# Scene: Find aim
+[if: HP of {Aim} < 1]
+[set: Aim = {First foe}]
+[end]
+[if: HP of {Aim} < 1 and Slots > 1]
+[set: Aim = {Second foe}]
+[end]
+[if: HP of {Aim} < 1 and Slots > 2]
+[set: Aim = {Third foe}]
+[end]
+
+# Scene: Ward of foe
+[set: Missed = 0]
+[if: Ghost of {Aim} is 1 and Dazzled of {Aim} is 0]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[set: Missed = 1]
+Le coup traverse {Aim} comme de la fumée. La lumière de Wren l’empêcherait d’esquiver.
+[end]
+[end]
+[if: Armour of {Aim} > 0]
+[add: Damage -2]
+[if: Shell of {Aim} is 1]
+[set: Damage = {Damage} * 0.5]
+[end]
+[if: Damage < 1]
+[set: Damage = 1]
+[end]
 [end]
 
 # Scene: Hit foe
-[add: Foe HP -{Damage}]
-[if: Foe HP < 0]
-[set: Foe HP = 0]
-[end]
+[add: HP of {Aim} -{Damage}]
 [sound: strike]
-[if: Foe is Rat]
-[shake: rat]
-[flash: red on rat]
-[else if: Foe is Moth]
-[shake: moth]
-[flash: red on moth]
+[shake: {Aim}]
+[flash: red on {Aim}]
+
+# Scene: Foe falls
+[if: Wicks of {Aim} is 1 and Spent of {Aim} is 0 and HP of {Aim} > 0 and HP of {Aim} < 34]
+[set: Spent of {Aim} = 1]
+[play: Relight]
+[end]
+[if: HP of {Aim} < 1]
+[set: HP of {Aim} = 0]
+[overlay: none on {Aim}]
+[frame: none on {Aim}]
+[gauge: HP of {Aim} none]
+[foes: remove {Aim}]
+{Aim} est hors de combat.
+[end]
+
+# Scene: Relight
+[if: Burning of {Aim} > 0]
+Les trois mèches du Gardien flamboient : il tente de faire reprendre sa cire qui coule, mais l’huile de Corin la garde molle.
 [else]
-[shake: mother]
-[flash: red on mother]
+[add: HP of {Aim} 15]
+[sound: flare]
+Les trois mèches du Gardien flamboient, et sa cire qui coulait reprend, dure : 15 PV de plus.
+[end]
+
+# Scene: Dazzle foes
+[set: Aim = {First foe}]
+[play: Dazzle one]
+[if: Slots > 1]
+[set: Aim = {Second foe}]
+[play: Dazzle one]
+[end]
+[if: Slots > 2]
+[set: Aim = {Third foe}]
+[play: Dazzle one]
+[end]
+
+# Scene: Dazzle one
+[if: HP of {Aim} > 0]
+[set: Dazzled of {Aim} = 1]
+[end]
+
+# Scene: Burn
+[set: Aim = {First foe}]
+[play: Burn one]
+[if: Slots > 1]
+[set: Aim = {Second foe}]
+[play: Burn one]
+[end]
+[if: Slots > 2]
+[set: Aim = {Third foe}]
+[play: Burn one]
+[end]
+[play: Check fight]
+
+# Scene: Burn one
+[if: HP of {Aim} > 0 and Burning of {Aim} > 0]
+[add: Burning of {Aim} -1]
+[set: Damage = 2]
+[play: Hit foe]
+[if: Burning of {Aim} < 1]
+[overlay: none on {Aim}]
+L’huile brûle encore sur {Aim} : 2 PV en moins, puis les flammes s’éteignent.
+[else]
+L’huile brûle encore sur {Aim} : 2 PV en moins.
+[end]
+[play: Foe falls]
+[end]
+
+# Scene: Foe turn
+[if: HP of {Acting} > 0 and Dazzled of {Acting} is 1]
+[set: Dazzled of {Acting} = 0]
+La lumière aveugle encore {Acting}, qui trébuche et perd son tour.
+[else if: HP of {Acting} > 0]
+[play: Foe acts]
 [end]
 
 # Scene: Foe acts
-[if: Dazzled is 1]
-[set: Dazzled = 0]
-La lumière aveugle encore {Foe}, qui trébuche et perd son tour.
-[else if: Foe is Rat]
+[if: Kind is Rat]
+[play: Rat acts]
+[else if: Kind is Moth]
+[play: Moth acts]
+[else if: Kind is Sprite]
+[play: Sprite acts]
+[else if: Kind is Warden]
+[play: Warden acts]
+[else if: Kind is Bat]
+[play: Bat acts]
+[else if: Kind is Beetle]
+[play: Beetle acts]
+[else if: Kind is Grub]
+[play: Grub acts]
+[else if: Kind is Wick]
+[play: Wick acts]
+[else]
+[play: Mother acts]
+[end]
+
+# Scene: Rat acts
+[rat: attack]
 [play: Pick target]
 [set: Damage = random 2 4]
-[rat: attack]
+[sound: bite]
 [play: Hurt target]
-Le rat plante ses dents dans {Target name} : {Damage} PV en moins.
+{Acting} plante ses dents dans {Target name} : {Damage} PV en moins.
+[if: Spent of {Acting} is 0 and HP of {Acting} < 7]
+[set: Spent of {Acting} = 1]
+[play: Pick target]
+[set: Damage = random 2 4]
+[sound: bite]
+[play: Hurt target]
+Dos au mur, {Acting} se déchaîne et mord encore : {Damage} PV en moins pour {Target name}.
+[end]
 [rat: normal]
-[else if: Foe is Moth]
+
+# Scene: Moth acts
+[moth: attack]
 [play: Pick target]
 [set: Danger = random 1 2]
-[moth: attack]
 [if: Danger is 1]
 [set: Damage = 1]
+[sound: dust]
 [play: Hurt target]
 [play: Poison target]
-La teigne secoue ses ailes sur {Target name}, et une poussière suffocante retombe : {Damage} PV en moins, et le poison avec.
+{Acting} secoue ses ailes sur {Target name}, et une poussière suffocante retombe : {Damage} PV en moins, et le poison avec.
 [else]
 [set: Damage = random 2 4]
+[sound: sting]
 [play: Hurt target]
-La teigne bat {Target name} de ses ailes : {Damage} PV en moins.
+{Acting} bat {Target name} de ses ailes : {Damage} PV en moins.
 [end]
 [moth: normal]
+
+# Scene: Sprite acts
+[sprite: attack]
+[set: Danger = random 1 3]
+[if: Danger is 1 and Candle > 0.5]
+[add: Candle -0.4]
+[sound: sting]
+{Acting} file vers la lanterne et pince la mèche. La flamme vacille, et la bougie baisse.
 [else]
+[play: Pick target]
+[set: Damage = random 1 3]
+[sound: sting]
+[play: Hurt target]
+{Acting} jette de la suie brûlante dans les yeux de {Target name} : {Damage} PV en moins.
+[end]
+[sprite: normal]
+
+# Scene: Warden acts
+[warden: attack]
+[play: Pick target]
+[set: Damage = random 6 9]
+[sound: great-wing]
+[play: Hurt target]
+{Acting} abat un bras de bougies sur {Target name} : {Damage} PV en moins.
+[warden: normal]
+
+# Scene: Bat acts
+[bat: attack]
+[set: Danger = random 1 3]
+[play: Pick target]
+[set: Damage = random 2 3]
+[sound: bite]
+[play: Hurt target]
+[if: Danger is 1]
+{Acting} pique, griffes en avant, et lacère {Target name} : {Damage} PV en moins…
+[play: Pick target]
+[set: Damage = random 2 3]
+[play: Hurt target]
+… puis {Target name} en remontant : {Damage} PV en moins.
+[else]
+{Acting} mord {Target name} de ses dents brûlantes comme la braise : {Damage} PV en moins.
+[end]
+[bat: normal]
+
+# Scene: Beetle acts
+[set: Shell of {Acting} = 0]
+[beetle: attack]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[set: Shell of {Acting} = 1]
+[sound: guard]
+{Acting} rentre les pattes et se referme dans sa carapace. Les coups glisseront dessus jusqu’à son prochain tour, mais pas le feu.
+[else]
+[play: Pick target]
+[set: Damage = random 3 5]
+[sound: bite]
+[play: Hurt target]
+{Acting} referme ses mandibules sur {Target name} : {Damage} PV en moins.
+[end]
+[beetle: normal]
+
+# Scene: Grub acts
+[grub: attack]
+[play: Pick target]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[sound: sting]
+[play: Bind target]
+{Acting} crache une corde de soie autour de {Target name}, qui perdra son prochain tour si Garran ne la tranche pas.
+[else]
+[set: Damage = random 1 3]
+[sound: sting]
+[play: Hurt target]
+{Acting} donne un coup de sa tête molle à {Target name} : {Damage} PV en moins.
+[end]
+[grub: normal]
+
+# Scene: Wick acts
+[wick: attack]
+[play: Pick target]
+[set: Danger = random 1 3]
+[if: Danger is 1]
+[sound: flare]
+[play: Kindle target]
+{Acting} bondit sur {Target name} et l’embrase : 2 PV en moins à la fin de chaque tour, pendant deux tours.
+[else]
+[set: Damage = random 3 5]
+[sound: sting]
+[play: Hurt target]
+{Acting} lèche {Target name} d’une froide flamme bleue : {Damage} PV en moins.
+[end]
+[wick: normal]
+
+# Scene: Mother acts
 [add: Storm]
 [mother: attack]
 [if: Storm > 2]
 [set: Storm = 0]
+[sound: dust]
 [play: Dust storm]
-La Mère-Teigne bat de ses grandes ailes, et une tempête de poussière emplit la salle. Tous ceux qui tiennent debout perdent 2 PV et sont empoisonnés.
+La Mère-Teigne bat de ses grandes ailes, et une tempête de poussière emplit la salle. Tous ceux qui tiennent debout perdent 3 PV et sont empoisonnés.
 [else]
 [play: Pick target]
-[set: Damage = random 6 9]
+[set: Damage = random 8 11]
+[sound: great-wing]
 [play: Hurt target]
 La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Damage} PV en moins.
 [end]
 [mother: normal]
-[end]
 
 # Scene: Pick target
 [if: Lamplighter is Freed]
@@ -802,14 +1694,27 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [set: Target = 1]
 [end]
 [end]
+[play: Name target]
+
+# Scene: Name target
+[if: Target is 1]
+[set: Target name = Wren]
+[else if: Target is 2]
+[set: Target name = Bryn]
+[else if: Target is 3]
+[set: Target name = Garran]
+[else]
+[set: Target name = Corin]
+[end]
 
 # Scene: Hurt target
 [if: Target is not 2 and Guarding is 1 and Bryn HP > 0]
 [set: Target = 2]
 [set: Damage = {Damage} * 0.5]
 [end]
+[play: Name target]
+[sound: hurt]
 [if: Target is 1]
-[set: Target name = Wren]
 [add: Damage -{Wren ward}]
 [if: Damage < 1]
 [set: Damage = 1]
@@ -818,7 +1723,6 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [shake: Wren]
 [flash: red on Wren]
 [else if: Target is 2]
-[set: Target name = Bryn]
 [add: Damage -{Bryn ward}]
 [if: Damage < 1]
 [set: Damage = 1]
@@ -827,7 +1731,6 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [shake: Bryn]
 [flash: red on Bryn]
 [else if: Target is 3]
-[set: Target name = Garran]
 [add: Damage -{Garran ward}]
 [if: Damage < 1]
 [set: Damage = 1]
@@ -836,7 +1739,6 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [shake: Garran]
 [flash: red on Garran]
 [else]
-[set: Target name = Corin]
 [add: Damage -{Corin ward}]
 [if: Damage < 1]
 [set: Damage = 1]
@@ -859,22 +1761,49 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [end]
 [play: Party layers]
 
+# Scene: Bind target
+[if: Target is 1]
+[set: Wren bound = 1]
+[else if: Target is 2]
+[set: Bryn bound = 1]
+[else if: Target is 3]
+[set: Garran bound = 1]
+[else]
+[set: Corin bound = 1]
+[end]
+
+# Scene: Kindle target
+[if: Target is 1]
+[set: Wren burning = 2]
+[else if: Target is 2]
+[set: Bryn burning = 2]
+[else if: Target is 3]
+[set: Garran burning = 2]
+[else]
+[set: Corin burning = 2]
+[end]
+[play: Party layers]
+
 # Scene: Dust storm
 [if: Wren HP > 0]
 [set: Wren poison = 1]
-[add: Wren HP -2]
+[add: Wren HP -3]
+[shake: Wren]
 [end]
 [if: Bryn HP > 0]
 [set: Bryn poison = 1]
-[add: Bryn HP -2]
+[add: Bryn HP -3]
+[shake: Bryn]
 [end]
 [if: Garran HP > 0]
 [set: Garran poison = 1]
-[add: Garran HP -2]
+[add: Garran HP -3]
+[shake: Garran]
 [end]
 [if: Corin HP > 0]
 [set: Corin poison = 1]
-[add: Corin HP -2]
+[add: Corin HP -3]
+[shake: Corin]
 [end]
 [play: Party layers]
 
@@ -901,10 +1830,68 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [add: Poisoned]
 [end]
 [if: Poisoned > 0]
+[sound: hurt]
 [play: Party layers]
 La poussière brûle dans la gorge des empoisonnés : 1 PV en moins chacun. La trousse de Garran peut arrêter le poison.
 [play: Check fight]
 [end]
+
+# Scene: Kindled
+[set: Poisoned = 0]
+[if: Wren burning > 0 and Wren HP > 0]
+[add: Wren burning -1]
+[add: Wren HP -2]
+[shake: Wren]
+[add: Poisoned]
+[end]
+[if: Bryn burning > 0 and Bryn HP > 0]
+[add: Bryn burning -1]
+[add: Bryn HP -2]
+[shake: Bryn]
+[add: Poisoned]
+[end]
+[if: Garran burning > 0 and Garran HP > 0]
+[add: Garran burning -1]
+[add: Garran HP -2]
+[shake: Garran]
+[add: Poisoned]
+[end]
+[if: Corin burning > 0 and Corin HP > 0]
+[add: Corin burning -1]
+[add: Corin HP -2]
+[shake: Corin]
+[add: Poisoned]
+[end]
+[if: Poisoned > 0]
+[sound: hurt]
+[play: Party layers]
+Le feu du follet colle encore à ceux qu’il a pris : 2 PV en moins chacun.
+[play: Check fight]
+[end]
+
+# Scene: Mend one
+[if: Mended is Wren and Wren HP > 0]
+[add: Wren HP {Damage}]
+[set: Wren poison = 0]
+[set: Wren burning = 0]
+[set: Wren bound = 0]
+[else if: Mended is Bryn and Bryn HP > 0]
+[add: Bryn HP {Damage}]
+[set: Bryn poison = 0]
+[set: Bryn burning = 0]
+[set: Bryn bound = 0]
+[else if: Mended is Garran and Garran HP > 0]
+[add: Garran HP {Damage}]
+[set: Garran poison = 0]
+[set: Garran burning = 0]
+[set: Garran bound = 0]
+[else if: Mended is Corin and Corin HP > 0]
+[add: Corin HP {Damage}]
+[set: Corin poison = 0]
+[set: Corin burning = 0]
+[set: Corin bound = 0]
+[end]
+[play: Cap health]
 
 # Scene: Camp
 [if: Lamplighter is Freed]
@@ -916,6 +1903,7 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du 
 [choice: Camp]
 > Passer le groupe en revue, changer d’équipement = Party
 > Partager un pot d’onguent (encore {Salve}) = Salve [if: Salve > 0]
+> Allumer une bougie de rechange (encore {Spare candles}) = Candle [if: Spare candles > 0]
 > Regarder autour de soi = Look
 > Repartir = On [cancel]
 [if: Camp is On]
@@ -927,6 +1915,11 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du 
 [play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise « Rien ici que de la poussière et de la vieille cire. »]
+[else if: Camp is Candle]
+[add: Spare candles -1]
+[set: Candle = 4.00]
+[sound: flare]
+Wren allume une bougie de rechange au moignon de l’ancienne. La lumière porte de nouveau à quatre cases. Bougies de rechange restantes : {Spare candles}.
 [else if: Hurt is 0]
 Aucun de ceux qui tiennent encore debout n’en a besoin. Garran garde le pot pour plus tard.
 [else]
@@ -941,22 +1934,6 @@ L’onguent pique, puis apaise. Chacun encore debout regagne 8 PV : Wren en a 
 [end]
 [end]
 [end]
-
-# Scene: Mend one
-[if: Mended is Wren and Wren HP > 0]
-[add: Wren HP {Damage}]
-[set: Wren poison = 0]
-[else if: Mended is Bryn and Bryn HP > 0]
-[add: Bryn HP {Damage}]
-[set: Bryn poison = 0]
-[else if: Mended is Garran and Garran HP > 0]
-[add: Garran HP {Damage}]
-[set: Garran poison = 0]
-[else if: Mended is Corin and Corin HP > 0]
-[add: Corin HP {Damage}]
-[set: Corin poison = 0]
-[end]
-[play: Cap health]
 
 # Scene: Count hurt
 [set: Hurt = 0]
@@ -1111,8 +2088,11 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [if: Wren HP < 1]
 [set: Wren HP = 0]
 [set: Wren poison = 0]
+[set: Wren burning = 0]
 [wren: down]
 [overlay: none on Wren]
+[else if: Wren burning > 0]
+[overlay: flames on Wren]
 [else if: Wren poison is 1]
 [overlay: haze on Wren]
 [else]
@@ -1121,8 +2101,11 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [if: Bryn HP < 1]
 [set: Bryn HP = 0]
 [set: Bryn poison = 0]
+[set: Bryn burning = 0]
 [bryn: down]
 [overlay: none on Bryn]
+[else if: Bryn burning > 0]
+[overlay: flames on Bryn]
 [else if: Bryn poison is 1]
 [overlay: haze on Bryn]
 [else]
@@ -1131,8 +2114,11 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [if: Garran HP < 1]
 [set: Garran HP = 0]
 [set: Garran poison = 0]
+[set: Garran burning = 0]
 [garran: down]
 [overlay: none on Garran]
+[else if: Garran burning > 0]
+[overlay: flames on Garran]
 [else if: Garran poison is 1]
 [overlay: haze on Garran]
 [else]
@@ -1146,56 +2132,114 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [if: Corin HP < 1]
 [set: Corin HP = 0]
 [set: Corin poison = 0]
+[set: Corin burning = 0]
 [corin: down]
 [overlay: none on Corin]
+[else if: Corin burning > 0]
+[overlay: flames on Corin]
 [else if: Corin poison is 1]
 [overlay: haze on Corin]
 [else]
 [overlay: none on Corin]
 [end]
 
+# Scene: Clear foe marks
+[set: Aim = {First foe}]
+[play: Clear one mark]
+[if: Slots > 1]
+[set: Aim = {Second foe}]
+[play: Clear one mark]
+[end]
+[if: Slots > 2]
+[set: Aim = {Third foe}]
+[play: Clear one mark]
+[end]
+[foes: none]
+
+# Scene: Clear one mark
+[overlay: none on {Aim}]
+[frame: none on {Aim}]
+[gauge: HP of {Aim} none]
+
 # Scene: Foe beaten
 [music: victory, once]
-[set: Wren poison = 0]
-[set: Bryn poison = 0]
-[set: Garran poison = 0]
-[set: Corin poison = 0]
+[play: Clear ailments]
 [play: Party layers]
-[if: Foe is Rat]
-[exit: rat fade]
-[foes: none]
-Le rat couine et file dans une fente du mur. La voie est libre.
-[else if: Foe is Moth]
-[exit: moth fade]
-[foes: none]
-La teigne tombe au sol, et ses ailes s’effritent en poussière. Garran en époussette les dernières traces sur vos manches.
-[else]
-[exit: mother fade]
-[foes: none]
+[play: Clear foe marks]
+[if: Boss is 1 and First kind is Mother]
 La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
+[else if: Boss is 1]
+Les mèches du Gardien s’éteignent une à une, et il s’affaisse en un tas de vieilles bougies avec un long soupir cireux.
+[else if: First kind is Rat]
+Le rat couine et file dans une fente du mur. La voie est libre.
+[else if: First kind is Moth]
+La teigne tombe au sol, et ses ailes s’effritent en poussière. Garran en époussette les dernières traces sur vos manches.
+[else if: First kind is Sprite]
+Les lutins de suie se dissipent en traînées de suie inoffensives sur le sol.
+[else if: First kind is Bat]
+Les chauves-souris de braise grésillent et s’éteignent comme des étincelles sous la pluie.
+[else if: First kind is Beetle]
+Le scarabée roule sur le dos, agite les pattes, puis ne bouge plus.
+[else if: First kind is Grub]
+Les larves se roulent en jolies boules grises et s’endorment.
+[else]
+Le feu follet rétrécit en une étincelle bleue, et s’éteint.
 [end]
 [play: Spoils]
 
 # Scene: Spoils
-[if: Foe is Rat]
-[set: Gained = 4]
-[set: Loot = random 2 4]
-[else if: Foe is Moth]
-[set: Gained = 9]
-[set: Loot = random 4 7]
-[else]
 [set: Gained = 0]
+[set: Loot = 0]
+[set: Kind = {First kind}]
+[play: Kind spoils]
+[if: Slots > 1]
+[set: Kind = {Second kind}]
+[play: Kind spoils]
+[end]
+[if: Slots > 2]
+[set: Kind = {Third kind}]
+[play: Kind spoils]
 [end]
 [if: Gained > 0]
 [add: XP {Gained}]
 [add: Pennies {Loot}]
-Dans la cire restée à terre : {Loot} sous de cire, frappés du sceau des chandeliers. {Gained} points d’expérience.
+Collés dans la cire restée à terre : {Loot} sous de cire, frappés du sceau des chandeliers. {Gained} points d’expérience.
 [play: Level up]
 [end]
 
+# Scene: Kind spoils
+[if: Kind is Rat]
+[add: Gained 4]
+[set: Danger = random 2 4]
+[else if: Kind is Moth]
+[add: Gained 9]
+[set: Danger = random 4 7]
+[else if: Kind is Sprite]
+[add: Gained 5]
+[set: Danger = random 2 3]
+[else if: Kind is Warden]
+[add: Gained 30]
+[set: Danger = 20]
+[else if: Kind is Bat]
+[add: Gained 3]
+[set: Danger = random 1 3]
+[else if: Kind is Beetle]
+[add: Gained 10]
+[set: Danger = random 5 8]
+[else if: Kind is Grub]
+[add: Gained 6]
+[set: Danger = random 2 4]
+[else if: Kind is Wick]
+[add: Gained 8]
+[set: Danger = random 4 6]
+[else]
+[set: Danger = 0]
+[end]
+[add: Loot {Danger}]
+
 # Scene: Level up
 [loop]
-[if: Level >= 5 or XP < {Next XP}]
+[if: Level >= 6 or XP < {Next XP}]
 [break]
 [end]
 [add: Level]
@@ -1226,23 +2270,14 @@ Niveau {Level} ! PV max : Wren {Wren max} (+3), Bryn {Bryn max} (+5), Garran {
 Niveau {Level} ! PV max : Wren {Wren max} (+3), Bryn {Bryn max} (+5), Garran {Garran max} (+4) ; +{Might} aux dégâts de chaque coup.
 [end]
 [end]
-[if: Level is 5]
+[if: Level is 6]
 [set: XP = {Next XP}]
 [gauge: XP / {Next XP} blue on Wren = Niveau {Level}]
 [end]
 
 # Scene: Party fallen
 [music: fallen, once]
-[if: Foe is Rat]
-[exit: rat fade]
-[foes: none]
-[else if: Foe is Moth]
-[exit: moth fade]
-[foes: none]
-[else]
-[exit: mother fade]
-[foes: none]
-[end]
+[play: Clear foe marks]
 [set: Fallen = Yes]
 Le dernier d’entre vous tombe. La lanterne roule sur le sol, et sa flamme s’éteint.
 [stop walking: Fallen]

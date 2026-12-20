@@ -65,10 +65,26 @@ describe('the samples built', () => {
         const candlewick = required(SAMPLES.find(sample => sample.id === 'candlewick'))
         const built = await buildSample(candlewick, samplesFolder, new Date('2026-11-17T10:00:00Z'))
         const { project } = (await readGameArchive(built.archive)).manifest
-        const foe = required(project.decisions.find(decision => decision.name === 'Foe'))
+        const aim = required(project.decisions.find(decision => decision.name === 'Aim'))
+        const frenchOf = (name: string) => aim.values.find(value => value.name === name)?.shownAs?.fr
 
         expect(project.details.inLanguages?.fr?.name).toBe('Les Caves de la ruelle des Mèches')
-        expect(foe.values.map(value => value.shownAs?.fr)).toEqual(['le rat de cire', 'la teigne de cire', 'la Mère-Teigne'])
+        expect(['Rat A', 'Moth', 'Mother', 'Sprite B', 'Warden', 'Bat C', 'Beetle', 'Grub A', 'Wick'].map(frenchOf)).toEqual([
+            'Rat A', 'Teigne', 'Mère-Teigne', 'Lutin de suie B', 'Gardien de cire', 'Chauve-souris de braise C', 'Scarabée de suif', 'Larve à soie A',
+            'Feu follet',
+        ])
+    }, 60_000)
+
+    it('share their node identifiers between languages: what is played of the Candlewick in French counts in English', async () => {
+        const candlewick = required(SAMPLES.find(sample => sample.id === 'candlewick'))
+        const built = await buildSample(candlewick, samplesFolder, new Date('2026-11-17T10:00:00Z'))
+        const { chapters, scenes } = await readGameArchive(built.archive)
+
+        for (const document of [...chapters, ...scenes]) {
+            const french = new Set(nodeIdsIn(required(document.translations?.fr).nodes))
+
+            expect(nodeIdsIn(document.nodes).filter(id => !french.has(id))).toEqual([])
+        }
     }, 60_000)
 })
 
