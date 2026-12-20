@@ -541,7 +541,7 @@ export const messages: Messages = {
         foes: {
             heading: "Foes as cards",
             rowOfCards: "<code>[foes]</code> lines the foes up as cards, like the party's, along the top of the stage, or of the framed view during a walk. A character there twice is lettered, so each card can be singled out:",
-            lettered: "Gauges, flashes, frames and overlays take <code>on Rat A</code>, and a shake <code>[shake: Rat A]</code>. <code>remove</code> takes a foe away, the others keeping their letters, and <code>none</code> clears the row. Screen readers hear the foes present, and saves keep them.",
+            lettered: "Gauges, flashes, frames and overlays take <code>on Rat A</code>, and a shake <code>[shake: Rat A]</code>. <code>remove</code> takes a foe away, the others keeping their letters, and <code>none</code> clears the row. Screen readers hear the foes present, and saves keep them. During a walk or a street, each card also stands in the view as its foe, side by side on the floor in the row’s order, smaller when there are several, posing and moving as the card’s picture does; a shake, a flash, an overlay or the red rectangle of a choice reaches it too, while a frame stays on the card. A foe brought in with <code>[enter]</code> stands where it was put, with no second picture. This needs Datajack 3.14.1: earlier players show the cards alone.",
         },
         target: {
             heading: "Picking a target",

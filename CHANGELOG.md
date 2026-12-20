@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.14.1 — 2026-12-20
+
+### Both applications
+- **Foes standing in the view**: during a walk or a street, each card of the foes' row also stands
+  in the view as its character, side by side on the floor in the row's order, scaled down when
+  several, with the card's current picture, its poses and idle loops. A foe fades in as its card
+  enters and out as it leaves. A shake, a flash, an overlay or a choice's highlight aimed at a card
+  reaches its foe in the view too; a frame stays on the card. A character brought in with `[enter]`
+  stands where it was put, with no second picture. Saves' pictures show the foes standing. Needs
+  Datajack 3.14.1; earlier players show the cards alone.
+- A gauge aimed at a card through a decision's value, `[gauge: HP of {Aim} / 12 on {Aim}]`, stays on
+  its card in a game played from its archive, where it lost the card and the foes' cards showed no
+  health bar.
+
+### Samples
+- **The Candlewick Undercroft**: the foes stand in the corridor during fights, posing for their
+  attacks, and their cards show their health bars.
+- **The Candlewick Undercroft**: the camp's *Change gear* goes straight to whose gear to change,
+  where it showed the party full screen first; the Party button (P) still shows it.
+
 ## 3.14.0 — 2026-12-20
 
 ### Both applications
