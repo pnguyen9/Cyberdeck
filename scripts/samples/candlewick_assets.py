@@ -27,98 +27,14 @@ import numpy
 from candlewick_people import foes, party
 from candlewick_smithy import smithy, smithy_front
 from candlewick_steps import stair_pictures
-from dungeon_views import (HEIGHT, WIDTH, along, candle_glow, door_inside, front_corners, full_stage, glow_layer, left_side_corners, polygon, section,
-                           shaded, wall_set)
+from candlewick_walls import BRICK, FADE_FLOOR, FADE_STEP, VAULT, backdrop, corridor, inner, line, piece_of
+from gradients import Defs, shine
+from dungeon_views import HEIGHT, WIDTH, along, candle_glow, front_corners, full_stage, glow_layer, polygon, section, shaded, wall_set
 from candlewick_music import PIECES
 from sample_music import tune_bytes
 from sample_sounds import glide, noise, ogg_bytes, sequence, tone
 
 CANDLE = '#ffcf7a'
-# How the walls darken with distance: by 22% a square, down to a fifth of their colour.
-FADE_FLOOR = 0.2
-FADE_STEP = 0.22
-
-BRICK = {'wall': '#7a3b2a', 'mortar': '#2a140c', 'floor': '#3a2a20', 'ceiling': '#140c08', 'door': '#6a4020', 'rows': 9, 'joints': 4}
-VAULT = {'wall': '#55606e', 'mortar': '#1b2028', 'floor': '#2c3038', 'ceiling': '#0b0d12', 'door': '#3d3226', 'rows': 4, 'joints': 2}
-
-
-def on_wall(corners, across, down):
-    """The point of a wall seen in perspective `across` its width and `down` its height, both from 0 to 1."""
-    (top_left, top_right, bottom_right, bottom_left) = corners
-    return along(along(top_left, top_right, across), along(bottom_left, bottom_right, across), down)
-
-
-def line(start, end, colour, width):
-    return '<line x1="{0:.1f}" y1="{1:.1f}" x2="{2:.1f}" y2="{3:.1f}" stroke="{4}" stroke-width="{5:.1f}"/>'.format(
-        start[0], start[1], end[0], end[1], colour, width)
-
-
-def masonry(corners, depth, kind):
-    """Courses of bricks or blocks across a wall, every other course's joints halfway along."""
-    rows = kind['rows']
-    joints = kind['joints'] * (2 if corners[0][1] == corners[1][1] else 1)
-    width = max(1.2, 4.5 - depth)
-    lines = []
-    for row in range(rows):
-        top = row / rows
-        bottom = (row + 1) / rows
-        if row > 0:
-            lines.append(line(on_wall(corners, 0, top), on_wall(corners, 1, top), kind['mortar'], width))
-        offset = 0.5 / joints if row % 2 else 0
-        for joint in range(joints):
-            across = offset + joint / joints
-            if 0 < across < 1:
-                lines.append(line(on_wall(corners, across, top), on_wall(corners, across, bottom), kind['mortar'], width))
-    return ''.join(lines)
-
-
-def wooden_door(corners, depth, kind):
-    """A door of planks bound with iron, standing in the wall's foot."""
-    inside = door_inside(corners)
-    planks = ''.join(line(along(inside[0], inside[1], share), along(inside[3], inside[2], share), '#24150a', max(1.5, 4 - depth))
-                     for share in (0.33, 0.66))
-    bands = ''.join(line(along(inside[0], inside[3], share), along(inside[1], inside[2], share), '#1d1d1d', max(2, 7 - depth))
-                    for share in (0.2, 0.8))
-    return polygon(inside, shaded(kind['door'], depth, FADE_FLOOR, FADE_STEP), 'stroke="#1a0e06" stroke-width="5"') + planks + bands
-
-
-def piece_of(kind):
-    """How a piece of the wall set of `kind` is drawn: a wall of its masonry, with a door in it for a door piece."""
-    def wall_piece(corners, depth, is_door):
-        wall = polygon(corners, shaded(kind['wall'], depth, FADE_FLOOR, FADE_STEP), 'stroke="{0}" stroke-width="4"'.format(kind['mortar']))
-        body = wall + masonry(corners, depth, kind)
-        if is_door:
-            body += wooden_door(corners, depth, kind)
-        return full_stage(body)
-    return wall_piece
-
-
-def backdrop(kind):
-    """The floor and ceiling behind every piece, sinking into the dark far ahead."""
-    flags = ''.join(line((0, HEIGHT / 2 * (1 + 1 / (1 + depth * 0.85))), (WIDTH, HEIGHT / 2 * (1 + 1 / (1 + depth * 0.85))), kind['mortar'], 3)
-                    for depth in (0.5, 1.5, 2.5, 3.5))
-    beams = ''.join(line((0, HEIGHT / 2 * (1 - 1 / (1 + depth * 0.85))), (WIDTH, HEIGHT / 2 * (1 - 1 / (1 + depth * 0.85))), '#000', 6)
-                    for depth in (0.5, 1.5, 2.5))
-    gloom = ('<defs><radialGradient id="gloom" cx="50%" cy="50%" r="32%">'
-             '<stop offset="0.35" stop-color="#030202"/><stop offset="1" stop-color="#030202" stop-opacity="0"/></radialGradient></defs>')
-    return full_stage(gloom + '<rect width="{0}" height="{1}" fill="{2}"/><rect y="{1}" width="{0}" height="{1}" fill="{3}"/>{4}{5}'
-                      '<rect width="{0}" height="{6}" fill="url(#gloom)"/>'.format(WIDTH, HEIGHT / 2, kind['ceiling'], kind['floor'], flags, beams, HEIGHT))
-
-
-def inner(svg):
-    """What a full-stage picture holds, to lay it into another."""
-    return svg[svg.index('>') + 1:svg.rindex('</svg>')]
-
-
-def mirrored(body):
-    return '<g transform="translate({0} 0) scale(-1 1)">{1}</g>'.format(WIDTH, body)
-
-
-def corridor(kind, depth, end):
-    """A corridor `depth` squares long seen from inside, its walls on both sides, ended by `end` (a picture's body)."""
-    piece = piece_of(kind)
-    sides = ''.join(inner(piece(left_side_corners(square), square + 0.5, False)) for square in range(depth))
-    return inner(backdrop(kind)) + sides + mirrored(sides) + end
 
 
 def candlelight():
@@ -134,21 +50,31 @@ def carved_door():
     door_left, door_right = left + (right - left) * 0.18, left + (right - left) * 0.82
     door_top = top + (bottom - top) * 0.08
     middle = (door_left + door_right) / 2
-    door = ('<path d="M{0:.1f} {1:.1f} L{0:.1f} {2:.1f} Q{3:.1f} {4:.1f} {5:.1f} {2:.1f} L{5:.1f} {1:.1f} Z" fill="#2a1d14" stroke="#0e0905" stroke-width="10"/>'
-            ).format(door_left, bottom, door_top + 120, middle, door_top - 60, door_right)
-    planks = ''.join(line((door_left + (door_right - door_left) * share, door_top + 40), (door_left + (door_right - door_left) * share, bottom), '#160e08', 5)
-                     for share in (0.2, 0.4, 0.6, 0.8))
+    defs = Defs('carved-')
+    oak = defs.radial('oak', '#55402c', '#160e08', 0.5, 0.75, 0.8)
+    plank = defs.bands('plank', [(0, '#000', 0.35), (0.3, '#000', 0), (0.7, '#000', 0), (1, '#000', 0.35)], 1, 0)
+    carving = defs.radial('carving', '#6a4c34', '#2a1d14', 0.45, 0.35, 0.75)
+    eye = defs.radial('eye', '#fff4c0', '#e09a30', 0.45, 0.4, 0.7)
+    brass = defs.linear('brass', '#e0cc96', '#5a4a2a', 1, 1)
+    door = ('<path d="M{0:.1f} {1:.1f} L{0:.1f} {2:.1f} Q{3:.1f} {4:.1f} {5:.1f} {2:.1f} L{5:.1f} {1:.1f} Z" fill="{6}" stroke="#0e0905" stroke-width="10"/>'
+            ).format(door_left, bottom, door_top + 120, middle, door_top - 60, door_right, oak)
+    planks = ''.join('<rect x="{0:.1f}" y="{1:.1f}" width="{2:.1f}" height="{3:.1f}" fill="{4}"/>'.format(
+        door_left + (door_right - door_left) * share, door_top + 40, (door_right - door_left) * 0.2, bottom - door_top - 40, plank) for share in (0.2, 0.4, 0.6))
+    planks += ''.join(line((door_left + (door_right - door_left) * share, door_top + 40), (door_left + (door_right - door_left) * share, bottom), '#160e08', 5)
+                      for share in (0.2, 0.4, 0.6, 0.8))
     face_y = door_top + 250
-    face = ('<ellipse cx="{0:.1f}" cy="{1:.1f}" rx="150" ry="185" fill="#3b2a1c" stroke="#120b06" stroke-width="8"/>'
+    face = ('<ellipse cx="{0:.1f}" cy="{1:.1f}" rx="150" ry="185" fill="{13}" stroke="#120b06" stroke-width="8"/>'
             '<path d="M{2:.1f} {3:.1f} q50 -40 100 0" stroke="#120b06" stroke-width="10" fill="none"/>'
             '<path d="M{4:.1f} {3:.1f} q50 -40 100 0" stroke="#120b06" stroke-width="10" fill="none"/>'
+            '<circle cx="{5:.1f}" cy="{6:.1f}" r="60" fill="{15}"/><circle cx="{8:.1f}" cy="{6:.1f}" r="60" fill="{15}"/>'
             '<ellipse cx="{5:.1f}" cy="{6:.1f}" rx="26" ry="20" fill="{7}"/><ellipse cx="{8:.1f}" cy="{6:.1f}" rx="26" ry="20" fill="{7}"/>'
             '<circle cx="{5:.1f}" cy="{6:.1f}" r="9" fill="#120b06"/><circle cx="{8:.1f}" cy="{6:.1f}" r="9" fill="#120b06"/>'
             '<path d="M{9:.1f} {10:.1f} l-16 60 l32 0 z" fill="#2a1d14" stroke="#120b06" stroke-width="6"/>'
-            '<path d="M{11:.1f} {12:.1f} q60 34 120 0" stroke="#120b06" stroke-width="12" fill="none"/>').format(
-        middle, face_y, middle - 120, face_y - 70, middle + 20, middle - 60, face_y - 30, CANDLE, middle + 60, middle, face_y - 10, middle - 60, face_y + 90)
-    ring = '<circle cx="{0:.1f}" cy="{1:.1f}" r="30" fill="none" stroke="#9a8a6a" stroke-width="9"/>'.format(door_right - 90, bottom - 260)
-    return full_stage(corridor(BRICK, 1, wall + door + planks + face + ring) + candlelight())
+            '<path d="M{11:.1f} {12:.1f} q60 34 120 0" stroke="#120b06" stroke-width="12" fill="none"/>{14}').format(
+        middle, face_y, middle - 120, face_y - 70, middle + 20, middle - 60, face_y - 30, eye, middle + 60, middle, face_y - 10, middle - 60, face_y + 90,
+        carving, shine(middle - 70, face_y - 110, 40, 18, -25, 0.12), defs.halo('stare', CANDLE, 0.5))
+    ring = '<circle cx="{0:.1f}" cy="{1:.1f}" r="30" fill="none" stroke="{2}" stroke-width="9"/>'.format(door_right - 90, bottom - 260, brass)
+    return full_stage(defs.svg() + corridor(BRICK, 1, wall + door + planks + face + ring) + candlelight())
 
 
 def lane_sky():

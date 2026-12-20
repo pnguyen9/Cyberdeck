@@ -1,0 +1,187 @@
+"""The wall sets of the Candlewick Undercroft, drawn for `candlewick_assets.py`: `brick` for the undercroft and `vault`
+for the older stone of the deep.
+
+Every block is shaded by the party's candle, held low in the middle of the passage: lit near it, darker with distance
+and towards the ceiling. Each piece names its gradients with a prefix of its own, since the corridor pictures lay
+several pieces into one SVG; the light comes from the middle, so the engine's mirrored right-hand pieces stay true.
+"""
+from dungeon_views import HEIGHT, WIDTH, along, door_inside, full_stage, left_side_corners, polygon
+from gradients import Defs
+
+# How the walls darken with distance: by 26% of their colour a square, down to a fifth of it.
+FADE_FLOOR = 0.2
+FADE_STEP = 0.26
+
+BRICK = {'name': 'brick', 'wall': '#8a4430', 'mortar': '#2a140c', 'floor': '#4a3626', 'ceiling': '#1c120c', 'door': '#7a4a24',
+         'rows': 9, 'joints': 4, 'gap': 0.16}
+VAULT = {'name': 'vault', 'wall': '#66717f', 'mortar': '#1b2028', 'floor': '#363b44', 'ceiling': '#10131a', 'door': '#4d3e2c',
+         'rows': 4, 'joints': 2, 'gap': 0.07}
+IRON = '#8a9098'
+IRON_DARK = '#24272c'
+# Three faces a block may have, so that a wall is not all one block repeated: a lit top and a shadowed foot, in varying amounts.
+FACES = ((0.22, 0.32), (0.12, 0.4), (0.3, 0.22))
+
+
+def tone(colour, factor):
+    """`colour` with its brightness times `factor`, kept within the colour range."""
+    return '#{0:02x}{1:02x}{2:02x}'.format(*(min(255, int(int(colour[index:index + 2], 16) * factor)) for index in (1, 3, 5)))
+
+
+def light(depth):
+    """How much of the candle reaches a wall `depth` squares off, near 1.2 at the party's feet."""
+    return max(FADE_FLOOR, 1.2 - depth * FADE_STEP)
+
+
+def line(start, end, colour, width):
+    return '<line x1="{0:.1f}" y1="{1:.1f}" x2="{2:.1f}" y2="{3:.1f}" stroke="{4}" stroke-width="{5:.1f}"/>'.format(
+        start[0], start[1], end[0], end[1], colour, width)
+
+
+def on_wall(corners, across, down):
+    """The point of a wall seen in perspective `across` its width and `down` its height, both from 0 to 1."""
+    (top_left, top_right, bottom_right, bottom_left) = corners
+    return along(along(top_left, top_right, across), along(bottom_left, bottom_right, across), down)
+
+
+def patch(corners, left, top, right, bottom):
+    """The part of a wall between two shares across and two shares down, as a polygon's corners."""
+    return [on_wall(corners, left, top), on_wall(corners, right, top), on_wall(corners, right, bottom), on_wall(corners, left, bottom)]
+
+
+def is_side(corners):
+    return corners[0][1] != corners[1][1]
+
+
+def wall_light(defs, corners, depth, colour):
+    """The candlelight on a wall: along a side wall from its near end to its far end, around the passage's middle on a
+    wall facing the party."""
+    if is_side(corners):
+        near, far = corners[0], corners[1]
+        middle_near = (near[0], HEIGHT / 2)
+        middle_far = (far[0], HEIGHT / 2)
+        return defs.between('lit', middle_near, middle_far, [(0, tone(colour, light(depth - 0.5))), (1, tone(colour, light(depth + 0.5)))])
+    left, right, _, bottom = corners[0][0], corners[1][0], corners[0][1], corners[2][1]
+    width = right - left
+    return defs.around('lit', (WIDTH / 2, bottom - width * 0.15), width * 1.6,
+                       [(0, tone(colour, light(depth - 0.4))), (1, tone(colour, light(depth + 0.6)))], 0.8)
+
+
+def masonry(defs, corners, depth, kind):
+    """Courses of bricks or blocks, every other course's joints halfway along, each block a lit face over the mortar."""
+    rows = kind['rows']
+    joints = kind['joints'] * (1 if is_side(corners) else 2)
+    fill = wall_light(defs, corners, depth, kind['wall'])
+    faces = [defs.bands('face{0}'.format(index), [(0, '#fff', top), (0.4, '#fff', 0), (0.6, '#000', 0), (1, '#000', foot)])
+             for index, (top, foot) in enumerate(FACES)]
+    gap_down = kind['gap'] / rows / 2
+    gap_across = gap_down * 0.8
+    blocks = []
+    for row in range(rows):
+        top, bottom = row / rows, (row + 1) / rows
+        offset = 0.5 / joints if row % 2 else 0
+        edges = sorted({0, 1, *(min(1, max(0, offset + joint / joints)) for joint in range(joints + 1))})
+        for index, (left, right) in enumerate(zip(edges, edges[1:])):
+            if right - left < 0.01:
+                continue
+            outline = patch(corners, left + gap_across, top + gap_down, right - gap_across, bottom - gap_down)
+            blocks.append(polygon(outline, fill) + polygon(outline, faces[(row * 7 + index * 3) % len(FACES)]))
+    return ''.join(blocks)
+
+
+def gloom_above(defs, corners):
+    """The dark gathering under the ceiling, out of the low candle's reach."""
+    shade = defs.bands('above', [(0, '#000', 0.55), (0.6, '#000', 0)])
+    return polygon(corners, shade)
+
+
+def wooden_door(defs, corners, depth, kind):
+    """A door of planks bound with two iron bands, studded with rivets, standing in the wall's foot."""
+    inside = door_inside(corners)
+    factor = light(depth)
+    wood, dark = tone(kind['door'], factor * 1.1), tone(kind['door'], factor * 0.55)
+    plank = defs.bands('plank', [(0, dark), (0.35, wood), (0.7, wood), (1, dark)], 1, 0)
+    iron = defs.bands('iron', [(0, tone(IRON, factor * 1.2)), (0.5, tone(IRON, factor * 0.7)), (1, tone(IRON_DARK, factor))])
+    rivet = defs.radial('rivet', tone('#d8dce2', factor), tone(IRON_DARK, factor), 0.35, 0.3, 0.7)
+    planks = ''.join(polygon(patch(inside, share, 0, share + 0.25, 1), plank) for share in (0, 0.25, 0.5, 0.75))
+    seams = ''.join(line(on_wall(inside, share, 0), on_wall(inside, share, 1), '#160c05', max(1.5, 4.5 - depth)) for share in (0.25, 0.5, 0.75))
+    bands = ''
+    for down in (0.18, 0.76):
+        bands += polygon(patch(inside, 0, down, 1, down + 0.07), iron, 'stroke="#0e0e10" stroke-width="{0:.1f}"'.format(max(1, 3 - depth / 2)))
+        for across in (0.125, 0.375, 0.625, 0.875):
+            centre = on_wall(inside, across, down + 0.035)
+            radius = max(1.5, 7 / (1 + depth * 0.85))
+            bands += '<circle cx="{0:.1f}" cy="{1:.1f}" r="{2:.1f}" fill="{3}"/>'.format(*centre, radius, rivet)
+    ring_centre = on_wall(inside, 0.8, 0.5)
+    ring = '<circle cx="{0:.1f}" cy="{1:.1f}" r="{2:.1f}" fill="none" stroke="{3}" stroke-width="{4:.1f}"/>'.format(
+        *ring_centre, max(3, 18 / (1 + depth * 0.85)), iron, max(1.5, 6 / (1 + depth * 0.85)))
+    frame = polygon(inside, '#140a04', 'stroke="#0c0603" stroke-width="{0:.1f}"'.format(max(2, 8 - depth * 1.5)))
+    return frame + planks + seams + bands + ring
+
+
+def piece_of(kind):
+    """How a piece of the wall set of `kind` is drawn: a wall of its masonry, with a door in it for a door piece."""
+    def wall_piece(corners, depth, is_door):
+        prefix = '{0}-{1}{2:.0f}-{3:.0f}-{4:.0f}-'.format(kind['name'], 'door-' if is_door else '', corners[0][0], corners[1][0], corners[0][1])
+        defs = Defs(prefix)
+        mortar = polygon(corners, tone(kind['mortar'], light(depth)), 'stroke="{0}" stroke-width="4"'.format(kind['mortar']))
+        body = mortar + masonry(defs, corners, depth, kind) + gloom_above(defs, corners)
+        if is_door:
+            body += wooden_door(defs, corners, depth, kind)
+        return full_stage(defs.svg() + body)
+    return wall_piece
+
+
+def floor_point(across, depth):
+    """A point of the floor, `across` in passage widths from the middle, `depth` squares on."""
+    scale = 1 / (1 + depth * 0.85)
+    return WIDTH / 2 + across * WIDTH * scale, HEIGHT / 2 * (1 + scale)
+
+
+def ceiling_point(across, depth):
+    across_x, floor_y = floor_point(across, depth)
+    return across_x, HEIGHT - floor_y
+
+
+def backdrop(kind):
+    """The floor of flagstones and the beamed ceiling behind every piece, sinking into the dark far ahead."""
+    defs = Defs('{0}-backdrop-'.format(kind['name']))
+    floor = defs.between('floor', (0, HEIGHT), (0, HEIGHT / 2), [(0, tone(kind['floor'], 1.2)), (0.55, tone(kind['floor'], 0.6)), (1, '#050403')])
+    pool = defs.around('pool', (WIDTH / 2, HEIGHT), WIDTH * 0.42, [(0, '#ffcf7a', 0.28), (1, '#ffcf7a', 0)], 0.45)
+    ceiling = defs.between('ceiling', (0, 0), (0, HEIGHT / 2), [(0, tone(kind['ceiling'], 1.6)), (1, '#020101')])
+    beam = defs.bands('beam', [(0, tone(kind['ceiling'], 1.2)), (0.7, tone(kind['ceiling'], 2.6)), (1, tone(kind['ceiling'], 0.6))])
+    gloom = defs.around('gloom', (WIDTH / 2, HEIGHT / 2), WIDTH * 0.32, [(0.35, '#030202'), (1, '#030202', 0)], 0.5625)
+    rows = ''.join(line(floor_point(-6, depth), floor_point(6, depth), kind['mortar'], max(1.5, 4 - depth)) for depth in (0.5, 1.5, 2.5, 3.5, 4.5))
+    joints = ''.join(line(floor_point(across, 0), floor_point(across, 8), kind['mortar'], 3) for across in (-2.5, -1.5, -0.5, 0, 0.5, 1.5, 2.5))
+    beams = ''
+    for depth in (0.5, 1.5, 2.5, 3.5):
+        near_left, near_right = ceiling_point(-6, depth - 0.12), ceiling_point(6, depth - 0.12)
+        far_left, far_right = ceiling_point(-6, depth + 0.12), ceiling_point(6, depth + 0.12)
+        beams += polygon([far_left, far_right, near_right, near_left], beam, 'stroke="#000" stroke-width="2"')
+    body = ('<rect width="{0}" height="{1}" fill="{2}"/><rect y="{1}" width="{0}" height="{1}" fill="{3}"/>{4}{5}'
+            '<rect y="{1}" width="{0}" height="{1}" fill="{6}"/>{7}<rect width="{0}" height="{8}" fill="{9}"/>').format(
+        WIDTH, HEIGHT / 2, ceiling, floor, rows, joints, pool, beams, HEIGHT, gloom)
+    return full_stage(defs.svg() + body)
+
+
+def inner(svg):
+    """What a full-stage picture holds, to lay it into another."""
+    return svg[svg.index('>') + 1:svg.rindex('</svg>')]
+
+
+def without_defs(body):
+    """`body` without its gradients, to lay a second copy of it where the first copy's gradients serve."""
+    while '<defs>' in body:
+        body = body[:body.index('<defs>')] + body[body.index('</defs>') + len('</defs>'):]
+    return body
+
+
+def mirrored(body):
+    return '<g transform="translate({0} 0) scale(-1 1)">{1}</g>'.format(WIDTH, body)
+
+
+def corridor(kind, depth, end):
+    """A corridor `depth` squares long seen from inside, its walls on both sides, ended by `end` (a picture's body)."""
+    piece = piece_of(kind)
+    sides = ''.join(inner(piece(left_side_corners(square), square + 0.5, False)) for square in range(depth))
+    return inner(backdrop(kind)) + sides + mirrored(without_defs(sides)) + end
+

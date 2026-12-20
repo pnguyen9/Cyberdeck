@@ -55,6 +55,13 @@ class Defs:
                             '</radialGradient>').format(name, *centre, radius, stretch, stop_list(stops))
         return f'url(#{name})'
 
+    def halo(self, name, colour, opacity):
+        """A glow fading out from the middle of each shape it fills: a lamp's light on the air around it."""
+        name = self.prefix + name
+        self.items[name] = (f'<radialGradient id="{name}">{stop_list([(0, colour, opacity), (0.45, colour, opacity / 3), (1, colour, 0)])}'
+                            '</radialGradient>')
+        return f'url(#{name})'
+
     def svg(self):
         return '<defs>' + ''.join(self.items.values()) + '</defs>'
 
