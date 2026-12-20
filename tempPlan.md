@@ -1879,7 +1879,8 @@ as a group of their own, then prints one summary of failures with their log line
   - each living foe takes its turn in the speed order;
   - a foe at 0 HP is removed and drops out of the targets;
   - the fight is won when no foe is left.
-  Before writing it, decide with the maintainer whether the engine should help. Without help, the author writes
+  Decided 2026-12-20: the engine helps (counters kept per foe card, filled from a stats table per kind of foe).
+  Before it was decided, the question was whether the engine should help. Without help, the author writes
   every counter and branch by hand for each place in the row. One option is counters kept per foe card, such as
   `HP of Rat A`, set from a table of stats for each kind of foe. A picture name built from a value (done in
   3.13, `[enter: attack-{Foe}-left]`) already saves part of the branching.
@@ -1958,11 +1959,10 @@ Seen in a Candlewick fight after Corin throws oil: the foe burns for two rounds 
 card shows a flame or a mark, so between those lines the player cannot tell which foe burns or for how many rounds
 more. Poison on the party has the same gap (`Wren poison` etc. show nowhere on the cards).
 
-- Options, to be chosen with the maintainer: a sample-only fix with what the engine has (a small `Burning` gauge on
-  the foe, or a burning pose for each foe picked by name from a value), or an engine feature: a state mark on a
-  character, drawn on its card and over its picture on the view (a flame, a drop of poison), shown while a counter
-  is above 0, with its rounds left. The engine feature serves any story with burns, poison or sleep, so it is the
-  likely choice; its syntax goes in the guide next to `[gauge: …]`.
+- Decided 2026-12-20: the sample uses the overlay the engine already has, no new feature. A flame picture
+  (animated, drawn by `candlewick_people.py`) goes on with `[overlay: Flames on {Foe}]` when the oil hits and comes
+  off with `[overlay: none on …]` when `Burning` reaches 0; poison on a party member gets its own overlay (a green
+  haze) the same way. With several foes, each burning foe carries its own overlay.
 - The Candlewick then shows the burn on the foe and poison on the party, and its check takes a screenshot of a
   burning foe for the maintainer to look at. Small to medium.
 
