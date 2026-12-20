@@ -1,4 +1,4 @@
-import { flattenStoredNodes, nodeIdsIn, readGameArchive, required, writeZip, type ChapterDocument } from '@cyberdeck/core'
+import { flattenStoredNodes, nodeIdsIn, readGameArchive, required, StoryRuntime, writeZip, type ChapterDocument } from '@cyberdeck/core'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildSample, buildSampleFrom, SAMPLES } from '../../../../scripts/samples/sampleArchives'
@@ -252,5 +252,55 @@ Nothing changes here.
         expect(later.hash).toBe(first.hash)
         expect(edited.hash).not.toBe(first.hash)
         expect(renamed.hash).not.toBe(first.hash)
+    })
+})
+
+describe('the identifiers of a sample\'s fight', () => {
+    it('follow the cards of a fight they are made of: each foe\'s counters, the card picked, the cards added', async () => {
+        const text = [
+            '[import: story en]',
+            '[stats: Rat has HP 5]',
+            '[decision: Kind = Rat]',
+            '[decision: Marked = nobody]',
+            '',
+            '# Fight',
+            '[foes: Rat]',
+            '[set: Kind = Rat]',
+            '[foes: add {Kind}]',
+            '[loop]',
+            '[choice: Aim on foes]',
+            '> Run = Run [cancel]',
+            '[if: Aim is Run]',
+            '[break]',
+            '[end]',
+            '[set: Marked = {Aim}]',
+            '[add: HP of {Marked} -3]',
+            'Hit {Aim}: {HP of Rat A} and {HP of Rat B} left.',
+            '[if: HP of {Aim} <= 0]',
+            '[foes: remove {Aim}]',
+            '[end]',
+            '[if: no foes are left]',
+            '[break]',
+            '[end]',
+            '[end]',
+            'Over.',
+        ].join('\n')
+        const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
+        const source = { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' }
+        const archive = await readGameArchive((await buildSampleFrom(source, text, empty, new Date('2026-11-17T10:00:00Z'))).archive)
+        const runtime = new StoryRuntime({ project: archive.manifest.project, chapters: archive.chapters, assetUrls: new Map() })
+        const pages: string[] = []
+
+        runtime.start(0)
+
+        for (let step = runtime.snapshot.step; step.type !== 'end' && pages.length < 20; step = runtime.snapshot.step) {
+            if (step.type === 'choice') {
+                runtime.choose(required(step.choice.options[0]).id)
+            } else if (step.type === 'page') {
+                pages.push(runtime.withValues(step.page.text))
+                runtime.next()
+            }
+        }
+        expect(pages).toEqual(['Hit Rat A: 2 and 5 left.', 'Hit Rat A: -1 and 5 left.', 'Hit Rat B: -1 and 2 left.', 'Hit Rat B: -1 and -1 left.', 'Over.'])
     })
 })

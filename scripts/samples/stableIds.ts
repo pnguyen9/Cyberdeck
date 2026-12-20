@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { required, withFormerNamesOf, type ChapterDocument, type ProjectDocument } from '@cyberdeck/core'
+import { identifierWithChanges, required, withFormerNamesOf, type ChapterDocument, type ProjectDocument } from '@cyberdeck/core'
 
 /**
  * Identifiers that depend on what they name, not on the order things were made in. Saves point at a
@@ -48,10 +48,13 @@ export function slugOf(name: string, fallback: unknown): string {
     return slug === '' ? hashOf(fallback) : slug
 }
 
-/** Every value of a document, replaced if it is an identifier changed: strings, and the keys of records. */
+/**
+ * Every value of a document, replaced if it is an identifier changed: strings, and the keys of records, those made of
+ * other identifiers included (a foe card's counter, `HP of Rat A`).
+ */
 function replaced(value: Json, changes: ReadonlyMap<string, string>): Json {
     if (typeof value === 'string') {
-        return changes.get(value) ?? value
+        return identifierWithChanges(value, changes)
     }
 
     if (Array.isArray(value)) {
@@ -59,7 +62,7 @@ function replaced(value: Json, changes: ReadonlyMap<string, string>): Json {
     }
 
     if (isRecord(value)) {
-        return Object.fromEntries(Object.entries(value).map(([key, item]) => [changes.get(key) ?? key, replaced(item, changes)]))
+        return Object.fromEntries(Object.entries(value).map(([key, item]) => [identifierWithChanges(key, changes), replaced(item, changes)]))
     }
     return value
 }
@@ -183,7 +186,8 @@ export function withStableIds(
         documents: renamed.map(document => replaced(document as unknown as Json, everything) as unknown as ChapterDocument),
         assetIds: new Map(project.assets.map(asset => [required(named.get(asset.id), `name of asset ${asset.id}`), asset.id])),
     }
-    const leftover = JSON.stringify([result.project, result.documents]).match(new RegExp(`"${project.id}-\\d+"`))
+    // Within any string: an identifier made of others, a foe card's counter, holds one inside it.
+    const leftover = JSON.stringify([result.project, result.documents]).match(new RegExp(`${project.id}-\\d+(?!\\d)`))
 
     if (leftover !== null) {
         throw new Error(`An identifier of the sample ${project.id} was not made stable: ${leftover[0]}`)

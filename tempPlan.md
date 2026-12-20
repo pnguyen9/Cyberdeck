@@ -4767,3 +4767,7 @@ One line per task, added in the task's own commit.
   card's counter is named, `HP of Rat A`); `[add]`, `[set]`, gauges and conditions suggest the card counters (`HP of
   Rat A` to C, `HP of {Aim}` for decisions picked on foes); the names index reads a decision naming a card as shown,
   so it is no longer flagged as given and never tested; stats stay non-renamable; definitions check extended.
+- Fights from a built archive (2026-12-20): the sample build's stable identifiers left the character and decision inside
+  a foe card's counter (`HP of {Aim}`) and a card picked (`card:`) unchanged, so Candlewick's fights from its archive
+  never ended; core's `identifierWithChanges` now rewrites them and the build's leftover check looks inside every
+  string; a core round-trip test plays a fight of several foes from its archive as from its text.
