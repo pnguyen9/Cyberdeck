@@ -1,0 +1,208 @@
+# The Candlewick Undercroft: four floors, nine foes
+
+The plan for the sample's second half: two new floors under the deep vaults, six new kinds of foe, fights of one to
+three foes, and spare candles. The story text follows this plan in a later rewrite; the pictures and music it names
+are drawn in `scripts/samples/candlewick_*.py`.
+
+## The way down
+
+The chandlers' cellars go further down than anyone remembers. Each floor is older than the one above it, and the
+moths' trail of stolen wax leads through all of them.
+
+| Floor | English | French | Walls | Music | Mood |
+|---|---|---|---|---|---|
+| 1 | The undercroft | Les caves | `brick`: warm red brick | `undercroft` | Curious, close, homely |
+| 2 | The deep vaults | Les voûtes profondes | `vault`: grey stone blocks | `deep` | Older and quieter, a first worry |
+| 3 | The dipping halls | Les salles de trempage | `tile`: green glazed tiles, cream grout | `halls` | A busy workshop, long cold, full of odd machines |
+| 4 | The wax hive | La ruche de cire | `comb`: amber wax comb, silk hanging in the doors | `hive` | Hushed and golden, beautiful and a little eerie |
+
+Each floor's palette stays apart from the others under the same candle: warm red, cool grey, sea green, honey
+gold.
+
+### The ending moves to floor 4
+
+The Moth Mother's chamber, lined with Hesper's wax, moves to the bottom of the hive. Her scene, her fight and the
+`[stop walking: Won]` that ends the walk go with her. The ending in the lane gains two lines when the party found
+them: the lane's lamp wicks brought home from the hive's hoard (the reason the lamps went dark), and Pip the cat.
+
+Floor 2 keeps its shape. Its `Q` becomes the **Wax Warden**, the old chandlers' watchman, set on the stairs down by
+the moths' wax: the fight plays at `Q` while the Warden stands, and beaten, `Q` is the way down to floor 3 (the
+writer picks the engine's phrasing: a way out at `Q` once `Warden is Beaten`, or a `D` square beside it locked until
+then). `H` stays the shaft back up to the lane.
+
+### The lane's loop
+
+Lane → floor 1 (`D`) → floor 2 (`Q` once the Warden is beaten) → floor 3 (`D`, behind the seal door) → floor 4.
+Ways back to the lane: floor 2's shaft `H`, and floor 3's hoist `X` once its furnace is lit. From the lane, the
+trapdoor leads to floor 1, and the hoist, once working, down to floor 3. Each stairway between floors shows its own
+picture (`stairs.svg` down to the vaults, `stairs-tile.svg` to the halls, `stairs-comb.svg` to the hive).
+
+## Floor 3: The dipping halls (Les salles de trempage)
+
+**Setting.** The old chandlers' workshop, where the lane's candles were made for two hundred years: halls of glazed
+green tile, cold vats of tallow, racks of wicks hung like harp strings, pewter moulds by the hundred, and a great
+rendering furnace gone cold. The moths have stripped it of wax; ember bats roost in the furnace flues, and tallow
+beetles graze the drips.
+
+**Palette.** Walls of sea-green glazed tile (`#3f8a78`) with cream grout (`#d6c8a0`), a floor of worn oak boards
+(`#5a4430`), a soot-dark ceiling (`#151a18`), doors painted green with iron bands (`#3c5a40`).
+
+**Mood.** Busy and inventive: everything here was built to do something, and most of it still almost works.
+
+```
+# # # # # # # # # # #
+# U S . . V # X . . #
+# . # # # . # # # . #
+# T . F # . . . R B #
+# # # . # # # . # . #
+# M . . . P . . # K #
+# . # # # # # . # . #
+# W . . . . # E # D #
+# # # # # # # # # # #
+```
+
+40 open squares, 30 before the seal door.
+
+| Mark | What happens |
+|---|---|
+| `U` | Way out up to the deep vaults. |
+| `S` | Where the stairs from floor 2 arrive, facing east. |
+| `V` | **The dipping vat** (once). A rack of wicks hangs over a vat of cold tallow; Wren turns the crank and the rack dips, again and again, until a candle hangs on every wick. One comes out whole: a spare candle. |
+| `T` | **The tally ledger** (once). The chandlers' book, open on a lectern: "Tallow for the lane, bayberry for the feast, beeswax for the altar." The clue to the seal door. |
+| `F` | **The rendering furnace** (view `furnace.svg`, facing west). Cold. With Corin in the party and a flask of oil, he lights it (`Furnace = Lit`): the halls warm up and the hoist's boiler hisses. Without Corin, Garran notes it needs lamp oil. |
+| `M` | **The drying racks** (fight, once): a wax moth and two ember bats burst from the racks. |
+| `P` | **The moulds** (curious, once). A hundred pewter moulds; in one, a candle shaped like a little old woman with Hesper's nose. Corin: "That's her grandmother. She made one every year. For luck. Sorry, I'll put it back." 15 pennies under the bench. |
+| `W` | **The oil cellar** (once). Barrels of lamp oil: Corin's flasks are filled again (`Oil = 3`). |
+| `E` | **The echo well** (when observed). A penny dropped down the well rings for a long time; then, far below, something hums, like bees. |
+| `R` | **The seal door** (locked until `Seals is right`). Three wax seals, red, green and white. `[ask code: Seals = tallow bayberry beeswax | red green white | …]` |
+| `B` | **The beetle larder** (fight, once): two tallow beetles over a heap of wax scraps. Loot: 12 pennies. |
+| `X` | **The hoist** (way out to the lane, locked until `Furnace is Lit`). A cage on chains that once lifted wax to the chandlery's cellar. |
+| `K` | **The shrine candle** (choice, once). A stub that has burned for a hundred years before the chandlers' mark. Take it (a spare candle) or leave it burning (a line at the ending: Hesper goes down to see it). |
+| `D` | Way out down to the hive. |
+
+Wandering foes: `random 1 10`, after the 3 safe steps.
+
+## Floor 4: The wax hive (La ruche de cire)
+
+**Setting.** A natural cavern under the halls, rebuilt by the moths from a month of stolen wax: every wall a comb of
+honey-gold cells, doorways hung with curtains of grey silk, the air warm and still. At its heart, the Moth Mother.
+
+**Palette.** Walls of amber comb (`#c8922c`) with brown wax between the cells (`#4a2c10`), a floor of trodden silk
+(`#6a6258`), a ceiling of dark comb (`#24160a`), doors of hanging silk (`#cfc8bc`).
+
+**Mood.** Wonder before worry: the hive is lovely, and every square of it is Hesper's wax.
+
+```
+# # # # # # # # # # #
+# G . . . # # U S . #
+# . # # . # # # # . #
+# W . L . . . . . . #
+# # # . # # # . # N #
+# C . . . B # E # # #
+# . # # # # # # # # #
+# . . . R . Q . . . #
+# # # # # # # # # # #
+```
+
+38 open squares, 32 before the comb door.
+
+| Mark | What happens |
+|---|---|
+| `U` | Way out up to the halls. |
+| `S` | Where the stairs arrive, facing west. |
+| `N` | **The nursery** (choice, once). Moth eggs on the comb, each the size of a plum, warm. Burn them with a flask of Corin's oil, or leave them; the ending says which. |
+| `E` | **The hum** (when observed). The comb itself hums a tune: the same five notes, over and over. The clue to the comb door. |
+| `G` | **The grub nest** (fight, once): two silk grubs and a will-o'-wick. |
+| `W` | **The weeping candle** (curious, once). A candle as tall as Garran, its wax running down into the comb like tears; the moths built the hive around it. Words on it in the chandlers' letters: "Light is a thing you give away." |
+| `L` | **The lamp hoard** (once). The wicks and oil of every lamp in the lane, carried down by the moths: a spare candle, `Oil = 3`, and `Lamps = Found` for the ending. |
+| `C` | **The sleepy cocoon** (once). A small silk bundle snoring: Pip, the inn's cat, missing a fortnight and fat on wax. Bryn carries her. `Pip = Found`. |
+| `B` | **The silk bridge** (choice, once). A crevice spanned by ropes of silk. Cross carefully (Garran tests each rope: nothing happens) or hurry (a tallow beetle drops from the rope: fight). |
+| `R` | **The comb door** (locked until `Hum is right`): a wall of comb that opens when someone hums its tune back. `[ask code: Hum = …]` with the five notes written as words in the clue. |
+| `Q` | **The Moth Mother** (fight, once, shown on the map): the Mother and two silk grubs. Won: the walk ends. |
+
+Wandering foes: `random 1 9`, after the 3 safe steps.
+
+## The foes
+
+Nine kinds, three of them already in the story. Damage is before armour (`ward`); the fourth figure in HP is what
+a fourth member adds, as the story's `Foe stats for four` does today.
+
+| Foe | French | Floors | HP | Speed | Damage | Threat | Big move | XP / pennies |
+|---|---|---|---|---|---|---|---|---|
+| Wax rat | le rat de cire | 1, 2 | 12 (+3) | 4 | 2–4 | Comes in pairs; cheap to beat, wears the party down. | **Frenzy**: its first turn below half HP, it bites twice. | 4 / 2–4 |
+| Wax moth | la teigne de cire | 1, 2, 3 | 18 (+4) | 8 | 2–4 | Quick; its dust poisons. | **Choking dust** (1 in 2): 1 damage and poisoned. | 9 / 4–7 |
+| Soot sprite | le lutin de suie | 2, 3 | 10 (+2) | 9 | 1–3 | Goes for the light, not the party. | **Snuff** (1 in 3): pinches the candle's wick, `Candle -0.4`, no damage. Dazzled by Wren's flare, it flees its turn as other foes do. | 5 / 2–3 |
+| Wax Warden | le Gardien de cire | 2 (guardian) | 60 (+12) | 2 | 6–9 | Slow and heavy; every blow hurts. | **Relight**: the first time it falls below half HP, its wicks flare and it heals 15, unless it is burning (Corin's oil keeps the wax from setting). | 30 / 20, and a spare candle |
+| Ember bat | la chauve-souris de braise | 3 | 9 (+2) | 10 | 2–3 | Comes in threes and always acts first; fireproof: oil and burning do it no harm. | **Swoop** (1 in 3): strikes two members, 2–3 each. | 3 / 1–3 |
+| Tallow beetle | le scarabée de suif | 3, 4 | 26 (+5) | 3 | 3–5 | Its shell takes 2 off every blow. | **Shell up** (1 in 3): shut tight, blows deal half until its next turn. Burning ignores the shell. | 10 / 5–8 |
+| Silk grub | la larve à soie | 4 | 16 (+3) | 5 | 1–3 | Harmless alone; ties the party up. | **Bind** (1 in 3): wraps a member in silk; they lose their next turn. Garran's Bind cuts them free at once. | 6 / 2–4 |
+| Will-o'-wick | le feu follet | 4 | 14 (+3) | 7 | 3–5 | One blow in three passes through it, unless it is dazzled. | **Kindle** (1 in 3): sets a member alight, 2 damage at the end of each round for 2 rounds (the `flames` overlay on the member's card). | 8 / 4–6 |
+| Moth Mother | la Mère-Teigne | 4 (end) | 160 (+30) | 6 | 8–11 | Wings like sails. | **Dust storm** every third turn: 3 damage to everyone standing, and all poisoned. | ending |
+
+The soot sprite, the ember bat and the will-o'-wick each bend one of the party's own tools: the sprite the candle
+(and Wren's flare), the bat Corin's oil, the wick Wren's flare again (a dazzled wick can be hit). The beetle rewards
+oil, the grub Garran's bind. No new party move is needed.
+
+### Pictures
+
+Each foe has an idle picture that loops (`ember-bat.svg`) and an `attack` pose (`ember-bat-attack.svg`), drawn on the
+same 640 by 810 stage and cut to the same box. The idle loop starts at its widest and stays inside the still
+picture's drawn box at every frame: the engine measures that box once, from the first frame, and hugs it with the
+card frame.
+
+| Foe | Idle loop | Attack |
+|---|---|---|
+| Soot sprite `sprite` | A puff of soot with ember eyes and stubby arms, its wisps flickering, bobbing down towards its shadow. | Lunging, arms out, a pinch of smoke. |
+| Wax Warden `warden` | A tall figure of stacked candles, a pillar for a body and three lit wicks for a head; the flames flicker, the body settles. | Arm of candles brought down, wax flying. |
+| Ember bat `bat` | A soot-black bat, wings glowing ember-red inside, beating; dips towards its shadow. | Swooping, claws first. |
+| Tallow beetle `beetle` | A glossy dome of creamy tallow on six legs, its legs ticking and feelers waving inward. | Reared up, mandibles wide. |
+| Silk grub `grub` | A plump, pale, segmented grub, its segments squashing in a ripple. | Reared, spitting strands of silk. |
+| Will-o'-wick `wick` | A blue-green flame with a black wick for a spine and a sly little face, flickering. | Flaring wide, sparks flying. |
+
+### Fights per floor
+
+One to three foes, never more HP in a fight than the party can take down in about three rounds at the level they
+are likely to have there (floor 1 level 1–2, floor 2 level 2–3, floor 3 level 3–4, floor 4 level 4–6).
+
+| Floor | Wandering (each equally likely) | Set fights |
+|---|---|---|
+| 1 | rat · rat, rat · moth | `M` moth · cocoon moth |
+| 2 | rat, rat · moth, rat · sprite, rat · sprite, sprite | `Q` Wax Warden and a soot sprite |
+| 3 | bat, bat, bat · beetle · beetle, sprite · moth, bat | `M` moth, bat, bat · `B` beetle, beetle |
+| 4 | grub, grub · wick · wick, grub · beetle, wick · moth, moth, grub | `G` grub, grub, wick · `B` beetle (if hurried) · `Q` Moth Mother, grub, grub |
+
+**Levels.** With four floors the party reaches the level cap of 5 on floor 3. Raise it to 6 (`Level >= 6`, the
+same `Next XP` rule: 30 for the last level), so floor 4's fights still pay. At level 6 the party has Might 5 and
+max HP Wren 33, Bryn 55, Garran 48, Corin 35.
+
+**The Mother.** At level 5–6 with the smithy's better gear the party deals about 50 a round: 160 (+30) and two
+grubs that bind make five or six rounds, with a storm every third turn, enough to need a salve jar or two.
+
+## Light: candles and spares
+
+Today one candle (4.00, `-0.06` a step, `-0.5` a flare) lasts about 66 steps. A whole floor with its way back takes
+45 steps on floors 1 and 2, about 60 on floors 3 and 4; with flares and the sprites' snuffs, a run from the lane
+to the Mother needs about five candles.
+
+- **Step cost stays `-0.06`**: light visibly shrinks within a floor, which keeps it a worry.
+- **`Spare candles`**, shown beside the candle gauge. Hesper tops it up to 2 at every visit (`Spare candles < 2`),
+  and sells more at 4 pennies each, carrying at most 4.
+- **Found below**: one from the Wax Warden (floor 2), one at the dipping vat and one at the shrine if taken (floor
+  3), one in the lamp hoard (floor 4).
+- **At camp**: "Light a spare candle ({Spare candles} left)" sets `Candle` back to 4.00, offered while spares are
+  left.
+
+A party that leaves the lane with a fresh candle and 2 spares, and finds the floors' candles, holds 6 or 7
+candles: one or two to spare for flares and a few wrong turns, none for wandering every corner twice. The ways back
+up (floor 2's shaft, floor 3's hoist) keep a party that runs short from being stranded: the lane is never more than
+one floor away.
+
+## Music
+
+`halls` (floor 3) and `hive` (floor 4), scored in `scripts/samples/candlewick_music.py` beside the other floors'
+loops, in the same 16-bit spirit:
+
+- `halls`: G major with a bright mixolydian F, 112 beats a minute, a bouncing bass and a busy arpeggio, like a
+  workshop's machines starting up one after another.
+- `hive`: A minor in three, 84 beats a minute, a slow waltz bass under a shimmering arpeggio and a lead that hums;
+  the bridge turns to the major before the hive's minor brings it round.
