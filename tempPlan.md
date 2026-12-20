@@ -2003,7 +2003,7 @@ players reading a second language. Decided (free hand on the crawler):
 - After three wrong tries at any door, a party member offers to work it out: no dead end.
 Both languages, parallel structure; the core test and the check follow. Runs after the rewrite's tests and check.
 
-### Foes standing in the view during a walk (reported 2026-12-20, joins 3.14.0)
+### Foes standing in the view during a walk (reported 2026-12-20, ships in 3.14.1: 3.14.0 is published)
 
 The Candlewick's multi-foe rewrite (346ba226) dropped the foes' sprites (`[enter: rat center fade]`, poses on them):
 since then a foe is only its card over the view, a regression the owner saw. A sample-only fix cannot show two cards
@@ -2023,8 +2023,8 @@ of one character (one sprite per character), so the engine draws them.
 - **Saves' pictures** draw the sprites as the live stage does (`player/stagePictureLayout`).
 - Pure layout (positions, scale, which cards draw) in a tested stage helper; views only bind it. A browser check
   plays a Candlewick fight of two cards of one kind and finds both sprites in the frame, one gone after its card is
-  removed. README (foes' row and walk rows, Vocabulary if a word is new), guide, CHANGELOG 3.14.0. Needs Datajack 3.14.
-- Also in 3.14.0: a gauge on `{Aim}`/`{First foe}` kept by game archives (b9338a2b); `npm run release` once both are in.
+  removed. README (foes' row and walk rows, Vocabulary if a word is new), guide, CHANGELOG 3.14.1. Needs Datajack 3.14.1.
+- Also in 3.14.1: a gauge on `{Aim}`/`{First foe}` kept by game archives (b9338a2b); then the version steps of CLAUDE.md, `npm run release`, commit, stop.
 
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
