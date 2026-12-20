@@ -12,6 +12,8 @@ export interface ReferenceContext {
     /** Each decision and its values: declared, or made by choices. */
     readonly decisionValues: ReadonlyMap<string, ReadonlySet<string>>
     readonly counters: ReadonlySet<string>
+    /** Whether a name is a foe card's counter, `HP of Rat A` or `HP of {Aim}`, which no set lists. */
+    readonly isFoeCounter: (name: string) => boolean
     readonly memories: ReadonlySet<string>
     readonly endings: ReadonlySet<string>
     /** The decimals each counter keeps. */
@@ -37,7 +39,7 @@ export function report(context: ReferenceContext, code: ImportProblem['code'], l
 }
 
 export function isCounter(context: ReferenceContext, name: string): boolean {
-    return context.counters.has(normalizeName(name))
+    return context.counters.has(normalizeName(name)) || context.isFoeCounter(name)
 }
 
 export function isDecision(context: ReferenceContext, name: string): boolean {
@@ -195,7 +197,8 @@ function checkPart(context: ReferenceContext, part: ConditionPart, line: number)
 }
 
 function partsOf(condition: Condition | null): ConditionPart[] {
-    if (condition === null || condition.type === 'invalid') {
+    // `no foes are left` names nothing.
+    if (condition === null || condition.type === 'invalid' || condition.type === 'noFoes') {
         return []
     }
     return 'conditions' in condition ? condition.conditions.flatMap(partsOf) : [condition]

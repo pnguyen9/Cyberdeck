@@ -80,6 +80,12 @@ export function globalDefinitionLines(
         ...listsOf(project).map(list => `[list: ${list.name}${listItemsText(list.initial)}]`),
         // Dungeons, like lists, belong to the whole story.
         ...dungeonLines(project, documents, language),
+        ...(project.foeStats ?? []).flatMap(stats => {
+            const character = project.characters.find(candidate => candidate.id === stats.characterId)
+            const written = stats.stats.map(stat => `${stat.name} ${writtenAmount(stat.initial, stat)}`).join(', ')
+
+            return character === undefined ? [] : [`[stats: ${character.name} has ${written}]`]
+        }),
         ...project.characters.flatMap(character => {
             const lender = project.characters.find(candidate => candidate.id === character.picturesFrom)
 

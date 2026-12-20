@@ -526,6 +526,7 @@ export const messages: Messages = {
             "decision-multi-lasting": "une décision à plusieurs valeurs que le profil garde d’une partie à l’autre",
             "ask-code": "demande au joueur un mot à trouver ; la décision vaut ensuite right ou wrong : Énigme = un écho | écho",
             list: "déclare une liste, des valeurs à des places numérotées : Plateau = 16 × none",
+            stats: "donne à chaque carte d’ennemi d’un personnage ses propres compteurs : Rat has PV 12, Vitesse 4, puis PV of Rat A",
             dungeon: "dessine un donjon case par case, jusqu’à [end] : # roche, . sol, + porte, une majuscule pour un repère ; après son nom, walls of stone, seeing 2 squares et map top right (une petite carte dans ce coin)",
             at: "dit ce que contient un repère du donjon au-dessus : [at R: play Rats, once], une phrase entre guillemets, door, locked until …, way out = Égout, show tonneau, shown on the map",
             walk: "fait entrer le groupe dans un donjon jusqu’à ce qu’il en sorte par une sortie : Souterrain from S facing north, ou Souterrain seul pour reprendre",
@@ -577,6 +578,7 @@ export const messages: Messages = {
             street: "les options montrées une à une comme les bâtiments d’une rue, chacune montrant l’image d’un personnage nommée d’après sa valeur",
             onCards: "les options choisies sur les cartes de cette rangée, chacune nommée par le texte d’une option",
             removeFoes: "les cartes d’ennemis nommées ensuite quittent la rangée",
+            addFoe: "une carte de plus au bout de la rangée : un personnage, ou une valeur qui le nomme, {Sorte}",
             walkMenu: "la scène que joue un bouton Menu pendant l’exploration, qui reprend ensuite",
             observeOtherwise: "une phrase entre guillemets, dite là où il n’y a rien à observer",
             picture: "image posée sur le personnage",
@@ -978,6 +980,7 @@ export const messages: Messages = {
             elsewhere: (parameters) => "La décision « " + String(parameters.subject) + " » est déjà déclarée dans " + String(parameters.suggestion) + " : modifiez-la à cet endroit, ou commencez par la déplacer dans Définitions.",
         },
         invalidCounter: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Nom = 0, un nombre (0.00 pour compter en centièmes), ou le nom seul pour commencer à 0.",
+        invalidStats: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Rat has HP 12, Speed 4, l’ennemi, puis chaque statistique suivie de son nombre, aucune nommée deux fois.",
         invalidAdd: {
             blank: "[add: …] attend le nom d’un compteur, suivi du nombre à ajouter s’il est différent de 1 : [add: Confiance 2], [add: Confiance -1].",
             written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Compteur 2, Compteur -1, ou le compteur seul pour ajouter 1.",

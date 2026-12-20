@@ -1,3 +1,4 @@
+import { counterById, counterNameOf } from '../format/foeCounters'
 import { writtenAmount } from '../format/counterNumbers'
 import { listName, listPlaceText, listValueText } from '../format/lists'
 import { cardName } from '../format/cardNames'
@@ -34,7 +35,7 @@ export function describeAssignment(decisionId: string, valueId: string, project:
 
 /** `Trust + 2`, `Trust − 1`, `Trust = 3`, `Weather = random 1–6`. */
 export function describeCount(node: StoredCount, project: ProjectDocument): string {
-    const counter = project.counters.find(candidate => candidate.id === node.counterId)
+    const counter = counterById(project, node.counterId)
     const name = counter?.name ?? '?'
     const amount = (units: number) => writtenAmount(units, counter ?? {})
 
@@ -54,7 +55,7 @@ export function describeCount(node: StoredCount, project: ProjectDocument): stri
 
 /** `add: Trust 2`, `set: Trust = 3`, `set: Weather = random 1 6`: a counter's change as the tag is written. */
 export function countTagText(node: StoredCount, project: ProjectDocument): string {
-    const counter = project.counters.find(candidate => candidate.id === node.counterId)
+    const counter = counterById(project, node.counterId)
     const name = counter?.name ?? '?'
     // A number in the counter's units, as a tag writes it, with the decimals the counter keeps.
     const amount = (units: number) => writtenAmount(units, counter ?? {})
@@ -68,7 +69,7 @@ export function countTagText(node: StoredCount, project: ProjectDocument): strin
 
 /** Another counter's value as a tag writes it: `{Bet}`, `-{Bet}`, `{Bet} * 2.5`. */
 export function counterValueText(from: { counterId: string; factor: number }, project: ProjectDocument): string {
-    const name = nameOf(project.counters, from.counterId)
+    const name = counterNameOf(project, from.counterId)
     const size = Math.abs(from.factor)
 
     return `${from.factor < 0 ? '-' : ''}{${name}}${size === 1 ? '' : ` * ${String(size)}`}`
@@ -76,11 +77,11 @@ export function counterValueText(from: { counterId: string; factor: number }, pr
 
 /** `choice: Cell grid 4 × 4 from Shown with tile`, as the tag is written. */
 export function describeGrid(node: StoredGrid, project: ProjectDocument): string {
-    const counter = nameOf(project.counters, node.counterId)
+    const counter = counterNameOf(project, node.counterId)
     const character = node.characterId === null ? null : nameOf(project.characters, node.characterId)
     const size = (counterId: string | undefined, written: number) =>
-        counterId === undefined ? String(written) : `{${nameOf(project.counters, counterId)}}`
-    const marked = project.counters.find(candidate => candidate.id === node.markCounterId)
+        counterId === undefined ? String(written) : `{${counterNameOf(project, counterId)}}`
+    const marked = counterById(project, node.markCounterId)
     const marking = node.markCounterId === undefined ? '' : `, marking ${marked?.name ?? '?'}`
     const edgeToEdge = node.edgeToEdge === true ? ', edge to edge' : ''
     const grid = `${size(node.columnsFrom, node.columns)} × ${size(node.rowsFrom, node.rows)}`
@@ -94,7 +95,7 @@ export function describeListNode(node: StoredListChange | StoredTake, project: P
 
     if (node.type === 'take') {
         const target = node.into
-        const into = target.type === 'counter' ? project.counters.find(counter => counter.id === target.counterId)?.name
+        const into = target.type === 'counter' ? counterById(project, target.counterId)?.name
             : project.decisions.find(decision => decision.id === target.decisionId)?.name
 
         return `take: ${into ?? '?'} = ${node.end} of ${name}`
@@ -132,12 +133,12 @@ export function describeDraw(node: StoredDraw, project: ProjectDocument): string
 function boundText(bound: StoredAskBound, counter: Counter | undefined, project: ProjectDocument): string {
     return bound.type === 'amount'
         ? writtenAmount(bound.amount, counter ?? {})
-        : `{${nameOf(project.counters, bound.counterId)}}`
+        : `{${counterNameOf(project, bound.counterId)}}`
 }
 
 /** `ask number: Bet = 10, from 1 to {Money}`, as the tag is written. */
 export function describeAskNumber(node: StoredAskNumber, project: ProjectDocument): string {
-    const counter = project.counters.find(candidate => candidate.id === node.counterId)
+    const counter = counterById(project, node.counterId)
     const bound = (written: StoredAskBound | null) => written === null ? null : boundText(written, counter, project)
     const minimum = bound(node.minimum)
     const maximum = bound(node.maximum)
@@ -189,7 +190,7 @@ export function describePlaceParty(node: StoredPlaceParty, project: ProjectDocum
  * bar away.
  */
 export function describeGauge(node: StoredGauge, project: ProjectDocument): string {
-    const counter = project.counters.find(candidate => candidate.id === node.counterId)
+    const counter = counterById(project, node.counterId)
 
     if (node.counterId === null) {
         return 'gauge: none'
@@ -198,8 +199,11 @@ export function describeGauge(node: StoredGauge, project: ProjectDocument): stri
     if (node.shown === null) {
         return `gauge: ${counter?.name ?? '?'} none`
     }
-    const { maximum, place, color, numbers, label, characterId, letter } = node.shown
-    const card = characterId === undefined ? undefined : cardName(project.characters, { characterId, ...(letter === undefined ? {} : { letter }) })
+    const { maximum, place, color, numbers, label, characterId, letter, cardFrom } = node.shown
+    const valueCard = cardFrom === undefined ? undefined : `{${nameOf(project.decisions, cardFrom)}}`
+    const card = characterId === undefined
+        ? undefined
+        : valueCard ?? cardName(project.characters, { characterId, ...(letter === undefined ? {} : { letter }) })
     const onCharacter = characterId === undefined ? '' : `on ${card ?? '?'}`
     const corner = place === DEFAULT_GAUGE_PLACE || characterId !== undefined ? '' : place
     const words = [corner, color ?? '', numbers ? 'numbers' : '', onCharacter].filter(word => word !== '')

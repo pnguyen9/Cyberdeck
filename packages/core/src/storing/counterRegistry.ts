@@ -3,17 +3,26 @@ import { CLOCK_COUNTERS, type Counter, type Environment } from '../format/storyF
 import { unitsFromSaved as unitsOf } from '../format/counterNumbers'
 import type { CounterDeclaration, StoryNode } from '../importer/importTypes'
 import { placeholdersOfNode } from '../importer/storyNodes'
+import { cardCounterNamed, cardCounterOf, type FoeCountersProject } from '../format/foeCounters'
 
 /** The project's counters plus those the import declares or adds to, looked up by name ignoring case. */
 export class CounterRegistry {
     private readonly counters: Counter[]
+    /** The stats and the cards a foe card's counter is found among, `HP of Rat A`, once the characters are known. */
+    private foeCounters: FoeCountersProject | null = null
 
     constructor(
         existing: readonly Counter[],
         private readonly environment: Environment,
         private readonly isDecision: (name: string) => boolean = () => false,
+        private readonly isFoeCounter: (name: string) => boolean = () => false,
     ) {
         this.counters = [...existing]
+    }
+
+    /** The stats, characters and decisions a foe card's counter is found by from now on: no counter is made for one. */
+    findFoeCountersIn(project: FoeCountersProject) {
+        this.foeCounters = project
     }
 
     /** A declaration: creates the counter, or gives one declared again its initial value, keeping its identifier. */
@@ -36,7 +45,7 @@ export class CounterRegistry {
 
     /** An `[add]` or an `[ask number]`: makes the counter it names when nobody declared it, starting at 0. */
     use(name: string, decimals = 0) {
-        if (this.get(name) === undefined) {
+        if (!this.isFoeCounter(name) && this.get(name) === undefined) {
             this.counters.push({ id: this.environment.createId(), name, initial: 0, implicit: true, ...(decimals === 0 ? {} : { decimals }) })
         }
     }
@@ -46,7 +55,7 @@ export class CounterRegistry {
      * name.
      */
     get(name: string): Counter | undefined {
-        const found = this.counters.find(candidate => normalizeName(candidate.name) === normalizeName(name))
+        const found = this.counters.find(candidate => normalizeName(candidate.name) === normalizeName(name)) ?? this.foeCounter(name)
         const clock = CLOCK_COUNTERS.find(candidate => normalizeName(candidate.name) === normalizeName(name))
 
         if (found !== undefined || clock === undefined || this.isDecision(name)) {
@@ -56,6 +65,13 @@ export class CounterRegistry {
 
         this.counters.push(counter)
         return counter
+    }
+
+    /** A foe card's counter, `HP of Rat A` or `HP of {Aim}`: listed with no other, its identifier made from the card. */
+    private foeCounter(name: string): Counter | undefined {
+        const counterId = this.foeCounters === null || !this.isFoeCounter(name) ? undefined : cardCounterNamed(this.foeCounters, name)
+
+        return this.foeCounters === null || counterId === undefined ? undefined : cardCounterOf(this.foeCounters, counterId)
     }
 
     find(name: string): Counter {
@@ -82,8 +98,9 @@ export function countersOfImport(
     nodes: readonly StoryNode[],
     environment: Environment,
     isDecision: (name: string) => boolean,
+    isFoeCounter: (name: string) => boolean = () => false,
 ): CounterRegistry {
-    const counters = new CounterRegistry(existing, environment, isDecision)
+    const counters = new CounterRegistry(existing, environment, isDecision, isFoeCounter)
 
     for (const declaration of declarations) {
         counters.declare(declaration.name, declaration.initial, declaration.lasting, declaration.decimals)

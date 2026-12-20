@@ -411,10 +411,14 @@ function partyCompletion(argument: TagArgument): Completion | null {
     return completingWord(argument, argument.text.trim() === '' ? [...names, ...closing(['none'], argument.details.character)] : names)
 }
 
-/** The foes, one after another: each a character, or first `none` alone or `remove` and the cards taken away. */
+/** The foes, one after another: each a character, or first `none` alone, `remove` and the cards taken away, or `add` and one card. */
 function foesCompletion(argument: TagArgument): Completion | null {
     const names = words(characterNames(argument), argument.details.character)
-    const first = [...closing(['none'], argument.details.character), ...words(['remove'], argument.details.removeFoes)]
+    const first = [
+        ...closing(['none'], argument.details.character),
+        ...words(['remove'], argument.details.removeFoes),
+        ...words(['add'], argument.details.addFoe),
+    ]
 
     return completingWord(argument, argument.text.trim() === '' ? [...names, ...first] : names)
 }

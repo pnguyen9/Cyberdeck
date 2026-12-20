@@ -80,11 +80,23 @@ const readParty: StageHandler = ({ directive, text }, vocabulary) => {
 
 /** The words that take foes' cards out of the row: `[foes: remove Rat A, Bat]`. */
 const REMOVE = /^remove(?:\s+(.*))?$/i
+/** The words that add one card to the row: `[foes: add Rat]`, `[foes: add {Kind}]`. */
+const ADD = /^add\s+(\S.*)$/i
 
-/** `[foes: Rat, Rat, Bat]`, `[foes: none]`, `[foes: remove Rat A, Bat]`. At most 26 cards of one character, lettered A to Z. */
+/**
+ * `[foes: Rat, Rat, Bat]`, `[foes: none]`, `[foes: remove Rat A, Bat]`, `[foes: add Rat]`. At most 26 cards of one
+ * character, lettered A to Z. A card removed or added may be a decision's value, `{Aim}`.
+ */
 const readFoes: StageHandler = ({ directive, text }, vocabulary) => {
     const written = (directive.written ?? text).trim()
     const removing = REMOVE.exec(written)
+    const adding = ADD.exec(written)
+    const added = adding === null ? null : readPicture((adding[1] ?? '').split(/\s+/), vocabulary)
+
+    if (adding !== null) {
+        return added === null ? null : { type: 'addFoe', member: added }
+    }
+
     const parts = written.split(',').map(part => part.trim().split(/\s+/).filter(word => word !== ''))
 
     if (removing !== null) {

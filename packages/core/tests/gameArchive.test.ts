@@ -361,7 +361,7 @@ describe('game archives refuse', () => {
             manifest.archiveFormat = 2
         }))).toEqual({ code: 'newerPlayer' })
         expect(await refusal((files, game) => changeJson(files, chapterPath(game.one.id), chapter => {
-            chapter.formatVersion = '3.14'
+            chapter.formatVersion = '3.15'
         }))).toMatchObject({ code: 'newerFormat', detail: 'chapter.formatVersion: expected a format version this player reads' })
     })
 
@@ -403,7 +403,7 @@ describe('game archives refuse', () => {
         expect(
             await problemOf((files, game) =>
                 changeJson(files, chapterPath(game.one.id), chapter => {
-                    chapter.formatVersion = '3.14'
+                    chapter.formatVersion = '3.15'
                 })),
         ).toMatchObject({
             code: 'newerFormat',
@@ -665,7 +665,7 @@ describe('checkChapterDocument', () => {
     })
 
     it('refuses documents from a newer minor version, which may hold nodes this player does not know', () => {
-        const newerChapter = { formatVersion: '3.14', id: 'chapter', title: null, nodes: [], createdAt: '', updatedAt: '' }
+        const newerChapter = { formatVersion: '3.15', id: 'chapter', title: null, nodes: [], createdAt: '', updatedAt: '' }
 
         expect(() => checkChapterDocument(newerChapter, 'chapter')).toThrow('chapter.formatVersion: expected a format version this player reads')
     })

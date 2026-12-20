@@ -145,17 +145,24 @@ const dungeon: Check<StoredDungeon> = withOptional('named', byLanguage(string), 
     ))
 ))
 
+/** `[stats: Rat has HP 12, Speed 4]`: a character's stats, each a counter's name, number and decimals. */
+const foeStats = object({ characterId: string, stats: array(withDecimals(object({ name: string, initial: integer }))) })
+
 export const checkProjectDocument: Check<ProjectDocument> = (value, path) => {
     const project = checkProjectFields(
         isRecord(value) ? { ...LATER_PROJECT_FIELDS, ...value } : value,
         path,
     )
 
-    // Lists, since 3.0, and dungeons, since 3.13: kept only by projects that have some.
+    // Lists, since 3.0, dungeons, since 3.13, and foes' stats, since 3.14: kept only by projects that have some.
     return withOptional(
         'characterFraming',
         oneOf('fullBody', 'upperBody'),
-        withOptional('lists', array(object({ id: string, name: string, initial: array(string) })), withOptional('dungeons', array(dungeon), () => project)),
+        withOptional(
+            'lists',
+            array(object({ id: string, name: string, initial: array(string) })),
+            withOptional('dungeons', array(dungeon), withOptional('foeStats', array(foeStats), () => project)),
+        ),
     )(value, path)
 }
 

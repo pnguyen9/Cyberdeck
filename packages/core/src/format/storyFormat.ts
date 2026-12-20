@@ -6,6 +6,7 @@ import {
     type Asset,
     type Background,
     type Character,
+    type FoeStats,
     type FontEntry,
     type Frames,
     type Framing,
@@ -28,7 +29,7 @@ export * from './shownToPlayers'
  * own, so a game's archive names the oldest format that holds the game (`playerFormatVersion`). A major
  * version changes the structure.
  */
-export const FORMAT_VERSION = '3.13'
+export const FORMAT_VERSION = '3.14'
 
 /**
  * True when this version of the code can read a document written in `version`: any version up to
@@ -456,6 +457,8 @@ export interface ProjectDocument extends Audited {
     lists?: StoryList[]
     /** Since 3.13. Absent in documents without one. */
     dungeons?: StoredDungeon[]
+    /** `[stats: Rat has HP 12, Speed 4]`: the counters each foe's card of a character gets. Since 3.14. Absent when none. */
+    foeStats?: FoeStats[]
     /**
      * How the characters' pictures are drawn, unless a character says otherwise. Absent for full body.
      * Since 3.2.
@@ -566,7 +569,8 @@ export interface StoredChoice {
     /**
      * `[choice: Target on foes]`: the options are the cards of that row, each named by an option's text (`Rat A`),
      * picked on the cards themselves; an option naming no card there is not offered, but for the one that cancels.
-     * Since 3.13.
+     * Since 3.13. With no option naming a card, `[choice: Aim on foes]`, every card of the row is offered, and the one
+     * picked is the decision's value (`cardValueId`). Since 3.14.
      */
     onCards?: CardRow
 }
@@ -611,6 +615,8 @@ export type StoredCondition =
     | { type: 'counter'; counterId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
     | { type: 'remembered'; memoryId: string; negated: boolean }
     | { type: 'endingSeen'; endingId: string; negated: boolean }
+    /** `no foes are left`: the foes' row holds no card. Since 3.14. */
+    | { type: 'noFoes'; negated: boolean }
     | { type: 'and' | 'or'; conditions: StoredCondition[] }
 
 export interface StoredConditionNode {
@@ -761,10 +767,12 @@ export interface GaugeLook {
     label: string | null
     /**
      * `on Bryn`: the bar stands on that character's party card, `[party]`, not in a corner of the stage; with
-     * `letter`, on that foe's card, `on Rat A` (`[foes]`). Since 3.13.
+     * `letter`, on that foe's card, `on Rat A` (`[foes]`). Since 3.13. With `cardFrom`, on the card a decision's
+     * value names as the gauge is shown, `on {Aim}`. Since 3.14.
      */
     characterId?: string
     letter?: string
+    cardFrom?: string
 }
 
 /**

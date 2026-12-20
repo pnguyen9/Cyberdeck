@@ -15,7 +15,7 @@ import type {
 } from '../format/storyFormat'
 import { omit } from '../shared/omit'
 import { withLayer, withMemberPicture, type LayersByCharacter } from './characterLayers'
-import { letteredFoes, withFoePicture, withoutFoes, type FoeOnStage } from './foeCards'
+import { letteredFoes, withFoeAdded, withFoePicture, withoutFoes, type FoeOnStage } from './foeCards'
 
 /** An animation with the project defaults filled in. */
 export interface ResolvedAnimation {
@@ -314,7 +314,7 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
 }
 
 /** The party's and the foes' cards, and the frames and overlays laid on characters and cards, as a command changes them. */
-function withCards(stage: StageState, command: Extract<StageCommand, { type: 'party' | 'foes' | 'removeFoes' | 'frame' | 'overlay' }>): StageState {
+function withCards(stage: StageState, command: Extract<StageCommand, { type: 'party' | 'foes' | 'removeFoes' | 'addFoe' | 'frame' | 'overlay' }>): StageState {
     switch (command.type) {
         case 'party':
             return { ...stage, party: command.members, partyAtTop: command.atTop === true, partyHiddenWhileWalking: command.hiddenWhileWalking === true }
@@ -322,6 +322,8 @@ function withCards(stage: StageState, command: Extract<StageCommand, { type: 'pa
             return { ...stage, foes: letteredFoes(command.members) }
         case 'removeFoes':
             return { ...stage, foes: withoutFoes(stage.foes, command.foes) }
+        case 'addFoe':
+            return { ...stage, foes: withFoeAdded(stage.foes, command.member) }
         default:
             return { ...stage, layers: withLayer(stage.layers, command) }
     }

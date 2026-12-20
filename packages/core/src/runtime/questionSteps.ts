@@ -6,6 +6,7 @@ import {
     type StoredAskCode,
     type StoredAskNumber,
     type StoredChoice,
+    type StoredChoiceOption,
     type StoredGrid,
     type StoredNode,
 } from '../format/storyFormat'
@@ -25,18 +26,19 @@ export function isQuestionNode(node: StoredNode): node is QuestionNode {
 /**
  * The step a question stops at, as the player sees it now: its values in its text, its bounds and
  * sizes read from the counters. Null for a choice none of whose options holds, which is skipped.
- * `cardNames` are the names of the cards a row shows now, which a choice on cards offers.
+ * `cards` are the cards a row shows now, by the names players read and the value picking each gives, which a choice on
+ * cards offers.
  */
 export function questionStep(
     values: PlaythroughValues,
     held: PlaythroughHeld,
     valueOf: () => ValueOf,
     node: QuestionNode,
-    cardNames: (row: CardRow) => readonly string[] = () => [],
+    cards: (row: CardRow) => readonly CardOffered[] = () => [],
 ): PlayerStep | null {
     switch (node.type) {
         case 'choice':
-            return choiceStep(values, held, valueOf, node, cardNames)
+            return choiceStep(values, held, valueOf, node, cards)
         case 'ask':
             return { type: 'ask', ask: node }
         case 'askCode':
@@ -52,20 +54,31 @@ export function questionStep(
     }
 }
 
+/** A card a choice on cards may offer: its name as players read it, `Rat A`, and the decision's value picking it gives. */
+export interface CardOffered {
+    name: string
+    valueId: string
+}
+
 /**
  * The choice as offered: options whose condition does not hold are left out, and in a choice on cards, those whose
- * text names no card of its row, but for the one that cancels.
+ * text names no card of its row, but for the one that cancels. A choice on cards with no option but those cancelling,
+ * `[choice: Aim on foes]`, offers every card of its row, before them.
  */
 function choiceStep(
     values: PlaythroughValues,
     held: PlaythroughHeld,
     valueOf: () => ValueOf,
     node: StoredChoice,
-    cardNames: (row: CardRow) => readonly string[],
+    cardsOf: (row: CardRow) => readonly CardOffered[],
 ): PlayerStep | null {
     const shownValueOf = valueOf()
-    const cards = node.onCards === undefined ? null : new Set(cardNames(node.onCards).map(normalizeName))
-    const shown = node.options
+    const offered = node.onCards === undefined ? [] : cardsOf(node.onCards)
+    const cards = node.onCards === undefined ? null : new Set(offered.map(card => normalizeName(card.name)))
+    const options: readonly StoredChoiceOption[] = node.onCards !== undefined && node.options.every(option => option.cancel === true)
+        ? [...offered.map(card => ({ id: `${node.id}/${card.valueId}`, text: card.name, valueId: card.valueId, condition: null })), ...node.options]
+        : node.options
+    const shown = options
         .filter(option => option.condition === null || values.holds(held, option.condition))
         .map(option => option.text.includes('{') ? { ...option, text: withValues(option.text, shownValueOf) } : option)
         .filter(option => cards === null || option.cancel === true || cards.has(normalizeName(option.text)))

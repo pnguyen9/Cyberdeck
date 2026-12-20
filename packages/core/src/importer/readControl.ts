@@ -52,6 +52,7 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'gauge',
     'character',
     'list',
+    'stats',
     'shuffle',
     'sort',
     'take',
@@ -465,6 +466,7 @@ export function readAssignment(text: string): { name: string; value: string } | 
  * There are no parentheses. Besides `X is Y`, a part may be:
  * - `[not] remembered X`;
  * - `[not] seen ending X`;
+ * - `no foes are left`, or `foes are left`: whether the foes' row holds no card;
  * - a counter compared with a number, as in `Trust >= 3`.
  *
  * Returns an invalid condition when a part is none of these.
@@ -489,6 +491,11 @@ export function readCondition(text: string): Condition {
 }
 
 function readComparison(text: string): Condition | null {
+    const foesLeft = /^(no\s+)?foes\s+are\s+left$/i.exec(text.trim())
+
+    if (foesLeft !== null) {
+        return { type: 'noFoes', negated: foesLeft[1] === undefined }
+    }
     const flag = /^(not\s+)?(remembered|seen\s+ending)\s+(.+)$/i.exec(text.trim())
 
     if (flag !== null) {

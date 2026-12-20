@@ -2,9 +2,10 @@ import { savedAmount, unitsFromSaved } from '../format/counterNumbers'
 import { listsOf } from '../format/lists'
 import { normalizeName } from '../format/names'
 import { cardName, cardNamed } from '../format/cardNames'
+import { cardCounterNamed, cardCounterOf, cardValueId, cardValueNames } from '../format/foeCounters'
 import { givenName, withValues } from '../format/textValues'
 import { valuesReader } from '../runtime/storyValues'
-import type { Facing, FadeColor, GaugeColor, GaugePlace, StoredAskBound, TintName } from '../format/storyFormat'
+import type { Counter, Facing, FadeColor, GaugeColor, GaugePlace, ProjectDocument, StoredAskBound, TintName } from '../format/storyFormat'
 import { flattenStoredNodes, textsShownBy } from '../format/storyNodes'
 import type { PlayableStory } from '../runtime/playableStory'
 import { drawsNumbers } from '../format/drawsNumbers'
@@ -116,7 +117,7 @@ export function savedValues(
     const decisionsById = new Map(project.decisions.map(decision => [decision.id, decision]))
     const countersById = new Map(project.counters.map(counter => [counter.id, counter]))
     const counters = Object.entries(state.counters).flatMap(([counterId, count]) => {
-        const counter = countersById.get(counterId)
+        const counter = countersById.get(counterId) ?? cardCounterOf(project, counterId)
 
         // The clock's counters are read again when the game resumes: a save keeps none.
         return counter === undefined || counter.clock !== undefined ? [] : [[counter.name, savedAmount(count, counter)] as const]
@@ -128,7 +129,9 @@ export function savedValues(
 
             return decision === undefined ? [] : [[
                 decision.name,
-                valueIds.map(valueId => decision.values.find(value => value.id === valueId)?.name).filter(name => name !== undefined),
+                valueIds
+                    .map(valueId => decision.values.find(value => value.id === valueId)?.name ?? cardValueNames(project, valueId)?.name)
+                    .filter(name => name !== undefined),
             ]]
         })),
         ...(counters.length === 0 ? {} : { counters: Object.fromEntries(counters) }),
@@ -267,6 +270,34 @@ export function withLasting(story: PlayableStory, state: RuntimeState, lasting: 
  * Reads a save back through its names, ignoring those the story does not have (anymore). A save
  * without a seed draws from `newSeed`.
  */
+/** The counters a save holds, by identifier: the project's, and the foe cards', `HP of Rat A`, by their names. */
+function countersFromSave(project: ProjectDocument, save: SaveData): Record<string, number> {
+    const counters: Record<string, number> = {}
+
+    for (const [counterName, count] of Object.entries(save.counters ?? {})) {
+        const counter = project.counters.find(entry => normalizeName(entry.name) === normalizeName(counterName)) ?? foeCounterFromSave(project, counterName)
+
+        if (counter !== undefined) {
+            counters[counter.id] = unitsFromSaved(count, counter)
+        }
+    }
+    return counters
+}
+
+/** A foe card's counter a save names, `HP of Rat A`: never one named by a value, which a save does not keep. */
+function foeCounterFromSave(project: ProjectDocument, name: string): Counter | undefined {
+    const counterId = cardCounterNamed(project, name)
+
+    return counterId === undefined ? undefined : cardCounterOf(project, counterId)
+}
+
+/** A card a save names as a decision's value, `Rat A`, picked on the cards: the value it stands for. */
+function cardValueFromSave(project: ProjectDocument, name: string): string | undefined {
+    const card = cardNamed(project.characters, name)
+
+    return card === undefined ? undefined : cardValueId(card)
+}
+
 export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: SeedSource): RuntimeState {
     const { project } = story
     const findNamed = <Entry extends { name: string }>(entries: Entry[], name: string | null) =>
@@ -276,22 +307,16 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
 
     for (const [decisionName, valueNames] of Object.entries(save.decisions)) {
         const decision = findNamed(project.decisions, decisionName)
-        const valueIds = valueNames.map(valueName => findNamed(decision?.values ?? [], valueName)?.id).filter(id => id !== undefined)
+        const valueIds = valueNames
+            .map(valueName => findNamed(decision?.values ?? [], valueName)?.id ?? cardValueFromSave(project, valueName))
+            .filter(id => id !== undefined)
 
         if (decision !== undefined && valueIds.length > 0) {
             decisions[decision.id] = valueIds
         }
     }
 
-    const counters: Record<string, number> = {}
-
-    for (const [counterName, count] of Object.entries(save.counters ?? {})) {
-        const counter = findNamed(project.counters, counterName)
-
-        if (counter !== undefined) {
-            counters[counter.id] = unitsFromSaved(count, counter)
-        }
-    }
+    const counters = countersFromSave(project, save)
 
     const names: Record<string, string> = {}
 

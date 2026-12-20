@@ -67,11 +67,27 @@ function needsFightPieces(command: StageCommand): boolean {
         || ((command.type === 'shake' || command.type === 'flash') && command.characterId !== undefined)
 }
 
+/** A card added to the foes, or a card named by a decision's value, `[flash: red on {Aim}]`: 3.14's. */
+function namesCardByValue(command: StageCommand): boolean {
+    return command.type === 'addFoe' || (command.type === 'removeFoes' && command.cardsFrom !== undefined)
+        || ((command.type === 'shake' || command.type === 'flash' || command.type === 'frame' || command.type === 'overlay') && command.cardFrom !== undefined)
+}
+
 /**
  * The formats a game may need, newest first. An older Datajack refuses the nodes, conditions, commands
  * and files it does not know: told the game is newer, its player knows to update.
  */
 const FORMAT_RULES: readonly FormatRule[] = [
+    // Datajack 3.13 would refuse foes' stats, a card added to the foes, a test of the foes left and a card named by a
+    // value, `on {Aim}`, and would offer no card in a choice on cards with no option naming one.
+    {
+        format: '3.14',
+        needs: ({ project, nodes, conditions }) => (project.foeStats ?? []).length > 0
+            || conditions.some(condition => condition.type === 'noFoes')
+            || nodes.some(node => (node.type === 'choice' && node.onCards !== undefined && node.options.every(option => option.cancel === true))
+                || (node.type === 'gauge' && node.shown?.cardFrom !== undefined)
+                || commandsOf(node).some(namesCardByValue)),
+    },
     // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge, does not know a
     // code asked for or a walk, which it would refuse, and would leave a dungeon out. It would also take the buttons of a
     // choice meant to stay as pressable at once, the staging after a pick played all together, and show a street's

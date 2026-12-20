@@ -66,6 +66,7 @@ export function testedIdsIn(condition: StoredCondition): string[] {
             return condition.otherCounterId === undefined ? [condition.listId] : [condition.listId, condition.otherCounterId]
         case 'remembered':
         case 'endingSeen':
+        case 'noFoes':
             return []
         case 'and':
         case 'or':

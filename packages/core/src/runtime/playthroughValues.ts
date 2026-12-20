@@ -17,10 +17,14 @@ import { withoutEntry } from '../shared/omit'
 import { savedAmount, unitsFromText, wholeAmount, writtenAmount } from '../format/counterNumbers'
 import { required } from '../shared/required'
 import { drawFrom } from './chance'
+import { cardCounterOf, counterIdHeld, type FoeCountersProject } from '../format/foeCounters'
 import type { NameState, PlayerSnapshot } from './playerSnapshot'
 
-/** What a playthrough holds that its nodes read and change: decisions, counters, lists and the draws' seed. */
-export type PlaythroughHeld = Pick<PlayerSnapshot, 'decisions' | 'counters' | 'lists' | 'seed'>
+/**
+ * What a playthrough holds that its nodes read and change: decisions, counters, lists and the draws' seed; and the stage,
+ * whose foes `no foes are left` reads, when it is known.
+ */
+export type PlaythroughHeld = Pick<PlayerSnapshot, 'decisions' | 'counters' | 'lists' | 'seed'> & Partial<Pick<PlayerSnapshot, 'stage'>>
 
 /** What the profile knows, for the conditions that ask it. */
 export interface ProfileKnowledge {
@@ -41,8 +45,18 @@ export class PlaythroughValues {
     /** What each list holds when a game starts. */
     private readonly initialLists: ReadonlyMap<string, readonly string[]>
     private readonly profile: ProfileKnowledge
+    /** The foes' stats, for the counters of their cards, `HP of Rat A`. */
+    private readonly foeCounters: FoeCountersProject
 
-    constructor(project: Pick<ProjectDocument, 'decisions' | 'counters' | 'lists'>, profile: ProfileKnowledge) {
+    constructor(
+        project: Pick<ProjectDocument, 'decisions' | 'counters' | 'lists'> & Partial<Pick<ProjectDocument, 'foeStats' | 'characters'>>,
+        profile: ProfileKnowledge,
+    ) {
+        this.foeCounters = {
+            characters: project.characters ?? [],
+            decisions: project.decisions,
+            ...(project.foeStats === undefined ? {} : { foeStats: project.foeStats }),
+        }
         this.decisionsById = new Map(project.decisions.map(decision => [decision.id, decision]))
         this.initialCounts = new Map(project.counters.map(counter => [counter.id, counter.initial]))
         this.counterDecimals = new Map(
@@ -52,9 +66,13 @@ export class PlaythroughValues {
         this.profile = profile
     }
 
-    /** What a counter holds now, in its units. */
+    /** What a counter holds now, in its units: for `HP of {Aim}`, the counter of the card `Aim` holds now. */
     countOf(held: PlaythroughHeld, counterId: string): number {
-        return Object.hasOwn(held.counters, counterId) ? (held.counters[counterId] ?? 0) : (this.initialCounts.get(counterId) ?? 0)
+        const heldId = counterIdHeld(this.foeCounters, held.decisions, counterId)
+
+        return Object.hasOwn(held.counters, heldId)
+            ? (held.counters[heldId] ?? 0)
+            : (this.initialCounts.get(heldId) ?? cardCounterOf(this.foeCounters, heldId)?.initial ?? 0)
     }
 
     /** What a counter holds now, as a whole number. */
@@ -69,12 +87,12 @@ export class PlaythroughValues {
 
     /** How a counter keeps its numbers: its decimals, none when it keeps whole numbers. */
     counterOf(counterId: string): Pick<Counter, 'decimals'> {
-        return { decimals: this.counterDecimals.get(counterId) ?? 0 }
+        return { decimals: this.counterDecimals.get(counterId) ?? cardCounterOf(this.foeCounters, counterId)?.decimals ?? 0 }
     }
 
-    /** The counter holding a number of its units. */
+    /** The counter holding a number of its units: for `HP of {Aim}`, the counter of the card `Aim` holds now. */
     withCount<Held extends PlaythroughHeld>(held: Held, counterId: string, units: number): Held {
-        return { ...held, counters: { ...held.counters, [counterId]: units } }
+        return { ...held, counters: { ...held.counters, [counterIdHeld(this.foeCounters, held.decisions, counterId)]: units } }
     }
 
     /**
@@ -204,6 +222,8 @@ export class PlaythroughValues {
                 return this.profile.isRemembered(condition.memoryId) !== condition.negated
             case 'endingSeen':
                 return this.profile.hasSeenEnding(condition.endingId) !== condition.negated
+            case 'noFoes':
+                return ((held.stage?.foes.length ?? 0) === 0) !== condition.negated
             case 'and':
                 return condition.conditions.every(part => this.holds(held, part))
             case 'or':

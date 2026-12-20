@@ -21,7 +21,11 @@ import {
 } from './referenceContext'
 
 /** Tags showing a picture, which a decision's value may name: besides a character's own, `[marie: {Mood}]`. */
-const PICTURE_TAGS: ReadonlySet<string> = new Set(['enter', 'bg', 'background', 'illustration', 'cg'])
+/**
+ * The tags that may name something by a decision's value: a picture, `[bg: {Place}]`, or a foe's card, `[flash: red on {Aim}]`,
+ * `[foes: add {Kind}]`.
+ */
+const VALUE_TAGS: ReadonlySet<string> = new Set(['enter', 'bg', 'background', 'illustration', 'cg', 'shake', 'flash', 'frame', 'overlay', 'foes'])
 
 type NodeOf<Type extends StoryNode['type']> = Extract<StoryNode, { type: Type }>
 
@@ -149,8 +153,8 @@ const NODE_CHECKS: { [Type in StoryNode['type']]?: NodeCheck<Type> } = {
 }
 
 /**
- * A tag showing a picture may name it by a decision's value, as in `[card1: {Drawn}]`. No other tag
- * can. `decisions` are the project's and those the import declares, without those its choices make.
+ * A tag showing a picture may name it by a decision's value, as in `[card1: {Drawn}]`, and a tag aimed at a card the card.
+ * No other tag can. `decisions` are the project's and those the import declares, without those its choices make.
  */
 export function checkTagValues(
     allNodes: readonly StoryNode[],
@@ -163,7 +167,7 @@ export function checkTagValues(
 
         return directives.flatMap(directive => [...directive.arguments.join(' ').matchAll(/\{([^{}]+)\}/g)].flatMap(([, braced]) => {
             const name = required(braced).trim()
-            const showsPicture = PICTURE_TAGS.has(directive.name) || !STAGE_KEYWORDS.includes(directive.name)
+            const showsPicture = VALUE_TAGS.has(directive.name) || !STAGE_KEYWORDS.includes(directive.name)
 
             if (!showsPicture) {
                 return [referenceProblem('tagValueNotHere', node.sourceLine, `${directive.name}: {${name}}`)]

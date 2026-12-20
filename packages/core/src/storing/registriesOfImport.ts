@@ -1,5 +1,7 @@
 import { checkAuthorCss } from '../format/authorCss'
-import type { Environment, ProjectDocument } from '../format/storyFormat'
+import type { Environment, FoeStats, ProjectDocument } from '../format/storyFormat'
+import { namesFoeStat } from '../format/foeCounters'
+import { normalizeName } from '../format/names'
 import type { ImportResult, StoryNode } from '../importer/importTypes'
 import type { KnownOffers } from '../importer/offeredDecisions'
 import { countersOfImport } from './counterRegistry'
@@ -9,6 +11,8 @@ import { listReadingOf } from './listReading'
 import { listsOfImport } from './listRegistry'
 import { askedNamesOfImport, NameRegistry } from './nameRegistries'
 import { stageOfImport } from './stageOfImport'
+import type { StageRegistry } from './stageRegistry'
+import { unitsFromSaved } from '../format/counterNumbers'
 import { StyleRegistry } from './styleRegistry'
 
 /**
@@ -24,13 +28,24 @@ export function registriesOfImport(
     knownOffers?: KnownOffers,
 ): ImportRegistries {
     const decisions = decisionsOfImport(project.decisions, result.decisions, importedNodes, environment, result.dungeons, knownOffers)
-    const counters = countersOfImport(project.counters, result.counters, importedNodes, environment, name => decisions.has(name))
+    const statNames = new Set([...project.foeStats ?? [], ...result.foeStats ?? []].flatMap(stats => stats.stats.map(stat => normalizeName(stat.name))))
+    const counters = countersOfImport(
+        project.counters,
+        result.counters,
+        importedNodes,
+        environment,
+        name => decisions.has(name),
+        name => namesFoeStat(statNames, name),
+    )
     const lists = listsOfImport(project.lists ?? [], result.lists, environment)
     const reading = listReadingOf(lists, decisions, counters)
     const askedNames = askedNamesOfImport(project.askedNames, importedNodes, environment)
     const stage = stageOfImport(project, result, importedNodes, environment, decisions, reading)
+    const foeStats = foeStatsOfImport(project.foeStats ?? [], result, stage)
 
+    counters.findFoeCountersIn({ foeStats, characters: stage.characters, decisions: decisions.all() })
     return {
+        foeStats,
         decisions,
         counters,
         reading,
@@ -40,4 +55,18 @@ export function registriesOfImport(
         memories: new NameRegistry(project.memories, environment),
         styles: new StyleRegistry(project.styles, result.styles, environment, new Set(checkAuthorCss(project.css).classes)),
     }
+}
+
+/** The project's stats of foes with the import's, by character: a character declared again takes the stats the import gives it. */
+function foeStatsOfImport(existing: readonly FoeStats[], result: ImportResult, stage: StageRegistry): FoeStats[] {
+    const declared = (result.foeStats ?? []).map(declaration => ({
+        characterId: stage.character(declaration.character).id,
+        stats: declaration.stats.map(({ name, initial, decimals }) => ({
+            name,
+            initial: unitsFromSaved(initial, { decimals }),
+            ...(decimals === 0 ? {} : { decimals }),
+        })),
+    }))
+
+    return [...existing.filter(stats => !declared.some(other => other.characterId === stats.characterId)), ...declared]
 }

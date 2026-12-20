@@ -526,6 +526,7 @@ export const messages: Messages = {
             "decision-multi-lasting": "a decision of several values the profile keeps from one playthrough to the next",
             "ask-code": "asks the player for a word to find; the decision then holds right or wrong: Riddle = an echo | echo",
             list: "declares a list, values in numbered places: Board = 16 × none",
+            stats: "gives each foe’s card of a character its own counters: Rat has HP 12, Speed 4, then HP of Rat A",
             dungeon: "draws a dungeon square by square, up to [end]: # rock, . floor, + door, a capital letter for a mark; after its name, walls of stone, seeing 2 squares and map top right (a small map in that corner)",
             at: "says what a mark of the dungeon above holds: [at R: play Rats, once], a line between quotation marks, door, locked until …, way out = Drain, show barrel, shown on the map",
             walk: "sends the party into a dungeon until it leaves by a way out: Undercroft from S facing north, or Undercroft alone to resume",
@@ -577,6 +578,7 @@ export const messages: Messages = {
             street: "the options shown one at a time as the buildings of a street, each the picture of a character named like its value",
             onCards: "the options picked on the cards of that row, each named by an option’s text",
             removeFoes: "the foes’ cards named after it leave the row",
+            addFoe: "one more card at the end of the row: a character, or a value naming one, {Kind}",
             walkMenu: "the scene a Menu button plays during the walk, which then resumes",
             observeOtherwise: "a line between quotation marks, said where there is nothing to observe",
             picture: "picture laid on the character",
@@ -978,6 +980,7 @@ export const messages: Messages = {
             elsewhere: (parameters) => "The decision “" + String(parameters.subject) + "” is already declared in " + String(parameters.suggestion) + ": change it there, or move it to Definitions first.",
         },
         invalidCounter: (parameters) => "“" + String(parameters.subject) + "” should look like: Name = 0, a number (0.00 for one counting in hundredths), or the name alone to start at 0.",
+        invalidStats: (parameters) => "“" + String(parameters.subject) + "” should look like: Rat has HP 12, Speed 4, the foe, then each stat with its number, no stat named twice.",
         invalidAdd: {
             blank: "[add: …] needs the name of a counter, and an amount if not 1: [add: Trust 2], [add: Trust -1].",
             written: (parameters) => "“" + String(parameters.subject) + "” should look like: Counter 2, Counter -1, or the counter alone to add 1.",

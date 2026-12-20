@@ -135,6 +135,7 @@ function projectWithRegistries(
         ...project,
         decisions: withValueWords(decisions.all(), result.decisions, language),
         counters: counters.all(),
+        ...(registries.foeStats.length === 0 ? {} : { foeStats: registries.foeStats }),
         ...(reading.lists.all().length === 0 ? {} : { lists: reading.lists.all() }),
         shown: shownWith(project.shown, result.shown, decisions.all(), counters.all(), language),
         askedNames: askedNames.all(),

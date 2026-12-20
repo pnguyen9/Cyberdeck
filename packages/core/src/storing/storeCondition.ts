@@ -24,6 +24,8 @@ export function storeCondition(condition: Condition, registries: ConditionRegist
             return { type: 'remembered', memoryId: registries.memories.idOf(condition.memory), negated: condition.negated }
         case 'endingSeen':
             return { type: 'endingSeen', endingId: registries.endings.idOf(condition.ending), negated: condition.negated }
+        case 'noFoes':
+            return condition
         case 'and':
         case 'or':
             return { type: condition.type, conditions: condition.conditions.map(part => storeCondition(part, registries)) }

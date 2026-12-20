@@ -1,6 +1,6 @@
 import { letteredName } from '../format/cardNames'
 import { normalizeName } from '../format/names'
-import { pictureNameOf, valuePictureIn } from '../format/valueTags'
+import { pictureNameOf, valueNamedIn, valuePictureIn } from '../format/valueTags'
 import type { PictureWords, PositionWord, StageInstruction } from '../importer/stageInstruction'
 import type {
     Decision,
@@ -234,18 +234,24 @@ export class StageRegistry {
                     ...(instruction.hiddenWhileWalking ? { hiddenWhileWalking: true as const } : {}),
                 }
             case 'frame':
-                return { type: 'frame', ...this.card(instruction.character), picture: this.pictureOrNone(instruction.picture) }
+                return { type: 'frame', ...this.aimedCard(instruction.character), picture: this.pictureOrNone(instruction.picture) }
             case 'overlay':
                 return {
                     type: 'overlay',
-                    ...this.card(instruction.character),
+                    ...this.aimedCard(instruction.character),
                     picture: this.pictureOrNone(instruction.picture),
                     ...(instruction.behind ? { behind: true as const } : {}),
                 }
             case 'foes':
                 return { type: 'foes', members: instruction.members.map(member => this.picture(member)) }
-            case 'removeFoes':
-                return { type: 'removeFoes', foes: instruction.foes.map(name => this.card(name)) }
+            case 'removeFoes': {
+                const cardsFrom = instruction.foes.flatMap(name => this.cardDecision(name) ?? [])
+                const foes = instruction.foes.filter(name => this.cardDecision(name) === undefined).map(name => this.card(name))
+
+                return { type: 'removeFoes', foes, ...(cardsFrom.length === 0 ? {} : { cardsFrom }) }
+            }
+            case 'addFoe':
+                return this.addFoeCommand(instruction.member)
             case 'illustration':
                 return this.illustrationCommand(instruction.illustration)
             case 'music': {
@@ -276,7 +282,39 @@ export class StageRegistry {
 
     /** An effect on the whole stage, or aimed at the character named. */
     private aimedCommand(command: Extract<StageCommand, { type: 'shake' | 'flash' }>, character: string | null): StageCommand {
-        return character === null ? command : { ...command, ...this.card(character) }
+        return character === null ? command : { ...command, ...this.aimedCard(character) }
+    }
+
+    /** The decision whose value names a card, `{Aim}`. Undefined for a card named as such. */
+    private cardDecision(name: string): string | undefined {
+        const decision = valueNamedIn(name)
+
+        return decision === null ? undefined : this.decisionNamed(decision)?.id
+    }
+
+    /** The card an effect, a frame, an overlay or a gauge is aimed at: named, or a decision's value, `on {Aim}`, read as it plays. */
+    aimedCard(name: string): { characterId: string; letter?: string; cardFrom?: string } {
+        const cardFrom = this.cardDecision(name)
+
+        return cardFrom === undefined ? this.card(name) : { characterId: '', cardFrom }
+    }
+
+    /** `[foes: add Rat]`, or `[foes: add {Kind}]` with each value's character, the first value's until the tag plays. */
+    private addFoeCommand(member: PictureWords): StageCommand {
+        const decisionName = valueNamedIn(member.character)
+        const decision = decisionName === null ? undefined : this.decisionNamed(decisionName)
+
+        if (decision === undefined) {
+            return { type: 'addFoe', member: this.picture(member) }
+        }
+        const members = decision.values.map(value => [value.id, this.picture({ ...member, character: value.name })] as const)
+        const [first] = members
+
+        return {
+            type: 'addFoe',
+            member: first?.[1] ?? this.picture(member),
+            byValue: { decisionId: decision.id, members: Object.fromEntries(members) },
+        }
     }
 
     /**

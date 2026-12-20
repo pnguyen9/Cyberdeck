@@ -23,14 +23,23 @@ function withValueFrom<Shape extends object>(check: Check<Shape>): Check<Shape &
 
 
 /** An effect aimed at one character, `[shake: Bryn]`, or a foe's card, `[shake: Rat A]`: the character and the letter, each kept only when there is one. */
-function aimed<Shape extends object>(check: Check<Shape>): Check<Shape & { characterId?: string; letter?: string }> {
-    return withOptional('letter', string, withOptional('characterId', string, check))
+function aimed<Shape extends object>(check: Check<Shape>): Check<Shape & { characterId?: string; letter?: string; cardFrom?: string }> {
+    return withOptional('cardFrom', string, withOptional('letter', string, withOptional('characterId', string, check)))
+}
+
+/** A frame or an overlay laid on a card: its letter, and the decision whose value names the card, each kept only when there is one. */
+function onCard<Shape extends object>(check: Check<Shape>): Check<Shape & { letter?: string; cardFrom?: string }> {
+    return withOptional('cardFrom', string, withOptional('letter', string, check))
 }
 
 /** A card named, `Rat A`: its character, and its letter when it has one. */
 const cardRef: Check<CardRef> = withOptional('letter', string, object({ characterId: string }))
 
 const characterPicture: Check<CharacterPicture> = object({ characterId: string, expressionId: string })
+
+/** `[foes: add {Kind}]`: each value's picture, by the value's identifier. */
+const picturesByValue: Check<Record<string, CharacterPicture>> = (value, path) =>
+    Object.fromEntries(Object.entries(record(value, path)).map(([valueId, picture]) => [valueId, characterPicture(picture, `${path}.${valueId}`)]))
 
 export const animationKind = oneOf('instant', 'fade', 'slide-from-left', 'slide-from-right', 'slide-to-left', 'slide-to-right')
 export const facing = oneOf('left', 'right')
@@ -113,10 +122,15 @@ const STAGE_COMMANDS: { [Type in StageCommand['type']]: Check<Extract<StageComma
     party: withFlag('hiddenWhileWalking', withFlag('atTop', object({ type: oneOf('party'), members: array(characterPicture) }))),
     place: object({ type: oneOf('place'), name: nullable(string) }),
     checkParty: object({ type: oneOf('checkParty') }),
-    frame: withOptional('letter', string, object({ type: oneOf('frame'), characterId: string, picture: nullable(characterPicture) })),
-    overlay: withOptional('letter', string, withFlag('behind', object({ type: oneOf('overlay'), characterId: string, picture: nullable(characterPicture) }))),
+    frame: onCard(object({ type: oneOf('frame'), characterId: string, picture: nullable(characterPicture) })),
+    overlay: onCard(withFlag('behind', object({ type: oneOf('overlay'), characterId: string, picture: nullable(characterPicture) }))),
     foes: object({ type: oneOf('foes'), members: array(characterPicture) }),
-    removeFoes: object({ type: oneOf('removeFoes'), foes: array(cardRef) }),
+    removeFoes: withOptional('cardsFrom', array(string), object({ type: oneOf('removeFoes'), foes: array(cardRef) })),
+    addFoe: withOptional(
+        'byValue',
+        object({ decisionId: string, members: picturesByValue }),
+        object({ type: oneOf('addFoe'), member: characterPicture }),
+    ),
 }
 
 export const stageCommand: Check<StageCommand> = (value, path) => {

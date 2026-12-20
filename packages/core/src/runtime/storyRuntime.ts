@@ -20,7 +20,7 @@ import { CUE_TYPES, splitAtFirstWait, type Cue } from './cues'
 import { withHeldChange, type HeldChange } from './heldChanges'
 import { holdsStagingBack, nothingHeld, StagingRecorder, stayingChoiceAfter } from './heldStaging'
 import { passWalkPlaying, playObservedScene, playWalkScene, walkPlaying, type Frame } from './frames'
-import { cardNamesOf } from './foeCards'
+import { cardsOffered, countersAsFoesEnter, gaugeWithCardChosen, withCardsChosen } from './foeCards'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
 import { RuntimeHistory, type BacklogEntry, type WalkEvent } from './runtimeHistory'
 import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
@@ -615,8 +615,8 @@ export class StoryRuntime {
         }
 
         if (isQuestionNode(node)) {
-            const cardNames = (row: CardRow) => cardNamesOf(this.currentSnapshot.stage, row, this.project)
-            const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node, cardNames)
+            const cards = (row: CardRow) => cardsOffered(this.currentSnapshot.stage, row, this.project)
+            const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node, cards)
 
             if (step !== null) {
                 this.setStep(step)
@@ -632,7 +632,7 @@ export class StoryRuntime {
                 node.commands.forEach(command => { this.playStaging(command) })
                 return false
             case 'gauge': {
-                const stage = withGauge(this.currentSnapshot.stage, node)
+                const stage = withGauge(this.currentSnapshot.stage, gaugeWithCardChosen(node, this.project, this.currentSnapshot.decisions))
 
                 if (stage !== this.currentSnapshot.stage) {
                     this.currentSnapshot = { ...this.currentSnapshot, stage }
@@ -699,8 +699,13 @@ export class StoryRuntime {
     }
 
     private applyToStage(written: StageCommand) {
-        // A picture a decision's value names is the one it names now.
-        const command = withValueChosen(written, this.project, this.currentSnapshot.decisions)
+        // A picture or a card a decision's value names is the one it names now.
+        const { decisions } = this.currentSnapshot
+        const command = withCardsChosen(withValueChosen(written, this.project, decisions), this.project, decisions)
+
+        if (command === null) {
+            return
+        }
 
         if (CUE_TYPES.has(command.type) && !this.isReplaying) {
             this.queuedCues.push(command as Cue)
@@ -708,7 +713,10 @@ export class StoryRuntime {
         const stage = applyStageCommand(this.currentSnapshot.stage, command, this.stageContext)
 
         if (stage !== this.currentSnapshot.stage) {
-            this.currentSnapshot = { ...this.currentSnapshot, stage }
+            const before = command.type === 'foes' ? [] : this.currentSnapshot.stage.foes
+            const counters = countersAsFoesEnter(this.currentSnapshot.counters, before, stage.foes, this.project)
+
+            this.currentSnapshot = { ...this.currentSnapshot, stage, counters }
         }
     }
 

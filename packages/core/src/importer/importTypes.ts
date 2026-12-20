@@ -245,6 +245,8 @@ export type Condition =
     | { type: 'remembered'; memory: string; negated: boolean }
     /** `seen ending X`: the profile has reached this ending in some playthrough. */
     | { type: 'endingSeen'; ending: string; negated: boolean }
+    /** `no foes are left`: the foes' row holds no card; `foes are left`, negated, some. */
+    | { type: 'noFoes'; negated: boolean }
     /**
      * `Trust >= 3`: a counter compared with a number. `Trust is 3` reads as `is`, a decision's test,
      * until the name is known to be a counter's.
@@ -400,6 +402,13 @@ export interface DecisionDeclaration {
  * `[counter: Trust = 2]`, or `[counter: Trust]` starting at 0. `[counter lasting: …]` keeps its
  * number from one playthrough to the next.
  */
+/** `[stats: Rat has HP 12, Speed 4]`: the character as written, and each stat with its number, as a counter declares it. */
+export interface FoeStatsDeclaration {
+    sourceLine: number
+    character: string
+    stats: { name: string; initial: number; decimals: number }[]
+}
+
 export interface CounterDeclaration {
     sourceLine: number
     name: string
@@ -463,6 +472,7 @@ export type ImportProblemCode =
     | 'unknownDecisionValue'
     | 'duplicateDecision'
     | 'invalidCounter'
+    | 'invalidStats'
     | 'invalidAdd'
     | 'unknownCounter'
     | 'counterNeedsNumber'
@@ -588,6 +598,8 @@ export interface ImportResult {
     sharedPictures?: { sourceLine: number; name: string; from: string }[]
     /** `[character: Moth as Teigne]`: the name players read for a character in the text's language. */
     characterNames?: { sourceLine: number; name: string; shownAs: string }[]
+    /** `[stats: Rat has HP 12, Speed 4]`: the counters each foe's card of a character gets. */
+    foeStats?: FoeStatsDeclaration[]
     problems: ImportProblem[]
 }
 

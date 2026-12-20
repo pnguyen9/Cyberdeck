@@ -5,6 +5,7 @@ import type { ImportProblem, ImportResult, StoryNode } from './importTypes'
 import type { KnownNames } from './knownNames'
 import { importedNodesOf, placeholdersOfNode } from './storyNodes'
 import { checkCondition, nameAndValueProblem, referenceProblem, type ReferenceContext } from './referenceContext'
+import { isFoeCounterName } from '../format/foeCounters'
 import { offeredDecision, offeredDecisions, type OfferedDecision } from './offeredDecisions'
 import { checkDungeonReferences, walkProblems } from './referenceDungeons'
 import { addClockCounters, checkCounterClashes, checkCounters, checkDecisions, counterDecimals, type DeclaredDecisions } from './referenceDeclarations'
@@ -49,9 +50,15 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     // `Board Cell`.
     const listNames = [...knownNames.lists ?? [], ...(result.lists ?? []).map(declaration => declaration.name)]
     const placeOf = listPlaceSplitter(listNames)
+    const statsNamed = [
+        ...(knownNames.foeStats ?? []),
+        ...(result.foeStats ?? []).map(declaration => ({ character: declaration.character, stats: declaration.stats.map(stat => stat.name) })),
+    ]
+    const isFoeCounter = (name: string) => isFoeCounterName(statsNamed, decision => decisions.values.has(normalizeName(decision)), name)
     const context: ReferenceContext = {
         decisionValues: decisions.values,
         counters,
+        isFoeCounter,
         memories: new Set([...(knownNames.memories ?? []).map(normalizeName), ...memoriesRemembered(allNodes)]),
         endings: new Set([...(knownNames.endings ?? []).map(normalizeName), ...endingsReached(allNodes)]),
         decimalsByCounter: counterDecimals(result, allNodes, knownNames.counters ?? []),
@@ -76,7 +83,7 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
             allNodes,
             knownNames.askedNames ?? [],
             new Set([...decisions.values.keys(), ...counters]),
-            name => placeOf(name) !== null,
+            name => placeOf(name) !== null || isFoeCounter(name),
         ),
     )
     return problems.sort((first, second) => first.line - second.line)
@@ -121,7 +128,7 @@ function checkShown(result: ImportResult, context: ReferenceContext): ImportProb
 
 /**
  * `{…}` in a page, a speaker or an option naming nothing the story keeps: no name asked for, no
- * counter, no decision. A name asked for that is also a counter's or a decision's is reported where
+ * counter (a list's place and a foe card's counter included), no decision. A name asked for that is also a counter's or a decision's is reported where
  * it is asked: `{…}` could not tell which is meant.
  */
 function checkPlaceholders(
@@ -129,12 +136,12 @@ function checkPlaceholders(
     allNodes: readonly StoryNode[],
     knownAskedNames: readonly string[],
     counterAndDecisionNames: ReadonlySet<string>,
-    isListPlace: (name: string) => boolean,
+    isPlaceOrFoeCounter: (name: string) => boolean,
 ): ImportProblem[] {
     const asks = allNodes.flatMap(node => node.type === 'ask' ? [node] : [])
     const asked = new Set([...knownAskedNames, ...asks.map(node => node.name)].map(normalizeName))
     const unknown = allNodes.flatMap(node => [...new Set(placeholdersOfNode(node))]
-        .filter(name => !asked.has(normalizeName(name)) && !counterAndDecisionNames.has(normalizeName(name)) && !isListPlace(name))
+        .filter(name => !asked.has(normalizeName(name)) && !counterAndDecisionNames.has(normalizeName(name)) && !isPlaceOrFoeCounter(name))
         .map((name): ImportProblem => ({ severity: 'error', code: 'unknownValue', line: node.sourceLine, subject: name })))
     const taken = asks.filter(node => counterAndDecisionNames.has(normalizeName(node.name)))
         .map((node): ImportProblem => ({ severity: 'error', code: 'askedNameTaken', line: node.sourceLine, subject: node.name }))

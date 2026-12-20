@@ -5,6 +5,8 @@ import { subjectOf, type ControlContext, type ControlHandler, type WrittenContro
 import {
     asInTags,
     declarationKind,
+    decimalsWritten,
+    readAmount,
     readAssignment,
     readCounterDeclaration,
     readDecisionDeclaration,
@@ -113,6 +115,35 @@ function declareShown({ directive, text, line }: WrittenControl, context: Contro
     }
 }
 
+/**
+ * `[stats: Rat has HP 12, Speed 4]`: each stat a name and a number, written as a counter's, `Speed 1.50` counting in
+ * hundredths. Null for anything else, or a stat named twice.
+ */
+export function readFoeStats(written: string): { character: string; stats: { name: string; initial: number; decimals: number }[] } | null {
+    const sentence = /^(.*\S)\s+has\s+(\S.*)$/i.exec(written.trim().replace(/\s+/g, ' '))
+    const stats = (sentence?.[2] ?? '').split(',').map(part => {
+        const stat = /^(.*\S)\s+(-?\d+(?:\.\d+)?)$/.exec(part.trim())
+        const initial = stat === null ? null : readAmount(stat[2] ?? '')
+
+        return stat === null || initial === null ? null : { name: stat[1] ?? '', initial, decimals: decimalsWritten(stat[2] ?? '') }
+    })
+    const names = new Set(stats.map(stat => normalizeName(stat?.name ?? '')))
+
+    return sentence === null || stats.some(stat => stat === null) || names.size < stats.length
+        ? null
+        : { character: sentence[1] ?? '', stats: stats.filter(stat => stat !== null) }
+}
+
+function declareStats({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const declaration = readFoeStats(directive.written ?? text)
+
+    if (declaration === null) {
+        context.addProblem('error', 'invalidStats', line, subjectOf(directive.written ?? text))
+        return
+    }
+    context.result.foeStats = [...context.result.foeStats ?? [], { sourceLine: line, ...declaration }]
+}
+
 /** Directives declaring what the story holds: decisions, counters, lists, characters sharing pictures or named in a language, what is shown. */
 export const DECLARATION_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     decision: declareDecision,
@@ -122,6 +153,7 @@ export const DECLARATION_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     counter: declareCounter,
     'counter lasting': declareCounter,
     list: declareList,
+    stats: declareStats,
     character: declareCharacter,
     ...Object.fromEntries(Object.keys(SHOWN_DIRECTIVES).map(name => [name, declareShown])),
 }

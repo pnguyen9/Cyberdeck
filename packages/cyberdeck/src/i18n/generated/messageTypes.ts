@@ -1015,6 +1015,8 @@ export interface Messages {
             readonly "ask-code": string
             /** What [list] does, beside it in the suggestions. */
             readonly list: string
+            /** What [stats] does, beside it in the suggestions. */
+            readonly stats: string
             /** What [dungeon] does, beside it in the suggestions. */
             readonly dungeon: string
             /** What [at] does, beside it in the suggestions: the letter of a mark comes before the colon. */
@@ -1116,6 +1118,8 @@ export interface Messages {
             readonly onCards: string
             /** Beside the suggestion remove, in a foes tag. */
             readonly removeFoes: string
+            /** Beside the suggestion add, in a foes tag. */
+            readonly addFoe: string
             /** Beside the suggestion menu, in a walk. */
             readonly walkMenu: string
             /** Beside the suggestion menu, in an [observe]. */
@@ -1898,6 +1902,8 @@ export interface Messages {
         }
         /** A [counter: …] that cannot be read; {subject} is what the writer wrote. */
         readonly invalidCounter: (parameters: { readonly subject: string | number }) => string
+        /** A [stats: …] that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidStats: (parameters: { readonly subject: string | number }) => string
         /** [add: …] that cannot be read. */
         readonly invalidAdd: {
             /** Nothing written after add. */

@@ -1,4 +1,4 @@
-import type { Environment } from '../format/storyFormat'
+import type { Environment, FoeStats } from '../format/storyFormat'
 import type { CounterRegistry } from './counterRegistry'
 import type { DecisionRegistry } from './decisionRegistry'
 import type { ListReading } from './listReading'
@@ -16,6 +16,8 @@ export interface ImportRegistries {
     styles: StyleRegistry
     endings: NameRegistry
     memories: NameRegistry
+    /** The project's stats of foes with those the import declares, a character declared again taking the import's. */
+    foeStats: FoeStats[]
 }
 
 /** What storing a node needs: the registries, identifiers, and every scene's identifier by normalized name. */

@@ -1,6 +1,6 @@
+import { counterById, counterNameOf } from '../format/foeCounters'
 import { writtenAmount } from '../format/counterNumbers'
 import { listName, listPlaceText, listValueText } from '../format/lists'
-import { nameOf } from '../format/names'
 import type { ProjectDocument, StoredCondition } from '../format/storyFormat'
 
 /** Conditions as their tags read, for the storyboard and the text written back: `Trust > 2`, `remembered Key and Mood is calm`. */
@@ -11,7 +11,7 @@ function operatorWords(operator: string): string {
 }
 
 function counterInBraces(counterId: string | undefined, project: ProjectDocument): string {
-    return `{${nameOf(project.counters, counterId)}}`
+    return `{${counterNameOf(project, counterId)}}`
 }
 
 type ConditionOf<Type extends StoredCondition['type']> = Extract<StoredCondition, { type: Type }>
@@ -32,7 +32,7 @@ const listSizeText: ConditionText<'listSize'> = (condition, project) => {
 }
 
 const counterText: ConditionText<'counter'> = (condition, project) => {
-    const counter = project.counters.find(candidate => candidate.id === condition.counterId)
+    const counter = counterById(project, condition.counterId)
     const compared = condition.otherCounterId === undefined
         ? writtenAmount(condition.amount, counter ?? {})
         : counterInBraces(condition.otherCounterId, project)
@@ -73,6 +73,7 @@ const CONDITION_TEXTS: { [Type in StoredCondition['type']]: ConditionText<Type> 
     listSize: listSizeText,
     counter: counterText,
     is: isText,
+    noFoes: condition => condition.negated ? 'foes are left' : 'no foes are left',
     remembered: rememberedText,
     endingSeen: endingSeenText,
     and: joinedText,

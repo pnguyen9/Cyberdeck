@@ -6,6 +6,7 @@ import { normalizeName } from '../format/names'
 import type { CounterState, DecisionState, ListState, NameState } from './playerSnapshot'
 import { listsOf, listPlaceSplitter } from '../format/lists'
 import { required } from '../shared/required'
+import { cardCounterNamed, cardCounterOf, cardValueNames, counterIdHeld } from '../format/foeCounters'
 
 /** What a playthrough holds: the values of its decisions, its counters and the names given. */
 export interface HeldValues {
@@ -54,7 +55,7 @@ export function valuesReader(project: ProjectDocument): (held: HeldValues) => Va
         if (asked !== undefined) {
             return (Object.hasOwn(held.names, asked.id) ? held.names[asked.id] : undefined) || asked.defaultName || asked.name
         }
-        const counter = countersByName.get(key)
+        const counter = countersByName.get(key) ?? foeCounterNamed(project, name, held.decisions)
 
         if (counter !== undefined) {
             return shownAmount(
@@ -70,8 +71,17 @@ export function valuesReader(project: ProjectDocument): (held: HeldValues) => Va
         }
         const valueIds = Object.hasOwn(held.decisions, decision.id) ? held.decisions[decision.id] ?? [] : []
 
-        return valueIds.map(valueId => valueShown(decision.values.find(value => value.id === valueId), project)).join(', ')
+        return valueIds
+            .map(valueId => cardValueNames(project, valueId)?.shown ?? valueShown(decision.values.find(value => value.id === valueId), project))
+            .join(', ')
     }
+}
+
+/** A foe card's counter a name names, `HP of Rat A`, or `HP of {Aim}` for the card `Aim` holds now. */
+function foeCounterNamed(project: ProjectDocument, name: string, decisions: DecisionState) {
+    const counterId = cardCounterNamed(project, name)
+
+    return counterId === undefined ? undefined : cardCounterOf(project, counterIdHeld(project, decisions, counterId))
 }
 
 /** What players read for a decision's value: its words in the language played (`projectIn`), else its name. Nothing for no value. */

@@ -1,6 +1,7 @@
 import { letteredName } from '../format/cardNames'
 import { MAXIMUM_PLACE_NAME_LENGTH } from '../format/placeNames'
 import { normalizeName } from '../format/names'
+import { valueNamedIn } from '../format/valueTags'
 import type { Directive, ImportProblem } from './importTypes'
 import { closestStageKeyword, interpretStageDirective } from './stageDirectives'
 import { aimedCharacterOf, type StageInstruction, type StageVocabulary } from './stageInstruction'
@@ -28,7 +29,7 @@ export function stageDirectiveProblems(directives: readonly { directive: Directi
             : null
         const aimedAt = aimedCharacterOf(instruction)
         const isShown = (name: string) => shownCharacters.has(normalizeName(name)) || shownCharacters.has(normalizeName(letteredName(name)?.name ?? ''))
-        const isAimedAtNewCharacter = aimedAt !== null && !isShown(aimedAt)
+        const isAimedAtNewCharacter = aimedAt !== null && valueNamedIn(aimedAt) === null && !isShown(aimedAt)
         const placeName = instruction.type === 'place' ? instruction.name ?? '' : ''
 
         return [
@@ -48,6 +49,8 @@ function charactersNamedBy(instruction: StageInstruction): string[] {
         case 'party':
         case 'foes':
             return instruction.members.map(member => member.character)
+        case 'addFoe':
+            return valueNamedIn(instruction.member.character) === null ? [instruction.member.character] : []
         default:
             return []
     }

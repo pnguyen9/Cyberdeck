@@ -129,7 +129,7 @@ function aimedText(command: CommandOf<'shake' | 'flash'>, project: ProjectDocume
     if (command.characterId === undefined) {
         return text
     }
-    const name = cardText(cardOf({ ...command, characterId: command.characterId }), project)
+    const name = aimedCardText({ ...command, characterId: command.characterId }, project)
 
     return text.includes(':') ? `${text} on ${name}` : `${text}: ${name}`
 }
@@ -146,7 +146,17 @@ function layeredText(command: CommandOf<'frame' | 'overlay'>, project: ProjectDo
     const picture = command.picture === null ? 'none' : pictureWords(command.picture, project)
     const where = command.type === 'overlay' && command.behind === true ? 'behind' : 'on'
 
-    return `${command.type}: ${picture} ${where} ${cardText(cardOf(command), project)}`
+    return `${command.type}: ${picture} ${where} ${aimedCardText(command, project)}`
+}
+
+/** The card a command is aimed at as written: `Rat A`, or the value naming it, `{Aim}`. */
+function aimedCardText(command: { characterId: string; letter?: string; cardFrom?: string }, project: ProjectDocument): string {
+    return command.cardFrom === undefined ? cardText(cardOf(command), project) : valueText(command.cardFrom, project)
+}
+
+/** A decision's value as a tag writes it, `{Aim}`. */
+function valueText(decisionId: string, project: ProjectDocument): string {
+    return `{${nameOf(project.decisions, decisionId)}}`
 }
 
 /** A card as written, `Rat A`, `Bryn`: `?` for a character missing from the story. */
@@ -193,7 +203,13 @@ const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     frame: layeredText,
     overlay: layeredText,
     foes: foesText,
-    removeFoes: (command, project) => `foes: remove ${command.foes.map(foe => cardText(foe, project)).join(', ')}`,
+    removeFoes: (command, project) => `foes: remove ${[
+        ...command.foes.map(foe => cardText(foe, project)),
+        ...(command.cardsFrom ?? []).map(decisionId => valueText(decisionId, project)),
+    ].join(', ')}`,
+    addFoe: (command, project) => `foes: add ${
+        command.byValue === undefined ? pictureWords(command.member, project) : valueText(command.byValue.decisionId, project)
+    }`,
 }
 
 /** A stage command as the storyboard shows it, in the words of its tag: `bg: Rooftop`, `enter: Marie left happy`. */

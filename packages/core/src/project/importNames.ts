@@ -1,3 +1,4 @@
+import type { StatsNamed } from '../format/foeCounters'
 import type { KnownDungeon, KnownNames } from '../importer/knownNames'
 import { dungeonsOf, lettersDrawn } from '../format/dungeons'
 import type { ChapterDocument, DefinitionKind, ProjectDocument } from '../format/storyFormat'
@@ -51,6 +52,7 @@ export function knownNamesFor(project: ProjectDocument, places?: NamePlaces): Kn
             memories,
             dungeons,
             styles: project.styles.map(style => style.name),
+            foeStats: foeStatsNamed(project),
         }
     }
     const { documents, words, replacing } = places
@@ -105,7 +107,17 @@ export function knownNamesFor(project: ProjectDocument, places?: NamePlaces): Kn
             declaredIn: declaredIn('style', style.id),
             ...(style.implicit === true ? { implicit: true } : {}),
         })),
+        foeStats: foeStatsNamed(project),
     }
+}
+
+/** The project's stats of foes by the characters' names, those of characters missing from the story left out. */
+function foeStatsNamed(project: ProjectDocument): StatsNamed[] {
+    return (project.foeStats ?? []).flatMap(stats => {
+        const character = project.characters.find(candidate => candidate.id === stats.characterId)
+
+        return character === undefined ? [] : [{ character: character.name, stats: stats.stats.map(stat => stat.name) }]
+    })
 }
 
 /** The project's dungeons, with the letters their maps draw and those the walks of the documents start on. */

@@ -40,8 +40,10 @@ export type StageInstruction =
     | { type: 'frame'; character: string; picture: PictureWords | null }
     | { type: 'overlay'; character: string; picture: PictureWords | null; behind: boolean }
     | { type: 'foes'; members: PictureWords[] }
-    /** `[foes: remove Rat A, Bat]`: the cards as named, a lettered foe's with its letter. */
+    /** `[foes: remove Rat A, Bat]`: the cards as named, a lettered foe's with its letter, or a decision's value naming one, `{Aim}`. */
     | { type: 'removeFoes'; foes: string[] }
+    /** `[foes: add Rat]`, `[foes: add {Kind}]`: one more card, its character named, or a decision's value naming it. */
+    | { type: 'addFoe'; member: PictureWords }
 
 /** A character's picture as named, `Ash hurt`: the expression null for the `normal` one. */
 export interface PictureWords {

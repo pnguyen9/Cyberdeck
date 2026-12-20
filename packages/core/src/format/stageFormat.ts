@@ -227,10 +227,11 @@ export type StageCommand =
     /**
      * Played once, like a sound: the stage trembles, or a colour flashes over it. With `characterId`, only
      * that character does, on the stage and on its party card: `[shake: Bryn]`, `[flash: red on Bryn]`;
-     * with `letter` too, only that foe's card: `[shake: Rat A]`. Aimed since 3.13.
+     * with `letter` too, only that foe's card: `[shake: Rat A]`. Aimed since 3.13. With `cardFrom`, the card a decision's
+     * value names as the effect plays, `[flash: red on {Aim}]` (`characterId` empty). Since 3.14.
      */
-    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null; characterId?: string; letter?: string }
-    | { type: 'flash'; color: FlashColor; durationMs: number | null; characterId?: string; letter?: string }
+    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null; characterId?: string; letter?: string; cardFrom?: string }
+    | { type: 'flash'; color: FlashColor; durationMs: number | null; characterId?: string; letter?: string; cardFrom?: string }
     /**
      * The screen covered with a colour (`out`) or uncovered (`in`). The text waits for the fade.
      * Since 1.1.
@@ -297,22 +298,33 @@ export type StageCommand =
     /**
      * `[frame: Gilded on Wisp]`: a picture around a character, stretched by its edges with its corners
      * whole, on the stage and on its party card, until taken away (`none`). With `letter`, on that foe's
-     * card: `[frame: Gilded on Rat A]`. Since 3.13.
+     * card: `[frame: Gilded on Rat A]`. Since 3.13. With `cardFrom`, on the card a decision's value names, `on {Aim}`. Since 3.14.
      */
-    | { type: 'frame'; characterId: string; letter?: string; picture: CharacterPicture | null }
+    | { type: 'frame'; characterId: string; letter?: string; cardFrom?: string; picture: CharacterPicture | null }
     /**
      * `[overlay: Sparkles on Wisp]`, `behind Wisp`: a picture over a character or behind it, scaled to its
-     * box, until taken away (`none`). One per character, or per foe's card with `letter`. Since 3.13.
+     * box, until taken away (`none`). One per character, or per foe's card with `letter`. Since 3.13. With `cardFrom`,
+     * on the card a decision's value names, `on {Aim}`. Since 3.14.
      */
-    | { type: 'overlay'; characterId: string; letter?: string; picture: CharacterPicture | null; behind?: true }
+    | { type: 'overlay'; characterId: string; letter?: string; cardFrom?: string; picture: CharacterPicture | null; behind?: true }
     /**
      * `[foes: Rat, Rat, Bat]`: the foes' cards along the top of the stage or of a framed view, in this order, each
      * with its character's picture and the gauges shown on it; a character there more than once is lettered on
      * each of its cards, `Rat A`, `Rat B`. `[foes: none]` takes the row away. Since 3.13.
      */
     | { type: 'foes'; members: CharacterPicture[] }
-    /** `[foes: remove Rat A, Bat]`: those foes' cards leave the row, the others keeping their letters. Since 3.13. */
-    | { type: 'removeFoes'; foes: CardRef[] }
+    /**
+     * `[foes: remove Rat A, Bat]`: those foes' cards leave the row, the others keeping their letters. Since 3.13.
+     * `cardsFrom`: the cards decisions' values name as it plays, `[foes: remove {Aim}]`. Since 3.14.
+     */
+    | { type: 'removeFoes'; foes: CardRef[]; cardsFrom?: string[] }
+    /**
+     * `[foes: add Rat]`, `[foes: add {Kind}]`: one more card at the end of the row, lettered as `[foes]` would letter
+     * the whole row (a lone `Rat` becoming `Rat A` as `Rat B` enters), or after the last letter its character holds
+     * there. `byValue`: the character the decision's value names as it plays, each value's picture by its identifier.
+     * Since 3.14.
+     */
+    | { type: 'addFoe'; member: CharacterPicture; byValue?: { decisionId: string; members: Record<string, CharacterPicture> } }
 
 /**
  * A card of the party's or the foes' row, as an effect, a frame, an overlay, a gauge or a choice names it: a character,
@@ -321,6 +333,22 @@ export type StageCommand =
 export interface CardRef {
     characterId: string
     letter?: string
+}
+
+/**
+ * `[stats: Rat has HP 12, Speed 4]`: each card of this character in the foes' row has a counter of each of these, named
+ * `HP of Rat A`, starting at its number as the card enters the row. Since 3.14.
+ */
+export interface FoeStats {
+    characterId: string
+    stats: FoeStat[]
+}
+
+/** `HP 12`: a counter each card gets, in its units, as a counter declared `HP = 12` counts. */
+export interface FoeStat {
+    name: string
+    initial: number
+    decimals?: number
 }
 
 /** The letters a character's foe cards take, in order, when it is in the foes' row more than once: at most 26 cards of one character. */
@@ -351,6 +379,8 @@ export function picturesLaidBy(command: StageCommand): CharacterPicture[] {
         case 'party':
         case 'foes':
             return command.members
+        case 'addFoe':
+            return [command.member, ...Object.values(command.byValue?.members ?? {})]
         case 'frame':
         case 'overlay':
             return command.picture === null ? [] : [command.picture]

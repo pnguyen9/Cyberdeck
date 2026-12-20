@@ -1,3 +1,4 @@
+import type { StatsNamed } from '../format/foeCounters'
 /**
  * A decision, counter or style the project has.
  * - Declared somewhere else, it cannot be declared again. `declaredIn` names where.
@@ -41,6 +42,8 @@ export interface KnownNames {
     dungeons?: KnownDungeon[]
     /** The values the project's scenes stop walks with, `[stop walking: Fled]`, which every dungeon's decision may take. */
     stopWalkingValues?: string[]
+    /** The project's stats of foes, `[stats: Rat has HP 12]`, by the characters' names: their cards' counters, `HP of Rat A`. */
+    foeStats?: StatsNamed[]
 }
 
 export interface KnownDungeon {
