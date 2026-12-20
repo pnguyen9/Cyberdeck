@@ -1507,8 +1507,9 @@ imports each sample the normal way and compares every page's end.
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a
   bronze frame (`[frame: border on rat]`), breathe and flap in a loop, SVG animations, and lunge in
   their `attack` pose; all of it drawn by `scripts/samples/candlewick_assets.py` (the party and
-  foes in `candlewick_people.py`, the view geometry in
-  `dungeon_views.py`), with its strike, flare, shield and chime; its steps are silent. Its music is original, in the
+  foes in `candlewick_people.py`, walls, doors, floor and ceiling in `candlewick_walls.py`, the lane and its
+  shopfronts in `candlewick_lane.py`, the flame and haze overlays in `candlewick_overlays.py`, the gradients every
+  sample shares in `gradients.py`, the view geometry in `dungeon_views.py`), with its strike, flare, shield and chime; its steps are silent. Its music is original, in the
   manner of the 16-bit role-playing games, scored bar by bar in `candlewick_music.py` and played by
   `sample_music.py`, a small band of pulse lead, counter-melody, pad, triangle bass and noise drums with an echo
   and a room: a town theme for the lane, a loop per floor, a fight and a boss theme (`[music: battle]`,
