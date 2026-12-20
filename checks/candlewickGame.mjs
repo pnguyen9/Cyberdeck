@@ -1,7 +1,21 @@
 // The Candlewick Undercroft played in Datajack, as its check plays it: what the page shows (the party's and the foes'
 // cards, the options, the map), and playing on, page after page and fight after fight, along a walk's route.
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { isEnded, pause, pickOption, shownStep } from './harness.mjs'
 import { isWalking, withPinnedRandom } from './walking.mjs'
+
+/** The sample's name in the library. */
+export const CANDLEWICK = 'The Candlewick Undercroft'
+
+/** The first floor: down the west corridor, through the room and its moth, to the riddle door and the stairs. */
+export const UNDERCROFT_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp',
+    'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
+/** From the stairs down the west corridor, past the old carving, to the lamplighter's cocoon at its dead end. */
+export const COCOON_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
+/** From the cocoon back up the west corridor and through the room's door, to its moth. */
+export const BACK_TO_ROOM = ['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp',
+    'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 
 export const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
 export const isAsked = page => page.evaluate(`!!document.querySelector('.viewport #asked-code')`)
@@ -59,18 +73,18 @@ export const partyBesideView = page => page.evaluate(`(() => {
 /** Where the first card of each party column starts, left then right, in the page's pixels. */
 export const columnTops = page => page.evaluate(`['left', 'right'].map(side => Math.round(
   document.querySelector('.viewport .party.beside.' + side + ' .card').getBoundingClientRect().top))`)
-/**
- * Whether the rectangle around the targeted foe stands inside the framed view, is no taller than three quarters of it,
- * and surrounds the frame laid on the foe's picture whole.
- */
+/** Whether the red rectangle around the targeted foe's card, its outline drawn outside the card, stands inside the framed view. */
 export const targetMarkInsideView = page => page.evaluate(`(() => {
   const view = document.querySelector('.viewport .walk-frame').getBoundingClientRect()
-  const markElement = document.querySelector('.viewport .target-mark')
-  const mark = markElement?.getBoundingClientRect()
-  const frame = markElement?.parentElement.querySelector(':scope > .frame')?.getBoundingClientRect()
-  return mark !== undefined && mark.left >= view.left && mark.right <= view.right && mark.top >= view.top && mark.bottom <= view.bottom
-    && mark.height < view.height * 0.75
-    && frame !== undefined && mark.left < frame.left && mark.right > frame.right && mark.top < frame.top && mark.bottom > frame.bottom
+  const card = document.querySelector('.viewport .party.foes .card.targeted')
+  if (card === null) {
+    return false
+  }
+  const style = getComputedStyle(card)
+  const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+  const mark = card.getBoundingClientRect()
+  return style.outlineStyle !== 'none' && reach > 0 && mark.left - reach >= view.left && mark.right + reach <= view.right
+    && mark.top - reach >= view.top && mark.bottom + reach <= view.bottom
 })()`)
 /** The place heading over the walk's message box. */
 export const placeName = page => page.evaluate(`document.querySelector('.viewport .walk-place .walk-place-name')?.textContent.trim() ?? null`)
@@ -228,6 +242,7 @@ export async function playOn(page, seen, isReached = isWalking) {
         await page.press(' ')
         await pause(200)
     }
+    throw new Error(`Play went on 400 stops without reaching where it was headed, last read: ${seen.pages.slice(-3).join(' / ')}`)
 }
 
 /**
@@ -314,4 +329,9 @@ export async function lookAtLevel(page, seen) {
     await page.screenshot('party-check-level')
     await page.press('Escape')
     await pause(400)
+}
+
+/** Writes the pages read to the check's output, one a line, to compare one run's draws with another's. */
+export function keepPages(output, fileName, pages) {
+    writeFileSync(join(output, fileName), `${pages.join('\n')}\n`)
 }

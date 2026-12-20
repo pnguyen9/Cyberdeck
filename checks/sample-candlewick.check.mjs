@@ -1,24 +1,22 @@
-// The Candlewick Undercroft sample played in Datajack, along one route the seed `Math.random` pinned to 0.5 makes the
-// same each run (the sample's core test plays the same route from it). Candlewick Lane is a street of four buildings:
-// the chandlery gives the quest, a candle and twelve wax pennies, the inn, gone into with Enter, rests the party, Maud's
-// smithy sells Bryn a sabre, and the undercroft door leads down, where the sabre is put on at the first camp. The first
-// floor is walked from the stairs, its views composed of the brick wall set, the party shown as cards with their health
-// in the columns beside the view, both columns' cards starting level and staying there in fights; the Party key shows
-// them full screen. Its 3 × 3 room holds a wax moth, a fight played inside the view: the moth's card over the view,
-// each member of the party picking a move from buttons that stay under it, then its target on the foes' cards, a red
-// rectangle around the moth's picture inside the view, a gold frame around the one picking, the quickest acting first,
-// the struck card shaking. The carved door asks its riddle, answered `candle`, and opens; the stairs lead to the second
-// floor, where the Moth Mother waits in her chamber; beaten, she ends the game, won by three. The moths beaten leave wax
-// pennies and experience, and the party reaches level 2, its experience shown on Wren's card. Played again in French by
-// another profile, Maud's wares are sold in French, and the foes' cards, the cards a target is picked on and the
-// fight's lines name the moth in French; switched to English in the game's settings while walking, the menus speak English,
-// the walk's lines stay French. Before that, a new game takes the west corridor to its dead end, where Corin
-// the lamplighter hangs in a silk cocoon: freed from the moth guarding it, he joins as a fourth card, filling the right
-// column, and in the room's fight he strikes or throws lamp oil.
-import { addSample, createProfile, newProfile, openGame, pause, shownStep, switchProfile } from './harness.mjs'
-import { isWalking, withPinnedRandom } from './walking.mjs'
+// The Candlewick Undercroft sample played in Datajack from the lane to the fourth floor, along one route the seed
+// `Math.random` pinned to 0.5 makes the same each run (the game's draws follow from the seed and the moves alone).
+// Candlewick Lane is a street of four buildings: the chandlery gives the quest, a candle and twelve wax pennies, the
+// inn, gone into with Enter, rests the party, Maud's smithy sells Bryn a sabre, and the undercroft door leads down,
+// where the sabre is put on at the first camp. The first floor is walked from the stairs, its views composed of the
+// brick wall set, the party shown as cards with their health in the columns beside the view, both columns' cards
+// starting level and staying there in fights; the Party key shows them full screen. Its 3 × 3 room holds a wax moth,
+// a fight played inside the view: the moth's card over the view, each member of the party picking a move from buttons
+// that stay under it, then its target on the foes' cards, a red rectangle around the targeted card inside the view, a
+// gold frame around the one picking, the quickest acting first, the struck card shaking. The carved door asks its
+// riddle, answered `candle`, and opens; the stairs lead to the second floor and the Wax Warden, then to the dipping
+// halls, their seal door pressed in the ledger's order, and to the wax hive, its comb humming the tune of its door, where
+// a spare candle is lit at camp. The moths beaten leave wax pennies and experience, and the party reaches level 2, its
+// experience shown on Wren's card. Corin and the French game are sample-candlewick-corin's.
+import { addSample, createProfile, openGame, pause, shownStep } from './harness.mjs'
+import { isWalking } from './walking.mjs'
 import {
     arrow,
+    CANDLEWICK,
     cards,
     clickOption,
     clickOptionHolding,
@@ -29,6 +27,7 @@ import {
     hasOptions,
     hasTargets,
     isOnStreet,
+    keepPages,
     lookBackAtStairs,
     mapLetters,
     options,
@@ -40,21 +39,12 @@ import {
     targets,
     topLeftGauges,
     turnAround,
+    UNDERCROFT_ROUTE,
     walk,
 } from './candlewickGame.mjs'
 
 export const app = 'datajack'
 
-const NAME = 'The Candlewick Undercroft'
-
-/** The first floor: down the west corridor, through the room and its moth, to the riddle door and the stairs. */
-const UNDERCROFT_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp',
-    'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
-/** From the stairs down the west corridor, past the old carving, to the lamplighter's cocoon at its dead end. */
-const COCOON_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
-/** From the cocoon back up the west corridor and through the room's door, to its moth. */
-const BACK_TO_ROOM = ['ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp',
-    'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 /** The second floor: along the top corridor, down the east side, into the Wax Warden's chamber and its way down. */
 const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight',
     'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
@@ -63,7 +53,7 @@ const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Arro
  * the shrine, its candle taken, to the stairs down.
  */
 const HALLS_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp',
-    'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
+    'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 /** The fourth floor: from the wax stairs round to the passage west, past the humming comb, to the lamp hoard and its candle. */
 const HIVE_ROUTE = ['ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 
@@ -99,10 +89,10 @@ async function climbBackAndDown(page, seen) {
     ], [2, '3,2 east'])
 }
 
-export default async function check(page, { url }) {
+export default async function check(page, { url, output }) {
     await createProfile(page, url, 'Pascal')
-    await addSample(page, NAME)
-    await openGame(page, NAME)
+    await addSample(page, CANDLEWICK)
+    await openGame(page, CANDLEWICK)
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
@@ -193,7 +183,7 @@ export default async function check(page, { url }) {
         ],
     )
     page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)
-    page.check('the red rectangle around the targeted moth surrounds its framed picture, inside the view', seen.markInside, true)
+    page.check('the red rectangle around the targeted moth\'s card stands inside the view', seen.markInside, true)
     page.check(
         'both party columns start their cards at the same height, walking and fighting alike',
         [walkColumnTops[0] === walkColumnTops[1], seen.fightColumnTops],
@@ -205,9 +195,9 @@ export default async function check(page, { url }) {
         seen.pages.indexOf('Shield up, Bryn. Elbow in. Good.') + 5,
     ), seen.struck], [[
         'Before anyone else can move, Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
-        'The moth batters Bryn with its wings: 4 damage.',
-        'Wren darts in with his wick knife: 5 damage.',
-        'Garran brings his old war-axe down on the wax moth: 6 damage.',
+        'Moth batters Bryn with its wings: 4 damage.',
+        'Wren darts in at Moth with his wick knife: 5 damage.',
+        'Garran brings his old war-axe down on Moth: 6 damage.',
     ], true])
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(
         '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
@@ -220,8 +210,9 @@ export default async function check(page, { url }) {
     await walk(page, DEEP_ROUTE.slice(1), seen, { 4: 'deep-corridor', 7: 'deep-corner-hatch-3', 8: 'deep-corner-hatch-2', 9: 'deep-corner-hatch-1' })
     page.check(
         'the Wax Warden and the soot sprite at its feet are fought on two cards, each taken away as it falls, the fight won once no foes are left',
-        [seen.targetsMet.has('Warden ◻,Sprite'), seen.beaten.filter(([text]) => /^(Warden|Sprite) is beaten/u.test(text))],
-        [true, [['Sprite is beaten.', ['Warden']], ['Warden is beaten.', []]]],
+        // The Warden's fight is the floor's last: the sprites of the wandering fights before it fall before.
+        [seen.targetsMet.has('Warden ◻,Sprite'), seen.beaten.filter(([text]) => /^(Warden|Sprite) is beaten/u.test(text)).slice(-2)],
+        [true, [['Warden is beaten.', ['Sprite']], ['Sprite is beaten.', []]]],
     )
     page.check('the moths beaten leave wax pennies and experience, and bring the party to level 2, its gains told, shown on Wren\'s card', [
         seen.pages.some(text => /^Stuck in the wax left behind: \d wax pennies, stamped with the chandlers' mark\. 9 experience\.$/u.test(text)),
@@ -232,9 +223,12 @@ export default async function check(page, { url }) {
         seen.levelCard,
     ], [true, true, true])
     page.check('Bryn strikes with the sabre she bought', seen.pages.some(text => text.startsWith('Bryn swings her night-watch sabre at ')), true)
-    await walkTheDepths(page, seen)
-    await freeCorin(page, url)
-    await playInFrench(page, url)
+
+    try {
+        await walkTheDepths(page, seen)
+    } finally {
+        keepPages(output, 'pages.txt', seen.pages)
+    }
 }
 
 /**
@@ -244,16 +238,22 @@ export default async function check(page, { url }) {
 async function walkTheDepths(page, seen) {
     page.check('the Warden beaten, its steps lead down to the third floor', [await arrow(page), await placeName(page)], ['3,2 east', 'The dipping halls'])
     await page.screenshot('halls')
-    await walk(page, HALLS_ROUTE.slice(0, 11), seen)
+    // The seal door opens with the party still before it: a step onto its square, another into the larder.
+    await walk(page, HALLS_ROUTE.slice(0, 13), seen)
     page.check('the halls give a spare candle at the vat, open the seal door pressed white, green, gold, and the larder\'s two beetles fall one by one', [
         ['The white seal sinks into the door with a soft click.', 'The green seal sinks in after it, with another click.',
             'The seals crack one after the other, white, green, gold, and the door swings open.'].every(text => seen.pages.includes(text)),
         seen.pages.some(text => text.startsWith('Hesper would make me melt the rest down.')),
-        seen.beaten.filter(([text]) => text.startsWith('Beetle ')),
+        // A lone beetle wandering by the vat is fought first, on a card without a letter.
+        seen.beaten.filter(([text]) => /^Beetle [AB] is beaten/u.test(text)),
         await arrow(page),
     ], [true, true, [['Beetle A is beaten.', ['Beetle B']], ['Beetle B is beaten.', []]], '10,4 east'])
-    await walk(page, HALLS_ROUTE.slice(11), seen)
-    page.check('the halls\' stairs lead down to the fourth floor', [await arrow(page), await placeName(page)], ['9,2 east', 'The wax hive'])
+    await walk(page, HALLS_ROUTE.slice(13), seen)
+    page.check('past the shrine, its candle taken, the halls\' stairs lead down to the fourth floor', [
+        seen.pages.includes('Wren pinches it out, gently, and wraps it in the satchel. Spare candles: 4.'),
+        await arrow(page),
+        await placeName(page),
+    ], [true, '9,2 east', 'The wax hive'])
     await page.screenshot('hive')
     await walk(page, HIVE_ROUTE, seen)
     page.check('the passage west hums the comb door\'s tune as the party walks by, and the lamp hoard holds the lane\'s lamps and a spare candle', [
@@ -277,8 +277,8 @@ async function lightSpareCandle(page, seen) {
         offered.find(option => option.startsWith('Light a spare candle')),
         seen.pages.at(-1),
     ], [
-        'Light a spare candle (4 left)',
-        'Wren lights a spare candle from the stub of the old one. The light reaches four squares again. Spare candles left: 3.',
+        'Light a spare candle (5 left)',
+        'Wren lights a spare candle from the stub of the old one. The light reaches four squares again. Spare candles left: 4.',
     ])
     await clickOption(page, 'Go on')
     await playOn(page, seen)
@@ -286,164 +286,9 @@ async function lightSpareCandle(page, seen) {
     page.check(
         'the spare candles are counted in the top left corner, under the candle',
         await topLeftGauges(page),
-        [['Candle', null], ['Spares', '3 / 4']],
+        [['Candle', null], ['Spares', '4 / 4']],
     )
     await page.screenshot('spare-candles')
-}
-
-/**
- * The sample played again in French as far as the moth's fight, by a new profile: the foes named in French on their
- * cards, as targets and in the fight's lines.
- */
-async function playInFrench(page, url) {
-    await page.navigate(url)
-    await page.waitFor('.profile-button')
-    await switchProfile(page)
-    await page.waitFor('.new-profile .text-input')
-    await newProfile(page, 'Camille')
-    await page.waitFor('.shelf .sample')
-    await page.evaluate(`(() => {
-    const select = document.querySelector('.language-select')
-    select.value = 'fr'
-    select.dispatchEvent(new Event('change'))
-  })()`)
-    await pause(300)
-    page.check(
-        'in French, the shelf reports the sample installed by its French name',
-        await addSample(page, 'Les Caves de la ruelle des Mèches'),
-        'Le jeu Les Caves de la ruelle des Mèches 1.0 est installé.',
-    )
-    await openGame(page, 'Les Caves de la ruelle des Mèches')
-    await page.evaluate(`document.querySelector('#game-panel').scrollIntoView({ block: 'center' })`)
-    await pause(300)
-    await page.screenshot('library-card-fr')
-    page.check('the sample is offered in French', await page.evaluate(`document.querySelector('.story-language select')?.value`), 'fr')
-    page.check(
-        'its language menu stands apart from its label',
-        await page.evaluate(`(() => {
-      const label = document.querySelector('.story-language')
-      return label.querySelector('select').getBoundingClientRect().left - label.querySelector('span').getBoundingClientRect().right >= 4
-    })()`),
-        true,
-    )
-    await startPinned(page)
-    await page.waitFor('.viewport .text')
-    await pause(600)
-    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, foeCards: null, shotSuffix: '-fr' }
-
-    await playOn(page, seen, isOnStreet)
-    await page.press('ArrowUp')
-    await pause(800)
-    await playOn(page, seen, isOnStreet)
-    await face(page, 'La forge de Maud')
-    await page.press('ArrowUp')
-    await pause(800)
-    await playOn(page, seen, hasOptions)
-    await clickOptionHolding(page, 'Pour Bryn')
-    // Spaces of every kind read alike, the non-breaking ones before colons included.
-    page.check('in French, Maud sells Bryn her wares', (await options(page)).map(option => option.replace(/\s/gu, ' ')), [
-        'Sabre de ronde, frappe +2 : 12 sous', 'Épée d’armes noircie, frappe +4 : 30 sous', 'Justaucorps clouté, armure 1 : 10 sous',
-        'Chemise de mailles, armure 2 : 25 sous', 'Quelqu’un d’autre (bourse : 12)',
-    ])
-    await pause(600)
-    await page.screenshot('smithy-fr')
-    await clickOptionHolding(page, 'Quelqu’un d’autre')
-    await playOn(page, seen, isOnStreet)
-    await face(page, 'La porte des caves')
-    await page.press('ArrowUp')
-    await pause(400)
-    await playOn(page, seen)
-    page.check('in French, the place heading names the first floor in French', await placeName(page), 'Les caves')
-    await walk(page, UNDERCROFT_ROUTE.slice(0, 7), seen)
-    page.check(
-        'in French, the moth\'s card, the card its target is picked on and the fight\'s lines name it in French',
-        [seen.foeCards, seen.picks[1]?.targets, seen.pages.some(text => text.includes('la teigne de cire'))],
-        [['Teigne'], ['Teigne ◻'], true],
-    )
-    await switchToEnglishWhileWalking(page)
-}
-
-/**
- * The interface switched to English in the game's settings, during the walk: the menus speak English at once, the story
- * and the lines the game writes among it, the walk's and the compass's, stay French, as the note under the menu says.
- */
-async function switchToEnglishWhileWalking(page) {
-    await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Paramètres').click()`)
-    await pause(500)
-    await page.evaluate(`(() => {
-    const select = document.querySelector('.viewport select.language')
-    select.value = 'en'
-    select.dispatchEvent(new Event('change'))
-  })()`)
-    await pause(400)
-    page.check(
-        'switching to English in a game\'s settings, the note under the menu says the story stays French until a new game',
-        await page.evaluate(`document.querySelector('.viewport .language-note')?.textContent.trim()`),
-        'Menus change at once. The story stays in French until a new game.',
-    )
-    await page.evaluate(`document.querySelector('.viewport .language-note').scrollIntoView({ block: 'center' })`)
-    await pause(200)
-    await page.screenshot('settings-language-note')
-    await page.press('Escape')
-    await pause(400)
-    await page.press('ArrowLeft')
-    await pause(600)
-    page.check('the menus then speak English, the walk\'s lines, its place and its compass French', [
-        await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].some(button => button.textContent.trim() === 'Settings')`),
-        await page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim()`),
-        await placeName(page),
-        await page.evaluate(`[...document.querySelectorAll('.viewport .walk-place .compass-letter')].map(letter => letter.textContent.trim()).join('')`),
-    ], [true, 'Vous tournez à gauche.', 'Les caves', 'NESO'])
-}
-
-/**
- * A new game, started over from the library, freeing Corin: down the west corridor to his cocoon, the moth guarding it
- * beaten, then back to the room's fight, where he picks his own move and throws his lamp oil, the moth burning.
- */
-async function freeCorin(page, url) {
-    await page.navigate(url)
-    await page.waitFor('.games .game-card')
-    await openGame(page, NAME)
-    await withPinnedRandom(page, async () => {
-        await page.clickButton('New game', '.game .button')
-        await pause(200)
-        await page.clickButton('Start over', '.button')
-    })
-    await page.waitFor('.viewport .text')
-    await pause(600)
-    // The first game checked the picks, the held buttons and the struck card: none are recorded again.
-    const freeing = {
-        pages: [], picks: [{}, {}, {}], held: true, struck: true, foesInside: true, cocoon: null, corinOptions: null,
-        preferred: ['Corin throws lamp oil'], burning: null,
-    }
-
-    await playOn(page, freeing, isOnStreet)
-    await page.press('ArrowUp')
-    await pause(800)
-    await playOn(page, freeing, isOnStreet)
-    await face(page, 'The undercroft door')
-    await page.press('ArrowUp')
-    await pause(400)
-    await playOn(page, freeing)
-    await walk(page, COCOON_ROUTE, freeing)
-    page.check('at the west corridor\'s dead end, the lamplighter hangs in a cocoon, to free or leave', freeing.cocoon, ['Cut him free', 'Leave him for now'])
-    page.check('freed from the moth guarding him, Corin joins as a fourth card, filling the right column, weak from the silk', [
-        // Two paragraphs, read over two pages.
-        freeing.pages.join(' ').includes(
-            'Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.',
-        ),
-        (await cards(page)).map(card => card[0]),
-        (await cards(page)).at(-1)[1],
-        await page.evaluate(`document.querySelectorAll('.viewport .party:not(.foes) .card-back').length`),
-    ], [true, ['Wren', 'Garran', 'Bryn', 'Corin'], '12 / 20', 0])
-    await page.screenshot('party-four')
-    await walk(page, BACK_TO_ROOM, freeing)
-    page.check(
-        'in the room\'s fight, Corin strikes with his pole or throws lamp oil',
-        freeing.corinOptions,
-        ['Corin strikes', 'Corin throws lamp oil (3 left)'],
-    )
-    page.check('Corin\'s oil sets the moth alight, flames laid on its card', freeing.burning, ['Moth'])
 }
 
 /**
