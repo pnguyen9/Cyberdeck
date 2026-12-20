@@ -83,8 +83,13 @@ export const MAXIMUM_CSS_LENGTH = 200_000
 /** Longer, the CSS is left out rather than the whole project or game refused: the story still plays, plainer. */
 const css: Check<string> = (value, path) => string(value, path).length <= MAXIMUM_CSS_LENGTH ? value as string : ''
 
+/** An entry a save names, with the names it had before when it was renamed: since 3.14. */
+function withFormerNames<Shape extends object>(check: Check<Shape>): Check<Shape & { formerNames?: string[] }> {
+    return withOptional('formerNames', array(string), check)
+}
+
 /** A decision's value, with the words players read for it by language when it has some. */
-const decisionValue: Check<DecisionValue> = withOptional('shownAs', byLanguage(string), object({ id: string, name: string }))
+const decisionValue: Check<DecisionValue> = withFormerNames(withOptional('shownAs', byLanguage(string), object({ id: string, name: string })))
 
 const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
 
@@ -155,7 +160,11 @@ export const checkProjectDocument: Check<ProjectDocument> = (value, path) => {
     return withOptional(
         'characterFraming',
         oneOf('fullBody', 'upperBody'),
-        withOptional('lists', array(object({ id: string, name: string, initial: array(string) })), withOptional('dungeons', array(dungeon), () => project)),
+        withOptional(
+            'lists',
+            array(withFormerNames(object({ id: string, name: string, initial: array(string) }))),
+            withOptional('dungeons', array(dungeon), () => project),
+        ),
     )(value, path)
 }
 
@@ -168,19 +177,19 @@ const checkProjectFields: Check<ProjectDocument> = object({
     chapterOrder: array(string),
     sceneOrder: array(string),
     decisions: array(
-        withFlag(
+        withFormerNames(withFlag(
             'lasting',
             withFlag('implicit', object({ id: string, name: string, multiple: boolean, values: array(decisionValue) })),
-        ),
+        )),
     ),
     counters: array(
-        withOptional(
+        withFormerNames(withOptional(
             'clock',
             oneOf('hour', 'weekday', 'timeAway', 'now'),
             withDecimals(withFlag('lasting', withFlag('implicit', object({ id: string, name: string, initial: integer })))),
-        ),
+        )),
     ),
-    askedNames: array(object({ id: string, name: string, defaultName: string })),
+    askedNames: array(withFormerNames(object({ id: string, name: string, defaultName: string }))),
     endings: array((ending, endingPath) => {
         const checked = object({ id: string, name: string })(ending, endingPath)
         const translations = record(ending, endingPath).translations

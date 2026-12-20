@@ -13,7 +13,7 @@ export class DecisionRegistry {
 
     /**
      * A declaration: creates the decision, or gives one declared again its values, those it already
-     * had keeping their identifiers. `checkReferences` made sure no value dropped is still used.
+     * had keeping their identifiers. Its former names stay. `checkReferences` made sure no value dropped is still used.
      */
     declare(name: string, valueNames: string[], multiple: boolean, lasting: boolean) {
         const index = this.decisions.findIndex(candidate => normalizeName(candidate.name) === normalizeName(name))
@@ -33,6 +33,7 @@ export class DecisionRegistry {
             multiple,
             values,
             ...(lasting ? { lasting: true as const } : {}),
+            ...(existing?.formerNames === undefined ? {} : { formerNames: existing.formerNames }),
         }
 
         if (existing === undefined) {
