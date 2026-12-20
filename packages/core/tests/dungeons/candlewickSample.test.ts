@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
 import { isSquareSeen, StoryRuntime, type PlayableStory, type WalkCommand } from '../../src/index'
-import { storyFromText } from '../runtime/storyFromText'
-
-/** The seed a game takes when `Math.random` gives 0.5, as the sample's check pins it before pressing Play. */
-const CHECK_SEED = Math.floor(0.5 * 2 ** 32)
+import { candlewick, CHECK_SEED, chooser, counterOf, readOn, required, setCounter, valueNamesOf } from './candlewickStory'
 
 /** The check's route through the first floor: down the west corridor, through the room and its moth, to the riddle door and the stairs. */
 const UNDERCROFT_ROUTE: readonly WalkCommand[] = [
@@ -12,7 +8,7 @@ const UNDERCROFT_ROUTE: readonly WalkCommand[] = [
     'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'forward', 'forward',
 ]
 
-/** The check's route through the second floor: along the top corridor, down the east side, into the Moth Mother's chamber. */
+/** The check's route through the second floor: along the top corridor, down the east side, into the Wax Warden's chamber. */
 const DEEP_ROUTE: readonly WalkCommand[] = [
     'forward', 'forward', 'forward', 'forward', 'forward', 'turnRight',
     'forward', 'forward', 'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'forward',
@@ -30,11 +26,6 @@ const COCOON_DETOUR: readonly WalkCommand[] = [
 const BACK_FROM_COCOON: readonly WalkCommand[] = [
     'turnLeft', 'turnLeft', 'forward', 'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'turnRight',
 ]
-
-const candlewick = (): PlayableStory => storyFromText(
-    readFileSync(new URL('../../../../docs/sample/candlewick/candlewick.txt', import.meta.url), 'utf8').split('\n'),
-    { lineWidth: 10_000, maxLines: 2, measureText: text => Array.from(text).length },
-)
 
 /** What a playthrough met along the way. */
 interface Played {
@@ -62,7 +53,7 @@ const LEFT_BY_DEFAULT: ReadonlySet<string> = new Set(['Purchase', 'Fitting', 'Wa
  * name answered. Stops at a walk, at the end, or at the street once no building is left to go into.
  */
 function playOn(runtime: StoryRuntime, played: Played) {
-    const valueNames = new Map(played.story.project.decisions.flatMap(decision => decision.values.map(value => [value.id, value.name])))
+    const valueNames = valueNamesOf(played.story)
     const decisionNames = new Map(played.story.project.decisions.map(decision => [decision.id, decision.name]))
 
     for (let step = runtime.snapshot.step; step.type !== 'walk' && step.type !== 'end'; step = runtime.snapshot.step) {
@@ -112,40 +103,6 @@ function musicOf(runtime: StoryRuntime, story: PlayableStory) {
 
 /** The sight of the walk shown, how many squares the candle lights. */
 const sightOf = (runtime: StoryRuntime) => runtime.snapshot.step.type === 'walk' ? runtime.snapshot.step.sight : null
-
-/** The values the choice shown offers, by name (a card picked on the cards by its text), and a pick of one of them by its name. */
-function chooser(runtime: StoryRuntime, story: PlayableStory) {
-    const valueNames = new Map(story.project.decisions.flatMap(decision => decision.values.map(value => [value.id, value.name])))
-    const offered = () => runtime.snapshot.step.type === 'choice'
-        ? runtime.snapshot.step.choice.options.map(option => valueNames.get(option.valueId) ?? option.text)
-        : []
-    const pick = (value: string) => {
-        const step = runtime.snapshot.step
-
-        const options = step.type === 'choice' ? step.choice.options : []
-
-        runtime.choose(required(options.find(option => (valueNames.get(option.valueId) ?? option.text) === value)).id)
-    }
-
-    return { offered, pick }
-}
-
-/** Reads on the pages shown, their values filled in, up to the next stop that is not a page. */
-function readOn(runtime: StoryRuntime, pages: string[]) {
-    for (let step = runtime.snapshot.step; step.type === 'page'; step = runtime.snapshot.step) {
-        pages.push(runtime.withValues(step.page.text))
-        runtime.next()
-    }
-}
-
-/** What a counter of the story holds, by its name. */
-const counterOf = (runtime: StoryRuntime, story: PlayableStory, name: string) =>
-    runtime.snapshot.counters[required(story.project.counters.find(counter => counter.name === name)).id]
-
-/** Sets a counter of the story by its name, as the preview's State panel does. */
-function setCounter(runtime: StoryRuntime, story: PlayableStory, name: string, units: number) {
-    runtime.change({ type: 'counter', counterId: required(story.project.counters.find(counter => counter.name === name)).id, units })
-}
 
 describe('the Candlewick Undercroft sample', () => {
     it('plays the check’s route from the street, through both floors, the moth, the riddle and the Wax Warden, down to the dipping halls', () => {
@@ -246,7 +203,7 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.pages.some(page => page.startsWith('Bryn swings her night-watch sabre'))).toBe(true)
         expect(played.pages.some(page => page.startsWith('Corin jabs at '))).toBe(true)
         // His maximum grown with the levels reached.
-        expect(counter('Corin max')).toBe(20 + 3 * (counter('Level') - 1))
+        expect(counter('Corin max')).toBe(20 + 3 * (required(counter('Level')) - 1))
     })
 
     it('asks each member for a move, then for its target, Back returning to the moves', () => {
@@ -610,10 +567,3 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         expect(runtime.snapshot.counters[required(story.project.counters.find(counter => counter.name === 'Bryn HP')).id]).toBe(30)
     })
 })
-
-function required<Value>(value: Value | null | undefined): Value {
-    if (value === null || value === undefined) {
-        throw new Error('Missing value')
-    }
-    return value
-}
