@@ -33,6 +33,11 @@ export function cardValueId(card: CardRef): string {
     return `${CARD_VALUE}${cardKey(card)}`
 }
 
+/** Whether a decision's value is a card picked on the cards, `[choice: Aim on foes]`, not one of the decision's own values. */
+export function isCardValueId(valueId: string): boolean {
+    return valueId.startsWith(CARD_VALUE)
+}
+
 function cardOfKey(key: string): CardRef {
     const [characterId = '', letter] = key.split('/')
 
@@ -76,7 +81,7 @@ export function cardOfValue(project: FoeCountersProject, decisionId: string, val
         return undefined
     }
 
-    if (valueId.startsWith(CARD_VALUE)) {
+    if (isCardValueId(valueId)) {
         return cardOfKey(valueId.slice(CARD_VALUE.length))
     }
     const value = project.decisions.find(decision => decision.id === decisionId)?.values.find(candidate => candidate.id === valueId)
@@ -189,7 +194,7 @@ export function cardCounterIdsOf(project: Pick<ProjectDocument, 'foeStats'>, car
 
 /** A card value's name as written, `Rat A`, and as players read it in the language the project is read in. */
 export function cardValueNames(project: ProjectDocument, valueId: string): { name: string; shown: string } | undefined {
-    if (!valueId.startsWith(CARD_VALUE)) {
+    if (!isCardValueId(valueId)) {
         return undefined
     }
     const card = cardOfKey(valueId.slice(CARD_VALUE.length))

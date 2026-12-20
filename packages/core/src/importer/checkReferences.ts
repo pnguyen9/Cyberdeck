@@ -6,6 +6,7 @@ import type { KnownNames } from './knownNames'
 import { importedNodesOf, placeholdersOfNode } from './storyNodes'
 import { checkCondition, nameAndValueProblem, referenceProblem, type ReferenceContext } from './referenceContext'
 import { isFoeCounterName } from '../format/foeCounters'
+import { cardDecisionsOf } from './cardDecisions'
 import { offeredDecision, offeredDecisions, type OfferedDecision } from './offeredDecisions'
 import { checkDungeonReferences, walkProblems } from './referenceDungeons'
 import { addClockCounters, checkCounterClashes, checkCounters, checkDecisions, counterDecimals, type DeclaredDecisions } from './referenceDeclarations'
@@ -59,6 +60,7 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
         decisionValues: decisions.values,
         counters,
         isFoeCounter,
+        cardDecisions: cardDecisionsOf(allNodes),
         memories: new Set([...(knownNames.memories ?? []).map(normalizeName), ...memoriesRemembered(allNodes)]),
         endings: new Set([...(knownNames.endings ?? []).map(normalizeName), ...endingsReached(allNodes)]),
         decimalsByCounter: counterDecimals(result, allNodes, knownNames.counters ?? []),

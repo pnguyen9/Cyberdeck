@@ -12,6 +12,7 @@ import { normalizeName } from '../format/names'
 import { unitsFromText } from '../format/counterNumbers'
 import { required } from '../shared/required'
 import { drawFrom } from './chance'
+import { isCardValueId } from '../format/foeCounters'
 import type { PlaythroughHeld, PlaythroughValues } from './playthroughValues'
 
 /** A node that changes only what the playthrough holds: a decision, a counter or a list. */
@@ -62,9 +63,17 @@ function take<Held extends PlaythroughHeld>(values: PlaythroughValues, held: Hel
     return values.giveTaken(left, node.into, taken)
 }
 
-/** The decision holding the value of the same name as the one another decision holds, when it has one. */
+/**
+ * The decision holding the value of the same name as the one another decision holds, when it has one; or the card the
+ * other holds, picked on the cards, `[set: First foe = {Aim}]`.
+ */
 function copy<Held extends PlaythroughHeld>(values: PlaythroughValues, held: Held, node: StoredCopy): Held {
-    const name = values.heldValueName(held, node.fromDecisionId)
+    const heldId = values.heldValues(held, node.fromDecisionId)[0]
+
+    if (heldId !== undefined && isCardValueId(heldId)) {
+        return values.decide(held, node.decisionId, heldId)
+    }
+    const name = values.valueName(node.fromDecisionId, heldId)
     const value = name === undefined ? undefined : values.valueNamed(node.decisionId, name)
 
     return value === undefined ? held : values.decide(held, node.decisionId, value.id)

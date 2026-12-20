@@ -1977,6 +1977,8 @@ export interface Messages {
         readonly tagValueNotHere: (parameters: { readonly subject: string | number }) => string
         /** A counter in braces naming a picture; {subject} is the counter. */
         readonly tagValueNeedsDecision: (parameters: { readonly subject: string | number }) => string
+        /** A card picked on the cards copied into a counter or a place of a list; {subject} is where it was copied, {suggestion} the decision holding the card. */
+        readonly cardNeedsDecision: (parameters: { readonly suggestion: string | number; readonly subject: string | number }) => string
         /** [character: …] that cannot be read. */
         readonly invalidSharedPictures: {
             /** Nothing written after character. */

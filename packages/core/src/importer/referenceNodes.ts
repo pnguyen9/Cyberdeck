@@ -42,6 +42,13 @@ function checkBound(context: ReferenceContext, counter: string, bound: AskBound 
 
 function checkSet(context: ReferenceContext, node: NodeOf<'set'>): void {
     const setPlace = context.placeOf(node.decision)
+    const copied = valueNamedIn(node.value)
+
+    if (copied !== null && context.cardDecisions.has(normalizeName(copied)) && (setPlace !== null || isCounter(context, node.decision))) {
+        // A card picked on the cards, `[set: First foe = {Aim}]`: a place of a list keeps words, a counter a number.
+        report(context, 'cardNeedsDecision', node.sourceLine, node.decision, copied)
+        return
+    }
 
     if (setPlace !== null) {
         // A place of a list given a value: `[set: Board Cell = {Animal}]`.
@@ -54,7 +61,6 @@ function checkSet(context: ReferenceContext, node: NodeOf<'set'>): void {
         checkCounterValue(context, node.decision, node.value, node.sourceLine, true)
         return
     }
-    const copied = valueNamedIn(node.value)
     const draw = readDraw(node.value)
 
     if (copied !== null) {
