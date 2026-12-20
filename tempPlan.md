@@ -4720,3 +4720,6 @@ One line per task, added in the task's own commit.
   found per floor); `tile` and `comb` wall sets, furnace, stairs per wall set, the foes' idle and attack poses (loops
   inside their pictures), music `halls` and `hive`. Import cycle from the foe cards closed (924d712). Left: the
   story rewrite in both languages.
+- Maintainer decisions (2026-12-20): the editor gets an explicit Rename on an entry in its entries view (Index /
+  Definitions), keeping the id and adding the old name to `formerNames`; the Candlewick's floors 3 and 4 follow
+  `DESIGN.md`, with free creative hand on the crawler.
