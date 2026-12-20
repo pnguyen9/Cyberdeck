@@ -1,0 +1,153 @@
+<script setup lang="ts">
+import { usePlayerSurroundings } from '../player/playerSurroundings'
+import type { StageAnimation } from '../player/stageEffects'
+import type { FoeSpriteShown } from '../player/useStageView'
+import StagePicture from './StagePicture.vue'
+import CharacterLayers from './CharacterLayers.vue'
+
+/**
+ * The foes' cards standing as sprites in a walk's or a street's view, on its floor: each fades in as its card enters
+ * the row and out as it leaves, and the others glide to their new places. No fading or gliding with less motion.
+ */
+defineProps<{
+    foes: readonly FoeSpriteShown[]
+    /** The card a choice on cards highlights, whose sprite a red rectangle surrounds: its `cardKey`. */
+    targetedKey?: string | null | undefined
+}>()
+const { elements } = usePlayerSurroundings()
+
+/** Each sprite's picture, by its card's key, for the shakes and flashes aimed at the card. */
+const spriteElements = new Map<string, Element>()
+
+function keepSprite(key: string, element: unknown) {
+    if (element instanceof Element) {
+        spriteElements.set(key, element)
+    } else {
+        spriteElements.delete(key)
+    }
+}
+
+defineExpose({
+    /** Plays a shake or a flash aimed at a foe's card on its sprite, when it stands in the view. */
+    animate(key: string, animation: StageAnimation) {
+        const element = spriteElements.get(key)
+
+        if (element !== undefined) {
+            void elements.animate(element, animation)
+        }
+    },
+})
+</script>
+
+<template>
+    <TransitionGroup
+        tag="div"
+        name="foe-sprite"
+        class="foe-sprites"
+    >
+        <div
+            v-for="foe in foes"
+            :key="foe.key"
+            class="foe-sprite"
+            :data-foe-key="foe.key"
+            :style="foe.style"
+        >
+            <div :ref="element => keepSprite(foe.key, element)">
+                <CharacterLayers :layers="foe.layers">
+                    <StagePicture
+                        v-if="foe.imageUrl !== null"
+                        class="sprite"
+                        :url="foe.imageUrl"
+                        :alt="foe.pictureName"
+                    />
+                    <div
+                        v-else
+                        class="silhouette"
+                    >
+                        <span class="label">{{ foe.placeholderLabel }}</span>
+                        {{ foe.initial }}
+                    </div>
+                    <div
+                        v-if="foe.key === targetedKey"
+                        class="target-mark"
+                        :style="foe.targetStyle"
+                    />
+                </CharacterLayers>
+            </div>
+        </div>
+    </TransitionGroup>
+</template>
+
+<style scoped>
+/* In front of the characters, as the cards they stand for are in front of the view. */
+.foe-sprites {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+/* `left` is the sprite's middle; its feet stand on the view's floor, the stage's bottom edge. */
+.foe-sprite {
+  position: absolute;
+  bottom: 0;
+  translate: -50% 0;
+  transition: left 0.5s ease-in-out;
+}
+
+/* Fitted to its box, which shrinks as more foes share the view. */
+.sprite {
+  display: block;
+  max-width: var(--foe-width);
+  max-height: var(--foe-height);
+}
+
+/* The foe a choice on cards highlights: a red rectangle around its drawing. */
+.target-mark {
+  position: absolute;
+  box-sizing: border-box;
+  border: 6px solid #ff3b3b;
+  border-radius: 6px;
+}
+
+/* A plain picture standing in for a sprite without a file, its label at the top. */
+.silhouette {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: min(300px, var(--foe-width));
+  height: min(520px, var(--foe-height));
+  border-radius: 150px 150px 24px 24px;
+  background: rgb(255 255 255 / 0.14);
+  border: 2px solid rgb(255 255 255 / 0.3);
+  font: 600 140px/1 system-ui, sans-serif;
+  color: rgb(255 255 255 / 0.5);
+}
+
+.label {
+  position: absolute;
+  top: 28px;
+  right: 12px;
+  left: 12px;
+  text-align: center;
+  font: 28px/1.2 system-ui, sans-serif;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.foe-sprite-enter-active,
+.foe-sprite-leave-active {
+  transition: opacity 0.5s ease, left 0.5s ease-in-out;
+}
+
+.foe-sprite-enter-from,
+.foe-sprite-leave-to {
+  opacity: 0;
+}
+
+:global(.less-motion) .foe-sprite,
+:global(.less-motion) .foe-sprite-enter-active,
+:global(.less-motion) .foe-sprite-leave-active {
+  transition: none;
+}
+</style>

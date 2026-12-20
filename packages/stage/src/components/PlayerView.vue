@@ -85,7 +85,7 @@ const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, s
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
 const { messages, panels, notice, endingsLine } = game
 const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption, hasMenu: hasWalkMenu, walking } = game.walk
-const { rowTargets, targetedCharacterId } = game.cardTargets
+const { rowTargets, targetedCharacterId, targetedFoeKey } = game.cardTargets
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
 const { full: dungeonMap, corner: cornerMap, summary: dungeonMapSummary } = game.dungeonMap
 const { shown: walkPlace } = game.walkPlace
@@ -185,6 +185,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :interface-scale="interfaceScale"
                 :music-volume="musicVolume"
                 :targeted-character-id="targetedCharacterId"
+                :targeted-foe-key="targetedFoeKey"
                 :view-window="viewWindow"
             >
                 <GaugePanel

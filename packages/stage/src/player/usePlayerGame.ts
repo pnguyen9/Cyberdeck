@@ -162,7 +162,8 @@ export function usePlayerGame(
         scheduler,
         files: saveFiles,
         newSeed,
-        drawStage: stage => stagePictures(stage, catalog, feet.known),
+        // The walk and the street are built further down: read once called.
+        drawStage: stage => stagePictures(stage, catalog, feet.known, isViewUnderWay()),
         progress: playerProgress,
         playback,
         replayVoice,
@@ -276,8 +277,13 @@ export function usePlayerGame(
         hearEntering: () => audio.playMade('door', settings.value.soundVolume),
         messages: () => storyMessages.value.player,
     })
+
+    /** A walk's or a street's view is under way, whether the text and the menu show or a panel hides them. */
+    function isViewUnderWay() {
+        return walk.shownScenes.value.length > 0 || street.building.value !== null
+    }
     /** A walk's or a street's view shows, framed, while the text and the menu show: the party's cards stand beside it. */
-    const isViewFramed = computed(() => (walk.shownScenes.value.length > 0 || street.building.value !== null) && playback.isHudShown.value)
+    const isViewFramed = computed(() => isViewUnderWay() && playback.isHudShown.value)
     const dungeonMap = useDungeonMap({
         walking: () => walk.walking.value,
         messages: () => messages.value.player,
@@ -299,7 +305,7 @@ export function usePlayerGame(
     return {
         messages, gameLocale, storyMessages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice,
         showNotice, saves, grid, askedField, endingsLine, walk, walkPlace, placeHeading, street, rememberedOption, chooseOption,
-        cancelChoice, cardTargets, dungeonMap, isViewFramed,
+        cancelChoice, cardTargets, dungeonMap, isViewUnderWay, isViewFramed,
     }
 }
 

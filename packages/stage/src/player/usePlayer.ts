@@ -124,7 +124,7 @@ export function usePlayer(options: PlayerOptions) {
     const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input, () => lessMotion.value)
     const fullscreen = useFullscreen(() => game.showNotice(game.messages.value.player.fullscreenUnavailable))
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
-    const isViewUnderWay = computed(() => game.walk.shownScenes.value.length > 0 || game.street.building.value !== null)
+    const isViewUnderWay = computed(game.isViewUnderWay)
     const { isViewFramed } = game
     const shownPartyPlace = computed(() => game.playback.isHudShown.value ? partyPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
     const shownFoesPlace = computed(() => game.playback.isHudShown.value ? foesPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)

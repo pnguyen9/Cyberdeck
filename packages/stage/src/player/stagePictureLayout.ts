@@ -1,12 +1,13 @@
 /**
  * The picture of the stage kept with a save, as steps to draw on a canvas the stage's size, as the
  * stage draws them (`StageView`, `useStageView`): its background, its characters where they stand,
- * full body or upper body, dimmed when far, the tint over both, an illustration over them, a screen
- * faded out. Names without a file, or whose image could not be loaded, are left out.
+ * full body or upper body, dimmed when far, the foes standing in a walk's or a street's view, the tint
+ * over them, an illustration over them all, a screen faded out. Names without a file, or whose image could not be loaded, are left out.
  */
 
 import type { StageCatalog, StageState } from '@cyberdeck/core'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../shared/textboxLayout'
+import { foeSprites, type FoeSprite } from './foeSprites'
 import type { SpriteFeet } from './spriteFeet'
 import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, isDrawnMirrored, isUpperBody, SPRITE_MAXIMUM, tintFilter, UPPER_BODY } from './stageDrawing'
 
@@ -31,11 +32,12 @@ export type StageDrawStep =
         filter: string
     }
 
-/** The images the picture may draw, to load before laying it out. */
-export function stagePictureUrls(stage: StageState, catalog: StageCatalog): string[] {
+/** The images the picture may draw, to load before laying it out. `foesInView`: a walk's or a street's view shows. */
+export function stagePictureUrls(stage: StageState, catalog: StageCatalog, foesInView = false): string[] {
     const urls = [
         stage.backgroundId === null ? null : catalog.backgroundUrl(stage.backgroundId),
         ...stage.characters.map(onStage => catalog.expressionUrl(onStage.characterId, onStage.expressionId)),
+        ...foeSprites(stage, foesInView).map(sprite => catalog.expressionUrl(sprite.card.characterId, sprite.expressionId)),
         stage.illustrationId === null ? null : catalog.illustrationUrl(stage.illustrationId),
     ]
 
@@ -58,9 +60,9 @@ interface SpriteBox {
     top: number
 }
 
-/** Full body: at its file's size, shrunk to fit, standing on the bottom edge. */
-function fullBodyBox(size: ImageSize): SpriteBox {
-    const fit = Math.min(1, SPRITE_MAXIMUM.width / size.width, SPRITE_MAXIMUM.height / size.height)
+/** Full body: at its file's size, shrunk to fit within `maximum`, standing on the bottom edge. */
+function fullBodyBox(size: ImageSize, maximum: ImageSize = SPRITE_MAXIMUM): SpriteBox {
+    const fit = Math.min(1, maximum.width / size.width, maximum.height / size.height)
     const height = size.height * fit
 
     return { width: size.width * fit, height, top: STAGE_HEIGHT - height }
@@ -113,15 +115,33 @@ function spriteStep(
     }
 }
 
+/** A foe standing in a walk's or a street's view: centred on its place, fitted to its box, on the bottom edge, tinted with the stage. */
+function foeStep(sprite: FoeSprite, url: string, size: ImageSize, tint: string): StageDrawStep {
+    const box = fullBodyBox(size, sprite.maximum)
+
+    return {
+        kind: 'image',
+        url,
+        x: sprite.x / 100 * STAGE_WIDTH - box.width / 2,
+        y: box.top,
+        width: box.width,
+        height: box.height,
+        mirroredAround: null,
+        filter: tint,
+    }
+}
+
 /**
  * The steps drawing the stage, in stage pixels and in order, the farthest characters first.
- * `sizeOf` gives the size of each loaded image, and null for one that could not be loaded.
+ * `sizeOf` gives the size of each loaded image, and null for one that could not be loaded. `foesInView`: a walk's or a
+ * street's view shows, which the foes' cards stand in.
  */
 export function stagePictureLayout(
     stage: StageState,
     catalog: StageCatalog,
     sizeOf: (url: string) => ImageSize | null,
     knownFeet: SpriteFeet['known'],
+    foesInView = false,
 ): StageDrawStep[] {
     const tint = tintFilter(stage.tint)
     const steps: StageDrawStep[] = [{ kind: 'fill', colour: EMPTY_STAGE_COLOUR, filter: tint }]
@@ -141,6 +161,15 @@ export function stagePictureLayout(
 
         if (url !== null && size !== null) {
             steps.push(spriteStep(onStage, catalog, url, size, knownFeet, tint))
+        }
+    }
+
+    for (const sprite of foeSprites(stage, foesInView)) {
+        const url = catalog.expressionUrl(sprite.card.characterId, sprite.expressionId)
+        const size = url === null ? null : sizeOf(url)
+
+        if (url !== null && size !== null) {
+            steps.push(foeStep(sprite, url, size, tint))
         }
     }
     covering(stage.illustrationId === null ? null : catalog.illustrationUrl(stage.illustrationId), 'none')

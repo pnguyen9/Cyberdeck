@@ -76,6 +76,14 @@ describe('the targets of a choice on cards', () => {
         expect(targets.highlightedKey.value).toBe('rat/A')
     })
 
+    it('shows the card targeted on its own sprite in the view, by its key', () => {
+        const { targets } = targetsOver(targetChoice(['Rat A', 'Rat B', 'Bat']))
+
+        targets.move('right')
+        expect(targets.targetedFoeKey.value).toBe('rat/B')
+        expect(targets.targetedCharacterId.value).toBe('rat')
+    })
+
     it('moves up and down within a column of the party beside the view, and left or right to the other column', () => {
         const { targets } = targetsOver(targetChoice(['Wren', 'Bryn', 'Garran', 'Corin'], 'party'), 1, FOUR)
         const moves = (directions: ('left' | 'right' | 'up' | 'down')[]) => directions.map(direction => {
@@ -129,6 +137,7 @@ describe('the targets of a choice on cards', () => {
             foes: { keys: [], highlightedKey: null, isHighlightShown: false },
         })
         expect(targets.targetedCharacterId.value).toBeNull()
+        expect(targets.targetedFoeKey.value).toBeNull()
     })
 
     it('focuses the highlighted card as the cards take picks, and the card each arrow reaches', async () => {

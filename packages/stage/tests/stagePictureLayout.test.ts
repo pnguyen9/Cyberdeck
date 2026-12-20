@@ -200,6 +200,48 @@ describe('the stage\'s drawing', () => {
     })
 })
 
+describe('the foes standing in a walk\'s view, in the picture of the stage', () => {
+    const foes: StageState['foes'] = [
+        { characterId: 'moth', expressionId: 'idle', letter: 'A' },
+        { characterId: 'moth', expressionId: 'attack', letter: 'B' },
+    ]
+    const sizes: Record<string, ImageSize> = {
+        'idle.png': { width: 800, height: 960 },
+        'attack.png': { width: 400, height: 480 },
+        'calm.png': { width: 10, height: 10 },
+    }
+
+    it('stand each in its share of the width, fitted to a box shrunk for two, after the characters', () => {
+        const stage = { ...EMPTY_STAGE, foes, characters: [character({ characterId: 'ada' })] }
+        const steps = stagePictureLayout(stage, catalog, url => sizes[url] ?? null, () => undefined, true)
+        const width = 1920 / 3 - 32
+
+        expect(stagePictureUrls({ ...EMPTY_STAGE, foes }, catalog, true)).toEqual(['idle.png', 'attack.png'])
+        const rounded = steps.slice(2).map(step => step.kind === 'image'
+            ? { ...step, x: Math.round(step.x), y: Math.round(step.y), width: Math.round(step.width), height: Math.round(step.height) }
+            : step)
+
+        expect(rounded).toEqual([
+            {
+                kind: 'image',
+                url: 'idle.png',
+                x: Math.round(640 - width / 2),
+                y: Math.round(1080 - width * 1.2),
+                width: Math.round(width),
+                height: Math.round(width * 1.2),
+                mirroredAround: null,
+                filter: 'none',
+            },
+            { kind: 'image', url: 'attack.png', x: 1080, y: 600, width: 400, height: 480, mirroredAround: null, filter: 'none' },
+        ])
+    })
+
+    it('are left out of an ordinary scene', () => {
+        expect(stagePictureUrls({ ...EMPTY_STAGE, foes }, catalog)).toEqual([])
+        expect(layoutOf({ foes }, sizes)).toEqual([EMPTY_FILL])
+    })
+})
+
 describe('the cover colour', () => {
     it('is white when named, black otherwise', () => {
         expect(coverColour('white')).toBe('#fff')

@@ -65,7 +65,7 @@ function feetOf(known: Record<string, number> = {}) {
     return { feet, settles }
 }
 
-function stageViewOver(stage: StageState, options: { catalog?: StageCatalog; feet?: SpriteFeet } = {}) {
+function stageViewOver(stage: StageState, options: { catalog?: StageCatalog; feet?: SpriteFeet; foesInView?: boolean } = {}) {
     const timers = createFakeTimers()
     const shown = shallowRef(stage)
     const view = inScope(() => useStageView({
@@ -73,6 +73,7 @@ function stageViewOver(stage: StageState, options: { catalog?: StageCatalog; fee
         catalog: () => options.catalog ?? catalogOf(),
         scheduler: timers.scheduler,
         feet: options.feet ?? feetOf().feet,
+        foesInView: () => options.foesInView ?? false,
     }))
 
     return { view, shown, timers }
@@ -293,6 +294,36 @@ describe('the feet of a full-body sprite', () => {
 
         stageViewOver({ ...EMPTY_STAGE, characters: [character()] }, { catalog: catalogOf({ urls: ['calm'], framing: 'upperBody' }), feet })
         expect(settles.size).toBe(0)
+    })
+})
+
+describe('the foes standing in a walk\'s view', () => {
+    const foes: StageState['foes'] = [
+        { characterId: 'moth', expressionId: 'idle', letter: 'A' },
+        { characterId: 'moth', expressionId: 'attack', letter: 'B' },
+    ]
+
+    it('stand each with the picture its card shows, the overlay laid on its card, not its frame', () => {
+        const overlay = { picture: { characterId: 'fire', expressionId: 'flames' }, behind: false }
+        const layers = { 'moth/B': { frame: { characterId: 'ring', expressionId: 'gold' }, overlay } }
+        const catalog = catalogOf({ urls: ['idle', 'attack', 'flames'] })
+        const { view } = stageViewOver({ ...EMPTY_STAGE, foes, layers }, { catalog, foesInView: true })
+        const [mothA, mothB] = view.foes.value
+
+        expect(view.foes.value.map(sprite => [sprite.key, sprite.imageUrl, sprite.style.left])).toEqual([
+            ['moth/A', 'pictures/idle.png', '33.333333333333336%'],
+            ['moth/B', 'pictures/attack.png', '66.66666666666667%'],
+        ])
+        expect(mothA?.layers).toEqual({ frame: null, overlay: null })
+        expect(mothB?.layers).toEqual({ frame: null, overlay: { url: 'pictures/flames.png', behind: false } })
+        expect(mothB?.pictureName).toBe('Name moth, Face attack')
+        expect(mothB?.style['--foe-width']).toBe(`${String(1920 / 3 - 32)}px`)
+    })
+
+    it('are not drawn in an ordinary scene', () => {
+        const { view } = stageViewOver({ ...EMPTY_STAGE, foes })
+
+        expect(view.foes.value).toEqual([])
     })
 })
 

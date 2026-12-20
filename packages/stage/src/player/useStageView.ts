@@ -1,7 +1,8 @@
 /**
  * What the stage draws of its state: the background or its placeholder, the characters placed at
  * their depth, the pictures turning over, the transition between backgrounds, the illustration and
- * the music without a file, and how each character enters and leaves.
+ * the music without a file, how each character enters and leaves, and the foes standing in a walk's or a
+ * street's view.
  */
 
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
@@ -12,6 +13,7 @@ import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, is
 import { musicUrlOf } from './stageLayers'
 import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
 import { characterLayersShown, insetInFrame, insetShift, targetMarkStyle, type CharacterLayersShown } from './characterLayersShown'
+import { foeSprites } from './foeSprites'
 
 export interface StageViewDependencies {
     stage: () => StageState
@@ -20,6 +22,8 @@ export interface StageViewDependencies {
     scheduler: Scheduler
     /** Where full-body sprites' feet are, which they grow and shrink around. */
     feet: SpriteFeet
+    /** Whether a walk's or a street's framed view shows, which the foes' cards stand in as sprites. False when left out. */
+    foesInView?: () => boolean
 }
 
 /** A background or an illustration: its file, or its name on a plain picture standing in. */
@@ -54,6 +58,25 @@ export interface CharacterShown {
     targetStyle: Record<string, string>
 }
 
+/** A foe's card standing in a walk's or a street's view, `foeSprites`. */
+export interface FoeSpriteShown {
+    /** Its card's `cardKey`: the effects and the highlight aimed at the card find its sprite by it. */
+    key: string
+    /** The sprite's description, `name, expression`, for those who do not see it. */
+    pictureName: string
+    /** Over the plain picture standing in for a sprite without a file: `name · expression`. */
+    placeholderLabel: string
+    /** The name's first letter, large on that plain picture. */
+    initial: string
+    imageUrl: string | null
+    /** Its place across the view, and the box its picture fits in. */
+    style: Record<string, string>
+    /** The overlay laid on its card, `[overlay]`: a frame stays on the card. */
+    layers: CharacterLayersShown
+    /** Where the rectangle around it stands while a choice on cards highlights its card: around its drawing. */
+    targetStyle: Record<string, string>
+}
+
 export interface TransitionShown {
     /** `fade`, `black`, `white`, or `cut` for any other name. */
     name: string
@@ -64,6 +87,8 @@ export interface TransitionShown {
 export interface StageView {
     background: ComputedRef<StagePictureShown>
     characters: ComputedRef<CharacterShown[]>
+    /** The foes' cards standing as sprites in a walk's or a street's view, in the row's order: none otherwise. */
+    foes: ComputedRef<FoeSpriteShown[]>
     transition: ComputedRef<TransitionShown>
     illustration: ComputedRef<StagePictureShown | null>
     /** The tint's filter over the background and the characters. */
@@ -170,17 +195,10 @@ function useDepthsLeft({ stage }: Pick<StageViewDependencies, 'stage'>) {
  * per picture, with the box its drawing fills, and the whole picture stands in until then. The value
  * changes as each picture's box becomes known, and the characters below read it again.
  */
-function useDrawnBoxesKnown({ stage, catalog, feet }: Pick<StageViewDependencies, 'stage' | 'catalog' | 'feet'>) {
+function useDrawnBoxesKnown({ feet }: Pick<StageViewDependencies, 'feet'>, fullBodyUrls: () => readonly (string | null)[]) {
     const boxesKnown = ref<Readonly<Record<string, DrawnBox>>>({})
 
-    watch(() => stage().characters.flatMap(onStage => {
-        const url =
-            isUpperBody(catalog(), onStage.characterId)
-                ? null
-                : catalog().expressionUrl(onStage.characterId, onStage.expressionId)
-
-        return url === null || boxesKnown.value[url] !== undefined ? [] : [url]
-    }), urls => {
+    watch(() => fullBodyUrls().flatMap(url => url === null || boxesKnown.value[url] !== undefined ? [] : [url]), urls => {
         for (const url of urls) {
             const known = feet.knownBox(url)
 
@@ -264,10 +282,51 @@ function placementOf(onStage: StageState['characters'][number], isInUpperBody: b
     }
 }
 
+/** The foes' cards standing as sprites in a walk's or a street's view, as `foeSprites` places them, each with its picture's file. */
+function useFoeSprites({ stage, catalog, foesInView }: Pick<StageViewDependencies, 'stage' | 'catalog' | 'foesInView'>) {
+    return computed(() => foeSprites(stage(), foesInView?.() ?? false).map(sprite => ({
+        ...sprite,
+        imageUrl: catalog().expressionUrl(sprite.card.characterId, sprite.expressionId),
+    })))
+}
+
+/** A foe's sprite as drawn: its picture, its place and box, the overlay laid on its card and the highlight around it. */
+function foeSpriteShown(
+    sprite: ReturnType<typeof useFoeSprites>['value'][number],
+    stage: StageState,
+    catalog: StageCatalog,
+    drawn: DrawnBox,
+): FoeSpriteShown {
+    const name = catalog.characterName(sprite.card.characterId)
+    const expression = catalog.expressionName(sprite.card.characterId, sprite.expressionId)
+    const overlay = stage.layers[sprite.key]?.overlay
+
+    return {
+        key: sprite.key,
+        pictureName: `${name}, ${expression}`,
+        placeholderLabel: `${name} · ${expression}`,
+        initial: name.charAt(0).toUpperCase(),
+        imageUrl: sprite.imageUrl,
+        style: {
+            left: `${String(sprite.x)}%`,
+            '--foe-width': `${String(sprite.maximum.width)}px`,
+            '--foe-height': `${String(sprite.maximum.height)}px`,
+        },
+        layers: characterLayersShown(overlay === undefined ? undefined : { overlay }, catalog, STAGE_FRAME_WIDTH, drawn),
+        targetStyle: targetMarkStyle(drawn, 0, 0),
+    }
+}
+
 export function useStageView(dependencies: StageViewDependencies): StageView {
     const { stage, catalog } = dependencies
     const turnovers = useTurnovers(dependencies)
-    const drawnBoxOf = useDrawnBoxesKnown(dependencies)
+    const sprites = useFoeSprites(dependencies)
+    const drawnBoxOf = useDrawnBoxesKnown(dependencies, () => [
+        ...stage().characters.map(onStage => isUpperBody(catalog(), onStage.characterId)
+            ? null
+            : catalog().expressionUrl(onStage.characterId, onStage.expressionId)),
+        ...sprites.value.map(sprite => sprite.imageUrl),
+    ])
     const depthOf = useDepthsLeft(dependencies)
 
     const characters = computed(() => stage().characters.map(onStage => {
@@ -305,6 +364,7 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
     return {
         background: computed(() => backgroundOf(stage(), catalog())),
         characters,
+        foes: computed(() => sprites.value.map(sprite => foeSpriteShown(sprite, stage(), catalog(), drawnBoxOf(sprite.imageUrl)))),
         transition: computed(() => transitionOf(stage())),
         illustration: computed(() => illustrationOf(stage(), catalog())),
         tintStyle: computed(() => ({ filter: tintFilter(stage().tint) })),
