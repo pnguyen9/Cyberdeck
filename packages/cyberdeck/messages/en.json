@@ -1890,6 +1890,8 @@
     "problem.tagValueNotHere": "A value in braces names a picture only in [enter], [bg], [illustration] and a character’s own tag: “{subject}” can’t take one.",
     "@problem.tagValueNeedsDecision": "A counter in braces naming a picture; {subject} is the counter.",
     "problem.tagValueNeedsDecision": "{subject} is a counter, but only a decision’s value can name a picture: declare a decision whose values are the pictures’ names, [decision: {subject} = …].",
+    "@problem.cardNeedsDecision": "A card picked on the cards copied into a counter or a place of a list; {subject} is where it was copied, {suggestion} the decision holding the card.",
+    "problem.cardNeedsDecision": "{suggestion} holds a card picked on the cards, which only a decision can keep, not {subject}: declare a decision for it, [decision: First foe = nobody], then [set: First foe = '{'{suggestion}'}'].",
     "@problem.invalidSharedPictures": "[character: …] that cannot be read.",
     "@problem.invalidSharedPictures.blank": "Nothing written after character.",
     "problem.invalidSharedPictures.blank": "[character: …] should look like: card1 = card, a character, then the one whose pictures it shows; or Moth as Wax moth, a character, then its name in the text's language.",

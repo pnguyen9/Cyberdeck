@@ -497,6 +497,7 @@ export type ImportProblemCode =
     | 'invalidCardChoice'
     | 'severalCancels'
     | 'tagValueNeedsDecision'
+    | 'cardNeedsDecision'
     | 'duplicateCounter'
     | 'counterNamedLikeDecision'
     | 'unsetCounter'

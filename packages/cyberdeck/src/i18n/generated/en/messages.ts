@@ -1022,6 +1022,7 @@ export const messages: Messages = {
         clockReadOnly: (parameters) => String(parameters.subject) + " is read from the player’s clock: the story may test it and show it, not change it. To count something of your own, declare a counter of another name.",
         tagValueNotHere: (parameters) => "A value in braces names a picture only in [enter], [bg], [illustration] and a character’s own tag: “" + String(parameters.subject) + "” can’t take one.",
         tagValueNeedsDecision: (parameters) => String(parameters.subject) + " is a counter, but only a decision’s value can name a picture: declare a decision whose values are the pictures’ names, [decision: " + String(parameters.subject) + " = …].",
+        cardNeedsDecision: (parameters) => String(parameters.suggestion) + " holds a card picked on the cards, which only a decision can keep, not " + String(parameters.subject) + ": declare a decision for it, [decision: First foe = nobody], then [set: First foe = {" + String(parameters.suggestion) + "}].",
         invalidSharedPictures: {
             blank: "[character: …] should look like: card1 = card, a character, then the one whose pictures it shows; or Moth as Wax moth, a character, then its name in the text's language.",
             written: (parameters) => "“" + String(parameters.subject) + "” should look like: card1 = card, a character, then the one whose pictures it shows; or Moth as Wax moth, a character, then its name in the text's language.",

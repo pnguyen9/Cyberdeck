@@ -1084,6 +1084,7 @@ The floor gives way. You slide down into the dark.
 [end]
 [end]</pre>
 <p>Every tag aimed at a card takes the value instead of a name: <code>HP of {Aim}</code>, <code>on {Aim}</code> for a flash, a frame, an overlay or a gauge, <code>[shake: {Aim}]</code>, <code>[foes: remove {Aim}]</code>. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. <code>[if: no foes are left]</code> ends the fight.</p>
+<p>The next pick replaces the card in <code>Aim</code>. To keep it, say the foe a spell marked, copy it into another decision: <code>[set: Marked = {Aim}]</code> gives <code>Marked</code> the same card, and <code>HP of {Marked}</code> or <code>on {Marked}</code> aim at it until it is set again. Declare that decision with a value for the time it holds no card, <code>[decision: Marked = nobody]</code>; a counter or a place of a list cannot keep a card.</p>
 
 </main>
 </body>
