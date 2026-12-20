@@ -12,7 +12,7 @@
 // shown on the map, appears on the corner map once seen. The message box is headed by the place's name, the
 // dungeon's for players, told to screen readers as the walk shows, and a compass whose needle points the way faced;
 // the room's entrance names it from there on.
-import { createCellarProject, installCellar } from './cellarGame.mjs'
+import { openCellarProject, playCellar, previewUntilWalking } from './cellarGame.mjs'
 import { isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
 import { isWalking, placeParty, untilWalking } from './walking.mjs'
 
@@ -232,12 +232,9 @@ async function continueAndLeave(page) {
 }
 
 /** Cyberdeck's preview: going back from the walk returns the party to where the walk began; the State panel moves the party, into the room too. */
-async function previewGoesBack(page, cyberdeck, output) {
-    await createCellarProject(page, cyberdeck, output, 'Cellar preview')
-    await page.clickButton('Preview ▶', '.button')
-    await page.waitFor('.viewport .text')
-    await pause(600)
-    await untilWalking(page)
+async function previewGoesBack(page, cyberdeck) {
+    await openCellarProject(page, cyberdeck)
+    await previewUntilWalking(page)
     await walk(page, 'ArrowUp', 'ArrowRight')
     await page.press('Backspace')
     await pause(600)
@@ -276,13 +273,9 @@ async function previewGoesBack(page, cyberdeck, output) {
 }
 
 export default async function check(page, { serve, output }) {
-    await installCellar(page, { serve, output })
-    await openGame(page, 'Cellar')
-    await page.clickButton('Play', '.button')
-    await page.waitFor('.viewport .text')
-    await pause(600)
+    await playCellar(page, { serve, output })
     await walkToTheKey(page)
     await reloadMidWalk(page)
     await continueAndLeave(page)
-    await previewGoesBack(page, await serve('cyberdeck'), output)
+    await previewGoesBack(page, await serve('cyberdeck'))
 }

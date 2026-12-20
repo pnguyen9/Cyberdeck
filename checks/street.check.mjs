@@ -3,8 +3,8 @@
 // Left and right turn past the buildings with the walk's turn, round from the last to the first; up goes in, which
 // picks its option, and Enter does too. Played as a game: no going back. With "Remember the option I picked", the
 // street opens on the building picked last. The cellar door leads down to the walk.
-import { installCellar } from './cellarGame.mjs'
-import { openGame, pause, shownStep } from './harness.mjs'
+import { playCellar } from './cellarGame.mjs'
+import { pause, shownStep } from './harness.mjs'
 import { isWalking, untilWalking } from './walking.mjs'
 
 export const app = 'datajack'
@@ -58,11 +58,7 @@ async function rememberOption(page) {
 }
 
 export default async function check(page, { serve, output }) {
-    await installCellar(page, { serve, output })
-    await openGame(page, 'Cellar')
-    await page.clickButton('Play', '.button')
-    await page.waitFor('.viewport .text')
-    await pause(600)
+    await playCellar(page, { serve, output })
     await untilStreet(page)
     page.check(
         'the street opens on its first building, drawn by the engine with its value, its sign under it, said in words',

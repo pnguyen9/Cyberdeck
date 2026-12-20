@@ -9,7 +9,7 @@
 // the apple store's line marked `when observed`, or the otherwise line elsewhere, then the camp's menu comes back; the rats' fight picks Attack, then
 // a rat on its card: Escape backs out to the actions, Attack selected again, and Enter or a click on a card picks the
 // rat, which leaves the row.
-import { createCellarProject } from './cellarGame.mjs'
+import { previewCellar } from './cellarGame.mjs'
 import { advanceUntil, createProjectWithStory, pause, pickOption, shownStep } from './harness.mjs'
 import { isWalking, placeParty, untilWalking } from './walking.mjs'
 
@@ -146,11 +146,7 @@ async function lookAround(page) {
 
 /** The Cellar of cellarGame.mjs: camp from the walk, then the rats' fight on their cards. */
 async function cellarCampAndRats(page, url, output) {
-    await createCellarProject(page, url, output)
-    await page.clickButton('Preview ▶', '.button')
-    await page.waitFor('.viewport .text')
-    await pause(600)
-    await untilWalking(page)
+    await previewCellar(page, url, output)
     await pause(600)
     await toggleKeys(page)
     page.check(

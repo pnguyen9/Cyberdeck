@@ -16,7 +16,8 @@
 //   row 10  # . . . # # #
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createProfile, createProject, exportGame, installGame, pause } from './harness.mjs'
+import { createProfile, createProject, exportGame, installGame, openGame, pause } from './harness.mjs'
+import { untilWalking } from './walking.mjs'
 
 export const CELLAR_STORY = `[import: story en]
 
@@ -262,11 +263,11 @@ function writePictures(folder) {
 }
 
 /**
- * Makes the Cellar as a project of Cyberdeck named `name`, its story imported and its pictures written into `folder`
- * and added, leaving its Cast & files tab open.
+ * Makes the Cellar as a project of Cyberdeck, its story imported and its pictures written into `folder` and added,
+ * leaving its Cast & files tab open.
  */
-export async function createCellarProject(page, cyberdeckUrl, folder, name = 'Cellar') {
-    await createProject(page, cyberdeckUrl, name)
+async function createCellarProject(page, cyberdeckUrl, folder) {
+    await createProject(page, cyberdeckUrl, 'Cellar')
     await page.setValue('.import .source', CELLAR_STORY)
     await pause(800)
     await page.clickButton('Import', '.import-actions .button')
@@ -277,11 +278,43 @@ export async function createCellarProject(page, cyberdeckUrl, folder, name = 'Ce
     await pause(1500)
 }
 
-/** Makes the Cellar in Cyberdeck, exports it as a game, then creates the profile Pascal in Datajack and adds the game to its library. */
-export async function installCellar(page, { serve, output }) {
+/** Starts the open project's preview, then plays on until the walk shows. */
+export async function previewUntilWalking(page) {
+    await page.clickButton('Preview ▶', '.button')
+    await page.waitFor('.viewport .text')
+    await pause(600)
+    await untilWalking(page)
+}
+
+/** Makes the Cellar in Cyberdeck and previews it until the walk shows. */
+export async function previewCellar(page, cyberdeckUrl, folder) {
+    await createCellarProject(page, cyberdeckUrl, folder)
+    await previewUntilWalking(page)
+}
+
+/** Opens the Cellar made earlier from Cyberdeck's projects page. */
+export async function openCellarProject(page, cyberdeckUrl) {
+    await page.navigate(cyberdeckUrl)
+    await page.waitFor('.open-project')
+    await page.evaluate(`[...document.querySelectorAll('.open-project')]
+  .find(button => button.querySelector('.project-name').textContent === 'Cellar')
+  .click()`)
+    await page.waitFor('.tab')
+    await pause(800)
+}
+
+/**
+ * Makes the Cellar in Cyberdeck and exports it as a game, creates the profile Pascal in Datajack and adds the game to
+ * its library, then plays it to its first page.
+ */
+export async function playCellar(page, { serve, output }) {
     await createCellarProject(page, await serve('cyberdeck'), output)
     const archive = await exportGame(page, 'Cellar 1.0.zip')
 
     await createProfile(page, await serve('datajack'), 'Pascal')
     await installGame(page, archive)
+    await openGame(page, 'Cellar')
+    await page.clickButton('Play', '.button')
+    await page.waitFor('.viewport .text')
+    await pause(600)
 }
