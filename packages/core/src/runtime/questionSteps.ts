@@ -13,6 +13,7 @@ import {
 import { withValues, type ValueOf } from '../format/textValues'
 import type { PlayerStep } from './playerSnapshot'
 import type { PlaythroughHeld, PlaythroughValues } from './playthroughValues'
+import type { CardOffered } from './foeCards'
 
 /** A node where the player is asked something: a choice, a name, a number, a code, a place of a grid. */
 export type QuestionNode = StoredChoice | StoredAsk | StoredGrid | StoredAskNumber | StoredAskCode
@@ -52,12 +53,6 @@ export function questionStep(
             return { type: 'askNumber', ask: node, minimum, maximum, proposed: within(node.defaultAmount, minimum, maximum) }
         }
     }
-}
-
-/** A card a choice on cards may offer: its name as players read it, `Rat A`, and the decision's value picking it gives. */
-export interface CardOffered {
-    name: string
-    valueId: string
 }
 
 /**

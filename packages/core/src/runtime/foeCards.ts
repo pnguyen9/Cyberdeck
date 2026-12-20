@@ -11,7 +11,6 @@ import {
     type StoredGauge,
 } from '../format/storyFormat'
 import { omit, withoutEntry } from '../shared/omit'
-import type { CardOffered } from './questionSteps'
 
 /** A foe's card as the stage holds it: its character's picture, and its letter when its character is in the row more than once. */
 export interface FoeOnStage extends CharacterPicture {
@@ -103,6 +102,12 @@ export function withFoePicture(foes: readonly FoeOnStage[], picture: CharacterPi
     return foes.some(foe => foe.characterId === picture.characterId)
         ? foes.map(foe => foe.characterId === picture.characterId ? { ...foe, expressionId: picture.expressionId } : foe)
         : foes
+}
+
+/** A card a choice on cards may offer: its name as players read it, `Rat A`, and the decision's value picking it gives. */
+export interface CardOffered {
+    name: string
+    valueId: string
 }
 
 /** The cards a row shows now, as a choice on them offers them: each named as players read it, and the value picking it gives. */
