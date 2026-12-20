@@ -18,6 +18,8 @@ export interface PartyCard {
     initial: string
     gauges: GaugeRow[]
     layers: CharacterLayersShown
+    /** The picture drawn inside the frame's edges when a frame is laid on the card, so that no part of it lies under them. */
+    pictureStyle: Record<string, string>
 }
 
 /** How wide a frame's edges are drawn on a card, smaller than on the stage. */
@@ -51,6 +53,7 @@ export function rowCards(
     return members.map(member => {
         const { characterId, expressionId, letter } = member
         const { key, name } = cardIdentity(member, catalog.characterName)
+        const layers = stage.layers[key]
 
         return {
             characterId,
@@ -60,7 +63,8 @@ export function rowCards(
             imageUrl: catalog.expressionUrl(characterId, expressionId),
             initial: name.charAt(0).toUpperCase(),
             gauges: gauges.filter(gauge => gauge.characterId === characterId && gauge.letter === (letter ?? null)).map(gauge => gaugeRow(gauge, messages)),
-            layers: characterLayersShown(stage.layers[key], catalog, CARD_FRAME_WIDTH),
+            layers: characterLayersShown(layers, catalog, CARD_FRAME_WIDTH),
+            pictureStyle: layers?.frame === undefined ? {} : { padding: `${String(CARD_FRAME_WIDTH)}px` },
         }
     })
 }
