@@ -1,4 +1,6 @@
-// The RPG menus in Cyberdeck's preview. `[foes: Rat, Rat, Bat]` draws the foes' cards, the rats lettered A and B, along
+// The RPG menus in Cyberdeck's preview. `[stats]`, `[foes: add {Kind}]` and a choice on foes with no card option aim
+// counters and effects at the card picked, `HP of {Aim}`, until no foe is left.
+// `[foes: Rat, Rat, Bat]` draws the foes' cards, the rats lettered A and B, along
 // the top of the stage, then along the top of a walk's framed view, clear of its message box and buttons, screen readers
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
 // to card, around the foe's picture on the stage too. The cards are one stop of the focus: Tab goes to the button backing
@@ -226,7 +228,58 @@ async function cellarCampAndRats(page, url, output) {
     page.check('a click on a card picks it', [await shownStep(page), await foeCards(page)], ['Your boot catches Rat B. It squeals and flees.', ['Rat A']])
 }
 
+const SEVERAL_FOES = `[stats: Rat has HP 6]
+[decision: Kind = Rat | Moth]
+[foes: Moth]
+[set: Kind = Rat]
+[foes: add {Kind}]
+[foes: add {Kind}]
+Three foes: {HP of Rat A} and {HP of Rat B} HP.
+[loop]
+[choice: Aim on foes]
+> Back = Back [cancel]
+[if: Aim is Back]
+[break]
+[end]
+[add: HP of {Aim} -2]
+[flash: red on {Aim}]
+Struck {Aim}: {HP of Rat A} and {HP of Rat B} HP.
+[foes: remove {Aim}]
+[if: no foes are left]
+[break]
+[end]
+[end]
+All gone.`
+
+/** Foes added by a value, each with its own counters, aimed at by the card a choice on foes with no card option picks. */
+async function severalFoes(page, url) {
+    await createProjectWithStory(page, url, 'Several foes', SEVERAL_FOES)
+    page.check('the import accepts stats, cards added and named by a value', await page.evaluate(`document.querySelectorAll('.problems li').length`), 0)
+    await page.clickButton('Preview ▶', '.button')
+    await page.waitFor('.viewport')
+    await pause(900)
+    page.check('the cards added are lettered as one row, each rat with its own HP', [await shownStep(page), await foeCards(page)], [
+        'Three foes: 6 and 6 HP.',
+        ['Moth', 'Rat A', 'Rat B'],
+    ])
+    await advanceUntil(page, step => step === 'CHOICE')
+    await pause(900)
+    await page.evaluate(`document.querySelector('.viewport .party.foes .target[aria-label="Rat B"]').click()`)
+    await pause(600)
+    page.check('the card picked takes the blow', await shownStep(page), 'Struck Rat B: 6 and 4 HP.')
+
+    for (const name of ['Moth', 'Rat A']) {
+        await advanceUntil(page, step => step === 'CHOICE')
+        await pause(900)
+        await page.evaluate(`document.querySelector('.viewport .party.foes .target[aria-label="${name}"]').click()`)
+        await pause(600)
+    }
+    await advanceUntil(page, step => step === 'All gone.')
+    page.check('the fight ends when no foe is left', [await shownStep(page), await foeCards(page)], ['All gone.', []])
+}
+
 export default async function check(page, { url, output }) {
+    await severalFoes(page, url)
     await foesInAWalk(page, url)
     await cellarCampAndRats(page, url, output)
 }
