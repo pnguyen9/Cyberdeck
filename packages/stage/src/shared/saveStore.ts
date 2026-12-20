@@ -1,4 +1,4 @@
-import type { ProgressData, SaveData } from '@cyberdeck/core'
+import { progressWithIds, saveWithIds, type IdChanges, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, MANUAL_SLOTS, PROGRESS_SLOT } from './saveSlots'
 
 /** Where the saves of a profile are kept: files on the desktop, the browser's storage on the web. */
@@ -24,4 +24,29 @@ export interface ErasedData {
 /** The slots erasing a game's saves or its progress empties. */
 export function slotsErased(erased: ErasedData): string[] {
     return [...(erased.saves ? [AUTOSAVE_SLOT, ...MANUAL_SLOTS] : []), ...(erased.progress ? [PROGRESS_SLOT] : [])]
+}
+
+/**
+ * Changes the node identifiers a game's progress and saves name, once its story changed them: a translation taking
+ * the identifiers of its first language's nodes. What names none of them is left as it is.
+ */
+export async function keepWithIds(store: SaveStore, gameId: string, changes: IdChanges): Promise<void> {
+    if (changes.size === 0) {
+        return
+    }
+    const progress = await store.readProgress(gameId)
+    const changedProgress = progress === null ? null : progressWithIds(progress, changes)
+
+    if (changedProgress !== null && changedProgress !== progress) {
+        await store.writeProgress(gameId, changedProgress)
+    }
+
+    for (const slot of [AUTOSAVE_SLOT, ...MANUAL_SLOTS]) {
+        const save = await store.read(gameId, slot)
+        const changed = save === null ? null : saveWithIds(save, changes)
+
+        if (changed !== null && changed !== save) {
+            await store.write(gameId, slot, changed)
+        }
+    }
 }
