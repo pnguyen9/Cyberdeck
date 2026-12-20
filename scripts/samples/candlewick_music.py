@@ -1,6 +1,6 @@
 """The Candlewick Undercroft's music, written for it: a score per piece, played by `sample_music`.
 
-`lane` is the town above, `undercroft` and `deep` the two floors, `battle` and `boss` the fights, and three short
+`lane` is the town above, `undercroft`, `deep`, `halls` and `hive` the four floors, `battle` and `boss` the fights, and three short
 pieces that play once: `victory` after a won fight, `inn` for a night's rest and `fallen` when the party falls.
 Each melody answers its first four bars with the next four, and the longer loops have a bridge before they come round.
 """
@@ -73,6 +73,40 @@ DEEP = Tune(
     ],
 )
 
+HALLS = Tune(
+    tempo=112, beats=4, bass='bounce', arpeggio=((0, 1, 2, 1, 0, 1, 2, 3), 0.5), legato=0.85,
+    drums=every_eighth_bar({'kick': 'X...x...X...x...', 'snare': '....x.......x...', 'hat': 'x.xxx.xxx.xxx.xx'},
+                           {'kick': 'X...x...X...x...', 'snare': '....x.......xxxx', 'hat': 'x.xxx.xxx.......'}),
+    chords=['G', 'F', 'C', 'D', 'G', 'F', 'Am D', 'G',
+            'C', 'D', 'Bm', 'Em', 'C', 'D', 'F', 'D7'],
+    lead=[
+        # A workshop starting up: G major with the mixolydian F of a machine that clanks, one wheel after another.
+        'G4:0.5 B4:0.5 D5:0.5 G5:0.5 F5:1 D5:1', 'C5:0.5 F5:0.5 A5:1 G5:0.5 F5:0.5 C5:1', 'E5:1 G5:0.5 E5:0.5 C5:1 E5:1', 'D5:1.5 F#5:0.5 A5:2',
+        'G5:0.5 B5:0.5 D6:1 C6:0.5 B5:0.5 G5:1', 'F5:1 A5:0.5 F5:0.5 C6:1 A5:1', 'A5:1 G5:0.5 E5:0.5 F#5:1 D5:1', 'G5:3 r:1',
+        # The bridge climbs through the relative minor, and the flat F swings it back to the start.
+        'E5:1 G5:1 C6:1.5 B5:0.5', 'A5:1 F#5:0.5 A5:0.5 D6:2', 'D6:1 B5:0.5 F#5:0.5 D5:1 F#5:1', 'E5:1.5 G5:0.5 B5:2',
+        'C6:0.5 B5:0.5 A5:0.5 G5:0.5 E5:1 G5:1', 'F#5:0.5 G5:0.5 A5:1 D5:1 F#5:1', 'F5:1 A5:1 C6:1 A5:1', 'D5:0.5 F#5:0.5 A5:0.5 C6:0.5 B5:1 A5:1',
+    ],
+    levels={'arpeggio': 0.07},
+)
+
+HIVE = Tune(
+    tempo=84, beats=3, bass='waltz', arpeggio=((0, 1, 2, 3, 2, 1), 0.5), legato=0.95,
+    drums=every_eighth_bar({'kick': 'X...........', 'snare': '............', 'hat': '..x...x...x.'},
+                           {'kick': 'X...........', 'snare': '........x.x.', 'hat': '..x...x.....'}),
+    chords=['Am', 'F', 'Dm', 'E', 'Am', 'F', 'G', 'E',
+            'C', 'G', 'F', 'C', 'Dm', 'Am', 'B7', 'E'],
+    lead=[
+        # A hum in the comb: A minor in three, slow, the raised G sharp of E major a glint of gold.
+        'E5:1.5 D5:0.5 C5:1', 'A4:1 C5:1 F5:1', 'F5:1.5 E5:0.5 D5:1', 'B4:1 G#4:1 E5:1',
+        'E5:1 A5:1.5 G5:0.5', 'F5:1 C5:1 A4:1', 'B4:1 D5:1 G5:1', 'G#5:2 r:1',
+        # The bridge warms to C major before the hive's minor brings it round.
+        'G5:1.5 E5:0.5 C5:1', 'D5:1 G5:1 B5:1', 'A5:1.5 G5:0.5 F5:1', 'E5:2 C5:1',
+        'D5:1 F5:1 A5:1', 'C6:1.5 B5:0.5 A5:1', 'D#5:1 F#5:1 A5:1', 'G#5:1.5 B5:0.5 E5:1',
+    ],
+    levels={'arpeggio': 0.07, 'pad': 0.07, 'hat': 0.04},
+)
+
 BATTLE = Tune(
     tempo=152, beats=4, bass='drive', arpeggio=((0, 1, 2, 3), 0.25), legato=0.85, duty=0.5,
     drums=every_eighth_bar(DRIVING, DRIVING_FILL),
@@ -132,4 +166,4 @@ FALLEN = Tune(
     levels={'lead': 0.24, 'pad': 0.07},
 )
 
-PIECES = {'lane': LANE, 'undercroft': UNDERCROFT, 'deep': DEEP, 'battle': BATTLE, 'boss': BOSS, 'victory': VICTORY, 'inn': INN, 'fallen': FALLEN}
+PIECES = {'lane': LANE, 'undercroft': UNDERCROFT, 'deep': DEEP, 'halls': HALLS, 'hive': HIVE, 'battle': BATTLE, 'boss': BOSS, 'victory': VICTORY, 'inn': INN, 'fallen': FALLEN}
