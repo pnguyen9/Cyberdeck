@@ -6,8 +6,8 @@
 - **A track played once**: `[music: victory, once]` plays a track once, not in a loop, then the
   music falls silent. It is still the music: the next `[music: …]` or `[music: stop]` cuts it, and a
   save loaded later restores nothing of it. The editor suggests `once` after a track and a comma.
-- On a street, Enter goes into the building faced as the up arrow does. It also moved on through
-  the first line inside, which sent the player back to the street at once.
+- On a street, Enter goes into the building faced as the up arrow does, where it also moved on
+  through the first line inside and sent the player back to the street at once.
 - A foe's picture with a frame laid on it fits inside the frame whatever its shape, and the red
   rectangle around a targeted foe surrounds the frame whole, where it showed only along its top.
 - Walking a dungeon, the views one move away are readied while the party stands, so that a view
@@ -46,22 +46,21 @@
 ### Samples
 - **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,
   back to the lane on the way out; the opening names Wren as Hesper's apprentice; in a fight, Bryn's
-  moves offer her strike first, like everyone's; her turn, and with it her guard's line, now comes
-  first in the round, so that the line reads in the order things happen: her guard always protected
-  from the moment she picked it. Stairs up right behind the deep vaults' arrival lead back to the
+  moves offer her strike first, like everyone's; when she guards, her turn, and with it her guard's
+  line, comes first in the round, so that the line reads in the order things happen: her guard always
+  protected from the moment she picked it. Stairs up right behind the deep vaults' arrival lead back to the
   undercroft, at the top of the stairs down, and a hatch in the deep vaults' far corner climbs out to
-  the lane; steps up or down stand in every way out. Looking around at camp keeps the camp open, Go on
-  leaving it. The undercroft door on the lane shows its picture, where the player drew a stand-in
+  the lane; steps up or down stand in every way out. The undercroft door on the lane shows its picture, where the player drew a stand-in
   house signed "Door". The salve is kept while no one standing is hurt; the flare says it burns light,
-  Garran's binding that it stops poison.
+  Garran's binding that it stops poison. The victory, inn and fall tunes, announced in 3.13.0, play,
+  once each, cut by the next music; the rat's tail is drawn whole.
 - **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, shown on Wren's
   card, the experience bar filling anew at each level and full at level 5, a level reached telling the
   new maximum HP and the strike bonus; wax pennies they leave, salve sold by Hesper, Maud's smithy next
   door selling two better weapons and armours per member, her menus showing the purse and what each
   member wears; gear put on at camp, the member being fitted framed and each offer naming what it
-  replaces; a harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once,
-  cut by the next music; the rat's tail drawn whole.
-- **Cellar** has left the samples: the Candlewick Undercroft shows dungeons to walk.
+  replaces; a harder Moth Mother, striking twice a round.
+- **The Cellar** has left the samples: the Candlewick Undercroft shows dungeons to walk.
 - **Sakura Week**: its French speaks of the player character as a woman throughout.
 - **Knee-Deep**: a blessing smaller than the inspiration the hero already holds says that inspiration
   doesn't stack and how many rolls are left, where the bard, the mushroom ring, the rude mirror, the

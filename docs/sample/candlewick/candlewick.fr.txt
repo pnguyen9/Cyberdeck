@@ -103,7 +103,7 @@ Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marc
 L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
 [walk: Deep from S facing east, menu Camp]
 [if: Deep is Lane]
-Dans le coin, des échelons rouillés montent dans un puits étroit jusqu’à une trappe. Garran la soulève d’un coup d’épaule.
+Dans le coin, des barreaux rouillés montent dans un puits étroit jusqu’à une trappe. Garran la soulève d’un coup d’épaule.
 [end]
 [if: Deep is not Up]
 [break]
@@ -182,7 +182,7 @@ Garran le range dans sa trousse. Pots d’onguent : {Salve}. Sous de cire resta
 — Maud : La bande à Hesper, qui descend dans les caves ? Alors il vous faudra mieux que des couteaux de cuisine et de vieux manteaux.
 — Maud : Je prends les sous de cire, comme toute la ruelle. Rapportez-moi ce que ces bestioles amassent, et je vous équipe.
 [else]
-— Maud : Vous voilà revenus entiers. Voyons ce que les caves vous ont payé.
+— Maud : Vous voilà revenus en un seul morceau. Voyons ce que les caves vous ont payé.
 [end]
 Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe à la halte : passez le groupe en revue, puis choisissez qui le porte.
 [loop]
@@ -501,7 +501,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [if: Aiming is 0]
 [choice: Action below, buttons stay]
 > {Picking} frappe = Strike
-> Wren ravive la bougie (consume de la lumière) = Flare [if: Picker is 1 and Candle > 1]
+> Wren ravive la bougie (coûte un peu de lumière) = Flare [if: Picker is 1 and Candle > 1]
 > Bryn protège les autres = Guard [if: Picker is 2]
 > Garran panse une blessure (et arrête le poison) = Bind [if: Picker is 3]
 > Corin lance de l’huile à lampe (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]
@@ -927,7 +927,7 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du 
 [else if: Camp is Look]
 [observe: otherwise « Rien ici que de la poussière et de la vieille cire. »]
 [else if: Hurt is 0]
-Aucun de ceux encore debout n’en a besoin. Garran garde le pot pour plus tard.
+Aucun de ceux qui tiennent encore debout n’en a besoin. Garran garde le pot pour plus tard.
 [else]
 [add: Salve -1]
 [set: Damage = 8]
