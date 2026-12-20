@@ -1847,6 +1847,10 @@ The feature, desktop only:
 - **Each profile remembers what it took**, by file and its content hash: a game the player removed from a profile
   is not installed again at the next scan; a changed file (a story update, a Workshop update) installs again,
   which `installArchive` already handles by adding missing chapters.
+- **Removed games come back only when asked:** the button's scan skips them too, but lists them ("Knee-Deep is in
+  the folder but you removed it") with an "Install again" action per game. Removing a game that came from the
+  player's own `Games` folder also offers to delete its file there; a file a store placed (DLC, Workshop) is left
+  to the store.
 - **Reported in the status line:** "2 new games installed", and archives that failed to read, by file name.
 - **The PIN applies:** a locked profile installs nothing from the folder until it is unlocked.
 
