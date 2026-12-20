@@ -64,6 +64,7 @@ describe('GameLibrary', () => {
         const outcome = await library.install(await game.export({ exportedAt: '2026-10-01' }), ME)
 
         expect(outcome).toEqual({
+            gameId: expect.any(String),
             game: { name: 'The Letter' },
             release: '1.0',
             isNewGame: true,

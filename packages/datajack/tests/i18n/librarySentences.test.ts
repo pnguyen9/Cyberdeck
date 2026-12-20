@@ -8,6 +8,7 @@ const english = { text: messagesIn('en').library, pin: messagesIn('en').pin, loc
 const french = { text: messagesIn('fr').library, pin: messagesIn('fr').pin, locale: 'fr' } as const
 
 const OUTCOME: InstallOutcome = {
+    gameId: 'the-letter',
     game: { name: 'The Letter' },
     release: '1.1',
     isNewGame: false,
