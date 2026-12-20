@@ -186,7 +186,7 @@ to the Mother needs about five candles.
 
 - **Step cost stays `-0.06`**: light visibly shrinks within a floor, which keeps it a worry.
 - **`Spare candles`**, shown beside the candle gauge. Hesper tops it up to 2 at every visit (`Spare candles < 2`),
-  and sells more at 4 pennies each, carrying at most 4.
+  and sells more at 4 pennies each, buying up to 3; candles found on the floors bring the satchel to 6 at most, the gauge's maximum.
 - **Found below**: one from the Wax Warden (floor 2), one at the dipping vat and one at the shrine if taken (floor
   3), one in the lamp hoard (floor 4).
 - **At camp**: "Light a spare candle ({Spare candles} left)" sets `Candle` back to 4.00, offered while spares are

@@ -286,7 +286,7 @@ async function lightSpareCandle(page, seen) {
     page.check(
         'the spare candles are counted in the top left corner, under the candle',
         await topLeftGauges(page),
-        [['Candle', null], ['Spares', '4 / 4']],
+        [['Candle', null], ['Spares', '4 / 6']],
     )
     await page.screenshot('spare-candles')
 }

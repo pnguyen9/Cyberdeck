@@ -129,7 +129,7 @@
 [gauge: Garran HP / {Garran max} numbers on Garran = PV]
 [gauge: XP / {Next XP} blue numbers on Wren = Niveau {Level}]
 [gauge: Candle / 4 top left gold = Bougie]
-[gauge: Spare candles / 4 top left gold numbers = Réserve]
+[gauge: Spare candles / 6 top left gold numbers = Réserve]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
 Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
 En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier. Le groupe partage un même niveau, affiché sur la carte de Wren.
@@ -304,7 +304,7 @@ Hesper remplit d’huile à lampe les trois flacons de Corin, et sa bouilloire d
 [loop]
 [choice: Purchase]
 > Un pot d’onguent : 6 sous de cire (bourse : {Pennies}) = Salve [if: Salve < 5]
-> Une bougie de rechange : 4 sous de cire (besace : {Spare candles}) = Spare [if: Spare candles < 4]
+> Une bougie de rechange : 4 sous de cire (besace : {Spare candles}) = Spare [if: Spare candles < 3]
 > Remercier Hesper et partir = Leave [cancel]
 [if: Purchase is Leave]
 [break]
