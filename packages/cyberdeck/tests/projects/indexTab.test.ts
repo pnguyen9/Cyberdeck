@@ -1,4 +1,4 @@
-import { previewImport, required, type NameKind } from '@cyberdeck/core'
+import { flattenStoredNodes, previewImport, required, type NameKind } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
@@ -40,6 +40,7 @@ async function indexTabOver(story = STORY) {
     const model = createProjectModel(open, error => String(error))
     const opened: string[] = []
     const revealed: string[] = []
+    const focused: string[] = []
     let askedName: { kind: NameKind; id: string } | null = null
     const indexTab = inScope(() => useIndexTab({
         ...model,
@@ -54,13 +55,13 @@ async function indexTabOver(story = STORY) {
         messages: () => messagesIn('en').index,
         common: () => messagesIn('en').common,
         words: () => storyWords.en,
-        screen: { revealName: key => revealed.push(key) },
+        screen: { revealName: key => revealed.push(key), focusRenameField: () => focused.push('rename') },
     }))
     const ask = (name: { kind: NameKind; id: string }) => {
         askedName = name
     }
 
-    return { indexTab, model, opened, revealed, ask }
+    return { indexTab, model, open, opened, revealed, focused, ask }
 }
 
 const entriesOf = (indexTab: Awaited<ReturnType<typeof indexTabOver>>['indexTab'], kind: NameKind) =>
@@ -100,7 +101,7 @@ describe('index tab', () => {
         indexTab.showAskedName()
         const [score] = entriesOf(indexTab, 'counter')
 
-        expect([score?.isOpen, score?.details?.values, indexTab.sections.value[1]?.isOpen]).toEqual([true, ['starts at 0'], true])
+        expect([score?.isOpen, score?.details?.values.map(value => value.name), indexTab.sections.value[1]?.isOpen]).toEqual([true, ['starts at 0'], true])
         expect(score?.details?.useGroups.map(group => group.heading)).toEqual(['declared · 1', 'changed · 1', 'shown · 1'])
         expect(revealed).toEqual([])
         await nextTick()
@@ -175,5 +176,89 @@ describe('index tab', () => {
         expect(given?.roleText).toBe('given Drain by mark D')
         indexTab.openPlace(required(given))
         expect(opened).toHaveLength(1)
+    })
+})
+
+describe('renaming from the index', () => {
+    const pageTexts = (model: Awaited<ReturnType<typeof indexTabOver>>['model']) =>
+        model.chapters.value.flatMap(chapter => flattenStoredNodes(chapter.nodes)).flatMap(node => node.type === 'page' ? [node.text] : [])
+
+    async function openedOn(kind: NameKind, name: string) {
+        const over = await indexTabOver()
+        const entry = required(entriesOf(over.indexTab, kind).find(candidate => candidate.name.name === name))
+
+        over.indexTab.toggle(entry.name)
+        const details = required(entriesOf(over.indexTab, kind).find(candidate => candidate.name.id === entry.name.id)?.details)
+
+        return { ...over, details, id: entry.name.id }
+    }
+
+    it('renames a counter, its text following, its field focused, and undoes it', async () => {
+        const { indexTab, model, details, focused, id } = await openedOn('counter', 'Score')
+
+        indexTab.startRenaming(required(details.renamable), 'Score')
+        await nextTick()
+        expect([indexTab.renaming.value?.label, indexTab.renaming.value?.name, focused]).toEqual(['New name for Score', 'Score', ['rename']])
+        expect(entriesOf(indexTab, 'counter')[0]?.details?.isRenamingHere).toBe(true)
+        indexTab.writeName('  Points  ')
+        await indexTab.confirmRenaming()
+        expect(indexTab.renaming.value).toBeNull()
+        expect(model.project.value.counters.map(counter => [counter.id, counter.name, counter.formerNames])).toEqual([[id, 'Points', ['Score']]])
+        expect(pageTexts(model)).toEqual(['Score {Points}.'])
+        expect(model.message.value).toBe('Score is now Points. The text follows, and saves made before still find it.')
+        expect(indexTab.undoText.value).toBe('Undo: Points back to Score')
+
+        await indexTab.undoRenaming()
+        expect(model.project.value.counters.map(counter => [counter.name, counter.formerNames])).toEqual([['Score', undefined]])
+        expect(pageTexts(model)).toEqual(['Score {Score}.'])
+        expect([indexTab.undoText.value, model.message.value]).toEqual([null, 'Score has its name back.'])
+    })
+
+    it('renames a decision\'s value, and says why a name is refused, keeping it to be set right', async () => {
+        const { indexTab, model, details } = await openedOn('decision', 'Mood')
+        const angry = required(details.values.find(value => value.name === 'Angry'))
+
+        indexTab.startRenaming(required(angry.entry), angry.name)
+        expect(entriesOf(indexTab, 'decision').find(entry => entry.name.name === 'Mood')?.details?.values.map(value => value.isRenaming)).toEqual([false, true])
+        indexTab.writeName('calm')
+        await indexTab.confirmRenaming()
+        expect(indexTab.renaming.value?.problemText).toBe('Another value is already named “calm”.')
+        indexTab.writeName('Sulky | Cross')
+        await indexTab.confirmRenaming()
+        expect(indexTab.renaming.value?.problemText).toContain('“Sulky | Cross” would not read as one name')
+        indexTab.writeName(' ')
+        await indexTab.confirmRenaming()
+        expect(indexTab.renaming.value?.problemText).toBe('Give it a name.')
+        indexTab.writeName('Furious')
+        expect(indexTab.renaming.value?.problemText).toBeNull()
+        await indexTab.confirmRenaming()
+        expect(model.project.value.decisions.find(decision => decision.name === 'Mood')?.values.map(value => [value.name, value.formerNames]))
+            .toEqual([['Calm', undefined], ['Furious', ['Angry']]])
+    })
+
+    it('refuses the name of another kind of entry, and closes on the name it bears or on cancelling', async () => {
+        const { indexTab, model, details } = await openedOn('decision', 'Route')
+
+        indexTab.startRenaming(required(details.renamable), 'Route')
+        indexTab.writeName('score')
+        await indexTab.confirmRenaming()
+        expect(indexTab.renaming.value?.problemText).toBe('A counter is already named “score”.')
+        indexTab.writeName('Route')
+        await indexTab.confirmRenaming()
+        expect([indexTab.renaming.value, model.message.value]).toEqual([null, null])
+        indexTab.startRenaming(required(details.renamable), 'Route')
+        indexTab.cancelRenaming()
+        expect(indexTab.renaming.value).toBeNull()
+    })
+
+    it('offers no renaming of a dungeon\'s decision, but of its values', async () => {
+        const story = ['[dungeon: Cellar]', '# # #', '# D #', '[end]', '[at D: way out = Drain]', '# One', '[walk: Cellar from D facing east]']
+        const { indexTab } = await indexTabOver(story.join('\n'))
+        const cellar = required(entriesOf(indexTab, 'decision').find(entry => entry.name.name === 'Cellar'))
+
+        indexTab.toggle(cellar.name)
+        const details = required(entriesOf(indexTab, 'decision').find(entry => entry.name.name === 'Cellar')?.details)
+
+        expect([details.renamable, details.values.map(value => value.entry?.kind)]).toEqual([null, ['value']])
     })
 })

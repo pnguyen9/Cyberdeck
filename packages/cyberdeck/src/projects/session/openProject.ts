@@ -17,7 +17,9 @@ import {
     removeChapter,
     removeNodes,
     renameChapter,
+    renameEntry,
     renameProject,
+    withRenamingUndone,
     setDrawnFacing,
     setNameColor,
     setFraming,
@@ -57,6 +59,8 @@ import {
     projectFromGame,
     readGameArchive,
     type ProjectBackup,
+    type RenamedEntry,
+    type Renaming,
 } from '@cyberdeck/core'
 import { AuthorError } from './authorError'
 import { ProjectAssets, type FileMatch, type GivenFile, type MeasureFont } from './projectAssets'
@@ -186,6 +190,8 @@ const MAXIMUM_UNDO_STEPS = 100
 interface UndoStep {
     chapters: ChapterDocument[]
     removedFrom?: { order: 'chapterOrder' | 'sceneOrder'; index: number }
+    /** A counter, a decision or a value renamed: its name and former names go back with the texts. */
+    renaming?: Renaming
 }
 
 /**
@@ -452,6 +458,10 @@ export class OpenProject {
                 })
             }
         }
+
+        if (step.renaming !== undefined) {
+            await this.saveProject(withRenamingUndone(this.currentProject, step.renaming, this.now()))
+        }
         this.undoSteps = this.undoSteps.slice(0, -1)
         await this.forgetUnusedNames()
         return step.chapters[0]?.id ?? null
@@ -513,6 +523,30 @@ export class OpenProject {
         if (document !== undefined) {
             await this.replaceChapter(removeNodes(document, [nodeId], this.now()))
         }
+    }
+
+    /**
+     * Renames a counter, a decision or a value: the texts naming it follow, in every language, and its old name joins its
+     * former names. One undo puts it all back. Check `renameProblem` first.
+     */
+    async renameEntry(entry: RenamedEntry, name: string) {
+        const renamed = renameEntry(this.currentProject, this.storedDocuments, entry, name, this.now())
+
+        if (renamed === null) {
+            return
+        }
+        const replaced = this.storedDocuments.filter(document => renamed.documents.some(changed => changed.id === document.id))
+
+        for (const document of renamed.documents) {
+            await this.storeDocument(document)
+        }
+        await this.saveProject(renamed.project)
+        this.pushUndoStep({ chapters: replaced, renaming: renamed.renaming })
+    }
+
+    /** The renaming the next undo puts back, if the last change was one. */
+    get lastRenaming(): Renaming | null {
+        return this.undoSteps.at(-1)?.renaming ?? null
     }
 
     async rename(name: string) {
