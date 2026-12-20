@@ -4670,3 +4670,11 @@ One line per task, added in the task's own commit.
   and Safe steps < 0`; the core test finds seeds whose draw would have called a rat inside those steps, the check walks
   the three steps after the moth. The guide's "Every step counts" shows the pattern. Fights with several foes: engine
   design proposed to the maintainer, not started (it needs foe cards named from a value, see the report).
+- Card portrait fixed (2026-12-20, 694df8c): a framed card's picture is drawn inset by the frame's width
+  (`pictureStyle` in `partyCards.ts`, `CardPortrait.vue`), party members' framed cards too; the partyCards test
+  checks the padding against the frame's width; party-row and candlewick checks pass. The tail-swing bullet is
+  with the gradient-art task.
+- Checks in parallel groups done (2026-12-20, ff6f917 + 392b270): `npm run checks` runs 4 groups balanced by
+  `checks/output/durations.json`, offsets from `CHECKS_PORT_OFFSET` upward, shared dev servers; `checks:all` puts the
+  desktop checks and `online` in a group of their own; one failure summary; a stopped run leaves no port held. Full
+  web run 10 min 35 s, all passed (was about 40 min). Desktop checks not run in the agent's worktree (no Electron).
