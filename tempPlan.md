@@ -1907,8 +1907,8 @@ the crawler fights section above, since new foes should be built for fights with
   - Gradient ids must be unique within each piece, since the corridor pictures combine several pieces into one SVG.
   - The light comes from the centre, so the right-hand pieces stay mirrors of the left.
   - Medium, Python only. The guide's screenshots are retaken at release.
-- **More floors**, up to Knee-Deep's 6 in total, the count settled with the maintainer at the task. Each floor
-  needs:
+- **More floors: about 4 in total** (decided 2026-12-20: not Knee-Deep's 6; 4 or so leave room for varied
+  encounters, settings and curious events). Each floor needs:
   - a dungeon with its marks and their scenes;
   - its own colours for the wall pieces;
   - its music, in the same cheerful SNES spirit;
@@ -1920,6 +1920,15 @@ the crawler fights section above, since new foes should be built for fights with
     branch where the story chooses by foe.
   - Picture names built from a value keep the poses free of branches.
   - Medium together.
+
+### Spare candles lit at camp (asked 2026-12-20, after 3.13.1)
+
+The candle (`Candle`, 4.00, `-0.06` a step, `-0.5` a flare) barely lasts one whole floor and the way down to the
+next, and only Hesper's chandlery in the lane gives a fresh one. With about 4 floors the party needs light it can
+carry. In the sample: a `Spare candles` counter (a few from Hesper at each visit, perhaps more bought, and some
+found on the floors), shown beside the candle gauge, and a camp option "Light a spare candle ({Spare candles}
+left)" that sets `Candle` back to 4.00, offered only while spares are left. Tune the step cost and the number of
+spares with the new floors so light stays a worry without stranding the party. Small; the check lights one at camp.
 
 ### The rat's card portrait and its tail (reported 2026-12-20, after 3.13.1)
 
