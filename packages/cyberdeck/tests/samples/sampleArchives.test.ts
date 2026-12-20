@@ -156,6 +156,8 @@ Nothing changes here.
         const [firstEnglish] = flattenStoredNodes(required(archive.chapters[0]).nodes).map(node => node.id)
 
         expect(french.map(translation => translation.title)).toEqual(['Premier', 'Deuxième', 'Troisième'])
+        // English keeps its own stable identifiers, which saves made in English name.
+        expect(firstEnglish).toMatch(/^chapter-first-[0-9a-f]{8}$/u)
         // The page lines up with the English chapter’s first; the value set after it, which English does not set, is French alone.
         expect(flattenStoredNodes(required(french[0]).nodes).map(node => node.id))
             .toEqual([firstEnglish, expect.stringMatching(/^chapter-first-fr-[0-9a-f]{8}$/u)])
