@@ -1,4 +1,4 @@
-import { flattenStoredNodes, readGameArchive, required, writeZip, type ChapterDocument } from '@cyberdeck/core'
+import { flattenStoredNodes, nodeIdsIn, readGameArchive, required, writeZip, type ChapterDocument } from '@cyberdeck/core'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildSample, buildSampleFrom, SAMPLES } from '../../../../scripts/samples/sampleArchives'
@@ -46,6 +46,19 @@ describe('the samples built', () => {
         expect(bonds.map(name => project.shown.names?.[required(idsByName.get(name))]?.fr)).toEqual([
             'Complicité avec Mika', 'Complicité avec Sota', 'Complicité avec Hayashi', 'Complicité avec Mochi',
         ])
+    }, 60_000)
+
+    it('share their node identifiers between languages: what is played of Sakura Week in French counts in English', async () => {
+        const sakuraWeek = required(SAMPLES.find(sample => sample.id === 'sakura-week'))
+        const built = await buildSample(sakuraWeek, samplesFolder, new Date('2026-11-17T10:00:00Z'))
+        const { chapters, scenes } = await readGameArchive(built.archive)
+
+        for (const document of [...chapters, ...scenes]) {
+            const french = new Set(nodeIdsIn(required(document.translations?.fr).nodes))
+
+            // French needs a few more pages here and there: those are its own.
+            expect(nodeIdsIn(document.nodes).filter(id => !french.has(id))).toEqual([])
+        }
     }, 60_000)
 
     it('carry their words in French: the Candlewick\'s foes', async () => {
@@ -129,20 +142,23 @@ Nothing changes here.
         }
     })
 
-    it('in a translation laid over the story are made of what they name too, the language in each', async () => {
+    it('in a translation laid over the story are the first language\'s where it lines up, made of what they name in it elsewhere', async () => {
         const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
         const built = await buildSampleFrom(
             { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' },
             story(''),
             empty,
             new Date('2026-11-17T10:00:00Z'),
-            ['[import: story fr]\n# Premier\nUne ligne.\n# Deuxième\nMême ligne.\n# Troisième\nRien ne change.\n'],
+            ['[import: story fr]\n# Premier\nUne ligne.\n[set: Which = Left]\n# Deuxième\nMême ligne.\n# Troisième\nRien ne change.\n'],
         )
         const archive = await readGameArchive(built.archive)
         const french = archive.chapters.map(chapter => required(chapter.translations?.fr))
+        const [firstEnglish] = flattenStoredNodes(required(archive.chapters[0]).nodes).map(node => node.id)
 
         expect(french.map(translation => translation.title)).toEqual(['Premier', 'Deuxième', 'Troisième'])
-        expect(flattenStoredNodes(required(french[0]).nodes).map(node => node.id)).toEqual([expect.stringMatching(/^chapter-first-fr-[0-9a-f]{8}$/u)])
+        // The page lines up with the English chapter’s first; the value set after it, which English does not set, is French alone.
+        expect(flattenStoredNodes(required(french[0]).nodes).map(node => node.id))
+            .toEqual([firstEnglish, expect.stringMatching(/^chapter-first-fr-[0-9a-f]{8}$/u)])
     })
 
     it('stay those of their previous names when the sample says so, so that older saves still find them', async () => {
