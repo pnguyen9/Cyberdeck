@@ -62,6 +62,9 @@
   member wears; gear put on at camp, the member being fitted framed and each offer naming what it
   replaces; a harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once,
   cut by the next music; the rat's tail drawn whole.
+- **Cellar**: a little game of its own, apart from the Candlewick Undercroft: Linnet goes
+  down into the cider cellar of Hollin Farm, lantern in hand, to find what drinks the cider; the
+  press house and the old well in the yard above, her own card picture. Same map and play.
 - **Sakura Week**: its French speaks of the player character as a woman throughout.
 
 ## 3.13.0 — 2026-12-19

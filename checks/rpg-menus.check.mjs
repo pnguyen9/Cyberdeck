@@ -6,7 +6,7 @@
 // button shows Escape, as the walk's Menu button shows E. The right button backs out (`[cancel]`). In the Cellar
 // sample, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
 // until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) says at once
-// the wax hoard's line marked `when observed`, or the otherwise line elsewhere, then the camp's menu comes back; the rats' fight picks Attack, then
+// the apple store's line marked `when observed`, or the otherwise line elsewhere, then the camp's menu comes back; the rats' fight picks Attack, then
 // a rat on its card: Escape backs out to the actions, Attack selected again, and Enter or a click on a card picks the
 // rat, which leaves the row.
 import { advanceUntil, createProjectWithStory, pause, pickOption, shownStep } from './harness.mjs'
@@ -174,7 +174,7 @@ async function cellarCampAndRats(page, url) {
     page.check('Space and Enter leave the walk as it is', await isWalking(page), true)
     await page.press('e')
     await pause(600)
-    page.check('E makes camp', await shownStep(page), 'You set the candle down on a flagstone and rest a moment.')
+    page.check('E makes camp', await shownStep(page), 'You set the lantern down on a flagstone and rest a moment.')
     await advanceUntil(page, step => step === 'CHOICE')
     await pause(900)
     page.check('the camp’s menu: Party, Items and Look around, Close apart', await page.evaluate(`[...document.querySelectorAll('.viewport .option')]
@@ -184,7 +184,7 @@ async function cellarCampAndRats(page, url) {
     await pause(600)
     page.check('Party checks the party, its cards full screen with their gauges (`[check party]`)', await page.evaluate(`[
   ...document.querySelectorAll('.viewport [role=dialog][aria-label="Party"] .card'),
-].map(card => [card.querySelector('.plate').textContent.trim(), card.querySelectorAll('.card-gauge').length])`), [['Wren', 1]])
+].map(card => [card.querySelector('.plate').textContent.trim(), card.querySelectorAll('.card-gauge').length])`), [['Linnet', 1]])
     await page.screenshot('rpg-party-check')
     await page.press('Escape')
     await pause(600)
@@ -195,13 +195,13 @@ async function cellarCampAndRats(page, url) {
     page.check('Escape closes the camp, back to the walk where it stood', [await isWalking(page), await announced(page)], [true, where])
 
     page.check('nothing to observe at the stairs, said at once, the camp’s menu back, then the walk', await lookAround(page), [
-        'Nothing here but dust and old wax drips.',
+        'Nothing here but dust and the smell of old cider.',
         true,
         true,
     ])
     await placeParty(page, '3,8', 'south', { openPanel: true })
-    page.check('the wax hoard observed, said at once, the camp’s menu back, then the walk', await lookAround(page), [
-        'Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.',
+    page.check('the apple store observed, said at once, the camp’s menu back, then the walk', await lookAround(page), [
+        'Someone has scratched a tally into the wall: forty marks, and an apple drawn beside them.',
         true,
         true,
     ])

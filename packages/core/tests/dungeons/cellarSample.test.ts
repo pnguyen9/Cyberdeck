@@ -70,11 +70,11 @@ describe('the Cellar sample', () => {
         }
         expect(pages).toEqual([
             'An old iron key hangs on a nail, red with rust. You take it.',
-            'The iron door swings open on the stairs. You climb out into the garden, candle still burning.',
+            'The iron door swings open on the stairs. You climb out into the orchard, lantern still burning.',
         ])
         expect(lines).toEqual([
-            'Something has been gnawing the candle stubs here. 4 steps from the stairs.',
-            'Something has been gnawing the candle stubs here. 12 steps from the stairs.',
+            'Something has been gnawing the apple crates here. 4 steps from the stairs.',
+            'Something has been gnawing the apple crates here. 12 steps from the stairs.',
         ])
     })
 
@@ -132,8 +132,8 @@ describe('the Cellar sample', () => {
         pick('Attack')
         pick('Rat C')
         expect(seen).toEqual([
-            'Attack | Wave the candle', 'Rat A | Rat B | Rat C | Back', 'Attack | Wave the candle', 'Rat A | Rat B | Rat C | Back',
-            'Attack | Wave the candle', 'Rat A | Rat C | Back', 'Attack | Wave the candle', 'Rat C | Back',
+            'Attack | Wave the lantern', 'Rat A | Rat B | Rat C | Back', 'Attack | Wave the lantern', 'Rat A | Rat B | Rat C | Back',
+            'Attack | Wave the lantern', 'Rat A | Rat C | Back', 'Attack | Wave the lantern', 'Rat C | Back',
         ])
         expect([shown(runtime, story), runtime.snapshot.stage.foes]).toEqual(['2,4 east', []])
     })
@@ -144,13 +144,13 @@ describe('the Cellar sample', () => {
 
         runtime.walk('forward')
         runtime.openWalkMenu()
-        expect(shown(runtime, story)).toBe('You set the candle down on a flagstone and rest a moment.')
+        expect(shown(runtime, story)).toBe('You set the lantern down on a flagstone and rest a moment.')
         runtime.next()
         runtime.choose(required(runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options[3] : undefined).id)
         expect(shown(runtime, story)).toBe('3,2 east')
     })
 
-    it('looks around from the camp: the tally in the wax hoard, nothing elsewhere, said at once before the camp\'s menu comes back', () => {
+    it('looks around from the camp: the tally in the apple store, nothing elsewhere, said at once before the camp\'s menu comes back', () => {
         const story = cellar()
         const runtime = walking(story, CHECK_SEED)
         const pick = (index: number) => {
@@ -169,9 +169,9 @@ describe('the Cellar sample', () => {
             return [said, after, shown(runtime, story)]
         }
 
-        expect(lookAround()).toEqual(['Nothing here but dust and old wax drips.', 'choice', '2,2 east'])
+        expect(lookAround()).toEqual(['Nothing here but dust and the smell of old cider.', 'choice', '2,2 east'])
         runtime.change({ type: 'party', square: { column: 3, row: 8 } })
-        expect(lookAround()).toEqual(['Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.', 'choice', '3,8 east'])
+        expect(lookAround()).toEqual(['Someone has scratched a tally into the wall: forty marks, and an apple drawn beside them.', 'choice', '3,8 east'])
     })
 })
 
