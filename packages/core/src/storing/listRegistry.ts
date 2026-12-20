@@ -10,10 +10,15 @@ export class ListRegistry {
         this.lists = [...existing]
     }
 
-    /** A declaration: makes the list, or gives one declared again what it starts with, keeping its identifier. */
+    /** A declaration: makes the list, or gives one declared again what it starts with, keeping its identifier and former names. */
     declare(name: string, initial: string[]) {
         const existing = this.get(name)
-        const list: StoryList = { id: existing?.id ?? this.environment.createId(), name, initial }
+        const list: StoryList = {
+            id: existing?.id ?? this.environment.createId(),
+            name,
+            initial,
+            ...(existing?.formerNames === undefined ? {} : { formerNames: existing.formerNames }),
+        }
 
         if (existing === undefined) {
             this.lists.push(list)

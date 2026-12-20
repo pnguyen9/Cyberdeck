@@ -25,7 +25,7 @@ export class CounterRegistry {
         this.foeCounters = project
     }
 
-    /** A declaration: creates the counter, or gives one declared again its initial value, keeping its identifier. */
+    /** A declaration: creates the counter, or gives one declared again its initial value, keeping its identifier and former names. */
     declare(name: string, initial: number, lasting: boolean, decimals = 0) {
         const existing = this.get(name)
         const counter: Counter = {
@@ -34,6 +34,7 @@ export class CounterRegistry {
             initial: unitsOf(initial, { decimals }),
             ...(decimals === 0 ? {} : { decimals }),
             ...(lasting ? { lasting: true as const } : {}),
+            ...(existing?.formerNames === undefined ? {} : { formerNames: existing.formerNames }),
         }
 
         if (existing === undefined) {

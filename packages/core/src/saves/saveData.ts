@@ -1,6 +1,6 @@
 import { savedAmount, unitsFromSaved } from '../format/counterNumbers'
 import { listsOf } from '../format/lists'
-import { normalizeName } from '../format/names'
+import { entryNamed } from '../format/formerNames'
 import { cardName, cardNamed } from '../format/cardNames'
 import { cardCounterNamed, cardCounterOf, cardValueId, cardValueNames } from '../format/foeCounters'
 import { givenName, withValues } from '../format/textValues'
@@ -266,16 +266,12 @@ export function withLasting(story: PlayableStory, state: RuntimeState, lasting: 
     return { ...state, decisions, counters }
 }
 
-/**
- * Reads a save back through its names, ignoring those the story does not have (anymore). A save
- * without a seed draws from `newSeed`.
- */
 /** The counters a save holds, by identifier: the project's, and the foe cards', `HP of Rat A`, by their names. */
 function countersFromSave(project: ProjectDocument, save: SaveData): Record<string, number> {
     const counters: Record<string, number> = {}
 
     for (const [counterName, count] of Object.entries(save.counters ?? {})) {
-        const counter = project.counters.find(entry => normalizeName(entry.name) === normalizeName(counterName)) ?? foeCounterFromSave(project, counterName)
+        const counter = entryNamed(project.counters, counterName) ?? foeCounterFromSave(project, counterName)
 
         if (counter !== undefined) {
             counters[counter.id] = unitsFromSaved(count, counter)
@@ -298,10 +294,15 @@ function cardValueFromSave(project: ProjectDocument, name: string): string | und
     return card === undefined ? undefined : cardValueId(card)
 }
 
+/**
+ * Reads a save back through its names, or the names its values had when it was made (`formerNames`), ignoring those the
+ * story does not have (anymore). A save
+ * without a seed draws from `newSeed`.
+ */
 export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: SeedSource): RuntimeState {
     const { project } = story
-    const findNamed = <Entry extends { name: string }>(entries: Entry[], name: string | null) =>
-        name === null ? undefined : entries.find(entry => normalizeName(entry.name) === normalizeName(name))
+    const findNamed = <Entry extends { name: string; formerNames?: string[] }>(entries: readonly Entry[], name: string | null) =>
+        name === null ? undefined : entryNamed(entries, name)
 
     const decisions: Record<string, string[]> = {}
 
@@ -352,7 +353,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
         names: names satisfies NameState,
         ...(save.lists === undefined ? {} : {
             lists: Object.fromEntries(Object.entries(save.lists).flatMap(([listName, items]) => {
-                const list = listsOf(project).find(candidate => normalizeName(candidate.name) === normalizeName(listName))
+                const list = findNamed(listsOf(project), listName)
 
                 return list === undefined ? [] : [[list.id, items] as const]
             })),

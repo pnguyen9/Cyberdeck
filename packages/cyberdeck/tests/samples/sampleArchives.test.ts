@@ -178,6 +178,9 @@ Nothing changes here.
             ['counters-luck', 'Luck'],
         ])
         expect(JSON.stringify(kept.chapters)).toContain('"counters-tohit"')
+        // The earlier name stays in the game, where a save made under it finds the counter.
+        expect(kept.manifest.project.counters.map(counter => counter.formerNames)).toEqual([['ToHit'], undefined])
+        expect(plain.manifest.project.counters.map(counter => counter.formerNames)).toEqual([undefined, undefined])
         expect(kept.manifest.project.decisions.map(decision => decision.id)).toEqual(
             plain.manifest.project.decisions.map(decision => decision.id),
         )
@@ -198,6 +201,10 @@ Nothing changes here.
         expect(kept.manifest.project.decisions.map(decision => decision.values.map(value => value.id))).toEqual([
             ['decisions-bag-cat-portrait', 'decisions-bag-kazoo'],
             ['decisions-bargain-portrait', 'decisions-bargain-kazoo'],
+        ])
+        expect(kept.manifest.project.decisions.map(decision => decision.values.map(value => value.formerNames))).toEqual([
+            [undefined, undefined],
+            [['Portrait'], undefined],
         ])
     })
 
@@ -223,6 +230,10 @@ Nothing changes here.
         expect(valueId('Bargain', 'Cat portrait')).toBe('decisions-bargain-portrait')
         expect(valueId('Offered', 'Cat portrait')).toBe('decisions-offered-portrait')
         expect(valueId('Bag', 'Cat portrait')).toBe('decisions-bag-cat-portrait')
+        expect(counters.find(counter => counter.name === 'Max HP')?.formerNames).toEqual(['MaxHP'])
+        expect(decision('Next weapon')?.formerNames).toEqual(['NextWeapon'])
+        expect(decision('Bargain')?.values.find(value => value.name === 'Cat portrait')?.formerNames).toEqual(['Portrait'])
+        expect(counters.find(counter => counter.name === 'HP')?.formerNames).toBeUndefined()
     }, 60_000)
 
     it('give the same hash for the same content, whatever the date of export, and another for other content', async () => {

@@ -4707,3 +4707,9 @@ One line per task, added in the task's own commit.
 - Foe sounds made (2026-12-20, fce7f89): `bite`, `sting`, `great-wing`, `dust` and `hurt` in
   `candlewick_assets.py`'s `sounds()`, levels matched to the other four. Left: the zip rebuilt after the floors
   and foes art merges, and the `[sound: …]` lines in the story rewrite.
+- Saves match values by former names (2026-12-20, 23d98dd, abd5ed2, eca9467): `formerNames` on counters, decisions,
+  their values, lists and asked names (format 3.14, with foe stats); `stateFromSave` finds an entry by its name,
+  then by a former one (`entryNamed`); the sample build fills them from `previous-names.json`; new
+  `knee-deep-old-save` check with a 3.12-style fixture. Open, for the maintainer: how the editor records a rename
+  (an explicit Rename on an Index or Definitions entry recommended, since text edits cannot be told apart from new
+  values).

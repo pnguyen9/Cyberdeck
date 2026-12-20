@@ -12,7 +12,7 @@ import {
 } from '@cyberdeck/core'
 import { createNewProject, memoryProjectStore, OpenProject, storyWords } from '@cyberdeck/cyberdeck/sampleBuilding'
 import { sampleGameId, type SampleIndexEntry } from '@cyberdeck/stage/samples'
-import { withStableIds, type PreviousNames } from './stableIds'
+import { withFormerNames, withStableIds, type PreviousNames } from './stableIds'
 import { FALLBACK_WIDTH, GEORGIA_WIDTHS } from './textWidths'
 
 /** A sample of docs/sample: where its files are, and how the shelves present it. */
@@ -31,8 +31,8 @@ export interface SampleSource {
      */
     translations?: readonly string[]
     /**
-     * Entries renamed after a release, which keep the identifier of their earlier name, so that saves made before still
-     * find their values. `buildSample` reads them from the sample's `previous-names.json`, when it has one.
+     * Entries renamed after a release, which keep the identifier of their earlier name and list it among their former
+     * names, so that saves made before still find their values. `buildSample` reads them from the sample's `previous-names.json`, when it has one.
      */
     previousNames?: PreviousNames
 }
@@ -242,7 +242,7 @@ export async function buildSampleFrom(
     const documents = (await memory.store.readChapters(open.project.id)) as ChapterDocument[]
     const stable = withStableIds(open.project, documents, source.previousNames)
     const archive = await createGameArchive({
-        project: stable.project,
+        project: withFormerNames(stable.project, source.previousNames),
         chapters: stable.documents,
         includedChapterIds: stable.project.chapterOrder,
         readAsset: asset => memory.store.readAsset(open.project.id, required(stable.assetIds.get(asset.id), 'renamed asset')),

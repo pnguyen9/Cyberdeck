@@ -61,6 +61,11 @@ export interface DecisionValue {
      * the Journal, by language code, as each language's text writes them. Absent, they read its name. Since 3.13.
      */
     shownAs?: Record<string, string>
+    /**
+     * The names it had before the author renamed it, oldest first: a save made under one of them finds it still.
+     * Since 3.14.
+     */
+    formerNames?: string[]
 }
 
 /** Something the player decided. Renaming it or its values keeps every reference, which use identifiers. */
@@ -78,6 +83,11 @@ export interface Decision {
     implicit?: true
     /** Its values are kept by the profile from one playthrough to the next. Since 2.0. */
     lasting?: true
+    /**
+     * The names it had before the author renamed it, oldest first: a save made under one of them finds it still.
+     * Since 3.14.
+     */
+    formerNames?: string[]
 }
 
 /**
@@ -89,6 +99,11 @@ export interface StoryList {
     name: string
     /** What it holds when a game starts. */
     initial: string[]
+    /**
+     * The names it had before the author renamed it, oldest first: a save made under one of them finds it still.
+     * Since 3.14.
+     */
+    formerNames?: string[]
 }
 
 /** A place in a list: a number, or what a counter holds. */
@@ -379,6 +394,11 @@ export interface Counter {
     implicit?: true
     /** Its number is kept by the profile from one playthrough to the next. Since 2.0. */
     lasting?: true
+    /**
+     * The names it had before the author renamed it, oldest first: a save made under one of them finds it still.
+     * Since 3.14.
+     */
+    formerNames?: string[]
 }
 
 /**
@@ -389,6 +409,11 @@ export interface AskedName {
     id: string
     name: string
     defaultName: string
+    /**
+     * The names it had before the author renamed it, oldest first: a save made under one of them finds it still.
+     * Since 3.14.
+     */
+    formerNames?: string[]
 }
 
 /** An ending of the story, named by `[ending: …]`. Players see how many they have reached. */

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { required, type ChapterDocument, type ProjectDocument } from '@cyberdeck/core'
+import { required, withFormerNamesOf, type ChapterDocument, type ProjectDocument } from '@cyberdeck/core'
 
 /**
  * Identifiers that depend on what they name, not on the order things were made in. Saves point at a
@@ -189,4 +189,26 @@ export function withStableIds(
         throw new Error(`An identifier of the sample ${project.id} was not made stable: ${leftover[0]}`)
     }
     return result
+}
+
+/**
+ * The project with each counter, decision, decision's value, list and name asked for listed in `previousNames` keeping its
+ * earlier name among its `formerNames`, so that a save made under that name finds it. Read on the stable project, where a
+ * decision's identifier is the key its values are listed under (`decisions-bargain`).
+ */
+export function withFormerNames(project: ProjectDocument, previousNames: PreviousNames = {}): ProjectDocument {
+    const renamed = <Entry extends { name: string; formerNames?: string[] }>(entries: readonly Entry[], key: string): Entry[] =>
+        entries.map(entry => {
+            const previous = previousNames[key]?.[entry.name]
+
+            return previous === undefined ? entry : withFormerNamesOf(entry, { name: previous })
+        })
+
+    return {
+        ...project,
+        counters: renamed(project.counters, 'counters'),
+        decisions: renamed(project.decisions, 'decisions').map(decision => ({ ...decision, values: renamed(decision.values, decision.id) })),
+        askedNames: renamed(project.askedNames, 'askedNames'),
+        ...(project.lists === undefined ? {} : { lists: renamed(project.lists, 'lists') }),
+    }
 }
