@@ -85,13 +85,6 @@ export const SAMPLES: readonly SampleSource[] = [
       'A minigame: two creatures in an arena, with fire, leaf and water special moves, guards and potions. A single duel or three in a row.',
     },
     {
-        id: 'cellar',
-        folder: 'minigames/cellar',
-        name: 'Cellar',
-        description:
-      'A minigame: Hollin Farm at dusk, where something drinks the cider, a farmyard of three buildings, then the cider cellar to walk square by square, a key to find and an iron door to open.',
-    },
-    {
         id: 'blackjack',
         folder: 'minigames/blackjack',
         name: 'Blackjack',

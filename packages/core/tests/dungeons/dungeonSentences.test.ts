@@ -255,6 +255,26 @@ describe('dungeon sentences beyond the walk', () => {
         expect(shown(restored)).toBe('3,2 west')
     })
 
+    it('places the party elsewhere in the dungeon it walks, the walk resuming there once the scene ends, the mark played once', () => {
+        const story = storyFromText(VAULT
+            .map(line => line.replace(', only if Danger is 1', ', only if Danger is 9'))
+            .map(line => line.replace('[place party: Undercroft 3,2 facing west]', '[place party: Vault 5,2 facing west]'))
+            .filter(line => line !== '[stop walking: Fell]'))
+        const runtime = started(story)
+
+        runtime.reachMark('P')
+        expect(shown(runtime)).toBe('You fall.')
+        runtime.next()
+        expect(shown(runtime)).toBe('Down you go.')
+        runtime.next()
+        expect(shown(runtime)).toBe('5,2 west')
+
+        for (const command of ['forward', 'forward', 'forward', 'turnLeft', 'forward'] as const) {
+            runtime.walk(command)
+        }
+        expect(shown(runtime)).toBe('2,3 south')
+    })
+
     it('shows the letters of marks shown on the map once seen, needs format 3.13, and carries the dungeon’s sounds', () => {
         const story = storyFromText(VAULT)
         const runtime = started(story)

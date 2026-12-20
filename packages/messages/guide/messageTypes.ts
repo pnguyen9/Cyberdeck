@@ -751,7 +751,7 @@ export interface Messages {
     readonly dungeons: {
         /** The section's title, after its number, and its entry in the guide's contents. */
         readonly title: string
-        /** Section 28, “Dungeons to walk”: a paragraph. Its <cellar>, <cellarAssets>, <candlewick>, <candlewickAssets> tags are links, placed by the template. */
+        /** Section 28, “Dungeons to walk”: a paragraph. Its <candlewick>, <candlewickAssets> tags are links, placed by the template. */
         readonly ideas: string
         /** The part of section 28, “Dungeons to walk”, headed “A dungeon drawn as a map”. */
         readonly drawnMap: {

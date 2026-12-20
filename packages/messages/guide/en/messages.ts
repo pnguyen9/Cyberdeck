@@ -415,7 +415,7 @@ export const messages: Messages = {
     },
     dungeons: {
         title: "Dungeons to walk",
-        ideas: "A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Cellar sample puts several of them together in a short game you can open and copy: <cellar>text</cellar>, <cellarAssets>files</cellarAssets>. The Candlewick Undercroft puts them all to work, fights included, in a longer game: <candlewick>text</candlewick>, <candlewickAssets>files</candlewickAssets>.",
+        ideas: "A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Candlewick Undercroft puts them all to work, fights included, in a game you can open and copy: <candlewick>text</candlewick>, <candlewickAssets>files</candlewickAssets>.",
         drawnMap: {
             heading: "A dungeon drawn as a map",
             charactersSquares: "Draw it as seen from above, one character per square, among the definitions at the top of the story: <code>#</code> rock, <code>.</code> floor, <code>+</code> a door, and a capital letter for a square that holds something, its <em>mark</em>. Spaces between the characters are allowed, and help the eye:",
@@ -481,7 +481,7 @@ export const messages: Messages = {
         placeName: {
             heading: "Where the party stands",
             overBox: "During a walk, the place's name heads the message box, beside a compass pointing the way the party faces. It is the dungeon's name unless you give another, and a square can rename the place from the moment the party steps on it:",
-            renames: "The name holds until another named square renames it: name the square inside a room's doorway after the room, and the one outside after the corridor, so the name follows the party in and back out, as the Cellar does. Keep names short: one over 40 characters is reported. Screen readers hear the name when it changes. Outside a walk, <code>[place: The crypt gate]</code> heads the text box the same way, without the compass, until <code>[place: none]</code>.",
+            renames: "The name holds until another named square renames it: name the square inside a room's doorway after the room, and the one outside after the corridor, so the name follows the party in and back out. Keep names short: one over 40 characters is reported. Screen readers hear the name when it changes. Outside a walk, <code>[place: The crypt gate]</code> heads the text box the same way, without the compass, until <code>[place: none]</code>.",
         },
         everyStep: {
             heading: "Every step counts",

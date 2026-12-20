@@ -883,7 +883,7 @@ The **Graph** view of the storyboard is the place to check the whole: every rout
 
 ## 28. Dungeons to walk
 
-A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Cellar sample puts several of them together in a short game you can open and copy: [text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/cellar/cellar-assets.zip). The Candlewick Undercroft puts them all to work, fights included, in a longer game: [text](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip).
+A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Candlewick Undercroft puts them all to work, fights included, in a game you can open and copy: [text](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip).
 
 ### A dungeon drawn as a map
 
@@ -1048,7 +1048,7 @@ During a walk, the place's name heads the message box, beside a compass pointing
 [at G: named The flooded chapel]
 ```
 
-The name holds until another named square renames it: name the square inside a room's doorway after the room, and the one outside after the corridor, so the name follows the party in and back out, as the Cellar does. Keep names short: one over 40 characters is reported. Screen readers hear the name when it changes. Outside a walk, `[place: The crypt gate]` heads the text box the same way, without the compass, until `[place: none]`.
+The name holds until another named square renames it: name the square inside a room's doorway after the room, and the one outside after the corridor, so the name follows the party in and back out. Keep names short: one over 40 characters is reported. Screen readers hear the name when it changes. Outside a walk, `[place: The crypt gate]` heads the text box the same way, without the compass, until `[place: none]`.
 
 ### Every step counts
 
