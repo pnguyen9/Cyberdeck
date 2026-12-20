@@ -18,6 +18,7 @@ defineProps<{ card: PartyCard }>()
         <StagePicture
             v-if="card.imageUrl !== null"
             class="picture"
+            :style="card.pictureStyle"
             :url="card.imageUrl"
             :alt="card.pictureName"
         />
@@ -37,6 +38,7 @@ defineProps<{ card: PartyCard }>()
 .picture {
   display: block;
   width: 100%;
+  box-sizing: border-box;
   height: 100%;
   object-fit: contain;
 }

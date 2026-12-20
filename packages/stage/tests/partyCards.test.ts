@@ -44,6 +44,15 @@ describe('the party\'s cards', () => {
         expect(cards[1]?.layers).toEqual({ frame: null, overlay: null })
     })
 
+    it('draw a framed card\'s picture inside the frame\'s edges, and an unframed one across the whole card', () => {
+        const [bryn, ash] = rowCards('party', stage, gauges, CATALOG, MESSAGES)
+        const frameWidth = required(bryn).layers.frame?.style.borderWidth
+
+        expect(frameWidth).toBe('20px')
+        expect(required(bryn).pictureStyle).toEqual({ padding: frameWidth })
+        expect(required(ash).pictureStyle).toEqual({})
+    })
+
     it('leave the corners the gauges that stand on a card', () => {
         expect(gaugeCorners(gauges, MESSAGES).flatMap(corner => corner.gauges.map(row => row.label))).toEqual(['Gold'])
     })
