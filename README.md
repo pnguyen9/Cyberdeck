@@ -1486,28 +1486,37 @@ imports each sample the normal way and compares every page's end.
   buildings (`as a street of shopfront`): the chandlery gives the quest, a fresh candle and twelve wax pennies, and
   sells jars of salve, Maud's smithy sells a better weapon and armour for each member, two of each (picked by member,
   then ware, the wares bought kept in a `decision multi` filled by copying the ware picked, `[set: Gear = {Ware}]`),
-  the inn heals, the door leads down. The party shares a level, 1 to 5, reached with the experience of the foes beaten,
+  the inn heals, the door leads down. The party shares a level, 1 to 6, reached with the experience of the foes beaten,
   who also leave wax pennies; each level adds health to every member and strength to every blow, Wren's card showing
-  the experience under the level reached (`[gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]`). Two floors, each a dungeon of corridors and a 3 × 3 room with its
-  own wall set (`walls of brick`, `walls of vault`) and a corner map; the candle burns with every
-  step (`[every step: add Candle -0.06, …]`), a counter with decimals, and the party sees as many
-  squares as it holds (`seeing {Candle} squares`), four when fresh. Every step may also draw a
-  wandering rat or moth (`random 1 12`). The first floor's room holds a wax moth, its east passage a
-  carved door asking a riddle (`[at R: door, locked until Riddle is right, play Carved door]`,
-  `[ask code]`, a drawn `[view]`) before the stairs down (a way out); on the second, a rotten floor
-  drops the party into the Moth Mother's chamber (`[place party]`), and beating her ends the walk
-  and the game (`[stop walking: Won]`). Each floor is named over the message box (`named The
+  the experience under the level reached (`[gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]`). Four floors, each a dungeon of corridors with
+  its own wall set (`walls of brick`, `walls of vault`, `walls of tile`, `walls of comb`), its own music and a corner
+  map; the candle burns with every step (`[every step: add Candle -0.06, …]`), a counter with decimals, and the party
+  sees as many squares as it holds (`seeing {Candle} squares`), four when fresh. Spare candles, two from the chandlery
+  at every visit, more sold there or found below, are lit at camp, and counted under the candle in the top left corner
+  (`[gauge: Spare candles / 4 top left gold numbers = Spare candles]`). Every step may also draw a wandering fight of
+  one to three foes, more often the deeper the floor (`random 1 12` on the first, `random 1 9` on the fourth). The
+  first floor's room holds a wax moth, its east passage a carved door asking a riddle (`[at R: door, locked until
+  Riddle is right, play Carved door]`, `[ask code]`, a drawn `[view]`) before the stairs down (a way out); on the
+  second, a rotten floor drops the party into a wide chamber (`[place party]`), where the Wax Warden and a soot sprite
+  guard the steps down (`[stop walking: Down]`), a hatch climbing back to the lane. The third, the old chandlers'
+  dipping halls, has a seal door opened with the three waxes its ledger names, and a furnace that, lit with Corin's
+  oil, drives a hoist back up to the lane; the fourth, a hive of stolen wax, ends in the Moth Mother's chamber behind
+  a wall of comb that wants a hummed tune, and beating her ends the walk and the game (`[stop walking: Won]`). Each floor is named over the message box (`named The
   undercroft`, *Les caves* in French). The party are cards with their health (`[party]`,
-  `[gauge: … on Wren]`), standing beside the view. A fight plays inside the view, the foe's card over
-  it with its health (`[foes: Moth]`): each standing member picks a move from choices whose buttons
+  `[gauge: … on Wren]`), standing beside the view. A fight plays inside the view, the foes' cards over
+  it with their health, one to three, added one by one (`[foes: add {Kind}]`, cards of one kind lettered, `Bat A`,
+  `Bat B`), each taken away at 0 HP (`[foes: remove {Aim}]`), and the fight won once `no foes are left`; each card
+  keeps its own stats (`HP of {Aim}`): each standing member picks a move from choices whose buttons
   stay (`, buttons stay`), then its target on the cards (`[choice: Action on foes]`, Garran's binding
   `on party`), with *Back* returning to the moves (`[cancel]`), a gold frame around
-  the one picking (`[frame: chosen on Wren]`), then all act fastest first (`[sort: Turns = places of Speed, highest first]`, `[take]`), the foe
-  by simple rules, named in the lines by its own words (`[decision: Foe = Rat as the wax rat | …]`, `{Foe}`): a rat bites, a moth batters or poisons with its dust, the Moth Mother strikes twice a round
-  (a sixth place in the speed list) and sends a storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle the
+  the one picking (`[frame: chosen on Wren]`), then all act fastest first (`[sort: Turns = places of Speed, highest first]`, `[take]`), the foes
+  by simple rules, named in the lines by their cards' names (`{Aim}`, `Wick as Will-o'-wick`), each with its own
+  sound: a rat bites, a moth batters or poisons with its dust, ember bats swoop, tallow beetles shut their shells,
+  silk grubs bind a member, who loses a turn, will-o'-wicks set one alight, and the Moth Mother, beside her two grubs,
+  sends a storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle every
   foe at the cost of some wax, Garran swings a heavy war-axe, last in the turn, or binds one
-  member's wounds, and Corin strikes with his pole or throws lamp oil, a smaller hit that sets the
-  foe burning for two rounds, from three flasks the chandlery fills again; a crate holds jars of salve and pennies; jars are shared at camp, which E or the Menu button
+  member's wounds, and Corin strikes with his pole or throws lamp oil, a smaller hit that sets every
+  foe burning for two rounds, flames laid on each burning card (`[overlay: flames on {Aim}]`), from three flasks the chandlery fills again; a crate holds jars of salve and pennies; jars are shared at camp, which E or the Menu button
   makes during the walk (`menu Camp`), the party looked over full screen there (`[check party]`), then the gear bought
   put on, the member picked on the cards (`[choice: Outfit on party]`), weapons adding to strikes, armour taking off
   blows; and the square
@@ -1518,7 +1527,7 @@ imports each sample the normal way and compares every page's end.
   foes in `candlewick_people.py`, the lower floors' foes in `candlewick_foes.py`, walls, doors, floor and ceiling in
   `candlewick_walls.py`, the halls' furnace in `candlewick_furnace.py`, the lane and its
   shopfronts in `candlewick_lane.py`, the flame and haze overlays in `candlewick_overlays.py`, the gradients every
-  sample shares in `gradients.py`, the view geometry in `dungeon_views.py`), with its strike, flare, shield and chime; its steps are silent. Its music is original, in the
+  sample shares in `gradients.py`, the view geometry in `dungeon_views.py`), with its strike, flare, shield and chime, and the foes' bites, stings and wing beats; its steps are silent. Its music is original, in the
   manner of the 16-bit role-playing games, scored bar by bar in `candlewick_music.py` and played by
   `sample_music.py`, a small band of pulse lead, counter-melody, pad, triangle bass and noise drums with an echo
   and a room: a town theme for the lane, a loop per floor, a fight and a boss theme (`[music: battle]`,
