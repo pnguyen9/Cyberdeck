@@ -4731,3 +4731,11 @@ One line per task, added in the task's own commit.
 - Maintainer decisions (2026-12-20): the editor gets an explicit Rename on an entry in its entries view (Index /
   Definitions), keeping the id and adding the old name to `formerNames`; the Candlewick's floors 3 and 4 follow
   `DESIGN.md`, with free creative hand on the crawler.
+- Rename on an entry done (2026-12-20, a55a474, e6bca83, 0f6cac9, 2f84366): Rename on an opened decision or counter
+  in the Index, or a click on a decision's value; the id stays, every `{…}` naming it is rewritten in every
+  language, the old name joins `formerNames` (renaming back takes it off); empty names, names the tags would not
+  read back, names in use and another entry's former names are refused with the reason; Undo in the Index (shared
+  with Ctrl+Z). Foe stats, clock counters and a dungeon's decision are not renamable. New `rename-entry` check.
+  Open: renaming a value leaves pictures named after it (recommended: a note under the field when one exists).
+- Archives keep `[if: no foes are left]` (2026-12-20, bddded3): the archive's node check lacked the `noFoes`
+  condition, found by the Candlewick rewrite's French pass.
