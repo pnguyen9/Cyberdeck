@@ -352,7 +352,7 @@ Wren l’enveloppe dans sa besace. Bougies de rechange : {Spare candles}. Sous 
 [else]
 — Maud : Vous voilà revenus en un seul morceau. Voyons ce que les caves vous ont payé.
 [end]
-Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe à la halte : choisissez Changer d’équipement, puis qui le porte.
+Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe à la halte : choisissez « Changer d’équipement », puis qui le porte.
 [loop]
 [choice: Fitting]
 > Pour Wren (actuellement : {Wren wields}, {Wren wears}) = Wren
