@@ -4704,3 +4704,6 @@ One line per task, added in the task's own commit.
   and 22 before). `Flames` and the redrawn green `Haze` overlays (`candlewick_overlays.py`) are in the zip. Left:
   README's list of the asset script's helper files, the guide's line that an idle loop stays inside its picture,
   the story's `[overlay: …]` lines with the check's screenshot of a burning foe, guide screenshots at release.
+- Foe sounds made (2026-12-20, fce7f89): `bite`, `sting`, `great-wing`, `dust` and `hurt` in
+  `candlewick_assets.py`'s `sounds()`, levels matched to the other four. Left: the zip rebuilt after the floors
+  and foes art merges, and the `[sound: …]` lines in the story rewrite.
