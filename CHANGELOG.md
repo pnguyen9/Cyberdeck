@@ -29,12 +29,11 @@
   hides the red rectangle and leaves the arrows idle; Shift+Tab comes back to the cards. The focus
   started nowhere, so that Shift+Tab reached the way out to the library first. With the keys shown
   on the buttons, a button backing out shows Escape, and a walk's Menu button its key (E).
-- A choice opens with an option already selected, which Enter picks at once: the one picked last
-  where the player asked for it, otherwise the first. Grids open on their first tile, as before. The
-  options still wait a moment before taking a press, a key held down from the page before picks
-  nothing, on a grid too, and Space, which moves on through the pages, picks only once the arrows
-  have moved. Four options and one backing out are drawn compact, so that all five fit
-  above the menu's buttons.
+- A choice opens with an option already selected, which Enter or Space picks at once: the one
+  picked last where the player asked for it, otherwise the first. Grids open on their first tile, as
+  before. The options still wait a moment before taking a press, and a key held down from the page
+  before picks nothing, on a grid too. Four options and one backing out are drawn compact, so that
+  all five fit above the menu's buttons.
 - Picking a card on the party reads "Pick one with the arrows and Enter, or click it.", fit for a
   healer or an outfitter as for a fighter.
 - ☰ is named "Menu buttons" for screen readers, apart from a walk's Menu button.

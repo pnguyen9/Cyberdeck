@@ -599,7 +599,7 @@ async function freeCorin(page) {
     await walk(page, COCOON_ROUTE, freeing)
     page.check('at the west corridor\'s dead end, the lamplighter hangs in a cocoon, to free or leave', freeing.cocoon, ['Cut him free', 'Leave him for now'])
     page.check('freed from the moth guarding him, Corin joins as a fourth card, filling the right column, weak from the silk', [
-        // The line, long, is read over two pages.
+        // Two paragraphs, read over two pages.
         freeing.pages.join(' ').includes(
             'Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.',
         ),

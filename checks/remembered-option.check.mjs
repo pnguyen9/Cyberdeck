@@ -1,10 +1,14 @@
 // The option picked last, remembered at the player's request: off by default, a choice's options open on the first,
-// which Enter picks and Space, moving on through the pages, does not;
+// which Space picks as Enter does;
 // turned on in Accessibility, the next choice opens on the option at the place picked, Enter picking it again, and
 // a choice with fewer options opens on its last.
 import { createProjectWithStory, pause } from './harness.mjs'
 
 const STORY = `Morning.
+[choice: Wake]
+> Get up = Up
+> Stay in bed = Bed
+The sun is up.
 [choice: Breakfast]
 > Tea = Tea
 > Coffee = Coffee
@@ -61,10 +65,12 @@ export default async function check(page, { url }) {
     await pause(600)
 
     await reachChoice(page)
-    page.check('the first choice opens on its first option, shown as focused', await page.evaluate(FOCUSED_OPTION), ['Tea', true])
+    page.check('the first choice opens on its first option, shown as focused', await page.evaluate(FOCUSED_OPTION), ['Get up', true])
     await page.press(' ')
     await pause(300)
-    page.check('Space, which moves on through the pages, does not pick the option selected', await hasOptions(page), true)
+    page.check('Space picks it, as Enter does', await shownText(page), 'The sun is up.')
+    await reachChoice(page)
+    page.check('the next choice opens on its first option too', await page.evaluate(FOCUSED_OPTION), ['Tea', true])
     await pickThirdByKeys(page)
     page.check('the third option is picked from the keyboard', await shownText(page), 'Breakfast is over.')
     await reachChoice(page)

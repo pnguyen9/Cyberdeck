@@ -426,7 +426,9 @@ He takes a sip from the kettle, winces at how cold the tea has gone, and falls i
 [party: Wren, Bryn, Garran, Corin]
 [gauge: Corin HP / {Corin max} numbers on Corin = HP]
 [play: Party layers]
-Corin joins the party, weak from his days in the silk: {Corin HP} of {Corin max} HP. He carries three flasks of lamp oil; Hesper will fill them again.
+Corin joins the party, weak from his days in the silk: {Corin HP} of {Corin max} HP.
+
+He carries three flasks of lamp oil; Hesper will fill them again.
 
 # Scene: Wax trail
 Garran kneels, knees creaking, by a trail of wax drips, still soft. They lead out of the room to the east, toward the far passage.

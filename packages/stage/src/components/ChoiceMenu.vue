@@ -52,7 +52,6 @@ const choiceMenu = useChoiceMenu({
     stepOptionFocus: move => stepFocus(optionButtons.value ?? [], focusedElement(), move),
     selectedIndex: () => props.selectedIndex ?? null,
     focusOption: index => focusAndReveal(optionButtons.value?.[index], { focusVisible: true }),
-    hasOptionFocus: () => (optionButtons.value ?? []).some(button => button === focusedElement()),
     choose: optionId => emit('choose', optionId),
     text: () => messages.value.player,
     isHeld: () => props.isHeld,

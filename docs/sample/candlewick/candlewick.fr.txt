@@ -346,7 +346,9 @@ Il boit une gorgée au bec de la bouilloire, grimace en trouvant le thé tout fr
 [party: Wren, Bryn, Garran, Corin]
 [gauge: Corin HP / {Corin max} numbers on Corin = PV]
 [play: Party layers]
-Corin rejoint le groupe, affaibli par ses jours dans la soie : {Corin HP} PV sur {Corin max}. Il porte trois flacons d’huile à lampe ; Hesper les remplira.
+Corin rejoint le groupe, affaibli par ses jours dans la soie : {Corin HP} PV sur {Corin max}.
+
+Il porte trois flacons d’huile à lampe ; Hesper les remplira.
 
 # Scene: Wax trail
 Garran s’agenouille, les genoux craquant, près d’une traînée de gouttes de cire, encore molles. Elles quittent la salle par l’est, vers le passage du fond.
