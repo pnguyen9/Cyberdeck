@@ -17,7 +17,9 @@ The foes breathe, flap and hover in a loop, SVG animations a browser plays in an
 `mother.svg`), and lunge in their `attack` pose. A bronze card frame goes around a foe (`border.svg`), a gold one
 around the member picking a move (`chosen.svg`); two overlays, drawn in `candlewick_overlays.py`, lick flames up a
 burning foe (`flames.svg`) and drift a green haze of moth dust over the poisoned (`haze.svg`). The
-sounds: a strike, the candle's flare, the shield raised and the chime of a remedy; the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
+sounds: a strike, the candle's flare, the shield raised and the chime of a remedy, then the foes' bite (`bite.ogg`),
+wing beat and sting (`sting.ogg`), heavy wing (`great-wing.ogg`) and dust storm (`dust.ogg`), and a party member hurt
+(`hurt.ogg`); the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
 """
 import sys
 import zipfile
@@ -166,13 +168,25 @@ def frame(colour, light, dark):
 
 
 def sounds():
-    """A blade striking home, the candle's flare, a shield raised, and the chime of a remedy."""
+    """
+    The party's moves, a blade striking home, the candle's flare, a shield raised and the chime of a remedy; the foes',
+    a rat's bite, a moth's wing beat and sting, the Moth Mother's heavy wing and her dust storm; and the dull blow
+    of a party member taking a hit.
+    """
     generator = numpy.random.default_rng(23)
     return {
         'strike.ogg': ogg_bytes('strike', sequence([(0, noise(0.18, 1500, 7000, 0.05, generator)), (0.05, tone(160, 0.25, 0.06, (1, 0.5, 0.2)))]), 0.6),
         'flare.ogg': ogg_bytes('flare', sequence([(0, noise(0.6, 300, 2500, 0.25, generator, attack=0.08)), (0, 0.4 * glide(300, 900, 0.5, 0.25))]), 0.55),
         'guard.ogg': ogg_bytes('guard', sequence([(0, tone(420, 0.6, 0.2, (1, 0.6, 0.4, 0.2))), (0, noise(0.06, 2000, 8000, 0.02, generator))]), 0.5),
         'chime.ogg': ogg_bytes('chime', sequence([(0, tone(880, 0.9, 0.35)), (0.12, tone(1320, 0.8, 0.3)), (0.24, tone(1760, 0.7, 0.25))]), 0.45),
+        'bite.ogg': ogg_bytes('bite', sequence([(0, noise(0.08, 2500, 9000, 0.015, generator)), (0.07, noise(0.1, 1800, 7000, 0.02, generator)),
+                                                (0.07, tone(240, 0.12, 0.03, (1, 0.5)))]), 0.55),
+        'sting.ogg': ogg_bytes('sting', sequence([*((start, noise(0.12, 300, 2200, 0.035, generator, attack=0.02)) for start in (0, 0.07, 0.14)),
+                                                  (0.24, 0.5 * glide(2400, 1600, 0.15, 0.05))]), 0.45),
+        'great-wing.ogg': ogg_bytes('great-wing', sequence([*((start, noise(0.5, 60, 900, 0.15, generator, attack=0.12)) for start in (0, 0.4)),
+                                                            (0.1, 0.5 * tone(65, 0.6, 0.2, (1, 0.4)))]), 0.6),
+        'dust.ogg': ogg_bytes('dust', sequence([(0, noise(1.4, 1800, 8000, 0.45, generator, attack=0.3)), (0, 0.6 * noise(1.2, 50, 350, 0.4, generator, attack=0.2))]), 0.5),
+        'hurt.ogg': ogg_bytes('hurt', sequence([(0, tone(85, 0.3, 0.07, (1, 0.4, 0.1))), (0, noise(0.08, 120, 1200, 0.025, generator))]), 0.6),
     }
 
 
