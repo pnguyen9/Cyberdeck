@@ -22,10 +22,13 @@ describe('the Candlewick Undercroft sample, played from the lane to its ending',
         expect(run.ending).toBe('The wax runs true')
         expect(run.pages.map(page => page.text)).toEqual(expect.arrayContaining([
             'Behind the Warden\'s post, narrow steps go down to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers\' workshop.',
+            'The green seal sinks in after it, with another click.',
             'The seals crack one after the other, white, green, gold, and the door swings open.',
             'The furnace roars into life. Warmth rolls through the halls, and somewhere a boiler starts to hiss.',
             'The last stairs are not stone but wax, soft underfoot and warm. They lead down into a cavern that glows gold in the candlelight, every wall a honeycomb.',
-            'You hum the tune back. The comb hums it once more, louder, and parts like a curtain.',
+            'The comb here hums, softly, the same five notes over and over: dum, dee, dee, dum, dee.',
+            'Dum, dee, dee, dum…',
+            'The comb hums the tune back, louder, and parts like a curtain.',
             'The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.',
             'You climb out into Candlewick Lane as the sky turns pale. Behind you, the cellars are quiet at last.',
         ]))
@@ -78,6 +81,21 @@ describe('the Candlewick Undercroft sample, played from the lane to its ending',
         // The dipping vat's candle, the shrine's and the lamp hoard's.
         expect(['Hesper would make me melt the rest down.', 'Wren pinches it out, gently,', 'Wren finds a candle in the heap too']
             .map(start => texts.some(text => text.startsWith(start)))).toEqual([true, true, true])
+    })
+})
+
+describe('the Candlewick Undercroft sample’s pressed doors', () => {
+    it('lets Bryn press the seals and Garran hum the comb\'s tune after three wrong tries at each', () => {
+        const texts = playThrough(CHECK_SEED, undefined, 3).pages.map(page => page.text)
+
+        expect(texts.filter(text => text === 'The seals pop back out with a dull clack. That was not the right order.')).toHaveLength(3)
+        expect(texts.filter(text => text === 'The comb buzzes crossly and falls quiet. That was not its tune.')).toHaveLength(3)
+        expect(texts).toEqual(expect.arrayContaining([
+            'Bryn presses the seals one after the other: white for the tallow, green for the bayberry, gold for the beeswax.',
+            'The seals crack one after the other, white, green, gold, and the door swings open.',
+            'Garran clears his throat and hums, low and gruff: dum, dee, dee, dum, dee.',
+            'The comb hums the tune back, louder, and parts like a curtain.',
+        ]))
     })
 })
 

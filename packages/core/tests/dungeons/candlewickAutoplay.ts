@@ -35,11 +35,24 @@ const AVOIDED_LETTERS: Readonly<Record<string, readonly string[]>> = {
     Hive: ['U'],
 }
 
-/** The answers to the choices that are not fights, shops or camp: free Corin, take the shrine's candle, burn the eggs, cross carefully. */
-const ANSWERS: Readonly<Record<string, string>> = { Cocoon: 'Free', Shrine: 'Take', Nursery: 'Burn', Bridge: 'Careful', Descent: 'Steps' }
+/**
+ * The answers to the choices that are not fights, shops, camp or doors: free Corin, take the shrine's candle, burn the
+ * eggs, cross carefully, let a member work a door out when one offers.
+ */
+const ANSWERS: Readonly<Record<string, string>> = { Cocoon: 'Free', Shrine: 'Take', Nursery: 'Burn', Bridge: 'Careful', Descent: 'Steps', Offer: 'Help' }
 
-/** The answers to the coded doors, by words of the page that asks. */
-const CODES: ReadonlyArray<readonly [string, string]> = [['Name what we made', 'tallow bayberry beeswax'], ['comb', 'dum dee dee dum dee']]
+/** A door opened one press at a time: the counters of the presses made right and of the wrong tries, and the presses in order. */
+interface PressedDoor {
+    pressed: string
+    tries: string
+    order: readonly string[]
+}
+
+/** The doors opened one press at a time, by their choice's decision: the seals in the ledger's order, the comb's tune note by note. */
+const PRESSED_DOORS: Readonly<Record<string, PressedDoor>> = {
+    Seal: { pressed: 'Seals pressed', tries: 'Seal tries', order: ['White', 'Green', 'Gold'] },
+    Note: { pressed: 'Hum notes', tries: 'Hum tries', order: ['Dum', 'Dee', 'Dee', 'Dum', 'Dee'] },
+}
 
 const MEMBERS = ['Wren', 'Bryn', 'Garran', 'Corin']
 const FACINGS = ['north', 'east', 'south', 'west'] as const
@@ -52,11 +65,12 @@ const MOST_STOPS = 60_000
  * Plays the sample from the lane to the Moth Mother, as a careful party would: the chandlery, then straight down,
  * heading for each floor's places in turn by the shortest way; a member strikes the first foe offered, Corin throws
  * his oil at two foes or more, Garran binds the wounds of the most hurt when someone is low, and camp lights a spare
- * candle when the light runs low and shares salve when the party is badly hurt.
+ * candle when the light runs low and shares salve when the party is badly hurt. At each door opened by presses, it
+ * first presses wrong as many times as `fumbles` says, then lets a member work it out when one offers.
  */
-export function playThrough(seed: number, story: PlayableStory = candlewick()): Playthrough {
+export function playThrough(seed: number, story: PlayableStory = candlewick(), fumbles = 0): Playthrough {
     const runtime = new StoryRuntime(story)
-    const run = new Run(story, runtime)
+    const run = new Run(story, runtime, fumbles)
 
     runtime.start(seed)
 
@@ -79,7 +93,7 @@ class Run {
     private lettersLeft: string[] = []
     private floor = ''
 
-    constructor(private readonly story: PlayableStory, private readonly runtime: StoryRuntime) {
+    constructor(private readonly story: PlayableStory, private readonly runtime: StoryRuntime, private readonly fumbles: number) {
         this.valueNames = valueNamesOf(story)
     }
 
@@ -90,9 +104,7 @@ class Run {
             this.seen.pages.push({ text: this.runtime.withValues(step.page.text), ...this.cards() })
             this.runtime.next()
         } else if (step.type === 'askCode') {
-            const asking = this.seen.pages.at(-1)?.text ?? ''
-
-            this.runtime.answerCode(CODES.find(([words]) => asking.includes(words))?.[1] ?? 'candle')
+            this.runtime.answerCode('candle')
         } else if (step.type === 'choice' && step.choice.streetCharacterId !== undefined) {
             this.pick(required(this.buildings.shift()))
         } else if (step.type === 'choice') {
@@ -149,6 +161,13 @@ class Run {
 
         if (['Purchase', 'Fitting', 'Ware', 'Outfit'].includes(decision)) {
             return required(offered.at(-1))
+        }
+        const door = PRESSED_DOORS[decision]
+
+        if (door !== undefined) {
+            const right = required(door.order[this.count(door.pressed)])
+
+            return this.count(door.tries) < this.fumbles ? required(door.order.find(press => press !== right)) : right
         }
         return ANSWERS[decision] ?? required(offered[0])
     }

@@ -5,15 +5,15 @@
 
 [style: Ending = gold, large, fade-in]
 
-[stats: Mother has HP 160, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
-[stats: Warden has HP 60, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 1, Marked 0]
-[stats: Rat has HP 12, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
-[stats: Moth has HP 18, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
-[stats: Sprite has HP 10, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
-[stats: Bat has HP 9, Armour 0, Ghost 0, Fireproof 1, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
-[stats: Beetle has HP 26, Armour 2, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
-[stats: Grub has HP 16, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
-[stats: Wick has HP 14, Armour 0, Ghost 1, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, Marked 0]
+[stats: Mother has HP 160, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
+[stats: Warden has HP 60, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 1]
+[stats: Rat has HP 12, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
+[stats: Moth has HP 18, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
+[stats: Sprite has HP 10, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
+[stats: Bat has HP 9, Armour 0, Ghost 0, Fireproof 1, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
+[stats: Beetle has HP 26, Armour 2, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
+[stats: Grub has HP 16, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
+[stats: Wick has HP 14, Armour 0, Ghost 1, Fireproof 1, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
 
 [decision: Quest = Given]
 [decision: Floor = Undercroft | Deep | Halls | Hive | Lane]
@@ -72,9 +72,19 @@
 [decision: Outfit = Wren | Bryn | Garran | Corin | Back]
 [decision: Purchase = Salve | Spare | Leave]
 [decision: Forge = Met]
+[decision: Seals = Open]
+[decision: Hum = Open]
+[decision: Seal = White | Green | Gold | Leave]
+[decision: Note = Dum | Dee | Leave]
+[decision: Offer = Help | Try]
 
 [counter: Candle = 4.00]
 [counter: Spare candles = 0]
+[counter: Riddle tries = 0]
+[counter: Seal tries = 0]
+[counter: Hum tries = 0]
+[counter: Seals pressed = 0]
+[counter: Hum notes = 0]
 [counter: Wren HP = 18]
 [counter: Bryn HP = 30]
 [counter: Garran HP = 28]
@@ -196,13 +206,13 @@
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at V: play Dipping vat, once]
-[at T: play Tally ledger, once]
+[at T: play Tally ledger]
 [at F: play Rendering furnace, only if Furnace is not Lit]
 [at M: play Drying racks, only if Racks is not Cleared]
 [at P: play Pewter moulds, once]
 [at W: play Oil cellar, once]
 [at E: play Echo well, when observed]
-[at R: door, locked until Seals is right, play Seal door, shown on the map]
+[at R: door, locked until Seals is Open, play Seal door, shown on the map]
 [at B: play Beetle larder, only if Larder is not Cleared]
 [at X: play Hoist cage, shown on the map]
 [at K: play Shrine candle, once]
@@ -214,22 +224,22 @@
 # # # # # # # # # # #
 # G . . . # # U S . #
 # . # # . # # # # . #
-# W . L . . . . . . #
+# W . L . . E . . . #
 # # # . # # # . # N #
-# C . . . B # E # # #
+# C . . . B # . # # #
 # . # # # # # # # # #
 # . . . R . Q . . . #
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at N: play Nursery, once]
-[at E: play The hum, when observed]
+[at E: play The hum]
 [at G: play Grub nest, only if Nest is not Cleared]
 [at W: play Weeping candle, once]
 [at L: play Lamp hoard, once]
 [at C: play Sleepy cocoon, once]
 [at B: play Silk bridge, once]
-[at R: door, locked until Hum is right, play Comb door, shown on the map]
+[at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Hive foes, only if Danger is 1 and Safe steps < 0]
 
@@ -249,7 +259,7 @@
 [gauge: Garran HP / {Garran max} numbers on Garran = HP]
 [gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]
 [gauge: Candle / 4 top left gold = Candle]
-[gauge: Spare candles / 4 top left gold numbers = Spare candles]
+[gauge: Spare candles / 4 top left gold numbers = Spares]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
 Tonight, Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
 Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first. The party shares one level, shown on Wren's card.
@@ -650,10 +660,25 @@ Garran kneels, knees creaking, by a trail of wax drips, still soft. They lead ou
 # Scene: Carved door
 A door of black oak bars the way, with a face carved into it. As the candle comes near, its wooden eyes open.
 “I am tall when I am young, and short when I am old,” the door says. “What am I?”
+[if: Riddle tries > 1]
+Wren looks at the candle in his lantern. It was tall when Hesper lit it. It is shorter now.
+[end]
+[if: Riddle tries > 2]
+— Garran: Want me to have a go at that one, lad?
+[choice: Offer]
+> Yes, Garran, you answer = Help
+> No, I'll answer it = Try
+[end]
+[if: Riddle tries > 2 and Offer is Help]
+— Garran: Tall when it's young, short when it's old. You're holding it, lad. It's a candle.
+[set: Riddle = right]
+[else]
 [ask code: Riddle = candle | a candle | candles | taper | a taper]
+[end]
 [if: Riddle is right]
 “Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.
 [else]
+[add: Riddle tries]
 “No,” says the door, and shuts its eyes.
 [end]
 
@@ -851,7 +876,7 @@ Most come out lumpy. One comes out whole.
 
 # Scene: Tally ledger
 On a lectern lies the chandlers' book, its pages stiff with old wax. The last entry, in a careful hand: “Tallow for the lane, bayberry for the feast, beeswax for the altar.”
-Beside it, someone has pressed three wax seals into the margin: white, green and gold.
+Beside each wax, a seal is pressed into the margin: white for the tallow, green for the bayberry, gold for the beeswax.
 
 # Scene: Rendering furnace
 The great rendering furnace fills the end of the hall, its door hanging open, its grate cold.
@@ -907,12 +932,47 @@ Corin fills his three flasks, humming.
 Wren drops a penny down the old well. It rings for a long time. Then, far below, something hums, like bees in summer.
 
 # Scene: Seal door
-A door of green tile, sealed with three wax seals: white, green and gold. Letters are pressed into the wax above them: “Name what we made, in order.”
-[ask code: Seals = tallow bayberry beeswax | tallow, bayberry, beeswax | tallow, bayberry and beeswax | tallow bayberry and beeswax]
-[if: Seals is right]
-The seals crack one after the other, white, green, gold, and the door swings open.
+A door of green tile, with three wax seals set in a row: gold, white and green. Letters are pressed into the wax above them: “Press what we made, in order.”
+[if: Seal tries > 2]
+— Bryn: The chandlers' ledger had it: tallow, bayberry, beeswax. Shall I press them?
+[choice: Offer]
+> Yes, Bryn, go on = Help
+> No, I'll press them = Try
+[end]
+[if: Seal tries > 2 and Offer is Help]
+Bryn presses the seals one after the other: white for the tallow, green for the bayberry, gold for the beeswax.
+[set: Seals = Open]
 [else]
-Nothing happens. The seals stay whole.
+[set: Seals pressed = 0]
+[loop]
+[choice: Seal]
+> Press the white seal = White
+> Press the green seal = Green
+> Press the gold seal = Gold
+> Step back = Leave [cancel]
+[if: Seal is Leave]
+[break]
+[else if: Seals pressed is 0 and Seal is White]
+[add: Seals pressed]
+The white seal sinks into the door with a soft click.
+[else if: Seals pressed is 1 and Seal is Green]
+[add: Seals pressed]
+The green seal sinks in after it, with another click.
+[else if: Seals pressed is 2 and Seal is Gold]
+[set: Seals = Open]
+[break]
+[else]
+[add: Seal tries]
+[break]
+[end]
+[end]
+[end]
+[if: Seals is Open]
+The seals crack one after the other, white, green, gold, and the door swings open.
+[else if: Seal is Leave]
+You step back from the door. The seals wait.
+[else]
+The seals pop back out with a dull clack. That was not the right order.
 [end]
 
 # Scene: Beetle larder
@@ -1027,12 +1087,53 @@ On the far side, in a fold of silk: 10 wax pennies and a jar of salve.
 [end]
 
 # Scene: Comb door
-A wall of comb blocks the way, humming faintly. It seems to be waiting for something.
-[ask code: Hum = dum dee dee dum dee | dum, dee, dee, dum, dee]
-[if: Hum is right]
-You hum the tune back. The comb hums it once more, louder, and parts like a curtain.
+A wall of comb blocks the way, humming faintly. It seems to be waiting for a tune of five notes.
+[if: Hum tries > 2]
+— Garran: That tune in the passage has been stuck in my head all the way here. Let me hum it.
+[choice: Offer]
+> Yes, Garran, hum it = Help
+> No, I'll tap it = Try
+[end]
+[if: Hum tries > 2 and Offer is Help]
+Garran clears his throat and hums, low and gruff: dum, dee, dee, dum, dee.
+[set: Hum = Open]
 [else]
-The comb goes quiet, then starts its tune again from the beginning.
+Wren lays a hand on the comb, ready to tap the tune, one note at a time.
+[set: Hum notes = 0]
+[loop]
+[choice: Note]
+> Dum = Dum
+> Dee = Dee
+> Step back = Leave [cancel]
+[if: Note is Leave]
+[break]
+[else if: Hum notes is 0 and Note is Dum]
+[add: Hum notes]
+Dum…
+[else if: Hum notes is 1 and Note is Dee]
+[add: Hum notes]
+Dum, dee…
+[else if: Hum notes is 2 and Note is Dee]
+[add: Hum notes]
+Dum, dee, dee…
+[else if: Hum notes is 3 and Note is Dum]
+[add: Hum notes]
+Dum, dee, dee, dum…
+[else if: Hum notes is 4 and Note is Dee]
+[set: Hum = Open]
+[break]
+[else]
+[add: Hum tries]
+[break]
+[end]
+[end]
+[end]
+[if: Hum is Open]
+The comb hums the tune back, louder, and parts like a curtain.
+[else if: Note is Leave]
+You step back. The comb goes on humming to itself.
+[else]
+The comb buzzes crossly and falls quiet. That was not its tune.
 [end]
 
 # Scene: The Moth Mother
@@ -1305,15 +1406,6 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 
 # Scene: Keep aim
-[set: Marked of {Aim} = 1]
-[if: Marked of {First foe} is 1]
-[set: Aim = {First foe}]
-[else if: Slots > 1 and Marked of {Second foe} is 1]
-[set: Aim = {Second foe}]
-[else]
-[set: Aim = {Third foe}]
-[end]
-[set: Marked of {Aim} = 0]
 [if: Picker is 1]
 [set: Wren aim = {Aim}]
 [else if: Picker is 2]
@@ -1512,7 +1604,9 @@ Corin jabs at {Aim} with his {Corin wields}, apologising as he does: {Damage} da
 [end]
 
 # Scene: Oil one
-[if: HP of {Aim} > 0 and Fireproof of {Aim} is 1]
+[if: HP of {Aim} > 0 and Aim is Wick]
+{Aim} drinks the burning oil and flares up taller, unharmed: a will-o'-wick is a flame itself.
+[else if: HP of {Aim} > 0 and Fireproof of {Aim} is 1]
 {Aim} shakes the burning oil off its wings, unharmed: ember bats are made of fire.
 [else if: HP of {Aim} > 0]
 [set: Damage = random 2 3]
@@ -1773,7 +1867,11 @@ Cornered, {Acting} flies into a frenzy and bites again: {Damage} damage to {Targ
 [if: Danger is 1]
 [sound: flare]
 [play: Kindle target]
-{Acting} leaps onto {Target name} and sets them alight: 2 damage at the end of each round, for two rounds.
+[if: Target name is Bryn]
+{Acting} leaps onto Bryn and sets her alight: 2 damage at the end of each round, for two rounds.
+[else]
+{Acting} leaps onto {Target name} and sets him alight: 2 damage at the end of each round, for two rounds.
+[end]
 [else]
 [set: Damage = random 3 5]
 [sound: sting]

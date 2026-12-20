@@ -68,13 +68,13 @@ beetles graze the drips.
 | `U` | Way out up to the deep vaults. |
 | `S` | Where the stairs from floor 2 arrive, facing east. |
 | `V` | **The dipping vat** (once). A rack of wicks hangs over a vat of cold tallow; Wren turns the crank and the rack dips, again and again, until a candle hangs on every wick. One comes out whole: a spare candle. |
-| `T` | **The tally ledger** (once). The chandlers' book, open on a lectern: "Tallow for the lane, bayberry for the feast, beeswax for the altar." The clue to the seal door. |
+| `T` | **The tally ledger** (read each time the party steps there). The chandlers' book, open on a lectern: "Tallow for the lane, bayberry for the feast, beeswax for the altar.", a seal beside each wax: white, green, gold. The clue to the seal door. |
 | `F` | **The rendering furnace** (view `furnace.svg`, facing west). Cold. With Corin in the party and a flask of oil, he lights it (`Furnace = Lit`): the halls warm up and the hoist's boiler hisses. Without Corin, Garran notes it needs lamp oil. |
 | `M` | **The drying racks** (fight, once): a wax moth and two ember bats burst from the racks. |
 | `P` | **The moulds** (curious, once). A hundred pewter moulds; in one, a candle shaped like a little old woman with Hesper's nose. Corin: "That's her grandmother. She made one every year. For luck. Sorry, I'll put it back." 15 pennies under the bench. |
 | `W` | **The oil cellar** (once). Barrels of lamp oil: Corin's flasks are filled again (`Oil = 3`). |
 | `E` | **The echo well** (when observed). A penny dropped down the well rings for a long time; then, far below, something hums, like bees. |
-| `R` | **The seal door** (locked until `Seals is right`). Three wax seals, red, green and white. `[ask code: Seals = tallow bayberry beeswax | red green white | …]` |
+| `R` | **The seal door** (locked until `Seals is Open`). Three wax seals in a row, gold, white and green, pressed as choices in the ledger's order. After three wrong tries, Bryn offers to press them. |
 | `B` | **The beetle larder** (fight, once): two tallow beetles over a heap of wax scraps. Loot: 12 pennies. |
 | `X` | **The hoist** (way out to the lane, locked until `Furnace is Lit`). A cage on chains that once lifted wax to the chandlery's cellar. |
 | `K` | **The shrine candle** (choice, once). A stub that has burned for a hundred years before the chandlers' mark. Take it (a spare candle) or leave it burning (a line at the ending: Hesper goes down to see it). |
@@ -111,13 +111,13 @@ honey-gold cells, doorways hung with curtains of grey silk, the air warm and sti
 | `U` | Way out up to the halls. |
 | `S` | Where the stairs arrive, facing west. |
 | `N` | **The nursery** (choice, once). Moth eggs on the comb, each the size of a plum, warm. Burn them with a flask of Corin's oil, or leave them; the ending says which. |
-| `E` | **The hum** (when observed). The comb itself hums a tune: the same five notes, over and over. The clue to the comb door. |
+| `E` | **The hum**, on the passage west, heard each time the party passes. The comb itself hums a tune: the same five notes, over and over. The clue to the comb door. |
 | `G` | **The grub nest** (fight, once): two silk grubs and a will-o'-wick. |
 | `W` | **The weeping candle** (curious, once). A candle as tall as Garran, its wax running down into the comb like tears; the moths built the hive around it. Words on it in the chandlers' letters: "Light is a thing you give away." |
 | `L` | **The lamp hoard** (once). The wicks and oil of every lamp in the lane, carried down by the moths: a spare candle, `Oil = 3`, and `Lamps = Found` for the ending. |
 | `C` | **The sleepy cocoon** (once). A small silk bundle snoring: Pip, the inn's cat, missing a fortnight and fat on wax. Bryn carries her. `Pip = Found`. |
 | `B` | **The silk bridge** (choice, once). A crevice spanned by ropes of silk. Cross carefully (Garran tests each rope: nothing happens) or hurry (a tallow beetle drops from the rope: fight). |
-| `R` | **The comb door** (locked until `Hum is right`): a wall of comb that opens when someone hums its tune back. `[ask code: Hum = …]` with the five notes written as words in the clue. |
+| `R` | **The comb door** (locked until `Hum is Open`): a wall of comb that opens when its tune is tapped back, five choices of "dum" or "dee" (French « dom » or « di »). After three wrong tries, Garran offers to hum it. |
 | `Q` | **The Moth Mother** (fight, once, shown on the map): the Mother and two silk grubs. Won: the walk ends. |
 
 Wandering foes: `random 1 9`, after the 3 safe steps.
@@ -218,8 +218,10 @@ Found while writing the story and playing it through (the core test's seeded run
 - **The hive's arrival faces east**, along the passage: west faces the stairs up.
 - **The silk bridge leads somewhere:** a ledge with 10 pennies and a jar of salve. Crossing carefully burns 0.4 of the
   candle; hurrying drops a tallow beetle into a fight. Light or blood, the player's pick.
-- **Codes:** the ledger names the three waxes, and the seal door wants them in order (`tallow bayberry beeswax`); the
-  hum is `dum dee dee dum dee`.
+- **Doors a child or a non-native player can open:** the seal door and the comb door are pressed as choices, not typed:
+  white, green, gold for the ledger's waxes, and the hum `dum dee dee dum dee`. The floor 1 riddle stays a typed word
+  (`candle`, French `bougie`); after two wrong answers Wren looks at the candle in his lantern. After three wrong tries
+  at any door, a member offers to work it out.
 - **Wren's flare dazzles every foe**, each losing its next turn, since foes come in groups now. The Moth Mother acts
   once a round, her two grubs beside her; her dust storm takes 3.
 - **The Warden leaves no spare candle.** With it, a straight run finished with five spares unlit; without it, the

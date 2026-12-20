@@ -128,8 +128,8 @@ export async function noteTargets(page, seen, cardsOffered) {
     seen.targetsMet?.add(cardsOffered.join())
 }
 
-/** The answers to the coded doors, by words of the page that asks: the carved door's riddle answered last, `candle`. */
-const CODES = [['Name what we made', 'tallow bayberry beeswax'], ['humming faintly', 'dum dee dee dum dee'], ['', 'candle']]
+/** The doors opened one press at a time, each by its options pressed in order: the seals in the ledger's order, the comb's tune. */
+const PRESSED_DOORS = [['Press the white seal', 'Press the green seal', 'Press the gold seal'], ['Dum', 'Dee', 'Dee', 'Dum', 'Dee']]
 
 /**
  * Keeps a page read, photographed when the game's `pageShots` name it; a foe beaten kept with the foes' cards still
@@ -171,7 +171,7 @@ export async function pickMove(page, seen, offered) {
 
 /**
  * Plays every stop until `isReached` holds or the game ends, as the core test does: pages read on, a fight's first
- * option picked (each member strikes, but for Bryn's first pick), the coded doors answered.
+ * option picked (each member strikes, but for Bryn's first pick), the riddle answered `candle`, the pressed doors opened.
  */
 export async function playOn(page, seen, isReached = isWalking) {
     for (let step = 0; step < 400; step++) {
@@ -182,7 +182,7 @@ export async function playOn(page, seen, isReached = isWalking) {
 
         if (await isAsked(page)) {
             await page.evaluate(`document.querySelector('.viewport #asked-code').focus()`)
-            await page.typeText(CODES.find(([words]) => seen.pages.at(-1)?.includes(words))[1])
+            await page.typeText('candle')
             await pause(150)
             await page.press('Enter')
             await pause(600)
@@ -231,10 +231,20 @@ export async function playOn(page, seen, isReached = isWalking) {
 }
 
 /**
- * Answers the options shown: a shop's or the camp's left, the cocoon's first noted, a fight's move picked as `pickMove`
- * does, the first picks and the held buttons recorded.
+ * Answers the options shown: a pressed door's next press made, a shop's or the camp's left, the cocoon's first noted, a
+ * fight's move picked as `pickMove` does, the first picks and the held buttons recorded.
  */
 export async function answerOptions(page, seen, offered) {
+    const door = PRESSED_DOORS.find(presses => presses.every(press => offered.includes(press)))
+
+    if (door !== undefined) {
+        seen.presses ??= new Map()
+        const pressed = seen.presses.get(door) ?? 0
+
+        seen.presses.set(door, pressed + 1)
+        await clickOption(page, door[pressed])
+        return
+    }
     const leaving = offered.find(option => LEAVING.some(words => option.startsWith(words)))
 
     if (leaving !== undefined) {

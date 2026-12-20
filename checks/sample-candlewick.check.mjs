@@ -64,7 +64,7 @@ const DEEP_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'Arro
  */
 const HALLS_ROUTE = ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp',
     'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
-/** The fourth floor: from the wax stairs round to the passage west, to the lamp hoard and its candle. */
+/** The fourth floor: from the wax stairs round to the passage west, past the humming comb, to the lamp hoard and its candle. */
 const HIVE_ROUTE = ['ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
 
 /**
@@ -238,15 +238,16 @@ export default async function check(page, { url }) {
 }
 
 /**
- * Below the Warden: the dipping halls walked to their stairs down, the seal door opened with the ledger's waxes and the
+ * Below the Warden: the dipping halls walked to their stairs down, the seal door opened by the ledger's colours and the
  * beetles' larder fought, then the wax hive's passage to the lamp hoard, and a spare candle lit at camp.
  */
 async function walkTheDepths(page, seen) {
     page.check('the Warden beaten, its steps lead down to the third floor', [await arrow(page), await placeName(page)], ['3,2 east', 'The dipping halls'])
     await page.screenshot('halls')
     await walk(page, HALLS_ROUTE.slice(0, 11), seen)
-    page.check('the halls give a spare candle at the vat, open the seal door to the ledger\'s waxes, and the larder\'s two beetles fall one by one', [
-        seen.pages.includes('The seals crack one after the other, white, green, gold, and the door swings open.'),
+    page.check('the halls give a spare candle at the vat, open the seal door pressed white, green, gold, and the larder\'s two beetles fall one by one', [
+        ['The white seal sinks into the door with a soft click.', 'The green seal sinks in after it, with another click.',
+            'The seals crack one after the other, white, green, gold, and the door swings open.'].every(text => seen.pages.includes(text)),
         seen.pages.some(text => text.startsWith('Hesper would make me melt the rest down.')),
         seen.beaten.filter(([text]) => text.startsWith('Beetle ')),
         await arrow(page),
@@ -255,9 +256,11 @@ async function walkTheDepths(page, seen) {
     page.check('the halls\' stairs lead down to the fourth floor', [await arrow(page), await placeName(page)], ['9,2 east', 'The wax hive'])
     await page.screenshot('hive')
     await walk(page, HIVE_ROUTE, seen)
-    page.check('the lamp hoard holds the lane\'s lamps and a spare candle', [
-        await arrow(page), seen.pages.some(text => text.startsWith('Wren finds a candle in the heap too')),
-    ], ['4,4 west', true])
+    page.check('the passage west hums the comb door\'s tune as the party walks by, and the lamp hoard holds the lane\'s lamps and a spare candle', [
+        await arrow(page),
+        seen.pages.includes('The comb here hums, softly, the same five notes over and over: dum, dee, dee, dum, dee.'),
+        seen.pages.some(text => text.startsWith('Wren finds a candle in the heap too')),
+    ], ['4,4 west', true, true])
     await lightSpareCandle(page, seen)
 }
 
@@ -283,7 +286,7 @@ async function lightSpareCandle(page, seen) {
     page.check(
         'the spare candles are counted in the top left corner, under the candle',
         await topLeftGauges(page),
-        [['Candle', null], ['Spare candles', '3 / 4']],
+        [['Candle', null], ['Spares', '3 / 4']],
     )
     await page.screenshot('spare-candles')
 }

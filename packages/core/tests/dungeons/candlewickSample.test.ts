@@ -42,6 +42,8 @@ interface Played {
     moves: number
     /** The values to pick, in turn, by the name of the choice's decision: the cocoon's `Free` or `Leave`, Hesper's `Salve`… */
     answers?: Record<string, string[]>
+    /** The words typed at the riddle door, in turn, `candle` once none is left. */
+    codes?: string[]
 }
 
 /** The shops' and the camp's choices, which loop until left: their last option, leaving, is picked unless answered. */
@@ -69,7 +71,7 @@ function playOn(runtime: StoryRuntime, played: Played) {
             played.music?.set(step.page.text, musicOf(runtime, played.story))
             runtime.next()
         } else if (step.type === 'askCode') {
-            runtime.answerCode('candle')
+            runtime.answerCode(played.codes?.shift() ?? 'candle')
         } else if (step.type === 'choice' && step.choice.streetCharacterId !== undefined) {
             const building = played.buildings.shift()
 
@@ -153,6 +155,43 @@ describe('the Candlewick Undercroft sample', () => {
 
         expect([musicOf('The moth drops to the floor'), musicOf('“I am tall'), musicOf('The stairs wind down'), musicOf('Behind the Warden\'s post')])
             .toEqual(['victory once', 'undercroft', 'deep', 'halls'])
+    })
+
+    it('shows Wren his candle after two wrong answers at the riddle door, and lets Garran answer after three', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, codes: ['wax', 'wick', 'lantern'], answers: { Offer: ['Help'] } }
+        const riddle = '“I am tall when I am young, and short when I am old,” the door says. “What am I?”'
+        const hint = 'Wren looks at the candle in his lantern. It was tall when Hesper lit it. It is shorter now.'
+        const opened = '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.'
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+
+        for (const command of UNDERCROFT_ROUTE) {
+            runtime.walk(command)
+            playOn(runtime, played)
+
+            if (played.pages.includes(riddle)) {
+                break
+            }
+        }
+
+        // Each bump into the shut door asks the riddle again.
+        for (let bump = 0; bump < 3; bump++) {
+            runtime.walk('forward')
+            playOn(runtime, played)
+        }
+        const asked = played.pages.flatMap((page, index) => page === riddle ? [index] : [])
+        const hintedAfter = asked.map(index => played.pages[index + 1] === hint)
+
+        expect(hintedAfter).toEqual([false, false, true, true])
+        expect(played.pages.filter(page => page.startsWith('“No,” says the door'))).toHaveLength(3)
+        expect(played.pages.slice(-3)).toEqual([
+            'Want me to have a go at that one, lad?',
+            'Tall when it\'s young, short when it\'s old. You\'re holding it, lad. It\'s a candle.',
+            opened,
+        ])
     })
 
     it('finds the lamplighter at the dead end, left once, then freed from a guarding moth, and goes down to the halls with four and a sabre', () => {

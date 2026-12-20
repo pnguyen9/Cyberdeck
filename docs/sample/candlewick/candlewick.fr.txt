@@ -76,13 +76,13 @@
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at V: play Dipping vat, once]
-[at T: play Tally ledger, once]
+[at T: play Tally ledger]
 [at F: play Rendering furnace, only if Furnace is not Lit]
 [at M: play Drying racks, only if Racks is not Cleared]
 [at P: play Pewter moulds, once]
 [at W: play Oil cellar, once]
 [at E: play Echo well, when observed]
-[at R: door, locked until Seals is right, play Seal door, shown on the map]
+[at R: door, locked until Seals is Open, play Seal door, shown on the map]
 [at B: play Beetle larder, only if Larder is not Cleared]
 [at X: play Hoist cage, shown on the map]
 [at K: play Shrine candle, once]
@@ -94,22 +94,22 @@
 # # # # # # # # # # #
 # G . . . # # U S . #
 # . # # . # # # # . #
-# W . L . . . . . . #
+# W . L . . E . . . #
 # # # . # # # . # N #
-# C . . . B # E # # #
+# C . . . B # . # # #
 # . # # # # # # # # #
 # . . . R . Q . . . #
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at N: play Nursery, once]
-[at E: play The hum, when observed]
+[at E: play The hum]
 [at G: play Grub nest, only if Nest is not Cleared]
 [at W: play Weeping candle, once]
 [at L: play Lamp hoard, once]
 [at C: play Sleepy cocoon, once]
 [at B: play Silk bridge, once]
-[at R: door, locked until Hum is right, play Comb door, shown on the map]
+[at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Hive foes, only if Danger is 1 and Safe steps < 0]
 
@@ -129,7 +129,7 @@
 [gauge: Garran HP / {Garran max} numbers on Garran = PV]
 [gauge: XP / {Next XP} blue numbers on Wren = Niveau {Level}]
 [gauge: Candle / 4 top left gold = Bougie]
-[gauge: Spare candles / 4 top left gold numbers = Bougies de rechange]
+[gauge: Spare candles / 4 top left gold numbers = Réserve]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
 Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
 En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier. Le groupe partage un même niveau, affiché sur la carte de Wren.
@@ -530,10 +530,25 @@ Garran s’agenouille, les genoux craquant, près d’une traînée de gouttes d
 # Scene: Carved door
 Une porte de chêne noir barre le passage, un visage sculpté dans son bois. Quand la bougie approche, ses yeux s’ouvrent.
 « Je suis grande quand je suis jeune, et petite quand je suis vieille, dit la porte. Qui suis-je ? »
+[if: Riddle tries > 1]
+Wren regarde la bougie dans sa lanterne. Elle était grande quand Hesper l’a allumée. Elle est plus petite maintenant.
+[end]
+[if: Riddle tries > 2]
+— Garran : Tu veux que j’essaie, petit ?
+[choice: Offer]
+> Oui, Garran, réponds = Help
+> Non, je vais trouver = Try
+[end]
+[if: Riddle tries > 2 and Offer is Help]
+— Garran : Grande quand elle est jeune, petite quand elle est vieille. Tu la tiens dans ta main, petit. C’est une bougie.
+[set: Riddle = right]
+[else]
 [ask code: Riddle = bougie | une bougie | chandelle | une chandelle | cierge | un cierge]
+[end]
 [if: Riddle is right]
 « Passez, alors, dit la porte, et gardez votre lumière près de vous. » Sa serrure tourne avec un lourd claquement.
 [else]
+[add: Riddle tries]
 « Non », dit la porte, et elle ferme les yeux.
 [end]
 
@@ -731,7 +746,7 @@ La plupart sortent toutes bosselées. Une seule sort entière.
 
 # Scene: Tally ledger
 Sur un lutrin repose le registre des chandeliers, aux pages raidies de vieille cire. La dernière ligne, d’une écriture soignée : « Le suif pour la ruelle, le laurier pour la fête, la cire d’abeille pour l’autel. »
-À côté, quelqu’un a pressé trois sceaux de cire dans la marge : un blanc, un vert et un doré.
+Dans la marge, un sceau est pressé à côté de chaque cire : blanc pour le suif, vert pour le laurier, doré pour la cire d’abeille.
 
 # Scene: Rendering furnace
 Le grand fourneau à fondre emplit le fond de la salle, la porte entrebâillée, la grille froide.
@@ -787,12 +802,47 @@ Corin remplit ses trois flacons en fredonnant.
 Wren laisse tomber un sou dans le vieux puits. Il tinte longtemps. Puis, tout au fond, quelque chose bourdonne, comme des abeilles en été.
 
 # Scene: Seal door
-Une porte de carreaux verts, scellée de trois sceaux de cire : un blanc, un vert et un doré. Au-dessus, des lettres sont pressées dans la cire : « Nommez ce que nous faisions, dans l’ordre. »
-[ask code: Seals = suif laurier abeille | suif, laurier, abeille | suif, laurier et abeille | suif laurier et abeille | suif laurier cire d’abeille | suif, laurier, cire d’abeille | suif, laurier et cire d’abeille | suif laurier cire d'abeille | suif, laurier, cire d'abeille | suif, laurier et cire d'abeille]
-[if: Seals is right]
-Les sceaux se brisent l’un après l’autre, blanc, vert, doré, et la porte s’ouvre.
+Une porte de carreaux verts, avec trois sceaux de cire alignés : un doré, un blanc et un vert. Au-dessus, des lettres sont pressées dans la cire : « Pressez ce que nous faisions, dans l’ordre. »
+[if: Seal tries > 2]
+— Bryn : C’était dans le registre des chandeliers : le suif, le laurier, la cire d’abeille. Je les presse ?
+[choice: Offer]
+> Oui, Bryn, vas-y = Help
+> Non, je m’en charge = Try
+[end]
+[if: Seal tries > 2 and Offer is Help]
+Bryn presse les sceaux l’un après l’autre : le blanc pour le suif, le vert pour le laurier, le doré pour la cire d’abeille.
+[set: Seals = Open]
 [else]
-Rien ne se passe. Les sceaux restent intacts.
+[set: Seals pressed = 0]
+[loop]
+[choice: Seal]
+> Presser le sceau blanc = White
+> Presser le sceau vert = Green
+> Presser le sceau doré = Gold
+> Reculer = Leave [cancel]
+[if: Seal is Leave]
+[break]
+[else if: Seals pressed is 0 and Seal is White]
+[add: Seals pressed]
+Le sceau blanc s’enfonce dans la porte avec un petit clic.
+[else if: Seals pressed is 1 and Seal is Green]
+[add: Seals pressed]
+Le sceau vert s’enfonce à son tour, avec un autre clic.
+[else if: Seals pressed is 2 and Seal is Gold]
+[set: Seals = Open]
+[break]
+[else]
+[add: Seal tries]
+[break]
+[end]
+[end]
+[end]
+[if: Seals is Open]
+Les sceaux se brisent l’un après l’autre, blanc, vert, doré, et la porte s’ouvre.
+[else if: Seal is Leave]
+Vous reculez. Les sceaux attendent.
+[else]
+Les sceaux ressortent avec un bruit sourd. Ce n’était pas le bon ordre.
 [end]
 
 # Scene: Beetle larder
@@ -907,12 +957,53 @@ De l’autre côté, dans un pli de soie : 10 sous de cire et un pot d’onguen
 [end]
 
 # Scene: Comb door
-Un mur de rayons barre le chemin, bourdonnant faiblement. On dirait qu’il attend quelque chose.
-[ask code: Hum = dom di di dom di | dom, di, di, dom, di | dum di di dum di | dum, di, di, dum, di]
-[if: Hum is right]
-Vous fredonnez l’air en retour. Les rayons le reprennent une fois, plus fort, et s’écartent comme un rideau.
+Un mur de rayons barre le chemin, bourdonnant faiblement. On dirait qu’il attend un air de cinq notes.
+[if: Hum tries > 2]
+— Garran : L’air du passage me trotte dans la tête depuis tout à l’heure. Laisse-moi le fredonner.
+[choice: Offer]
+> Oui, Garran, fredonne-le = Help
+> Non, je vais le taper = Try
+[end]
+[if: Hum tries > 2 and Offer is Help]
+Garran s’éclaircit la gorge et fredonne, d’une voix grave et bourrue : dom, di, di, dom, di.
+[set: Hum = Open]
 [else]
-Les rayons se taisent, puis reprennent leur air depuis le début.
+Wren pose la main sur les rayons, prêt à taper l’air, une note après l’autre.
+[set: Hum notes = 0]
+[loop]
+[choice: Note]
+> Dom = Dum
+> Di = Dee
+> Reculer = Leave [cancel]
+[if: Note is Leave]
+[break]
+[else if: Hum notes is 0 and Note is Dum]
+[add: Hum notes]
+Dom…
+[else if: Hum notes is 1 and Note is Dee]
+[add: Hum notes]
+Dom, di…
+[else if: Hum notes is 2 and Note is Dee]
+[add: Hum notes]
+Dom, di, di…
+[else if: Hum notes is 3 and Note is Dum]
+[add: Hum notes]
+Dom, di, di, dom…
+[else if: Hum notes is 4 and Note is Dee]
+[set: Hum = Open]
+[break]
+[else]
+[add: Hum tries]
+[break]
+[end]
+[end]
+[end]
+[if: Hum is Open]
+Les rayons reprennent l’air, plus fort, et s’écartent comme un rideau.
+[else if: Note is Leave]
+Vous reculez. Les rayons continuent de bourdonner pour eux-mêmes.
+[else]
+Les rayons vrombissent, fâchés, puis se taisent. Ce n’était pas leur air.
 [end]
 
 # Scene: The Moth Mother
@@ -1185,15 +1276,6 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 
 # Scene: Keep aim
-[set: Marked of {Aim} = 1]
-[if: Marked of {First foe} is 1]
-[set: Aim = {First foe}]
-[else if: Slots > 1 and Marked of {Second foe} is 1]
-[set: Aim = {Second foe}]
-[else]
-[set: Aim = {Third foe}]
-[end]
-[set: Marked of {Aim} = 0]
 [if: Picker is 1]
 [set: Wren aim = {Aim}]
 [else if: Picker is 2]
@@ -1392,7 +1474,9 @@ Corin pique {Aim} avec sa {Corin wields}, tout en s’excusant : {Damage} PV en
 [end]
 
 # Scene: Oil one
-[if: HP of {Aim} > 0 and Fireproof of {Aim} is 1]
+[if: HP of {Aim} > 0 and Aim is Wick]
+{Aim} boit l’huile en flammes et grandit d’un coup, sans le moindre mal : un feu follet, c’est déjà une flamme.
+[else if: HP of {Aim} > 0 and Fireproof of {Aim} is 1]
 {Aim} secoue l’huile en flammes de ses ailes sans le moindre mal : les chauves-souris de braise sont faites de feu.
 [else if: HP of {Aim} > 0]
 [set: Damage = random 2 3]
@@ -1653,7 +1737,11 @@ Dos au mur, {Acting} se déchaîne et mord encore : {Damage} PV en moins pour {
 [if: Danger is 1]
 [sound: flare]
 [play: Kindle target]
+[if: Target name is Bryn]
+{Acting} bondit sur Bryn et l’embrase : 2 PV en moins à la fin de chaque tour, pendant deux tours.
+[else]
 {Acting} bondit sur {Target name} et l’embrase : 2 PV en moins à la fin de chaque tour, pendant deux tours.
+[end]
 [else]
 [set: Damage = random 3 5]
 [sound: sting]
