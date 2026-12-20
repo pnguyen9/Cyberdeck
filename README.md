@@ -300,7 +300,8 @@ check. The `online` check builds the site of
 `npm run pages` and serves it under `/Cyberdeck/` as GitHub Pages does (port 4179): both
 applications from their folders, their service workers, offline, and a new version offered.
 
-A whole run splits the checks into 4 groups that run at the same time (`--groups=<count>`, or
+A whole run splits the checks into groups that run at the same time, one for every two threads of
+the machine (`--groups=<count>`, or
 `CHECKS_GROUPS`, sets another count; checks named run in one group unless it is given), each with
 its own browser on its own port offset, from `CHECKS_PORT_OFFSET` (0 by default) upward, and all
 sharing one development server per application. The groups are balanced by each check's duration

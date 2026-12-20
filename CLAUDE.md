@@ -8,8 +8,9 @@ Conventions for anyone (or any assistant) working in this repository. The README
 - Use the Node version in `.nvmrc` (`nvm use`), 22.18 or later: `npm run messages` runs TypeScript in Node directly. An older default Node (npm without workspaces)
   makes `npm test` and `npm run typecheck` exit 0 without running anything.
 - Browser checks: `npm run checks [-- name…]`; desktop builds: `npm run checks:desktop`; both:
-  `npm run checks:all`. A whole run goes in 4 groups at once (`--groups=<count>` for another count), balanced by
-  the last run's durations, the desktop checks in a group of their own; named checks run in one group. Output
+  `npm run checks:all`. A whole run goes in groups at once, one per two threads of the machine (6 on 12 threads;
+  `--groups=<count>` for another count), balanced by the last run's durations, the desktop checks in a group of
+  their own; named checks run in one group. Output
   lands in `checks/output/<check>/`, each group's in `checks/output/group-<number>.log`, and the run ends with one
   summary of the failures. A run of N groups takes the port offsets `CHECKS_PORT_OFFSET` to `CHECKS_PORT_OFFSET`
   + N − 1: set it (e.g. `7`) when another run, or another copy of the repository, may be using the ports at the same

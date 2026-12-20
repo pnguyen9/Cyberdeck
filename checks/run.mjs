@@ -7,13 +7,14 @@
 // Firefox, as `<check> (Firefox)`, its output in checks/output/<check>-firefox/.
 //
 // The checks run in groups at the same time, each a group.mjs process on its own port offset, from
-// `CHECKS_PORT_OFFSET` upward: by default 4 groups for a whole run, 1 for checks asked by name; `--groups=<count>`
+// `CHECKS_PORT_OFFSET` upward: by default a group per two threads of the machine for a whole run, 1 for checks asked by name; `--groups=<count>`
 // (or `CHECKS_GROUPS`) sets another count. Groups are balanced by each check's duration in the last run. The desktop
 // checks, and the checks that build the applications as they do, make a group of their own. Each group writes its
 // output to checks/output/group-<number>.log, then the run prints one summary of the failures. The development
 // servers are this process's, shared by the groups. Stopping the run (Ctrl-C, SIGTERM) stops every group and
 // server with what they started.
 import { spawn } from 'node:child_process'
+import { availableParallelism } from 'node:os'
 import { mkdirSync, openSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkNames, checksFolder, outputFolder, rootFolder, runsOf } from './checkRuns.mjs'
@@ -21,7 +22,8 @@ import { balance, readDurations, saveDurations } from './groups.mjs'
 import { pause, portOf } from './harness.mjs'
 import { environment, runNode, stopGroup } from './processes.mjs'
 
-const DEFAULT_GROUP_COUNT = 4
+/** A group for every two of the machine's threads, each holding a browser and its share of the servers' work: 6 on 12 threads. */
+const DEFAULT_GROUP_COUNT = Math.max(2, Math.floor(availableParallelism() / 2))
 const BASE_OFFSET = Number(process.env.CHECKS_PORT_OFFSET ?? 0)
 /** Development servers, at the run's own offset; ports outside the list browsers refuse to fetch from. */
 const SERVERS = {
