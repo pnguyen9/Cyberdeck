@@ -1830,6 +1830,31 @@ The fix: the build (and the editor, when an author renames a value) keeps each e
 and `stateFromSave` also matches a saved value by them. A story-format change: its version, the importer, the
 editor's rename, tests for a save made before a rename, and a browser check loading an old Knee-Deep save.
 
+### A games folder the desktop player installs from (asked 2026-12-20, for the Steam and itch.io release)
+
+Datajack is meant to ship on Steam and itch.io as a free player, with stories sold as Steam DLC or itch.io
+downloads and shared as Workshop items. Each of these leaves game archives on disk, and the player should not have
+to pick every file through Load. Today `GameLibrary.install` copies an archive into the current profile's library
+only when the player loads it.
+
+The feature, desktop only:
+- **Games folders:** one the player owns (`Games` in the data folder, opened by an "Open games folder" button),
+  plus the folders a store fills: the Steam DLC folder inside the install, the subscribed Workshop items
+  (`steamapps/workshop/content/<appid>/`). The folders a store fills are found by the Electron main process
+  and passed through the bridge.
+- **Scanned when a profile opens**, at every launch and every profile switch, not only when a profile is created,
+  so a profile that already exists also gets new games. A "Look for new games" button runs the same scan.
+- **Each profile remembers what it took**, by file and its content hash: a game the player removed from a profile
+  is not installed again at the next scan; a changed file (a story update, a Workshop update) installs again,
+  which `installArchive` already handles by adding missing chapters.
+- **Reported in the status line:** "2 new games installed", and archives that failed to read, by file name.
+- **The PIN applies:** a locked profile installs nothing from the folder until it is unlocked.
+
+Layers: scanning and hashing belong to the desktop platform layer behind a port the library presenter receives;
+choosing what to install (new, changed, previously removed) is a pure function, tested on its own. The Steam build
+shows no link to buy stories elsewhere; the itch.io and browser builds may. Medium: tests for the choice
+function and the presenter, and a desktop check with a folder holding a new, a changed and a removed game.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
