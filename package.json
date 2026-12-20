@@ -1,6 +1,6 @@
 {
   "name": "cyberdeck-workspace",
-  "version": "3.14.0",
+  "version": "3.14.1",
   "private": true,
   "license": "MIT",
   "description": "Cyberdeck (visual novel engine) and Datajack (player)",
