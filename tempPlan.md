@@ -1867,6 +1867,30 @@ The full web checks grew to about 45 minutes with the crawler's (the Candlewick 
 as a group of their own, then prints one summary of failures with their log lines. Target: the whole run back under
 15 minutes. A stopped run stops its dev servers too, so no port stays held.
 
+### Crawler fights: several foes, and safe steps after a fight (asked 2026-12-20, after 3.13.1)
+
+- **Fights against more than one foe.** The engine already shows several foes (`[foes: Rat, Rat, Moth]`, lettered
+  Rat A and Rat B), aims gauges, frames and overlays at each one, and lets the player target one through
+  `[choice: Target on foes]`. The Candlewick still fights one foe at a time: there is a single `Foe HP` and
+  `Foe speed`, and the foe is chosen in 5 places (`Foe stats`, the foe's turn, victory, and the scenes that
+  clear the foes). The work:
+  - the Candlewick's wandering encounters roll 1 to 3 foes;
+  - each foe gets its own counters for HP and speed;
+  - each living foe takes its turn in the speed order;
+  - a foe at 0 HP is removed and drops out of the targets;
+  - the fight is won when no foe is left.
+  Before writing it, decide with the maintainer whether the engine should help. Without help, the author writes
+  every counter and branch by hand for each place in the row. One option is counters kept per foe card, such as
+  `HP of Rat A`, set from a table of stats for each kind of foe. A picture name built from a value (done in
+  3.13, `[enter: attack-{Foe}-left]`) already saves part of the branching.
+- **Three safe steps after every fight.** Today a wandering foe can attack on the very next step after a fight.
+  After any fight, wandering or placed on the map, the next 3 steps roll no encounter. As with `[every step]`, a
+  step is a move forward or back, never a turn or a bump into a wall. One way is in the story alone: a `Safe
+  steps` counter set to 3 at the end of a fight, lowered on each step, and the draw played only while it is 0. If
+  `only if` cannot hold both conditions, add an engine option, `[every step: …, not within 3 steps of a fight]`,
+  decided in the task. Saves keep the count. The Candlewick's check walks right after a fight and verifies that
+  no encounter comes within those 3 steps.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
