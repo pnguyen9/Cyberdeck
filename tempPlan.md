@@ -4763,3 +4763,7 @@ One line per task, added in the task's own commit.
   card's counter is named, `HP of Rat A`); `[add]`, `[set]`, gauges and conditions suggest the card counters (`HP of
   Rat A` to C, `HP of {Aim}` for decisions picked on foes); the names index reads a decision naming a card as shown,
   so it is no longer flagged as given and never tested; stats stay non-renamable; definitions check extended.
+- Editor shows foe stats (2026-12-20, 70da36ee): the Index lists each kind's stats ("Stats of foes", with how a
+  card's counter is named, `HP of Rat A`); `[add]`, `[set]`, gauges and conditions suggest the card counters (`HP of
+  Rat A` to C, `HP of {Aim}` for decisions picked on foes); the names index reads a decision naming a card as shown,
+  so it is no longer flagged as given and never tested; stats stay non-renamable; definitions check extended.
