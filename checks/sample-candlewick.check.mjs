@@ -98,7 +98,8 @@ export default async function check(page, { url, output }) {
     await pause(600)
     const seen = {
         pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null,
-        corinOptions: null, targetsMet: new Set(), pageShots: PAGE_SHOTS, levelCard: null, beaten: [],
+        corinOptions: null, targetsMet: new Set(), pageShots: PAGE_SHOTS, levelCard: null, beaten: [], loneSprite: null, pairSprites: null,
+        pairBeaten: null,
     }
 
     await playOn(page, seen, isOnStreet)
@@ -184,6 +185,7 @@ export default async function check(page, { url, output }) {
     )
     page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)
     page.check('the red rectangle around the targeted moth\'s card stands inside the view', seen.markInside, true)
+    page.check('the moth stands in the view too, as a sprite on its floor', seen.loneSprite, { keys: ['characters-moth'], standing: true })
     page.check(
         'both party columns start their cards at the same height, walking and fighting alike',
         [walkColumnTops[0] === walkColumnTops[1], seen.fightColumnTops],
@@ -222,6 +224,11 @@ export default async function check(page, { url, output }) {
         ),
         seen.levelCard,
     ], [true, true, true])
+    page.check(
+        'two soot sprites stand in the view each as its own sprite, side by side, the first one beaten leaving with its card',
+        [seen.pairSprites, seen.pairBeaten],
+        [{ keys: ['characters-sprite/A', 'characters-sprite/B'], standing: true }, ['Sprite A is beaten.', ['Sprite B'], ['characters-sprite/B']]],
+    )
     page.check('Bryn strikes with the sabre she bought', seen.pages.some(text => text.startsWith('Bryn swings her night-watch sabre at ')), true)
 
     try {

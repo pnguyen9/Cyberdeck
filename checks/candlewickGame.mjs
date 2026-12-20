@@ -63,6 +63,19 @@ export const foesInsideView = page => page.evaluate(`(() => {
   const foes = [...document.querySelectorAll('.viewport .party.foes .card')].map(card => card.getBoundingClientRect())
   return foes.length > 0 && foes.every(card => card.left >= view.left && card.right <= view.right && card.top >= view.top && card.bottom <= view.bottom)
 })()`)
+/**
+ * The foes' cards standing as sprites in the framed view, by their cards' keys in the row's order, left out those fading
+ * out; and whether every one stands inside the view, on its floor, beside the next without overlapping it.
+ */
+export const foeSprites = page => page.evaluate(`(() => {
+  const view = document.querySelector('.viewport .walk-frame').getBoundingClientRect()
+  const sprites = [...document.querySelectorAll('.viewport .foe-sprite:not(.foe-sprite-leave-active)')]
+  const boxes = sprites.map(sprite => sprite.querySelector('.sprite, .silhouette').getBoundingClientRect())
+  const inside = boxes.every(box => box.width > 0 && box.left >= view.left && box.right <= view.right && box.top >= view.top
+    && box.bottom <= view.bottom && box.bottom >= view.bottom - view.height * 0.1)
+  const apart = boxes.every((box, index) => index === 0 || box.left >= boxes[index - 1].right)
+  return { keys: sprites.map(sprite => sprite.dataset.foeKey), standing: boxes.length > 0 && inside && apart }
+})()`)
 /** Whether the party's columns stand beside the framed view, clear of it. */
 export const partyBesideView = page => page.evaluate(`(() => {
   const view = document.querySelector('.viewport .walk-frame').getBoundingClientRect()
@@ -134,10 +147,19 @@ export function startPinned(page) {
     return withPinnedRandom(page, () => page.evaluate(`document.querySelector('.game .button.primary').click()`))
 }
 
-/** Keeps the cards a target is picked on, the Wax Warden's and its soot sprite's photographed the first time. */
+/**
+ * Keeps the cards a target is picked on, the Wax Warden's and its soot sprite's photographed the first time; the first
+ * time two cards of one kind are offered (`Sprite A`, `Sprite B`), their sprites standing in the view kept and photographed.
+ */
 export async function noteTargets(page, seen, cardsOffered) {
     if (seen.targetsMet?.has(cardsOffered.join()) === false && cardsOffered.join() === 'Warden ◻,Sprite') {
         await page.screenshot('boss-target')
+    }
+
+    if (seen.pairSprites === null && cardsOffered.some(name => / B( ◻)?$/u.test(name))) {
+        await pause(600)
+        seen.pairSprites = await foeSprites(page)
+        await page.screenshot('fight-pair')
     }
     seen.targetsMet?.add(cardsOffered.join())
 }
@@ -154,6 +176,11 @@ export async function notePage(page, seen, text) {
 
     if (seen.beaten !== undefined && / is beaten\.$/u.test(text)) {
         seen.beaten.push([text, await foeCards(page)])
+    }
+
+    if (seen.pairSprites != null && seen.pairBeaten === null && / A is beaten\.$/u.test(text)) {
+        await pause(800)
+        seen.pairBeaten = [text, await foeCards(page), (await foeSprites(page)).keys]
     }
 
     if (seen.burning === null && / catches fire: /u.test(text)) {
@@ -213,6 +240,7 @@ export async function playOn(page, seen, isReached = isWalking) {
                 seen.picks.push({ options: offered, targets: cardsOffered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })
 
                 if (seen.picks.length === 2) {
+                    seen.loneSprite = await foeSprites(page)
                     seen.foesInside = await foesInsideView(page)
                     seen.markInside = await targetMarkInsideView(page)
                     seen.foeCards = await foeCards(page)

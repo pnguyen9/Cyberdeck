@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import type { StageCatalog, StageState } from '@cyberdeck/core'
+import { useTemplateRef } from 'vue'
+import { cardKey, type CardRef, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { Scheduler } from '../ports/timers'
 import StagePicture from './StagePicture.vue'
 import CharacterLayers from './CharacterLayers.vue'
+import FoeSprites from './FoeSprites.vue'
 import { usePictureSurroundings } from '../player/pictureSurroundings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
@@ -15,15 +17,21 @@ const props = defineProps<{
     scheduler: Scheduler
     /** The foe a choice on cards highlights, whose picture a red rectangle surrounds. */
     targetedCharacterId?: string | null | undefined
+    /** The foe's card a choice on cards highlights, by its `cardKey`, whose sprite standing in the view a red rectangle surrounds. */
+    targetedFoeKey?: string | null | undefined
+    /** Whether a walk's or a street's framed view shows: the foes' cards stand in it as sprites. */
+    foesInView?: boolean
 }>()
 const { feet } = usePictureSurroundings()
 const { elements } = usePlayerSurroundings()
-const { background, characters, transition, illustration, tintStyle, tintClass, silentMusicName, entranceOf, exitOf } = useStageView({
+const { background, characters, foes, transition, illustration, tintStyle, tintClass, silentMusicName, entranceOf, exitOf } = useStageView({
     stage: () => props.stage,
     catalog: () => props.catalog,
     scheduler: props.scheduler,
     feet,
+    foesInView: () => props.foesInView,
 })
+const foeSprites = useTemplateRef<InstanceType<typeof FoeSprites>>('foeSprites')
 
 function play(element: Element, animation: StageAnimation | null, done: () => void) {
     if (animation === null) {
@@ -54,13 +62,17 @@ function keepCharacter(characterId: string, element: unknown) {
 }
 
 defineExpose({
-    /** Plays a shake or a flash aimed at a character on its picture, when it stands on the stage. */
-    animateCharacter(characterId: string, animation: StageAnimation) {
-        const element = characterElements.get(characterId)
+    /**
+     * Plays a shake or a flash aimed at a card on its character's picture, when it stands on the stage, and on the
+     * card's sprite, when it stands in a walk's or a street's view.
+     */
+    animateCard(card: CardRef, animation: StageAnimation) {
+        const element = characterElements.get(card.characterId)
 
         if (element !== undefined) {
             void elements.animate(element, animation)
         }
+        foeSprites.value?.animate(cardKey(card), animation)
     },
 })
 
@@ -140,6 +152,13 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                 </div>
             </div>
         </TransitionGroup>
+
+        <FoeSprites
+            ref="foeSprites"
+            :foes="foes"
+            :targeted-key="targetedFoeKey"
+            :style="tintStyle"
+        />
 
         <Transition name="illustration">
             <div

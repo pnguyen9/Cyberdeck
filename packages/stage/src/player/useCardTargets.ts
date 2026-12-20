@@ -66,6 +66,8 @@ export interface CardTargets {
      * party, and while the focus is away on another button.
      */
     targetedCharacterId: ComputedRef<string | null>
+    /** The foe's card highlighted, its `cardKey`, whose sprite standing in a walk's or a street's view shows the target too. Null as above. */
+    targetedFoeKey: ComputedRef<string | null>
     /** Whether the cards take picks yet: as options do, they wait a moment after appearing. */
     isArmed: Readonly<Ref<boolean>>
     /**
@@ -194,6 +196,7 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
             return { party: row.value === 'party' ? shown : NO_TARGETS, foes: row.value === 'foes' ? shown : NO_TARGETS }
         }),
         targetedCharacterId: computed(() => row.value === 'foes' && isHighlightShown.value ? (highlighted.value?.characterId ?? null) : null),
+        targetedFoeKey: computed(() => row.value === 'foes' && isHighlightShown.value ? highlightedKey.value : null),
         isArmed,
         move: direction => {
             const count = targets.value.length

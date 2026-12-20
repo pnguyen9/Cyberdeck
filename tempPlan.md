@@ -4806,3 +4806,9 @@ One line per task, added in the task's own commit.
   by colour, the hum tapped as Dum / Dee, the riddle's hint, help after three wrong tries); the copied-card form
   replaces the `Marked` workaround. Check split in two (`sample-candlewick`, `sample-candlewick-corin`),
   deterministic, about 5 and 2.5 minutes. Playtest signal: always taking the first move, Wren falls to the Warden.
+- Foes standing in the view during a walk (2026-12-20, ships in 3.14.1): while a walk's or a street's framed view
+  shows, each foe's card stands in it as a sprite (`player/foeSprites.ts`: row order at (i + 1) / (n + 1), a box
+  shrunk as more share the width, none for a character entered with `[enter]`), drawn by `FoeSprites.vue` with its
+  card's picture, the overlay on its card, its shakes, flashes and target highlight (`targetedFoeKey`), fading in and
+  out; saves' pictures draw them while a walk or a street is under way. `sample-candlewick` checks the lone moth and
+  the two soot sprites, one gone with its card (`fight-pair.png`). The Candlewick's script unchanged.

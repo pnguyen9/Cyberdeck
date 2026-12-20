@@ -27,6 +27,8 @@ const props = defineProps<{
     musicVolume: number
     /** The foe a choice on cards highlights on the stage. */
     targetedCharacterId?: string | null
+    /** The foe's card a choice on cards highlights, by its `cardKey`, on its sprite standing in the framed view. */
+    targetedFoeKey?: string | null
     /** The framed view's window the scene is drawn in, during a walk or a street. Null for the whole stage. */
     viewWindow?: ViewWindow | null
 }>()
@@ -46,7 +48,7 @@ defineExpose({
     /** Plays an effect's animation on a layer, the scene shaken or the flash over it, or on the character it is aimed at. */
     animate(target: StageEffectTarget, animation: StageAnimation) {
         if ('characterId' in target) {
-            stageView.value?.animateCharacter(target.characterId, animation)
+            stageView.value?.animateCard(target, animation)
             return
         }
         const element = layerElements[target.layer].value
@@ -71,6 +73,8 @@ defineExpose({
             :catalog="catalog"
             :scheduler="scheduler"
             :targeted-character-id="targetedCharacterId"
+            :targeted-foe-key="targetedFoeKey"
+            :foes-in-view="viewWindow != null"
         />
     </div>
     <slot />

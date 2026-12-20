@@ -7,9 +7,10 @@ import type { SpriteFeet } from './spriteFeet'
 
 /**
  * The stage as it stands as a small picture for a save, a data URL, its sprites placed around the
- * feet `knownFeet` tells. Null where it cannot be drawn.
+ * feet `knownFeet` tells, and the foes' cards standing as sprites while `foesInView`: a walk's or a street's view
+ * shows. Null where it cannot be drawn.
  */
-export type StagePictures = (stage: StageState, catalog: StageCatalog, knownFeet: SpriteFeet['known']) => Promise<string | null>
+export type StagePictures = (stage: StageState, catalog: StageCatalog, knownFeet: SpriteFeet['known'], foesInView: boolean) => Promise<string | null>
 
 /** Where an animated picture's frames are drawn: the browser's canvas in the applications. */
 export interface PictureCanvasPort {

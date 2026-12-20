@@ -44,6 +44,7 @@ async function stagePicture(
     stage: StageState,
     catalog: StageCatalog,
     knownFeet: SpriteFeet['known'],
+    foesInView: boolean,
 ): Promise<string | null> {
     const canvas = document.createElement('canvas')
 
@@ -54,7 +55,7 @@ async function stagePicture(
     if (context === null) {
         return null
     }
-    const urls = stagePictureUrls(stage, catalog)
+    const urls = stagePictureUrls(stage, catalog, foesInView)
     const loaded = await Promise.all(urls.map(imageAt))
     const images = new Map(urls.flatMap((url, urlIndex) => {
         const image = loaded[urlIndex] ?? null
@@ -69,7 +70,7 @@ async function stagePicture(
 
     context.scale(PICTURE_WIDTH / STAGE_WIDTH, PICTURE_HEIGHT / STAGE_HEIGHT)
 
-    for (const step of stagePictureLayout(stage, catalog, sizeOf, knownFeet)) {
+    for (const step of stagePictureLayout(stage, catalog, sizeOf, knownFeet, foesInView)) {
         drawStep(context, step, images)
     }
 
@@ -88,10 +89,10 @@ async function stagePicture(
 export function createBrowserStagePictures(): StagePictures {
     let game: { catalog: StageCatalog; imageAt: ImageAt } | null = null
 
-    return (stage, catalog, knownFeet) => {
+    return (stage, catalog, knownFeet, foesInView) => {
         if (game?.catalog !== catalog) {
             game = { catalog, imageAt: loadedOnce(loadBrowserImage) }
         }
-        return stagePicture(game.imageAt, stage, catalog, knownFeet)
+        return stagePicture(game.imageAt, stage, catalog, knownFeet, foesInView)
     }
 }
