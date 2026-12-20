@@ -551,7 +551,8 @@ Then, for each release, from `main` with nothing left to commit:
    The unzipped applications stay in `packages/*/release/` until the next release: start one there
    to try the build before publishing it.
 
-7. **Tag and push**:
+7. **Tag and push**, the tag on the commit that bumped the version (the Pages workflow refuses a tag whose commit's
+   `package.json` says another version):
 
    ```sh
    git tag -a v3.4.1 -m 3.4.1
