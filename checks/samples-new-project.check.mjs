@@ -17,14 +17,13 @@ export default async function check(page, { url }) {
     await page.navigate(url)
     await page.waitFor('.samples .sample')
     page.check(
-        'the section lists the eleven samples with their descriptions',
+        'the section lists the ten samples with their descriptions',
         await page.evaluate(`[...document.querySelectorAll('.samples .sample')].map(card => card.querySelector('h3').textContent)`),
         [
             'Sakura Week',
             'Knee-Deep',
             'The Candlewick Undercroft',
             'Battle',
-            'Cellar',
             'Blackjack',
             'Minesweeper',
             'Pairs',

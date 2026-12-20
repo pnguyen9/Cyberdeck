@@ -14,12 +14,11 @@ export default async function check(page, { url }) {
     card.querySelector('button')?.textContent.trim() ?? card.querySelector('.in-library')?.textContent.trim(),
   ])`)
 
-    page.check('the shelf lists the eleven samples, each to add', await shelf(), [
+    page.check('the shelf lists the ten samples, each to add', await shelf(), [
         ['Sakura Week', 'Add to library'],
         ['Knee-Deep', 'Add to library'],
         ['The Candlewick Undercroft', 'Add to library'],
         ['Battle', 'Add to library'],
-        ['Cellar', 'Add to library'],
         ['Blackjack', 'Add to library'],
         ['Minesweeper', 'Add to library'],
         ['Pairs', 'Add to library'],
