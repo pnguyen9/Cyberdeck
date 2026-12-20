@@ -75,6 +75,7 @@ a new notion gets its word here before it gets code.
 | Release | The label an export carries, shown in libraries. | |
 | Backup | A project folder zipped, which *Restore* reads back. | `ProjectBackup` |
 | Library | The games installed in Datajack, each a card. Each profile has its own: a game added, updated or removed in one leaves the others alone; asset files two profiles have are stored once. | `GameLibrary` |
+| Games folder | In Datajack's desktop build, a folder whose game archives install in each profile when it opens: the player's own `Games` folder (*Open games folder*), and in a Steam install the DLC folder and the Workshop items. Each profile remembers what it took by file and content hash; a game the player removed stays out until *Install again*. | `GamesFolder`, `chooseFolderGames`, `electron/gamesFolders.ts` |
 | Sample | A story of `docs/sample` built into both applications: a shelf in Datajack's library to add games from, and *New project from a sample* in Cyberdeck. | `samples/<id>.<hash>.js`, `sampleBuild.ts` |
 | Profile | One player in Datajack: their library, settings, saves, progress, memories and lasting values. | |
 | PIN | Four digits a profile may be locked with, asked for before it opens, before its saves or progress are erased and before it is renamed, moved, exported or removed; only a salted hash is kept. | `ProfileLocks`, `PinDialog` |
