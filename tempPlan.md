@@ -1957,6 +1957,15 @@ more. Poison on the party has the same gap (`Wren poison` etc. show nowhere on t
 - The Candlewick then shows the burn on the foe and poison on the party, and its check takes a screenshot of a
   burning foe for the maintainer to look at. Small to medium.
 
+### Foes attack in silence (reported 2026-12-20, after 3.13.1)
+
+In the Candlewick the party's moves play a sound (`strike`, `flare`, `guard`, `chime`, made in
+`scripts/samples/candlewick_assets.py`'s `sounds()`), but the scene `Foe acts` plays none: the rat's bite, the
+moth's sting and poison, the Moth Mother's wing and her dust storm pass without a sound, and so does a party
+member taking a hit. No decision made the foes silent. The fix is in the sample: new sounds in `sounds()` (a bite
+or claw, a wing beat, the dust storm, a hit taken), each played by `[sound: …]` in `Foe acts`, `Hurt target`,
+`Poison target` and `Dust storm`, in both languages' texts; rebuild the assets zip. Small.
+
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
 Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
