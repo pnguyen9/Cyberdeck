@@ -15,7 +15,7 @@ stairs down to each floor (`stairs.svg` to the deep, `stairs-tile.svg` to the ha
 The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
 The foes breathe, flap and hover in a loop, SVG animations a browser plays in any picture (`rat.svg`, `moth.svg`,
-`mother.svg`), and lunge in their `attack` pose. A bronze card frame goes around a foe (`border.svg`), a gold one
+`mother.svg`, and the lower floors' foes drawn in `candlewick_foes.py`), and lunge in their `attack` pose. A bronze card frame goes around a foe (`border.svg`), a gold one
 around the member picking a move (`chosen.svg`); two overlays, drawn in `candlewick_overlays.py`, lick flames up a
 burning foe (`flames.svg`) and drift a green haze of moth dust over the poisoned (`haze.svg`). The
 sounds: a strike, the candle's flare, the shield raised and the chime of a remedy; the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
@@ -32,6 +32,7 @@ from candlewick_people import foes, party
 from candlewick_smithy import smithy, smithy_front
 from candlewick_steps import stair_pictures
 from candlewick_walls import BRICK, COMB, FADE_FLOOR, FADE_STEP, KINDS, TILE, VAULT, backdrop, corridor, inner, line, piece_of
+from candlewick_foes import lower_foes
 from candlewick_furnace import furnace
 from gradients import Defs, shine
 from dungeon_views import HEIGHT, WIDTH, along, candle_glow, front_corners, full_stage, glow_layer, polygon, section, shaded, wall_set
@@ -209,6 +210,7 @@ def main():
         **stair_pictures(),
         **party(),
         **foes(),
+        **lower_foes(),
         'border.svg': frame('#8a5a2a', '#e0b070', '#3a2410'),
         'chosen.svg': frame('#d8a830', '#fff0a0', '#6a4a10'),
         'flames.svg': flames(),
