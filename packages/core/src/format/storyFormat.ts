@@ -1,4 +1,4 @@
-import type { Gender } from './grammaticalGender'
+import type { Gendered } from './grammaticalGender'
 import type { StyleProperty } from './textStyles'
 import { NOTHING_SHOWN, type ShownToPlayers } from './shownToPlayers'
 import {
@@ -54,7 +54,8 @@ export interface Audited {
     updatedAt: string
 }
 
-export interface DecisionValue {
+/** A value may have a grammatical gender, `Moth as la teigne (feminine)`; absent, it takes the gender of the character it names. */
+export interface DecisionValue extends Gendered {
     id: string
     name: string
     /**
@@ -62,12 +63,6 @@ export interface DecisionValue {
      * the Journal, by language code, as each language's text writes them. Absent, they read its name. Since 3.13.
      */
     shownAs?: Record<string, string>
-    /**
-     * `[decision: Foe = Moth as la teigne (feminine)]`: the value's grammatical gender in each language, by language
-     * code, which a line's agreement follows, `{Foe: ébloui | éblouie}`. Absent, the value takes the gender of the
-     * character it names, if any. Since 3.15.
-     */
-    gender?: Record<string, Gender>
     /**
      * The names it had before the author renamed it, oldest first: a save made under one of them finds it still.
      * Since 3.14.

@@ -8,6 +8,15 @@ export const GENDERS = ['masculine', 'feminine', 'neuter'] as const
 
 export type Gender = typeof GENDERS[number]
 
+/** A decision's value or a character, which a language may give a grammatical gender. */
+export interface Gendered {
+    /**
+     * The grammatical gender in each language, by language code, as each language's text writes it: `Moth as la teigne
+     * (feminine)`, `[character: Bryn (feminine)]`. A line agrees with it, `{Foe: ébloui | éblouie}`. Since 3.15.
+     */
+    gender?: Record<string, Gender>
+}
+
 /** A gender mark ending words players read, `la teigne (feminine)`. */
 const GENDER_MARK = /\s*\(\s*(\p{L}+)\s*\)$/u
 
