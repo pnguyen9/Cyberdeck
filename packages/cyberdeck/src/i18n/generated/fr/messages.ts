@@ -875,6 +875,8 @@ export const messages: Messages = {
         foeStats: "Statistiques des ennemis",
         foeStatsIntro: (parameters) => "Chaque carte de ces ennemis a son propre compteur pour chaque statistique, nommé d’après la statistique et la carte, comme " + String(parameters.example) + " : l’histoire le modifie et le teste comme n’importe quel compteur.",
         statStartsAt: (parameters) => String(parameters.stat) + " commence à " + String(parameters.amount),
+        drawnTwiceAsLarge: "dessin deux fois plus grand",
+        drawnTimesAsLarge: (parameters) => "dessin à " + String(parameters.size) + " fois la taille habituelle",
         noFoeStatsOfThatName: "Rien de ce nom.",
         marks: "Repères",
         noneYet: (parameters) => select(parameters.kind, [["decision", "Aucune"], ["ending", "Aucune"], ["scene", "Aucune"]], "Aucun") + " pour l’instant.",

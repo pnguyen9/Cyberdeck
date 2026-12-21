@@ -29,7 +29,7 @@ const STORY = [
  * The Index over a project of the story above, held in memory, with the places it opened in the
  * storyboard, the names it brought into view, and what asks it to show a name.
  */
-async function indexTabOver(story = STORY) {
+async function indexTabOver(story = STORY, language: 'en' | 'fr' = 'en') {
     let nextId = 1
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
     const memory = memoryProjectStore()
@@ -51,9 +51,9 @@ async function indexTabOver(story = STORY) {
             askedName = null
             return taken
         },
-        locale: () => 'en',
-        messages: () => messagesIn('en').index,
-        common: () => messagesIn('en').common,
+        locale: () => language,
+        messages: () => messagesIn(language).index,
+        common: () => messagesIn(language).common,
         words: () => storyWords.en,
         screen: { revealName: key => revealed.push(key), focusRenameField: () => focused.push('rename') },
     }))
@@ -205,6 +205,21 @@ describe('the stats of foes in the index', () => {
         })
         indexTab.toggleFoeStats(true)
         expect(indexTab.foeStats.value?.isOpen).toBe(true)
+    })
+
+    it('ends a kind\'s stats with its size when not the usual one, as the story words it, in each language', async () => {
+        const sized = (size: string) => FIGHT.replace('[stats: Moth has Wings 2]', `[stats: Moth has Wings 2, ${size}]`)
+        const statsOfMoth = async (size: string, language?: 'fr') => {
+            const { indexTab } = await indexTabOver(sized(size), language)
+
+            return indexTab.foeStats.value?.entries.find(entry => entry.name === 'Moth')?.statsText
+        }
+
+        expect(await statsOfMoth('drawn twice as large')).toBe('Wings starts at 2 and drawn twice as large')
+        expect(await statsOfMoth('drawn 1.5 times as large')).toBe('Wings starts at 2 and drawn 1.5 times as large')
+        expect(await statsOfMoth('drawn 1 times as large')).toBe('Wings starts at 2')
+        expect(await statsOfMoth('drawn twice as large', 'fr')).toBe('Wings commence à 2 et dessin deux fois plus grand')
+        expect(await statsOfMoth('drawn 0.5 times as large', 'fr')).toBe('Wings commence à 2 et dessin à 0,5 fois la taille habituelle')
     })
 
     it('finds a kind by its name or a stat\'s, and steps aside while one kind of name is shown alone', async () => {

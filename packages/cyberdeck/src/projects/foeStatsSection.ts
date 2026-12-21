@@ -3,7 +3,7 @@ import type { Locale } from '@cyberdeck/stage'
 import { listText } from '@cyberdeck/stage/listText'
 import type { Messages } from '../i18n/messages'
 
-/** A kind of foe as the Index lists it: its name, and its stats with what each starts at. */
+/** A kind of foe as the Index lists it: its name, and its stats with what each starts at, then its size when not the usual one. */
 export interface FoeStatsEntry {
     key: string
     name: string
@@ -17,6 +17,11 @@ export interface FoeStatsSection {
     emptyText: string | null
 }
 
+/** `drawn twice as large`, `drawn 1.5 times as large`: a kind's size worded as the story writes it, its number as the language writes it. */
+function sizeText(size: number, messages: Messages['index'], locale: Locale): string {
+    return size === 2 ? messages.drawnTwiceAsLarge : messages.drawnTimesAsLarge({ size: new Intl.NumberFormat(locale).format(size) })
+}
+
 /**
  * The stats each kind of foe gives its cards, `[stats: Rat has HP 12, Speed 4]`, found by the kind's name or a stat's.
  * Null for a story giving none.
@@ -25,7 +30,7 @@ export function foeStatsSection(project: ProjectDocument, filter: string, messag
     const kinds = (project.foeStats ?? []).flatMap(stats => {
         const character = project.characters.find(candidate => candidate.id === stats.characterId)
 
-        return character === undefined || stats.stats.length === 0 ? [] : [{ character, stats: stats.stats }]
+        return character === undefined || stats.stats.length === 0 ? [] : [{ character, stats: stats.stats, size: stats.size }]
     })
     const [first] = kinds
 
@@ -39,7 +44,13 @@ export function foeStatsSection(project: ProjectDocument, filter: string, messag
         .map(kind => ({
             key: kind.character.id,
             name: kind.character.name,
-            statsText: listText(kind.stats.map(stat => messages.statStartsAt({ stat: stat.name, amount: writtenAmount(stat.initial, stat) })), locale),
+            statsText: listText(
+                [
+                    ...kind.stats.map(stat => messages.statStartsAt({ stat: stat.name, amount: writtenAmount(stat.initial, stat) })),
+                    ...(kind.size === undefined || kind.size === 1 ? [] : [sizeText(kind.size, messages, locale)]),
+                ],
+                locale,
+            ),
         }))
 
     return {

@@ -1697,6 +1697,10 @@ export interface Messages {
         readonly foeStatsIntro: (parameters: { readonly example: string | number }) => string
         /** A stat of a kind of foe, in a list. {stat} is its name, {amount} the number each card's counter starts at. */
         readonly statStartsAt: (parameters: { readonly stat: string | number; readonly amount: string | number }) => string
+        /** Last in the list of the stats of a kind of foe when its sprites are drawn twice as large, [stats: Queen has HP 60, drawn twice as large]. */
+        readonly drawnTwiceAsLarge: string
+        /** Last in the list of the stats of a kind of foe when its sprites are drawn at another size than the usual one or twice, [stats: Queen has HP 60, drawn 1.5 times as large]. {size} is the number, 1.5 or 0.5. */
+        readonly drawnTimesAsLarge: (parameters: { readonly size: string | number }) => string
         /** In place of the stats of foes when the search finds no kind of foe and no stat. */
         readonly noFoeStatsOfThatName: string
         /** Above the marks of a dungeon open in the Index. */

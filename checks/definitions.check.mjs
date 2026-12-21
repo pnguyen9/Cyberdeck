@@ -1,6 +1,6 @@
 // Definitions and the Index: decisions and styles declared above the chapters live in Definitions,
 // those written in a chapter stay there as cards; moving one, editing the project's own, and the
-// Index of every decision and memory with what looks forgotten, reached from "In this view" too, and the stats of foes.
+// Index of every decision and memory with what looks forgotten, reached from "In this view" too, and the stats of foes with their size.
 import { createProjectWithStory, pause } from './harness.mjs'
 
 const STORY = `[import: story]
@@ -20,7 +20,7 @@ const STORY = `[import: story]
 [if: Clues is Key]
 A key.
 [end]
-[stats: Rat has HP 12, Speed 4]
+[stats: Rat has HP 12, Speed 4, drawn 1.5 times as large]
 [foes: Rat, Rat]
 [choice: Aim on foes]
 > Run = Run [cancel]
@@ -43,7 +43,7 @@ export default async function check(page, { url }) {
     page.check(
         'the definitions above the chapters are here, the stats of foes among them',
         await field(),
-        '[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]\n[stats: Rat has HP 12, Speed 4]',
+        '[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]\n[stats: Rat has HP 12, Speed 4, drawn 1.5 times as large]',
     )
     page.check(
         'one declared in a chapter is listed with its place',
@@ -129,7 +129,7 @@ export default async function check(page, { url }) {
         [
             'Stats of foes · 1',
             'Each card of these foes has its own counter for each stat, named after the stat and the card, such as HP of Rat A: the story changes and tests it like any counter.',
-            'Rat HP starts at 12 and Speed starts at 4',
+            'Rat HP starts at 12, Speed starts at 4 and drawn 1.5 times as large',
         ],
     )
     await page.screenshot('foe-stats')
