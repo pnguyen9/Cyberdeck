@@ -12,9 +12,15 @@ export interface ShippedContent {
  * The scenes and dungeons the chapters given reach, followed as far as they lead: a chapter or a scene plays a
  * scene, or walks a dungeon or places the party in one; a walk's Menu button plays a scene; a dungeon's marks and
  * every step play scenes. What no path from those chapters reaches, players of them cannot play either.
+ *
+ * The documents may hold a chapter or a scene several times, once per language it is written in: each text is followed.
  */
 export function contentReachedBy(project: ProjectDocument, documents: readonly ChapterDocument[], chapterIds: readonly string[]): ShippedContent {
-    const documentsById = new Map(documents.map(document => [document.id, document]))
+    const documentsById = new Map<string, ChapterDocument[]>()
+
+    for (const document of documents) {
+        documentsById.set(document.id, [...documentsById.get(document.id) ?? [], document])
+    }
     const dungeonsById = new Map(dungeonsOf(project).map(dungeon => [dungeon.id, dungeon]))
     const sceneIds = new Set<string>()
     const dungeonIds = new Set<string>()
@@ -69,10 +75,9 @@ export function shippedContent(project: ProjectDocument, documents: readonly Cha
         : contentReachedBy(project, documents, includedChapterIds)
 }
 
-/** Every node of a document, at any depth, its translations' included. None for a document not there. */
-function nodesOf(document: ChapterDocument | undefined): StoredNode[] {
-    if (document === undefined) {
-        return []
-    }
-    return [document.nodes, ...Object.values(document.translations ?? {}).map(translation => translation.nodes)].flatMap(flattenStoredNodes)
+/** Every node of the texts of a document, at any depth, its translations' included. None for a document not there. */
+function nodesOf(texts: readonly ChapterDocument[] | undefined): StoredNode[] {
+    return (texts ?? [])
+        .flatMap(text => [text.nodes, ...Object.values(text.translations ?? {}).map(translation => translation.nodes)])
+        .flatMap(flattenStoredNodes)
 }

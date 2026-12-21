@@ -20,6 +20,7 @@ const {
     chapterChoices,
     isLeavingOut,
     scenesText,
+    dungeonsText,
     languageChoices,
     canExport,
     storyTextLabel,
@@ -106,6 +107,12 @@ const releaseField = computed({ get: () => release.value, set: editRelease })
                 class="muted"
             >
                 {{ scenesText }}
+            </p>
+            <p
+                v-if="dungeonsText !== null"
+                class="muted"
+            >
+                {{ dungeonsText }}
             </p>
         </fieldset>
         <fieldset
