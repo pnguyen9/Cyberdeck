@@ -577,7 +577,7 @@ is chosen (Cyberdeck: the projects screen and a project's header; Datajack: the 
 the library and the game's Settings), and keeps the choice in the browser. In Datajack each profile
 has its own; one that never chose takes the device's, which is the profile's played last and the one
 the profiles screen speaks. A game's own words, such
-as « Fin. » on its end screen, a walk's and a street's lines, the compass and the log's entries for codes and walks,
+as « Fin. » on its end screen, a walk's and a street's lines, the compass, the prompt under a choice on cards and the log's entries for codes and walks,
 follow the language the story is played in, so that a game never reads in two languages: switching the interface's
 language mid-game changes the menus and panels only, as a note under the game's language menu says, the story
 keeping its language until a new game (or, outside `[game mode]`, a loaded save).
