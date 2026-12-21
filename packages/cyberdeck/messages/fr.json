@@ -798,6 +798,8 @@
     "index.foeStats": "Statistiques des ennemis",
     "index.foeStatsIntro": "Chaque carte de ces ennemis a son propre compteur pour chaque statistique, nommé d’après la statistique et la carte, comme {example}\u00a0: l’histoire le modifie et le teste comme n’importe quel compteur.",
     "index.statStartsAt": "{stat} commence à {amount}",
+    "index.sizeTwiceUsual": "Taille\u00a0: le double de la normale",
+    "index.sizeTimesUsual": "Taille\u00a0: {size} fois la normale",
     "index.noFoeStatsOfThatName": "Rien de ce nom.",
     "index.marks": "Repères",
     "index.noneYet": "{kind, select, decision {Aucune} ending {Aucune} scene {Aucune} other {Aucun}} pour l’instant.",

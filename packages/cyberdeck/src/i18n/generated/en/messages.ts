@@ -875,6 +875,8 @@ export const messages: Messages = {
         foeStats: "Stats of foes",
         foeStatsIntro: (parameters) => "Each card of these foes has its own counter for each stat, named after the stat and the card, such as " + String(parameters.example) + ": the story changes and tests it like any counter.",
         statStartsAt: (parameters) => String(parameters.stat) + " starts at " + String(parameters.amount),
+        sizeTwiceUsual: "Size: twice the usual",
+        sizeTimesUsual: (parameters) => "Size: " + String(parameters.size) + " times the usual",
         noFoeStatsOfThatName: "None of that name.",
         marks: "Marks",
         noneYet: (parameters) => select(parameters.kind, [["decision", "None yet."], ["counter", "None yet."], ["memory", "None yet."], ["ending", "None yet."], ["style", "None yet."], ["scene", "None yet."], ["dungeon", "None yet."]], ""),
