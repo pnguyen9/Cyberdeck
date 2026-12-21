@@ -8,9 +8,14 @@ WIDTH = 1600
 HEIGHT = 900
 
 
+def scale_at(depth):
+    """How much smaller a square's far edge is drawn than its near one: 1 at the party's eyes."""
+    return 1 / (1 + depth * 0.85)
+
+
 def section(depth, lane=0):
     """A lane's cross-section at a depth, as the engine places the pieces: left, right, top, bottom."""
-    scale = 1 / (1 + depth * 0.85)
+    scale = scale_at(depth)
     width = WIDTH * scale
     left = WIDTH / 2 - width / 2 + lane * width
     return left, left + width, HEIGHT / 2 * (1 - scale), HEIGHT / 2 * (1 + scale)
@@ -33,6 +38,32 @@ def door_inside(corners):
     head_left = along(along(top_left, top_right, 0.25), foot_left, 0.25)
     head_right = along(along(top_left, top_right, 0.75), foot_right, 0.25)
     return [head_left, head_right, foot_right, foot_left]
+
+
+# How far an opened door swings back from its doorway, in squares: about a right angle, the door being half a square wide.
+DOOR_SWING = 0.45
+
+
+def opened_door(corners, doorway):
+    """
+    The door of `doorway`, in a wall facing the party, swung open as the engine draws it: hinged on the doorway's left
+    side and swung away into the square beyond, its free edge running toward the middle of the view, where every line
+    going straight ahead meets.
+    """
+    head_left, _, _, foot_left = doorway
+    # A wall facing the party is as wide as a lane at its depth, which its width gives back.
+    near_scale = (corners[1][0] - corners[0][0]) / WIDTH
+    depth = (1 / near_scale - 1) / 0.85
+    farther = scale_at(depth + DOOR_SWING) / near_scale
+    middle = (WIDTH / 2, HEIGHT / 2)
+    return [head_left, along(middle, head_left, farther), along(middle, foot_left, farther), foot_left]
+
+
+def wall_around_doorway(corners, doorway):
+    """The outline of a wall with its doorway left open, as an SVG path that a clip with the `evenodd` rule cuts the doorway out of."""
+    def ring(points):
+        return 'M' + ' L'.join('{0:.1f} {1:.1f}'.format(*point) for point in points) + ' Z'
+    return ring(corners) + ' ' + ring(doorway)
 
 
 def front_corners(depth, lane):
@@ -75,18 +106,19 @@ def glow_layer():
 
 def wall_set(name, sight, wall_piece):
     """
-    The left-hand and middle pieces of the wall set `name`, as far as `sight` squares, walls and doors alike, each drawn
-    by `wall_piece(corners, depth, is_door)` as a full-stage picture. The engine mirrors them for the right-hand side.
+    The left-hand and middle pieces of the wall set `name`, as far as `sight` squares, walls, doors and opened doors
+    alike, each drawn by `wall_piece(corners, depth, door)` as a full-stage picture, `door` being None, `closed` or
+    `open`; and the doorway the party stands in, `open-door-front-0`. The engine mirrors them for the right-hand side.
     """
-    pieces = {}
-    for prefix, is_door in (('', False), ('door-', True)):
+    pieces = {'open-door-front-0': wall_piece(front_corners(0, 0), 0, 'open')}
+    for prefix, door in (('', None), ('door-', 'closed'), ('open-door-', 'open')):
         for depth in range(1, sight + 1):
-            pieces['{0}front-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, 0), depth, is_door)
-            pieces['{0}front-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -1), depth, is_door)
+            pieces['{0}front-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, 0), depth, door)
+            pieces['{0}front-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -1), depth, door)
             if depth >= 2:
-                pieces['{0}front-far-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -2), depth, is_door)
+                pieces['{0}front-far-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -2), depth, door)
         for depth in range(sight):
-            pieces['{0}left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth), depth + 0.5, is_door)
+            pieces['{0}left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth), depth + 0.5, door)
             if depth >= 1:
-                pieces['{0}far-left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth, -1), depth + 0.5, is_door)
+                pieces['{0}far-left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth, -1), depth + 0.5, door)
     return {'{0}-{1}.svg'.format(name, piece): content for piece, content in pieces.items()}

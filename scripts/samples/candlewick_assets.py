@@ -7,10 +7,10 @@ three rooms the party walk into, the chandlery (`chandlery.svg`), Maud's smithy 
 `candlewick_smithy.py`) and the inn's taproom (`taproom.svg`). Below, four floors, each composed by the engine
 from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its backdrop
 `brick-backdrop.svg`), `vault` for the older stone of the deep, `tile` for the dipping halls and `comb` for the wax
-hive, as far as a fresh candle lights (four squares); the carved door that asks the riddle is a view drawn whole
-(`carved-door.svg`), and so are the halls' cold furnace (`furnace.svg`, drawn in `candlewick_furnace.py`) and the
-stairs down to each floor (`stairs.svg` to the deep, `stairs-tile.svg` to the halls, `stairs-comb.svg` to the hive); the steps standing in the ways out, up (`upstairs.svg`) and down (`downstairs.svg`), are drawn in
-`candlewick_steps.py`. A fight plays in the view of the floor it happens on.
+hive, as far as a fresh candle lights (four squares), their doors shut, opened (`brick-open-door-front-1.svg`) and the
+doorway the party stands in (`brick-open-door-front-0.svg`); the carved door that asks the riddle is a view drawn whole
+(`carved-door.svg`), and so are the stairs down to each floor (`stairs.svg` to the deep, `stairs-tile.svg` to the halls, `stairs-comb.svg` to the hive); the steps standing in the ways out, up (`upstairs.svg`) and down (`downstairs.svg`), are drawn in
+`candlewick_steps.py`, and the halls' cold furnace standing in its square (`great-furnace.svg`) in `candlewick_furnace.py`. A fight plays in the view of the floor it happens on.
 
 The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
@@ -53,7 +53,7 @@ def candlelight():
 def carved_door():
     """The riddle door one square ahead, in the brick corridor: black oak, a face carved in it, its eyes open."""
     corners = front_corners(1, 0)
-    wall = inner(piece_of(BRICK)(corners, 1, False))
+    wall = inner(piece_of(BRICK)(corners, 1, None))
     left, right, top, bottom = section(1)
     door_left, door_right = left + (right - left) * 0.18, left + (right - left) * 0.82
     door_top = top + (bottom - top) * 0.08
@@ -140,7 +140,7 @@ def taproom():
 
 def cover():
     """The brick corridor down to a door, by candlelight: no title on it, the library writing the game's name in each language beside it."""
-    return full_stage(corridor(BRICK, 3, inner(piece_of(BRICK)(front_corners(3, 0), 3, True))) + candlelight())
+    return full_stage(corridor(BRICK, 3, inner(piece_of(BRICK)(front_corners(3, 0), 3, 'closed'))) + candlelight())
 
 
 def stairs(kind, stone):
@@ -217,7 +217,7 @@ def main():
         **{'{0}-backdrop.svg'.format(kind['name']): backdrop(kind) for kind in KINDS},
         **{name: picture for kind in KINDS for name, picture in wall_set(kind['name'], 4, piece_of(kind)).items()},
         'carved-door.svg': carved_door(),
-        'furnace.svg': full_stage(furnace(TILE) + candlelight()),
+        'great-furnace.svg': furnace(),
         'stairs.svg': stairs(VAULT, '#5c6470'),
         'stairs-tile.svg': stairs(TILE, '#6a5844'),
         'stairs-comb.svg': stairs(COMB, '#8a6a34'),

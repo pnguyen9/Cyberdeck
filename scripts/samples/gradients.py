@@ -67,6 +67,12 @@ class Defs:
                             '</radialGradient>')
         return f'url(#{name})'
 
+    def clip(self, name, path, rule='nonzero'):
+        """A clip to the outline of the path `path`, an SVG path's `d`; with `rule` `evenodd`, a shape inside another is a hole."""
+        name = self.prefix + name
+        self.items[name] = f'<clipPath id="{name}"><path d="{path}" clip-rule="{rule}"/></clipPath>'
+        return f'url(#{name})'
+
     def svg(self):
         return '<defs>' + ''.join(self.items.values()) + '</defs>'
 

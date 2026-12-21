@@ -188,7 +188,7 @@
 # # # # # # # # #
 [end]
 [at P: play Rotten floor, once]
-[at Q: play Warden stairs, shown on the map]
+[at Q: play Warden stairs, show Downstairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Deep foes, only if Danger is 1 and Safe steps < 0]
@@ -207,7 +207,7 @@
 [at U: way out = Up, show Upstairs, shown on the map]
 [at V: play Dipping vat, once]
 [at T: play Tally ledger]
-[at F: play Rendering furnace, only if Furnace is not Lit]
+[at F: play Rendering furnace, only if Furnace is not Lit, show Great furnace]
 [at M: play Drying racks, only if Racks is not Cleared]
 [at P: play Pewter moulds, once]
 [at W: play Oil cellar, once]
@@ -218,7 +218,6 @@
 [at K: play Shrine candle, once]
 [at D: way out = Down, show Downstairs, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Halls foes, only if Danger is 1 and Safe steps < 0]
-[view: Halls 4,5 facing north = furnace]
 
 [dungeon: Hive, walls of comb, seeing {Candle} squares, map top right, named The wax hive]
 # # # # # # # # # # #

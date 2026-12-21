@@ -28,7 +28,8 @@ them: the lane's lamp wicks brought home from the hive's hoard (the reason the l
 Floor 2 keeps its shape. Its `Q` becomes the **Wax Warden**, the old chandlers' watchman, set on the stairs down by
 the moths' wax: the fight plays at `Q` while the Warden stands, and beaten, `Q` is the way down to floor 3 (the
 writer picks the engine's phrasing: a way out at `Q` once `Warden is Beaten`, or a `D` square beside it locked until
-then). `H` stays the shaft back up to the lane.
+then). `Q` shows the stairs down standing in it (`downstairs.svg`), as every floor's way down does. `H` stays the shaft
+back up to the lane.
 
 ### The lane's loop
 
@@ -69,7 +70,7 @@ beetles graze the drips.
 | `S` | Where the stairs from floor 2 arrive, facing east. |
 | `V` | **The dipping vat** (once). A rack of wicks hangs over a vat of cold tallow; Wren turns the crank and the rack dips, again and again, until a candle hangs on every wick. One comes out whole: a spare candle. |
 | `T` | **The tally ledger** (read each time the party steps there). The chandlers' book, open on a lectern: "Tallow for the lane, bayberry for the feast, beeswax for the altar.", a seal beside each wax: white, green, gold. The clue to the seal door. |
-| `F` | **The rendering furnace** (view `furnace.svg`, facing west). Cold. With Corin in the party and a flask of oil, he lights it (`Furnace = Lit`): the halls warm up and the hoist's boiler hisses. Without Corin, Garran notes it needs lamp oil. |
+| `F` | **The rendering furnace** (`great-furnace.svg`, standing in its square). Cold. With Corin in the party and a flask of oil, he lights it (`Furnace = Lit`): the halls warm up and the hoist's boiler hisses. Without Corin, Garran notes it needs lamp oil. |
 | `M` | **The drying racks** (fight, once): a wax moth and two ember bats burst from the racks. |
 | `P` | **The moulds** (curious, once). A hundred pewter moulds; in one, a candle shaped like a little old woman with Hesper's nose. Corin: "That's her grandmother. She made one every year. For luck. Sorry, I'll put it back." 15 pennies under the bench. |
 | `W` | **The oil cellar** (once). Barrels of lamp oil: Corin's flasks are filled again (`Oil = 3`). |

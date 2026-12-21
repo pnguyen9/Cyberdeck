@@ -1,10 +1,13 @@
-"""The rendering furnace of the dipping halls, drawn for `candlewick_assets.py`: a view one square ahead, drawn whole.
+"""The rendering furnace of the dipping halls, drawn for `candlewick_assets.py`: a picture standing in its square.
 
-A squat furnace of firebrick fills the end of a tiled corridor, its iron door shut on cold ash, a copper hood over
-it and a pipe climbing out of sight to the hoist's boiler. A few embers still glow in the grate under the door.
+A squat furnace of firebrick stands in the middle of the hall, its iron door shut on cold ash, a copper hood over it
+and a pipe climbing out of sight to the hoist's boiler. A few embers still glow in the grate under the door. The
+engine stands it in its square, as wide and tall as the passage at the square's middle, so it is drawn on a
+full-stage canvas whose edges are that passage's walls, floor and ceiling, the floor showing on either side of it:
+a thing the party walks up to and around, never a wall.
 """
-from candlewick_walls import corridor, inner, line, piece_of
-from dungeon_views import front_corners, section
+from candlewick_walls import line
+from dungeon_views import HEIGHT, WIDTH, full_stage
 from gradients import Defs, shine, tone
 
 FIREBRICK = '#9a5a3a'
@@ -27,28 +30,29 @@ def firebricks(left, top, width, height, fill):
     return '<rect x="{0:.1f}" y="{1:.1f}" width="{2:.1f}" height="{3:.1f}" fill="#2a160c"/>{4}'.format(left, top, width, height, bricks)
 
 
-def furnace(kind):
-    """The furnace one square ahead in the corridor of `kind`'s walls, as a body to lay on the stage."""
-    corners = front_corners(1, 0)
-    wall = inner(piece_of(kind)(corners, 1, False))
-    left, right, top, bottom = section(1)
-    width = right - left
-    body_left, body_right = left + width * 0.14, right - width * 0.14
-    body_top = top + (bottom - top) * 0.36
-    middle = (body_left + body_right) / 2
+def furnace():
+    """The furnace standing on the floor of its square, on a transparent canvas."""
+    width = WIDTH * 0.56
+    body_left, body_right = (WIDTH - width) / 2, (WIDTH + width) / 2
+    bottom = HEIGHT
+    body_top = HEIGHT * 0.4
+    middle = WIDTH / 2
     defs = Defs('furnace-')
     brick = defs.radial('brick', tone(FIREBRICK, 1.25), tone(FIREBRICK, 0.45), 0.5, 0.75, 0.9)
     copper = defs.linear('copper', *COPPER, 1, 0)
     iron = defs.linear('iron', '#7a828c', '#1c1f24', 0, 1)
     ember = defs.halo('ember', '#ff7a2a', 0.9)
+    shadow = defs.halo('shadow', '#000', 0.7)
+    hood_top = body_top - 130
+    floor_shadow = '<ellipse cx="{0:.1f}" cy="{1:.1f}" rx="{2:.1f}" ry="40" fill="{3}"/>'.format(middle, bottom - 6, width * 0.62, shadow)
     hood = ('<path d="M{0:.1f} {1:.1f} L{2:.1f} {1:.1f} L{3:.1f} {4:.1f} L{5:.1f} {4:.1f} Z" fill="{6}" stroke="#2a1408" stroke-width="8"/>'
-            '<rect x="{7:.1f}" y="{8:.1f}" width="70" height="{9:.1f}" fill="{6}" stroke="#2a1408" stroke-width="8"/>').format(
-        body_left - 30, body_top, body_right + 30, middle + 90, body_top - 120, middle - 90, copper, middle - 35, top, body_top - 120 - top)
-    pipe = ('<path d="M{0:.1f} {1:.1f} h120 v-{2:.1f}" stroke="{3}" stroke-width="34" fill="none" stroke-linejoin="round"/>'
-            '<path d="M{0:.1f} {1:.1f} h120 v-{2:.1f}" stroke="#2a1408" stroke-width="44" fill="none" opacity="0.35" stroke-linejoin="round"/>').format(
-        body_right, body_top + 60, body_top + 60 - top, copper)
-    door_width, door_height = width * 0.26, (bottom - body_top) * 0.38
-    door_left, door_top = middle - door_width / 2, body_top + (bottom - body_top) * 0.22
+            '<rect x="{7:.1f}" y="0" width="70" height="{8:.1f}" fill="{6}" stroke="#2a1408" stroke-width="8"/>').format(
+        body_left - 30, body_top, body_right + 30, middle + 90, hood_top, middle - 90, copper, middle - 35, hood_top)
+    pipe = ('<path d="M{0:.1f} {1:.1f} h90 v-{1:.1f}" stroke="{2}" stroke-width="30" fill="none" stroke-linejoin="round"/>'
+            '<path d="M{0:.1f} {1:.1f} h90 v-{1:.1f}" stroke="#2a1408" stroke-width="40" fill="none" opacity="0.35" stroke-linejoin="round"/>').format(
+        body_right, body_top + 60, copper)
+    door_width, door_height = width * 0.4, (bottom - body_top) * 0.38
+    door_left, door_top = middle - door_width / 2, body_top + (bottom - body_top) * 0.2
     door = ('<rect x="{0:.1f}" y="{1:.1f}" width="{2:.1f}" height="{3:.1f}" rx="14" fill="{4}" stroke="#0c0d10" stroke-width="10"/>'
             '{5}<rect x="{6:.1f}" y="{7:.1f}" width="40" height="18" rx="6" fill="#c8ccd2" stroke="#0c0d10" stroke-width="5"/>').format(
         door_left, door_top, door_width, door_height, iron,
@@ -65,4 +69,4 @@ def furnace(kind):
         body_left, body_top, body_right - body_left, bottom - body_top)
     bricks = firebricks(body_left, body_top, body_right - body_left, bottom - body_top, brick)
     gloss = shine(middle - door_width * 0.3, door_top + 40, 50, 10, -8, 0.25)
-    return defs.svg() + corridor(kind, 1, wall + pipe + bricks + furnace_body + hood + door + gloss + grate)
+    return full_stage(defs.svg() + floor_shadow + pipe + bricks + furnace_body + hood + door + gloss + grate)
