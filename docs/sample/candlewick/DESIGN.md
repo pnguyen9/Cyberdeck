@@ -254,6 +254,12 @@ Found while writing the story and playing it through (the core test's seeded run
   will-o'-wick sets on its target, but Garran acts last: the line names him only when he is about to bind that member
   this round, after the member's move is played. A member's move is marked `Done` once played (`Wren action = Done`),
   which is how the line knows.
+- **Moves are taken back before the round starts.** From the second member on, `Back to Wren` (Escape) goes back to
+  the member before; once every move is picked, `Confirm moves` lists them (`Plan`), each option going back to that
+  member's pick alone and `Start the round` playing it. The options read from the values' names: `Wren action`'s
+  (`strikes`, `flares`) and `Wren aim`'s, which also holds the moves without a foe (`the candle`, `the others`, the
+  member bound, `every foe`). A move is kept only once picked whole, target included, so backing out of a target leaves
+  the move picked before; the target is named (`Name aim`) as it is kept, so the French list gives its article.
 - **Garran's bind tells what it heals**: the HP it gives back, never past the member's maximum, or that there was no
   wound left, or that the member is down.
 - **Levels: `Next XP` is 15 times the level** (15, 30, 45, 60, 75: 225 experience from level 1 to 6). A fight gives

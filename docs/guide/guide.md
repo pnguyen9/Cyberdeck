@@ -1224,7 +1224,7 @@ Gauges, flashes, frames and overlays take `on Rat A`, and a shake `[shake: Rat A
 
 ### Picking a target
 
-A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked `[cancel]` backs out:
+A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. A foe’s picture on the stage, or standing in a walk’s view, takes the click as its card does, and the pointer over either shows the rectangle on both. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked `[cancel]` backs out:
 
 ```text
 [loop]
@@ -1250,6 +1250,20 @@ It shows as a small button apart, which Escape, the right button and a two-finge
 ![A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view.](images/target.png)
 
 *Picking a target: the arrows move the red rectangle from foe to foe, and Other move goes back to the moves.*
+
+### Going back before the round
+
+When each member picks a move in turn, let the player change their mind before the round starts. From the second member on, an option marked `[cancel]` among the moves goes back to the member before. Once every move is picked, a last choice lists them, each option going back to that member’s pick, beside one starting the round:
+
+```text
+[choice: Plan below]
+> Start the round = Fight
+> Wren {Wren action} {Wren aim} = Wren [if: Wren action is not Done]
+> Bryn {Bryn action} {Bryn aim} = Bryn [if: Bryn action is not Done]
+> Back to Bryn = Back [cancel]
+```
+
+The values’ names give the options their words: with `[decision: Wren action = Strike as strikes | Flare as flares]`, the option reads “Wren strikes Rat A”. Keep a member’s move in its decisions only once it is picked whole, target included, so that backing out of a target leaves the move picked before. The Candlewick Undercroft does so in its scenes Pick actions and Confirm moves.
 
 ### Several foes, each with its own counters
 

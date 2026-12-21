@@ -67,7 +67,7 @@ async function playInFrench(page, url) {
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
-    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, foeCards: null, shotSuffix: '-fr' }
+    const seen = { pages: [], picks: [], confirm: null, held: null, struck: null, foesInside: null, foeCards: null, shotSuffix: '-fr' }
 
     await playOn(page, seen, isOnStreet)
     await page.press('ArrowUp')
@@ -101,6 +101,11 @@ async function playInFrench(page, url) {
             'Wren se fend sur la teigne, couteau à mèches au poing : 5 PV en moins.',
             'Bryn frappe la teigne, épée du guet au poing : 6 PV en moins.',
         ]],
+    )
+    page.check(
+        'in French, the round\'s moves are listed before it starts, the foe with its article',
+        seen.confirm,
+        ['Lancer le tour', 'Wren frappe la teigne', 'Bryn frappe la teigne', 'Garran frappe la teigne', 'Revenir à Garran'],
     )
     await switchToEnglishWhileWalking(page)
 }
@@ -178,7 +183,7 @@ async function freeCorin(page, url) {
     page.check(
         'in the room\'s fight, Corin strikes with his pole or throws lamp oil',
         freeing.corinOptions,
-        ['Corin strikes', 'Corin throws lamp oil (3 left)'],
+        ['Corin strikes', 'Corin throws lamp oil (3 left)', 'Back to Garran'],
     )
     page.check('Corin\'s oil sets the moth alight, flames laid on its card', freeing.burning, ['Moth'])
 }

@@ -197,13 +197,19 @@ export async function notePage(page, seen, text) {
     }
 }
 
+/** The option starting the round, first in the list of the round's moves, in English and in French. */
+const STARTING_ROUND = ['Start the round', 'Lancer le tour']
+
 /**
  * Clicks the first move offered, or one starting with words the game's `preferred` lists, but for Bryn's first pick:
- * she shields the others, a move without a target, so that the buttons are seen held until the next member's pick.
+ * she shields the others, a move without a target, so that the buttons are seen held until the next member's pick. The
+ * list of the round's moves is always started.
  */
 export async function pickMove(page, seen, offered) {
     const shields = seen.held === null && seen.picks.length === 3 && offered.includes('Bryn shields the others')
-    const wanted = shields ? 'Bryn shields the others' : offered.find(option => seen.preferred?.some(words => option.startsWith(words))) ?? null
+    const isRoundListed = STARTING_ROUND.includes(offered[0])
+    const preferred = isRoundListed ? undefined : offered.find(option => seen.preferred?.some(words => option.startsWith(words)))
+    const wanted = shields ? 'Bryn shields the others' : preferred ?? null
 
     await page.evaluate(`[...document.querySelectorAll('.viewport .option:not([aria-disabled=true])')]
   .find(option => ${JSON.stringify(wanted)} === null || option.textContent.trim() === ${JSON.stringify(wanted)}).click()`)
@@ -309,6 +315,13 @@ export async function answerOptions(page, seen, offered) {
             await pause(300)
             seen.corinOptions = offered
             await page.screenshot('fight-four')
+        }
+
+        // The round's moves listed for confirmation, `Start the round` first: the first list kept and photographed.
+        if (seen.confirm === null && STARTING_ROUND.includes(offered[0])) {
+            await pause(300)
+            seen.confirm = offered
+            await page.screenshot(`fight-confirm${seen.shotSuffix ?? ''}`)
         }
 
         if (seen.picks.length < 3) {
