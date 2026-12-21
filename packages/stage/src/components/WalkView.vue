@@ -134,13 +134,16 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
                     <img
                         v-if="layer.kind === 'piece'"
                         class="walk-piece"
-                        :class="{ mirrored: layer.isMirrored }"
+                        :class="{ mirrored: layer.isMirrored, fading: layer.light < 1 }"
+                        :style="{ '--light': layer.light }"
                         :src="layer.url"
                         alt=""
                     >
                     <svg
                         v-else-if="layer.kind === 'sketch'"
                         class="walk-sketch walk-piece"
+                        :class="{ fading: layer.light < 1 }"
+                        :style="{ '--light': layer.light }"
                         :viewBox="`0 0 ${SKETCH_WIDTH} ${SKETCH_HEIGHT}`"
                         preserveAspectRatio="none"
                     >
@@ -155,7 +158,9 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
                     <div
                         v-else
                         class="walk-standing"
+                        :class="{ fading: layer.light < 1 }"
                         :style="{
+                            '--light': layer.light,
                             left: `${layer.box.left}%`,
                             top: `${layer.box.top}%`,
                             width: `${layer.box.width}%`,
@@ -175,8 +180,9 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
                 </template>
             </template>
             <div
-                v-if="scene.isDark"
+                v-if="scene.darkness > 0"
                 class="walk-dark"
+                :style="{ opacity: scene.darkness }"
             />
         </template>
     </FramedView>
@@ -228,6 +234,11 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 30% 30% at 50% 50%, #050302 40%, rgb(5 3 2 / 0) 100%);
+}
+
+/* The square past sight, which only a little light reaches, drawn as dim as that light. */
+.fading {
+  filter: brightness(var(--light));
 }
 
 .walk-sketch polygon {

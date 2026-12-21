@@ -1,7 +1,7 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { placeNameOf, WALK_FACINGS, type ProjectDocument, type WalkFacing } from '@cyberdeck/core'
 import type { Messages } from '../i18n/messages'
-import type { Walking } from './useWalk'
+import type { Walking } from './walkScene'
 
 export type WalkPlaceMessages = Pick<Messages['player'], 'compassPoints' | 'walkPlace'>
 

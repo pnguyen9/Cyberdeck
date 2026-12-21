@@ -216,11 +216,13 @@ export {
     BACKDROP_PIECE,
     MAXIMUM_SIGHT,
     dungeonSight,
+    dungeonSightReach,
     sightPhrase,
     VIEW_LANES,
     mirroredPieceName,
     OWN_DOORWAY,
     wallPieceName,
+    type DungeonSightReach,
     type SlotDoor,
     type ViewSlot,
 } from './format/wallSets'
@@ -283,7 +285,7 @@ export {
     type LevelOptions,
     type StoryboardLevel,
 } from './storyboard/storyboardLevel'
-export { readTypedNumber, shownAmount, wholeCountIn, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
+export { amountIn, readTypedNumber, shownAmount, wholeCountIn, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
 export { projectFromGame } from './project/projectFromGame'
 export { required } from './shared/required'
 export { isOneOf } from './shared/isOneOf'

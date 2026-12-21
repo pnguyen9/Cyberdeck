@@ -1,5 +1,5 @@
 import { dungeonSquare, dungeonsOf, squarePlaceText, type SquarePlace } from '../format/dungeons'
-import { dungeonSight } from '../format/wallSets'
+import { dungeonSightReach, type DungeonSightReach } from '../format/wallSets'
 import { normalizeName } from '../format/names'
 import { wordsIn } from '../format/wordsByLanguage'
 import type {
@@ -83,14 +83,14 @@ export class WalkPlay {
         }
         const previous = this.host.snapshot().dungeons?.[dungeon.id]
         const isResumed = previous?.walkId === walk.id
-        const sight = this.sightIn(dungeon)
+        const { squares: sight, fraction: sightFraction } = this.sightIn(dungeon)
         // Coming back from a scene, the party sees as far as its sight reaches now: a candle lit in the scene shows more at once.
         const party = isResumed ? withSightSeen(dungeon, omit(previous, 'said'), sight) : startingState(dungeon, walk, previous, sight)
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.holds(condition))
 
-        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight }, isResumed ? undefined : 'enter')
+        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight, sightFraction }, isResumed ? undefined : 'enter')
         return true
     }
 
@@ -102,7 +102,7 @@ export class WalkPlay {
             return null
         }
         const holds = (condition: StoredCondition) => this.holds(condition)
-        const moved = moveParty(walking.dungeon, walking.party, command, mark => isLockedDoor(mark, holds), this.sightIn(walking.dungeon))
+        const moved = moveParty(walking.dungeon, walking.party, command, mark => isLockedDoor(mark, holds), this.sightIn(walking.dungeon).squares)
         const isBump = moved.outcome === 'locked'
         const isStep = moved.outcome === 'stepped'
 
@@ -113,7 +113,7 @@ export class WalkPlay {
         if (isStep) {
             this.host.setSnapshot(playValueNodes(this.host.values, this.host.snapshot(), walking.dungeon.everyStep?.changes ?? []))
             // The squares seen from the new square are those in the sight the step's changes leave, a candle burnt down included.
-            this.withParty(walking.dungeon, withSightSeen(walking.dungeon, { ...moved.state, seen: walking.party.seen }, this.sightIn(walking.dungeon)))
+            this.withParty(walking.dungeon, withSightSeen(walking.dungeon, { ...moved.state, seen: walking.party.seen }, this.sightIn(walking.dungeon).squares))
             this.seeAsFarAsNow(walking.dungeon)
         }
 
@@ -262,7 +262,7 @@ export class WalkPlay {
         this.host.moveOn()
 
         if (!reached.isBump) {
-            this.withParty(walking.dungeon, placedParty(walking.dungeon, walking.party, reached.square, this.sightIn(walking.dungeon)))
+            this.withParty(walking.dungeon, placedParty(walking.dungeon, walking.party, reached.square, this.sightIn(walking.dungeon).squares))
         }
         this.arrive(reached.arrival)
     }
@@ -288,7 +288,7 @@ export class WalkPlay {
         if (square !== undefined && dungeonSquare(dungeon, square).kind === 'floor') {
             const facing = placed.facing ?? party?.facing ?? 'north'
 
-            this.withParty(dungeon, placedParty(dungeon, { ...party, seen: party?.seen ?? '', square, facing }, square, this.sightIn(dungeon)))
+            this.withParty(dungeon, placedParty(dungeon, { ...party, seen: party?.seen ?? '', square, facing }, square, this.sightIn(dungeon).squares))
         }
     }
 
@@ -306,16 +306,16 @@ export class WalkPlay {
     private seeAsFarAsNow(dungeon: StoredDungeon) {
         const snapshot = this.host.snapshot()
         const step = snapshot.step
-        const sight = this.sightIn(dungeon)
+        const { squares: sight, fraction: sightFraction } = this.sightIn(dungeon)
 
-        if (step.type === 'walk' && step.sight !== sight) {
-            this.host.setSnapshot({ ...snapshot, step: { ...step, sight } })
+        if (step.type === 'walk' && (step.sight !== sight || step.sightFraction !== sightFraction)) {
+            this.host.setSnapshot({ ...snapshot, step: { ...step, sight, sightFraction } })
         }
     }
 
-    /** How far the party sees in a dungeon now, a counter's count read as it stands. */
-    private sightIn(dungeon: StoredDungeon): number {
-        return dungeonSight(dungeon, counterId => this.host.values.wholeCountOf(this.host.snapshot(), counterId))
+    /** How far the party sees in a dungeon now, a counter's count read as it stands, its decimals kept. */
+    private sightIn(dungeon: StoredDungeon): DungeonSightReach {
+        return dungeonSightReach(dungeon, counterId => this.host.values.amountOf(this.host.snapshot(), counterId))
     }
 
     /** The walk shown, its dungeon and where the party stands in it. Null at any other stop. */

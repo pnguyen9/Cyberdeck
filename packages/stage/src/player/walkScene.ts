@@ -14,6 +14,16 @@ import {
 import { viewLayers, type ViewLayer } from './wallView'
 import { slotSketch, standingBox, type SketchShape, type StandingBox } from './wallSketch'
 
+/** A dungeon walked, where the party stands in it, and how far it sees (`dungeonSightReach`). */
+export interface Walking {
+    dungeon: StoredDungeon
+    party: DungeonWalkState
+    /** The whole squares the party sees past its own. */
+    sight: number
+    /** How much light reaches the square after those in sight, from 0 to under 1. */
+    sightFraction: number
+}
+
 /** The files a view is drawn from: the author's drawn views, the pieces of a wall set, the pictures standing in squares. */
 export interface WalkPictures {
     /** The file of a background, a view the author drew. */
@@ -26,27 +36,52 @@ export interface WalkPictures {
 /** The picture a character standing in a square shows: the one a file named like the character alone goes to. */
 const STANDING_PICTURE = 'normal'
 
+/** How many steps the light on the square past sight takes from dark to lit: a change too small to see redraws nothing. */
+const LIGHT_STEPS = 10
+
+/** The light the view draws on the square past sight, in steps of `LIGHT_STEPS`: 0 for none, 1 for as lit as the rest. */
+export function fadingLight(sightFraction: number): number {
+    return Math.round(sightFraction * LIGHT_STEPS) / LIGHT_STEPS
+}
+
+/** How many squares on the view is composed of: those in sight, and the square after them while any light reaches it. */
+export function drawnSight({ sight, sightFraction }: Pick<Walking, 'sight' | 'sightFraction'>): number {
+    return fadingLight(sightFraction) > 0 ? sight + 1 : sight
+}
+
+/** The square a layer stands in, counted from the party's: a wall facing the party ends the square before its own. */
+function squareOf(layer: ViewLayer): number {
+    if (layer.type === 'object') {
+        return layer.depth
+    }
+    return layer.slot.face === 'front' ? layer.slot.depth - 1 : layer.slot.depth
+}
+
 /**
  * A layer of the view as drawn: a piece of the wall set (flipped when it is the other side's piece mirrored), the
  * engine's sketch of the pieces the set lacks, or a picture standing in a square, its name on a plate while it has
- * no file.
+ * no file. `light` is 1 for a layer in sight, less for one in the square past sight that a little light reaches.
  */
-export type DrawnLayer =
-    | { id: string; kind: 'piece'; url: string; isMirrored: boolean }
-    | { id: string; kind: 'sketch'; shapes: SketchShape[] }
-    | { id: string; kind: 'standing'; url: string | null; name: string; box: StandingBox }
+export type DrawnLayer = { id: string; light: number } & (
+    | { kind: 'piece'; url: string; isMirrored: boolean }
+    | { kind: 'sketch'; shapes: SketchShape[] }
+    | { kind: 'standing'; url: string | null; name: string; box: StandingBox }
+)
 
 /** What the view shows from a square and facing: the author's drawn view, else the view composed of pieces. */
 export interface WalkScene {
-    /** The same for the same square, facing, doors opened and sight: the view drawn anew when it changes. */
+    /** The same for the same square, facing, doors opened, sight and light past it: the view drawn anew when it changes. */
     key: string
     /** The author's drawn view, `[view: …]`, which takes the place of everything else. */
     pictureUrl: string | null
     /** The wall set's backdrop, the floor and ceiling; null for the engine's. */
     backdropUrl: string | null
     layers: DrawnLayer[]
-    /** At a sight of 0, too dark to see: the view sinks into the dark, the walls around the party dimly made out. */
-    isDark: boolean
+    /**
+     * How deep the dark the view sinks into at a sight of 0, the walls around the party dimly made out: 1 with no light
+     * at all, less as light reaches the party's own square; 0 while the party sees past its own square.
+     */
+    darkness: number
 }
 
 /** A piece of the wall set by name, or the other side's mirrored; null when the set holds neither, or there is no set. */
@@ -61,19 +96,33 @@ function pieceOf(dungeon: StoredDungeon, name: string, pictures: WalkPictures): 
     return own !== null ? { url: own, isMirrored: false } : mirrored !== null ? { url: mirrored, isMirrored: true } : null
 }
 
+/** The light on the square past sight: which square it is, and how much light reaches it (`fadingLight`). */
+export interface FadingSquare {
+    square: number
+    light: number
+}
+
 /**
  * The layers of the composed view (`viewLayers`), each piece from the wall set when it holds it, else sketched;
- * sketches side by side drawn as one.
+ * sketches side by side and as lit drawn as one. The layers of the `fading` square take its light.
  */
-export function composedLayers(dungeon: StoredDungeon, layers: readonly ViewLayer[], pictures: WalkPictures): DrawnLayer[] {
+export function composedLayers(
+    dungeon: StoredDungeon,
+    layers: readonly ViewLayer[],
+    pictures: WalkPictures,
+    fading: FadingSquare | null = null,
+): DrawnLayer[] {
     const drawn: DrawnLayer[] = []
 
     for (const layer of layers) {
+        const light = fading !== null && squareOf(layer) === fading.square ? fading.light : 1
+
         if (layer.type === 'object') {
             const id = `standing ${String(layer.depth)} ${String(layer.lane)}`
             const url = pictures.picture(layer.characterId, STANDING_PICTURE)
+            const name = pictures.characterName(layer.characterId)
 
-            drawn.push({ id, kind: 'standing', url, name: pictures.characterName(layer.characterId), box: standingBox(layer.depth, layer.lane) })
+            drawn.push({ id, light, kind: 'standing', url, name, box: standingBox(layer.depth, layer.lane) })
             continue
         }
         const name = wallPieceName(layer.slot)
@@ -81,11 +130,11 @@ export function composedLayers(dungeon: StoredDungeon, layers: readonly ViewLaye
         const last = drawn.at(-1)
 
         if (piece !== null) {
-            drawn.push({ id: name, kind: 'piece', ...piece })
-        } else if (last?.kind === 'sketch') {
+            drawn.push({ id: name, light, kind: 'piece', ...piece })
+        } else if (last?.kind === 'sketch' && last.light === light) {
             last.shapes.push(...slotSketch(layer.slot, name))
         } else {
-            drawn.push({ id: name, kind: 'sketch', shapes: slotSketch(layer.slot, name) })
+            drawn.push({ id: name, light, kind: 'sketch', shapes: slotSketch(layer.slot, name) })
         }
     }
     return drawn
@@ -97,23 +146,23 @@ const seesOpenedDoorAhead = (layers: readonly ViewLayer[]) =>
 
 /**
  * The view from where the party stands: the author's drawn view when there is one, else the view composed of
- * `layers`, the party's `viewLayers`. A drawn view pictures the doors ahead as the author drew them, shut: once the
- * party has opened one, the composed view shows it open.
+ * `layers`, the party's `viewLayers` as far as `drawnSight`. A drawn view pictures the doors ahead as the author drew
+ * them, shut: once the party has opened one, the composed view shows it open. The square past sight is drawn as dim
+ * as the light reaching it; at a sight of 0, that square is the party's own, and the dark around it lifts by as much.
  */
-export function walkScene(
-    { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
-    layers: readonly ViewLayer[],
-    pictures: WalkPictures,
-): WalkScene {
+export function walkScene(walking: Walking, layers: readonly ViewLayer[], pictures: WalkPictures): WalkScene {
+    const { dungeon, party, sight } = walking
     const backgroundId = seesOpenedDoorAhead(layers) ? null : viewOf(dungeon, party.square, party.facing)
     const pictureUrl = backgroundId === null ? null : pictures.background(backgroundId)
+    const light = fadingLight(walking.sightFraction)
+    const fading = sight > 0 && light > 0 ? { square: sight, light } : null
 
     return {
-        key: `${squarePlaceText(party.square)} ${party.facing} ${String(sight)} ${(party.opened ?? []).join(' ')}`,
+        key: `${squarePlaceText(party.square)} ${party.facing} ${String(sight)} ${String(light)} ${(party.opened ?? []).join(' ')}`,
         pictureUrl,
         backdropUrl: pictureUrl === null ? pieceOf(dungeon, BACKDROP_PIECE, pictures)?.url ?? null : null,
-        layers: pictureUrl === null ? composedLayers(dungeon, layers, pictures) : [],
-        isDark: sight === 0,
+        layers: pictureUrl === null ? composedLayers(dungeon, layers, pictures, fading) : [],
+        darkness: sight === 0 ? 1 - light : 0,
     }
 }
 
@@ -133,11 +182,8 @@ function sceneFiles(scene: WalkScene): string[] {
  * locked until a condition opening once `holds` says the condition does; a move that leaves the party where it stands
  * needs nothing.
  */
-export function filesAround(
-    { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
-    pictures: WalkPictures,
-    holds: (condition: StoredCondition) => boolean,
-): string[] {
+export function filesAround(walking: Walking, pictures: WalkPictures, holds: (condition: StoredCondition) => boolean): string[] {
+    const { dungeon, party, sight } = walking
     const files = MOVES.flatMap(command => {
         const move = moveParty(dungeon, party, command, mark => isLockedDoor(mark, holds), sight)
 
@@ -145,9 +191,9 @@ export function filesAround(
             return []
         }
 
-        const around = { dungeon, party: move.state, sight }
+        const around = { ...walking, party: move.state }
 
-        return sceneFiles(walkScene(around, viewLayers(dungeon, move.state, sight, holds), pictures))
+        return sceneFiles(walkScene(around, viewLayers(dungeon, move.state, drawnSight(walking), holds), pictures))
     })
 
     return [...new Set(files)]

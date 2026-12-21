@@ -14,7 +14,7 @@ import {
     unusedNames,
     wallPieceName,
 } from '../../src/index'
-import { dungeonSight, isWallPieceName, MAXIMUM_SIGHT, OWN_DOORWAY } from '../../src/format/wallSets'
+import { dungeonSight, dungeonSightReach, isWallPieceName, MAXIMUM_SIGHT, OWN_DOORWAY } from '../../src/format/wallSets'
 import { isSquareSeen } from '../../src/runtime/dungeonWalk'
 import { required } from '../../src/shared/required'
 import { monospaceLayout } from '../monospaceLayout'
@@ -221,5 +221,51 @@ describe('how far the party sees', () => {
         expect(seenWith(0)).toEqual([false, false, false])
         expect(seenWith(1)).toEqual([true, false, false])
         expect(seenWith(3)).toEqual([true, true, true])
+        // The square only a little light reaches is not seen: 1.9 marks what 1 does.
+        expect(seenWith(1.9)).toEqual([true, false, false])
+    })
+})
+
+describe('the light past sight', () => {
+    const reachOf = (count: number) => {
+        const reach = dungeonSightReach({ sightFrom: 'candle' }, () => count)
+
+        return [reach.squares, Number(reach.fraction.toFixed(2))]
+    }
+
+    it('takes a counter’s whole part as the squares in sight and the rest as the light on the square after them', () => {
+        expect(reachOf(2.4)).toEqual([2, 0.4])
+        expect(reachOf(0.75)).toEqual([0, 0.75])
+        expect(reachOf(3)).toEqual([3, 0])
+        // The whole part is taken down, as a whole count is: 2.99 still lights 2 squares.
+        expect(reachOf(2.99)).toEqual([2, 0.99])
+        expect(dungeonSight({ sightFrom: 'candle' }, () => 2.99)).toBe(2)
+    })
+
+    it('is kept from no light at all to the farthest sight, which has no square after it', () => {
+        expect(reachOf(-0.5)).toEqual([0, 0])
+        expect(reachOf(MAXIMUM_SIGHT + 0.6)).toEqual([MAXIMUM_SIGHT, 0])
+    })
+
+    it('has no fraction for a sight written as a number, or none written', () => {
+        expect(dungeonSightReach({ sight: 2 }, () => 2.5)).toEqual({ squares: 2, fraction: 0 })
+        expect(dungeonSightReach({}, () => 2.5)).toEqual({ squares: 3, fraction: 0 })
+    })
+
+    it('reaches the walk from a counter with decimals, its fraction updated as a step burns it', () => {
+        const lines = CELLAR
+            .map(line => line.replace('Candle = 2', 'Candle = 2.10'))
+            .flatMap(line => line === '[at D: way out = Drain]' ? [line, '[every step: add Candle -0.25]'] : [line])
+        const runtime = new StoryRuntime(storyFromText(lines))
+        const reached = () => {
+            const { step } = runtime.snapshot
+
+            return step.type === 'walk' ? [step.sight, Number(step.sightFraction.toFixed(2))] : null
+        }
+
+        runtime.start(0)
+        expect(reached()).toEqual([2, 0.1])
+        expect(runtime.walk('forward')).toBe('stepped')
+        expect(reached()).toEqual([1, 0.85])
     })
 })

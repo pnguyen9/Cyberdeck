@@ -14,7 +14,7 @@ import type {
 import { normalizeName } from '../format/names'
 import { givenName } from '../format/textValues'
 import { withoutEntry } from '../shared/omit'
-import { savedAmount, unitsFromText, wholeAmount, writtenAmount } from '../format/counterNumbers'
+import { amountOf, savedAmount, unitsFromText, wholeAmount, writtenAmount } from '../format/counterNumbers'
 import { required } from '../shared/required'
 import { drawFrom } from './chance'
 import { cardCounterOf, cardOfValue, counterIdHeld, isCardValueId, type FoeCountersProject } from '../format/foeCounters'
@@ -79,6 +79,11 @@ export class PlaythroughValues {
     /** What a counter holds now, as a whole number. */
     wholeCountOf(held: PlaythroughHeld, counterId: string): number {
         return wholeAmount(this.countOf(held, counterId), this.counterOf(counterId))
+    }
+
+    /** What a counter holds now, its decimals kept: 2.4 for a candle at 2.40. */
+    amountOf(held: PlaythroughHeld, counterId: string): number {
+        return amountOf(this.countOf(held, counterId), this.counterOf(counterId))
     }
 
     /** A number in one counter's units, in another's: hundredths of a dollar as whole dollars, or back. */

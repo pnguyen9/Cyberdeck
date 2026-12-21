@@ -22,17 +22,40 @@ export function wholeAmount(units: number, counter: Pick<Counter, 'decimals'>): 
     return Math.trunc(units / scaleOf(counter))
 }
 
+/** The number a counter's units make, its decimals kept: 2.4 for 240 hundredths. */
+export function amountOf(units: number, counter: Pick<Counter, 'decimals'>): number {
+    return units / scaleOf(counter)
+}
+
 /**
- * The whole number a counter holds among a playthrough's counters, read by its id: its starting value until
- * the story changes it, and 0 for a counter the story does not have.
+ * What a counter holds among a playthrough's counters, read by its id, in its units: its starting value until the
+ * story changes it, and 0 for a counter the story does not have.
  */
-export function wholeCountIn(counters: readonly Counter[], held: Readonly<Record<string, number>>, counterId: string): number {
+function unitsIn(
+    counters: readonly Counter[],
+    held: Readonly<Record<string, number>>,
+    counterId: string,
+): { units: number; counter: Pick<Counter, 'decimals'> } {
     const counter = counters.find(candidate => candidate.id === counterId)
 
     if (counter === undefined) {
-        return 0
+        return { units: 0, counter: {} }
     }
-    return wholeAmount(Object.hasOwn(held, counterId) ? (held[counterId] ?? 0) : counter.initial, counter)
+    return { units: Object.hasOwn(held, counterId) ? (held[counterId] ?? 0) : counter.initial, counter }
+}
+
+/** The whole number a counter holds among a playthrough's counters (`unitsIn`), its decimals dropped. */
+export function wholeCountIn(counters: readonly Counter[], held: Readonly<Record<string, number>>, counterId: string): number {
+    const { units, counter } = unitsIn(counters, held, counterId)
+
+    return wholeAmount(units, counter)
+}
+
+/** The number a counter holds among a playthrough's counters (`unitsIn`), its decimals kept. */
+export function amountIn(counters: readonly Counter[], held: Readonly<Record<string, number>>, counterId: string): number {
+    const { units, counter } = unitsIn(counters, held, counterId)
+
+    return amountOf(units, counter)
 }
 
 /**

@@ -3,7 +3,7 @@ import { mapSquares, placeNameOf, type GaugePlace, type ProjectDocument } from '
 import { scrollingKeyUse } from '../app/useDialogFocus'
 import type { Messages } from '../i18n/messages'
 import type { KeyUse } from '../input/keyUse'
-import type { Walking } from './useWalk'
+import type { Walking } from './walkScene'
 import { CORNER_MAP_WINDOW, dungeonMapDrawing, FULL_MAP_WINDOW, sidesOfParty, type DungeonMapDrawing } from './dungeonMapDrawing'
 
 export type DungeonMapMessages = Pick<Messages['player'], 'dungeonMapFacing' | 'dungeonMapWays' | 'compassPoint' | 'doorToward'>

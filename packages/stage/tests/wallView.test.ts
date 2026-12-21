@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredCondition, type StoredDungeon } from '@cyberdeck/core'
-import { composedLayers, walkScene, type WalkPictures } from '../src/player/walkScene'
+import { composedLayers, drawnSight, fadingLight, walkScene, type WalkPictures } from '../src/player/walkScene'
 import { viewLayers, type ViewLayer } from '../src/player/wallView'
 import { slotSketch } from '../src/player/wallSketch'
 import { storyFromText } from './storyFromText'
@@ -44,7 +44,7 @@ function hallWalk(candle = 3, edit: (line: string) => string = line => line) {
     }
     const characterId = (name: string) => story.project.characters.find(character => character.name === name)?.id ?? ''
 
-    return { dungeon: step.dungeon, party, sight: step.sight, characterId, runtime }
+    return { dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction, characterId, runtime }
 }
 
 /** Each layer as the piece it shows, or `barrel at 1,0` for a picture standing `depth,lane`. */
@@ -87,8 +87,8 @@ describe('the layers of a composed view', () => {
         const dark = hallWalk(0)
 
         expect(named(viewLayers(dark.dungeon, dark.party, dark.sight), () => '')).toEqual(['left 0', 'right 0'])
-        expect(walkScene(near, viewLayers(near.dungeon, near.party, near.sight), pictures(near.characterId('stone'), [], [])).isDark).toBe(false)
-        expect(walkScene(dark, viewLayers(dark.dungeon, dark.party, dark.sight), pictures(dark.characterId('stone'), [], [])).isDark).toBe(true)
+        expect(walkScene(near, viewLayers(near.dungeon, near.party, near.sight), pictures(near.characterId('stone'), [], [])).darkness).toBe(0)
+        expect(walkScene(dark, viewLayers(dark.dungeon, dark.party, dark.sight), pictures(dark.characterId('stone'), [], [])).darkness).toBe(1)
     })
 
     it('shows a picture standing only if a condition holds while it does, read each time the view is drawn', () => {
@@ -158,7 +158,11 @@ describe('doors opened and the party’s own square', () => {
         const { dungeon, party, sight, characterId } = hallWalk()
         const drawn: StoredDungeon = { ...dungeon, views: [{ square: '4,5', facing: 'north', backgroundId: 'hall-view' }] }
         const sceneOf = (state: DungeonWalkState) =>
-            walkScene({ dungeon: drawn, party: state, sight }, viewLayers(drawn, state, sight), pictures(characterId('stone'), [], ['hall-view']))
+            walkScene(
+                { dungeon: drawn, party: state, sight, sightFraction: 0 },
+                viewLayers(drawn, state, sight),
+                pictures(characterId('stone'), [], ['hall-view']),
+            )
 
         expect(sceneOf(party).pictureUrl).toBe('view:hall-view')
         expect(sceneOf({ ...party, opened: ['4,2'] }).pictureUrl).toBeNull()
@@ -206,10 +210,43 @@ describe('the pieces drawn', () => {
     it('shows the author’s drawn view in place of the composed one, and the composed one while the drawn view has no file', () => {
         const drawn: StoredDungeon = { ...dungeon, views: [{ square: '4,5', facing: 'north', backgroundId: 'hall-view' }] }
         const atStart = (state: DungeonWalkState, files: readonly string[]) =>
-            walkScene({ dungeon: drawn, party: state, sight }, viewLayers(drawn, state, sight), pictures(wallSetId, ['backdrop'], files))
+            walkScene({ dungeon: drawn, party: state, sight, sightFraction: 0 }, viewLayers(drawn, state, sight), pictures(wallSetId, ['backdrop'], files))
 
         expect(atStart(party, ['hall-view'])).toMatchObject({ pictureUrl: 'view:hall-view', backdropUrl: null, layers: [] })
         expect(atStart(party, [])).toMatchObject({ pictureUrl: null, backdropUrl: 'file:backdrop' })
         expect(atStart(party, []).layers.length).toBeGreaterThan(0)
+    })
+})
+
+describe('the light past sight', () => {
+    /** The hall's view with the candle at `candle`, each drawn layer as its id and the light on it. */
+    const litWith = (candle: number) => {
+        const walking = hallWalk(candle)
+        const scene = walkScene(walking, viewLayers(walking.dungeon, walking.party, drawnSight(walking)), pictures(walking.characterId('stone'), []))
+
+        return { scene, lights: scene.layers.map(layer => `${layer.id} ${String(layer.light)}`) }
+    }
+
+    it('draws the square after those in sight as dim as the light reaching it, the squares in sight fully lit', () => {
+        const { scene, lights } = litWith(1.4)
+
+        expect(lights).toEqual(['far left 1 0.4', 'standing 1 0 0.4', 'left 0 1'])
+        expect(scene.darkness).toBe(0)
+    })
+
+    it('draws nothing past sight with no light past it, as a written sight does', () => {
+        expect(litWith(1).lights).toEqual(['left 0 1'])
+    })
+
+    it('takes the light in tenths: a change too small to see keeps the view as it is, the next tenth draws it anew', () => {
+        expect(litWith(1.41).scene.key).toBe(litWith(1.4).scene.key)
+        expect(litWith(1.46).scene.key).not.toBe(litWith(1.4).scene.key)
+        expect([0.04, 0.45, 0.96].map(fadingLight)).toEqual([0, 0.5, 1])
+        expect(drawnSight({ sight: 1, sightFraction: 0.04 })).toBe(1)
+    })
+
+    it('lifts the dark around the party by the light reaching its own square at a sight of 0', () => {
+        expect(litWith(0).scene.darkness).toBe(1)
+        expect(litWith(0.3).scene.darkness).toBeCloseTo(0.7)
     })
 })

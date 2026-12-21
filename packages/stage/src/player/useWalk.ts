@@ -1,9 +1,8 @@
 import { computed, ref, watch, type ComputedRef } from 'vue'
 import {
-    dungeonSight,
-    wholeCountIn,
+    amountIn,
+    dungeonSightReach,
     type Counter,
-    type DungeonWalkState,
     type PlayerSnapshot,
     type StoredCondition,
     type StoredDungeon,
@@ -13,7 +12,7 @@ import {
 import type { Messages } from '../i18n/messages'
 import type { Scheduler } from '../ports/timers'
 import { useSceneMotion, type SceneMotion, type SceneMotionPlayer } from './useSceneMotion'
-import { filesAround, walkScene, type WalkPictures, type WalkScene } from './walkScene'
+import { drawnSight, filesAround, walkScene, type Walking, type WalkPictures, type WalkScene } from './walkScene'
 import { walkSight } from './walkSight'
 import { viewLayers, type ViewLayer } from './wallView'
 
@@ -46,13 +45,6 @@ export interface WalkDependencies {
     /** The place's name, told after the move that brought the party there (`useWalkPlace`); else empty. */
     placeNews: () => string
     messages: () => WalkMessages
-}
-
-/** A dungeon walked, where the party stands in it, and how far it sees. */
-export interface Walking {
-    dungeon: StoredDungeon
-    party: DungeonWalkState
-    sight: number
 }
 
 export interface Walk extends SceneMotionPlayer<WalkScene> {
@@ -135,7 +127,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         const step = snapshot.step
         const party = step.type === 'walk' ? snapshot.dungeons?.[step.dungeon.id] : undefined
 
-        return step.type === 'walk' && party !== undefined ? { dungeon: step.dungeon, party, sight: step.sight } : null
+        return step.type === 'walk' && party !== undefined ? { dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction } : null
     })
     const underWay = computed((): Walking | null => {
         const snapshot = dependencies.snapshot()
@@ -146,15 +138,18 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         const dungeon = dependencies.dungeons().find(candidate => snapshot.dungeons?.[candidate.id]?.walkId !== undefined)
         const party = dungeon === undefined ? undefined : snapshot.dungeons?.[dungeon.id]
 
-        return dungeon === undefined || party === undefined
-            ? null
-            : { dungeon, party, sight: dungeonSight(dungeon, counterId => wholeCountIn(dependencies.counters(), snapshot.counters, counterId)) }
+        if (dungeon === undefined || party === undefined) {
+            return null
+        }
+        const reach = dungeonSightReach(dungeon, counterId => amountIn(dependencies.counters(), snapshot.counters, counterId))
+
+        return { dungeon, party, sight: reach.squares, sightFraction: reach.fraction }
     })
     /** The layers of the view from where the party stands, which the view draws and the screen readers' words tell. */
     const layers = computed(() => underWay.value === null ? [] : viewLayers(
         underWay.value.dungeon,
         underWay.value.party,
-        underWay.value.sight,
+        drawnSight(underWay.value),
         dependencies.holds,
     ))
     const scene = computed((): WalkScene | null => underWay.value === null ? null : walkScene(underWay.value, layers.value, dependencies.pictures))

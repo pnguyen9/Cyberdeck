@@ -335,10 +335,10 @@ describe('the views readied around the party', () => {
         }
 
         // Turning left and right only: stepping back into the wall or at the locked door leaves the party where it stands.
-        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures, () => false)).toHaveLength(2)
+        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction }, pictures, () => false)).toHaveLength(2)
         expect(asked).toHaveLength(2)
         // With the key found, the door opens: the view of it shut is not readied, the view through it being composed.
-        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures, () => true)).toHaveLength(2)
+        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction }, pictures, () => true)).toHaveLength(2)
     })
 })
 
