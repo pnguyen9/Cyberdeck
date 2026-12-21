@@ -21,6 +21,7 @@ import {
 import { measuringValues } from '../../src/pagination/measuringValues'
 import { stateFromSave, toSave } from '../../src/saves/saveData'
 import { checkReferences } from '../../src/importer/checkReferences'
+import { withCharacterWords } from '../../src/storing/characterWords'
 import { required } from '../../src/shared/required'
 import { monospaceLayout } from '../monospaceLayout'
 import { englishStoryWords } from '../englishStoryWords'
@@ -115,6 +116,16 @@ describe('grammatical gender', () => {
 
         expect(foe.values.map(value => [value.shownAs, value.gender])).toEqual([[{ fr: 'le rat' }, undefined], [{ fr: 'la teigne' }, { fr: 'feminine' }]])
         expect([wren.gender, wren.named, garran.gender]).toEqual([{ en: 'feminine', fr: 'feminine' }, undefined, { fr: 'masculine' }])
+    })
+
+    it('takes a character’s gender away in a language whose text names the character without one', () => {
+        const characters = withCharacterWords(both.project.characters, [{ sourceLine: 1, name: 'wren', shownAs: 'Roitelet' }], 'fr')
+        const wren = required(characters.find(character => character.name === 'Wren'))
+        const garran = required(characters.find(character => character.name === 'Garran'))
+        const garranUndeclared = withCharacterWords([garran], [{ sourceLine: 1, name: 'Garran' }], 'fr')
+
+        expect([wren.gender, wren.named, garran.gender]).toEqual([{ en: 'feminine' }, { fr: 'Roitelet' }, { fr: 'masculine' }])
+        expect(garranUndeclared.map(character => 'gender' in character)).toEqual([false])
     })
 
     it('shows the form agreeing with the value held, or with the character it names', () => {

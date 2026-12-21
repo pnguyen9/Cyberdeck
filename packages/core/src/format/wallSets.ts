@@ -99,7 +99,8 @@ export function sightPhrase(sight: number | string): string {
  * much light reaches the square after them, which the view draws dimmed by as much. The count of a counter, `seeing
  * {Candle} squares`, gives both: 2.4 lights 2 squares and the third at 0.4, the whole part taken down as for any whole
  * count, so that 2.99 still lights 2 squares. The count is kept from 0 (too dark to see past its own square) to
- * `MAXIMUM_SIGHT`, which has no square after it. A number written, or `DEFAULT_SIGHT`, has no fraction.
+ * `MAXIMUM_SIGHT`, which has no square after it. A number written, or `DEFAULT_SIGHT`, has no fraction, and is kept
+ * in the same range.
  */
 export interface DungeonSightReach {
     squares: number
@@ -108,10 +109,12 @@ export interface DungeonSightReach {
 
 /** How far the party sees in a dungeon (`DungeonSightReach`), `amountOf` reading a counter's count with its decimals. */
 export function dungeonSightReach(dungeon: Pick<StoredDungeon, 'sight' | 'sightFrom'>, amountOf: (counterId: string) => number): DungeonSightReach {
+    const keptInSight = (squares: number) => Math.min(MAXIMUM_SIGHT, Math.max(0, squares))
+
     if (dungeon.sightFrom === undefined) {
-        return { squares: dungeon.sight ?? DEFAULT_SIGHT, fraction: 0 }
+        return { squares: keptInSight(Math.floor(dungeon.sight ?? DEFAULT_SIGHT)), fraction: 0 }
     }
-    const amount = Math.min(MAXIMUM_SIGHT, Math.max(0, amountOf(dungeon.sightFrom)))
+    const amount = keptInSight(amountOf(dungeon.sightFrom))
     const squares = Math.floor(amount)
 
     return { squares, fraction: amount - squares }

@@ -170,7 +170,10 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                     : dependencies.screenMessages().storyLocked
     })
 
-    /** What the stop shown asks about: the backlog's last entry before a code, the last but options backing out before a choice on cards. */
+    /**
+     * What the stop shown asks about: the backlog's last entry before a code; before a choice on cards, the last but
+     * options backing out and cards picked, so that a card picked earlier is never taken for the move.
+     */
     const askedAbout = computed((): BacklogEntry | undefined => {
         const { step, stage } = snapshot.value
 
@@ -182,7 +185,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
             return runtime.backlog().at(-1)
         }
         return step.type === 'choice' && step.choice.onCards !== undefined
-            ? runtime.backlog().findLast(entry => entry.type !== 'choice' || !entry.isCancel)
+            ? runtime.backlog().findLast(entry => entry.type !== 'choice' || (!entry.isCancel && entry.choice.onCards === undefined))
             : undefined
     })
     const keptPage = computed(() => askedAbout.value?.type === 'page' ? askedAbout.value.page : null)

@@ -566,7 +566,7 @@ export interface Messages {
         readonly foesPresent: (parameters: { readonly foes: string | number }) => string
         /** The label of the row of cards a choice is picked on, for screen readers. */
         readonly targetCards: string
-        /** The title of the dungeon map, the squares seen from above, which the Map button opens during a walk. */
+        /** The name of the dungeon map, the squares seen from above, which the Map button opens during a walk: what screen readers call the panel, and its heading for a dungeon without a name. */
         readonly dungeonMap: string
         /** The label of the row of tabs over the dungeon map: the dungeon map, then the map of the routes explored. */
         readonly mapTabs: string

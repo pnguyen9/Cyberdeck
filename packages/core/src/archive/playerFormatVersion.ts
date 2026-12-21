@@ -16,6 +16,7 @@ import { isAskableName, placeholdersAsWritten } from '../format/textValues'
 import { readAgreement } from '../format/grammaticalGender'
 import { drawsNumbers } from '../format/drawsNumbers'
 import { normalizeName } from '../format/names'
+import { cardOfValue } from '../format/foeCounters'
 
 /** What the rules read: the project, its chapters, and every node and condition in them. */
 interface GameParts {
@@ -89,13 +90,37 @@ function agreesInGender({ project, documents, nodes }: GameParts): boolean {
         || [...nodes, ...translated].some(node => textsShownBy(node).some(agrees) || (node.type === 'observe' && agrees(node.otherwise ?? '')))
 }
 
+/** The decisions that may hold a card picked: those a choice on cards sets, and those copied from one, `[set: Marked = {Aim}]`. */
+function decisionsHoldingCards(nodes: readonly StoredNode[]): Set<string> {
+    const holding = new Set(nodes.flatMap(node => node.type === 'choice' && node.onCards !== undefined ? [node.decisionId] : []))
+    const copies = nodes.flatMap(node => node.type === 'copy' ? [node] : [])
+    let grown = true
+
+    while (grown) {
+        const before = holding.size
+
+        copies.filter(copy => holding.has(copy.fromDecisionId)).forEach(copy => holding.add(copy.decisionId))
+        grown = holding.size > before
+    }
+    return holding
+}
+
+/** A test of a card picked, `[if: Aim is Rat A]`, true while the decision holds that card: 3.15's. */
+function testsCardPicked({ project, nodes, conditions }: GameParts): boolean {
+    const holding = decisionsHoldingCards(nodes)
+
+    return conditions.some(condition => condition.type === 'is' && holding.has(condition.decisionId)
+        && cardOfValue(project, condition.decisionId, condition.valueId) !== undefined)
+}
+
 /**
  * The formats a game may need, newest first. An older Datajack refuses the nodes, conditions, commands
  * and files it does not know: told the game is newer, its player knows to update.
  */
 const FORMAT_RULES: readonly FormatRule[] = [
-    // Datajack 3.14 would show a line agreeing with a value's gender, `{Aim: ébloui | éblouie}`, as written.
-    { format: '3.15', needs: agreesInGender },
+    // Datajack 3.14 would show a line agreeing with a value's gender, `{Aim: ébloui | éblouie}`, as written, and would
+    // find a decision holding a card picked never to be the value named like that card, `Aim is Rat A`.
+    { format: '3.15', needs: game => agreesInGender(game) || testsCardPicked(game) },
     // Datajack 3.13 would refuse foes' stats, a card added to the foes, a test of the foes left and a card named by a
     // value, `on {Aim}`, and would offer no card in a choice on cards with no option naming one.
     {

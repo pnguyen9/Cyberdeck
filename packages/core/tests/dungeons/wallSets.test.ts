@@ -252,6 +252,13 @@ describe('the light past sight', () => {
         expect(dungeonSightReach({}, () => 2.5)).toEqual({ squares: 3, fraction: 0 })
     })
 
+    it('keeps a number written in a stored story from no light at all to the farthest sight', () => {
+        expect([-2, 9].map(sight => dungeonSightReach({ sight }, () => 0))).toEqual([
+            { squares: 0, fraction: 0 },
+            { squares: MAXIMUM_SIGHT, fraction: 0 },
+        ])
+    })
+
     it('reaches the walk from a counter with decimals, its fraction updated as a step burns it', () => {
         const lines = CELLAR
             .map(line => line.replace('Candle = 2', 'Candle = 2.10'))

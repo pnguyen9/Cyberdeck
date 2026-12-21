@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
 import { useStageMessages } from '../i18n/messages'
@@ -9,12 +9,13 @@ import DungeonMapTiles from './DungeonMapTiles.vue'
 import OverlayPanel from './OverlayPanel.vue'
 
 /**
- * The dungeon map, full screen over a walk: the name of the dungeon shown over the squares seen from above around the
- * party, the same in words below, and the map of the routes explored one tab away when the application offers it.
+ * The dungeon map, full screen over a walk: the name of the dungeon as its heading, or "Dungeon map" for a dungeon
+ * without one, the panel itself named "Dungeon map" for screen readers; the squares seen from above around the party
+ * under it, the same in words below, and the map of the routes explored one tab away when the application offers it.
  *
  * `showsKeys`: the close button shows its key, as the player's settings ask.
  */
-defineProps<{
+const props = defineProps<{
     drawing: DungeonMapDrawing
     /** The dungeon's name as players read it: the floor, the place. */
     placeName: string
@@ -26,6 +27,7 @@ defineProps<{
 const emit = defineEmits<{ close: []; routes: [] }>()
 const messages = useStageMessages()
 const map = useTemplateRef<HTMLElement>('map')
+const heading = computed(() => props.placeName === '' ? messages.value.player.dungeonMap : props.placeName)
 
 useDialogFocus(() => map.value)
 </script>
@@ -44,10 +46,10 @@ useDialogFocus(() => map.value)
                 :aria-label="messages.player.mapTabs"
             >
                 <h2
-                    id="dungeon-map-title"
-                    class="tab current"
+                    id="dungeon-map-place"
+                    class="tab current place-name"
                     aria-current="page"
-                >{{ messages.player.dungeonMap }}</h2>
+                >{{ heading }}</h2>
                 <button
                     v-if="isRoutesMapOffered"
                     class="tab routes-tab"
@@ -55,15 +57,11 @@ useDialogFocus(() => map.value)
                 >{{ messages.player.routesMap }}</button>
             </nav>
         </template>
-        <p
-            id="dungeon-map-place"
-            class="place-name"
-        >{{ placeName }}</p>
         <div
             ref="map"
             class="map panel-focus"
             tabindex="0"
-            aria-labelledby="dungeon-map-title dungeon-map-place"
+            aria-labelledby="dungeon-map-place"
             aria-describedby="dungeon-map-summary"
         >
             <DungeonMapTiles :drawing="drawing" />
@@ -87,7 +85,7 @@ useDialogFocus(() => map.value)
   gap: 32px;
 }
 
-/* The dungeon map's title, as plain as the other panels' titles; the routes map beside it, a button. */
+/* The heading of the map shown, as large as the other panels' titles; the routes map beside it, a button. */
 .tab {
   margin: 0;
   font: 600 48px/1.2 system-ui, sans-serif;
@@ -95,6 +93,7 @@ useDialogFocus(() => map.value)
 }
 
 .routes-tab {
+  flex: none;
   padding: 10px 24px;
   border: 1px solid rgb(120 220 255 / 0.35);
   border-radius: 8px;
@@ -110,15 +109,14 @@ useDialogFocus(() => map.value)
   color: #9eeaff;
 }
 
-/* The dungeon's name, as over the walk's message box. */
+/* The dungeon's name, as over the walk's message box, cut short before the routes map's button. */
 .place-name {
-  margin: 12px 0 0;
+  min-width: 0;
   overflow: hidden;
-  font: 600 calc(36px * var(--text-scale, 1))/1.2 Gelasio, Georgia, serif;
+  font-family: Gelasio, Georgia, serif;
   font-variant: small-caps;
   letter-spacing: 0.04em;
   color: #e8c68e;
-  text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
 }

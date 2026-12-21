@@ -105,7 +105,7 @@ describe('a choice picked on cards', () => {
         const { menu, move } = menuOver(choiceOf(2, { onCards: 'foes' }))
 
         move.value = 'Wren strikes'
-        expect(menu.targetPrompt.value).toBe('Wren strikes — pick one with the arrows and Enter, or click it.')
+        expect(menu.targetPrompt.value).toBe('Wren strikes — pick a target with the arrows and Enter, or click it.')
     })
 })
 

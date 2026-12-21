@@ -215,6 +215,28 @@ describe('the player\'s screen', () => {
         expect([screen.keptPage.value?.text, screen.cardMove.value]).toEqual(['Pick whose gear to change.', null])
     })
 
+    it('at a choice on cards after another, keeps the page asking them, never naming the card picked as the move', () => {
+        const lines = [
+            '[party: Wren, Bryn]',
+            'Pick who leads, then who guards.',
+            '[choice: Leader on party]',
+            '> Nobody = Back [cancel]',
+            '[choice: Guard on party]',
+            '> Nobody = Back [cancel]',
+            'Done.',
+        ]
+        const { screen, runtime, move } = screenOver(lines)
+
+        move(() => runtime.next())
+        move(() => {
+            const { step } = runtime.snapshot
+
+            runtime.choose(step.type === 'choice' ? step.choice.options.find(option => option.text === 'Wren')?.id ?? '' : '')
+        })
+        expect(runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options.map(option => option.text) : []).toContain('Bryn')
+        expect([screen.keptPage.value?.text, screen.cardMove.value]).toEqual(['Pick who leads, then who guards.', null])
+    })
+
     it('keeps no page in the text box for a code asked first, nor in full-screen text, whose pages stay shown', () => {
         expect(screenOver(['[ask code: Vault door = swordfish]', 'Done.']).screen.keptPage.value).toBeNull()
         const full = screenOver(['[text: full]', 'What has keys?', '[ask code: Keys riddle = piano]'])

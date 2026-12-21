@@ -36,3 +36,23 @@ describe('the format two counters compared need', () => {
         expect(formatOf(['[counter: Money = 3]', '[counter: Bet = 1]', 'Deal.', '# Win', '[only if: Money >= {Bet}]', 'Won.'])).toBe('2.1')
     })
 })
+
+describe('the format a test of a card picked needs', () => {
+    const FIGHT = [
+        '[decision: Aim = Rat | Rat A | Moth | Run]',
+        '[decision: Marked = Rat A | Moth | Run]',
+        '[foes: Rat, Moth, Rat]',
+        '[choice: Aim on foes]',
+        '> Run = Run [cancel]',
+    ]
+
+    it('is 3.15, for the decision picking the card or a copy of it', () => {
+        expect(formatOf([...FIGHT, '[if: Aim is Rat A]', 'A rat.', '[end]'])).toBe('3.15')
+        expect(formatOf([...FIGHT, '[set: Marked = {Aim}]', '[if: Marked is Moth]', 'The moth.', '[end]'])).toBe('3.15')
+    })
+
+    it('stays older for a value named like a card that no choice on cards can hold', () => {
+        expect(formatOf(['[decision: Picking = Rat | Moth]', '[foes: Rat, Moth]', '[set: Picking = Rat]', '[if: Picking is Rat]', 'A rat.', '[end]']))
+            .toBe('3.13')
+    })
+})

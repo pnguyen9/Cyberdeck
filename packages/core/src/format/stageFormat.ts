@@ -347,7 +347,7 @@ export interface FoeStats {
     stats: FoeStat[]
     /**
      * `drawn twice as large`, `drawn 1.5 times as large`: how many times as large each card's sprite stands in a walk's
-     * or a street's view as a foe of the usual size would, a boss towering over the others. 1 when absent. Since 3.14.2.
+     * or a street's view as a foe of the usual size would, a boss towering over the others. 1 when absent. Since 3.15.
      */
     size?: number
 }

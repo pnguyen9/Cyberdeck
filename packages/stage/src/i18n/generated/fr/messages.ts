@@ -250,7 +250,7 @@ export const messages: Messages = {
         confirmNewGameToBeContinued: "Commencer une nouvelle partie ? Elle remplacera votre sauvegarde automatique, d’où l’histoire reprendra une fois ses prochains chapitres installés. Vos emplacements de sauvegarde ne changent pas.",
         cancel: "Annuler",
         targetPrompt: "Choisissez avec les flèches et Entrée, ou d’un clic.",
-        targetPromptForMove: (parameters) => String(parameters.move) + " — choisissez avec les flèches et Entrée, ou d’un clic.",
+        targetPromptForMove: (parameters) => String(parameters.move) + " — choisissez la cible avec les flèches et Entrée, ou d’un clic.",
         settings: "Paramètres",
         autosaveSlot: "Sauvegarde automatique",
         slot: (parameters) => "Emplacement " + String(parameters.slot),

@@ -155,15 +155,23 @@ async function dungeonMap(page) {
     const squares = await page.evaluate(`[...document.querySelectorAll('.dungeon-map g[data-square]')].map(tile => tile.dataset.square).sort().join(' ')`)
 
     page.check(
-        'the Map key opens the dungeon map named for players: the arrow on the party’s square, the squares seen only, and the same in words',
+        'the Map key opens the dungeon map, headed by the dungeon’s name, Dungeon map to screen readers: the party’s arrow, the squares seen, the same in words',
         [
             await page.evaluate(`document.querySelector('#dungeon-map-place').textContent.trim()`),
+            await page.evaluate(`document.querySelector('.viewport .dungeon-map').getAttribute('aria-label')`),
             await arrowOf(page, '.dungeon-map'),
             squares,
             await page.evaluate(`document.querySelector('.dungeon-map g[data-square="5,2"]').getAttribute('class')`),
             await page.evaluate(`document.querySelector('#dungeon-map-summary').textContent.trim()`),
         ],
-        ['The cider cellar', '2,2 east', '2,1 2,2 2,3 3,1 3,2 3,3 4,1 4,2 4,3 5,1 5,2 5,3', 'doorClosed', 'You are facing east. Ways on: east and south.'],
+        [
+            'The cider cellar',
+            'Dungeon map',
+            '2,2 east',
+            '2,1 2,2 2,3 3,1 3,2 3,3 4,1 4,2 4,3 5,1 5,2 5,3',
+            'doorClosed',
+            'You are facing east. Ways on: east and south.',
+        ],
     )
     await page.screenshot('dungeon-map')
     await page.press('ArrowUp')
