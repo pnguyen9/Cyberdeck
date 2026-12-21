@@ -1047,8 +1047,12 @@ A **project** holds the whole game. Its screens:
 - **Export**: the release label, the chapters to include (of those left out, players see their
   titles, only how many there are, or nothing at all, as the author chooses) and, in a story of several languages, the
   languages players get (the first always; another only once it has a text for every chapter
-  included and every scene, the tab naming those it lacks); and the whole story **as text**, in the
-  language shown, its paragraphs one page each or as written.
+  and scene the game carries, the tab naming those it lacks); and the whole story **as text**, in the
+  language shown, its paragraphs one page each or as written. A game of some chapters carries only the scenes and
+  dungeons those chapters reach, followed as far as they lead (a scene playing another, a dungeon's marks and every
+  step, a walk's Menu button), and only the pictures, music, sounds, voices and videos of those: a free prologue
+  holds nothing of the paid chapters' scenes or maps. The tab says how many scenes the game carries, and names the
+  dungeons it leaves out. The whole game carries every scene and dungeon.
 
 **Text export** writes the story back in the syntax it was written in, with everything changed in
 Cyberdeck: each page its own paragraph (so that the import cuts pages where they were), or, chosen in
@@ -1115,11 +1119,13 @@ merges it.
 game.json                      the project: decisions, counters, names asked for, characters,
                                backgrounds, music, sounds, illustrations, videos and their
                                captions, positions, styles and their CSS, title cards, the order
-                               of scenes, dates, description, credits; the release; every chapter
-                               of the game with whether this archive includes it; each asset file
-                               and its SHA-256
+                               of scenes, dungeons, dates, description, credits; the release;
+                               every chapter of the game with whether this archive includes it;
+                               the scenes and dungeons it leaves out; each asset file and its
+                               SHA-256
 chapters/<id>/chapter.json     each included chapter
-scenes/<id>/scene.json         every scene, in every archive: any chapter may play it
+scenes/<id>/scene.json         each scene the included chapters reach: every scene in an archive
+                               of the whole game
 assets/cover.png               the cover, in every archive of the game
 assets/backgrounds/rooftop.webp
 assets/characters/Marie/smile.png
@@ -1151,8 +1157,16 @@ says a newer game needs an update rather than failing on it, and Datajack 1.0 sh
 without the CSS and title cards it does not know of. Projects are written in the current format, 2.0, and Datajack 2.0 reads every
 1.x game.
 
+An archive leaving scenes or dungeons out (`leftOut` in `game.json`) is of archive format 2, which
+Datajack 3.15 reads; an older Datajack refuses it, saying the game needs a newer Datajack, where it would
+look for every scene's file and lose dungeons on merging. Every other archive stays of format 1.
+
 When an archive is installed, the newer export (by date) brings the project, the release, the
-chapter list and the scenes; an older archive only adds chapters still missing. Asset files go first and
+chapter list and the scenes it carries; an older archive only adds chapters still missing. Scenes and
+dungeons are kept as a union: those a newer archive leaves out stay as installed, and an older archive
+adds the ones still missing, so a free prologue installed after the whole game takes nothing away. A
+game that lacks a scene or dungeon its story leads to all the same stops there, as at the end of the
+chapters installed. Asset files go first and
 `game.json` last, so an interrupted install leaves the previous state intact.
 
 Cyberdeck exports in three ways: the story as text (to edit and import again), the whole game,

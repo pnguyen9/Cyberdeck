@@ -243,7 +243,7 @@ Players open Datajack, press **Add a game…** (or drop the file on it), and pla
 
 > **Tip**
 >
-> Writing chapter by chapter? Tick only the new chapters to make a small update. Players add it like a game, and it joins the one they have, saves and all. Players see how many chapters they're missing. You can also show those chapters' titles, if they give nothing away, or not mention them at all, for a story still being written or kept a mystery. At the last chapter they have, the game says *To be continued…*, or your own words from the last `[to be continued: Marie's story goes on next month.]` they passed. Put one near the top for the whole story, or inside a route for that route alone.
+> Writing chapter by chapter? Tick only the new chapters to make a small update. Players add it like a game, and it joins the one they have, saves and all. It carries only the scenes and dungeons its chapters reach, with their pictures and sounds, so a free first chapter gives nothing of the rest away; the Export tab says how many scenes go with it. Players see how many chapters they're missing. You can also show those chapters' titles, if they give nothing away, or not mention them at all, for a story still being written or kept a mystery. At the last chapter they have, the game says *To be continued…*, or your own words from the last `[to be continued: Marie's story goes on next month.]` they passed. Put one near the top for the whole story, or inside a route for that route alone.
 
 ---
 
