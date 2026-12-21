@@ -262,7 +262,7 @@ async function walkTheDepths(page, seen) {
     ], [true, true, [['Beetle A is beaten.', ['Beetle B']], ['Beetle B is beaten.', []]], '10,4 east'])
     await walk(page, HALLS_ROUTE.slice(13), seen)
     page.check('past the shrine, its candle taken, the halls\' stairs lead down to the fourth floor', [
-        seen.pages.includes('Wren pinches it out, gently, and wraps it in the satchel. Spare candles: 4.'),
+        seen.pages.includes('Wren pinches it out, gently, and wraps it in the satchel. Spare candles: 3.'),
         await arrow(page),
         await placeName(page),
     ], [true, '9,2 east', 'The wax hive'])
@@ -289,8 +289,8 @@ async function lightSpareCandle(page, seen) {
         offered.find(option => option.startsWith('Light a spare candle')),
         seen.pages.at(-1),
     ], [
-        'Light a spare candle (5 left)',
-        'Wren lights a spare candle from the stub of the old one. The light reaches four squares again. Spare candles left: 4.',
+        'Light a spare candle (4 left)',
+        'Wren lights a spare candle from the stub of the old one. The light reaches four squares again. Spare candles left: 3.',
     ])
     await clickOption(page, 'Go on')
     await playOn(page, seen)
@@ -298,7 +298,7 @@ async function lightSpareCandle(page, seen) {
     page.check(
         'the spare candles are counted in the top left corner, under the candle',
         await topLeftGauges(page),
-        [['Candle', null], ['Spares', '4 / 6']],
+        [['Candle', null], ['Spares', '3 / 6']],
     )
     await page.screenshot('spare-candles')
 }
