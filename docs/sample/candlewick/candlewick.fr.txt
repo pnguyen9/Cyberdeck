@@ -20,9 +20,10 @@
 [decision: Garran wears = Gambeson as vieux gambison | Brigandine as brigandine | Breastplate as cuirasse de sergent]
 [decision: Corin wields = Pole as perche d’allumeur | Shod as perche ferrée | Pike as pique d’allumeur]
 [decision: Corin wears = Coat as long manteau | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
+[decision multi: Clues = Ledger as les sceaux du registre (blanc puis vert puis doré) | Tune as l’air des rayons (dom di di dom di)]
 [decision multi: Gear = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
 [decision: Ware = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu | Back]
-[shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Spare candles as Bougies de rechange, Wren wields as Arme de Wren, Wren wears as Armure de Wren, Bryn wields as Arme de Bryn, Bryn wears as Armure de Bryn, Garran wields as Arme de Garran, Garran wears as Armure de Garran, Corin wields as Arme de Corin, Corin wears as Armure de Corin, Gear as Équipement acheté]
+[shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Spare candles as Bougies de rechange, Wren wields as Arme de Wren, Wren wears as Armure de Wren, Bryn wields as Arme de Bryn, Bryn wears as Armure de Bryn, Garran wields as Arme de Garran, Garran wears as Armure de Garran, Corin wields as Arme de Corin, Corin wears as Armure de Corin, Gear as Équipement acheté, Clues as Indices]
 
 [dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right, named Les caves]
 # # # # # # # # #
@@ -43,7 +44,7 @@
 [at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Undercroft foes, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
 [view: Undercroft 8,6 facing south = carved-door]
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named Les voûtes profondes]
@@ -61,7 +62,7 @@
 [at Q: play Warden stairs, show Downstairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Deep foes, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
 
 [dungeon: Halls, walls of tile, seeing {Candle} squares, map top right, named Les salles de trempage]
 # # # # # # # # # # #
@@ -87,7 +88,7 @@
 [at X: play Hoist cage, shown on the map]
 [at K: play Shrine candle, once]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Halls foes, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
 
 [dungeon: Hive, walls of comb, seeing {Candle} squares, map top right, named La ruche de cire]
 # # # # # # # # # # #
@@ -101,7 +102,7 @@
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
-[at N: play Nursery, once]
+[at N: play Nursery, only if Nursery is not Burn and Nursery is not Leave]
 [at E: play The hum]
 [at G: play Grub nest, only if Nest is not Cleared]
 [at W: play Weeping candle, once]
@@ -110,7 +111,7 @@
 [at B: play Silk bridge, once]
 [at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Hive foes, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
 
 # La ruelle des Mèches
 [game mode]
@@ -128,7 +129,7 @@
 [gauge: Garran HP / {Garran max} numbers on Garran = PV]
 [gauge: XP / {Next XP} blue numbers on Wren = Niveau {Level}]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
-Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
+Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier. Garran, le sergent à la retraite qui l’a formée, apporte sa hache de guerre et sa vieille trousse de soldat.
 En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier. Le groupe partage un même niveau, affiché sur la carte de Wren.
 [loop]
 [choice: Visit as a street of shopfront]
@@ -246,7 +247,8 @@ L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L
 [set: Arrival = Top]
 [bg: stairs-tile]
 [music: halls]
-Derrière le poste du Gardien, des marches étroites descendent jusqu’à une porte de carreaux vernissés verts. Au-delà, des salles et des salles de cuves et de séchoirs : l’ancien atelier des chandeliers.
+Vous descendez, encore et encore, dans un air qui se réchauffe, jusqu’à une porte de carreaux vernissés verts. Au-delà, des salles et des salles de cuves et de séchoirs : l’ancien atelier des chandeliers.
+[play: Heavy purse]
 [else if: Floor is Deep and Deep is Up]
 [set: Floor = Undercroft]
 [set: Arrival = Bottom]
@@ -263,6 +265,7 @@ Dans le coin, des barreaux rouillés montent dans un puits étroit jusqu’à un
 [bg: stairs-comb]
 [music: hive]
 Les dernières marches ne sont pas de pierre mais de cire, molles et tièdes sous le pied. Elles descendent dans une caverne qui luit comme de l’or à la lueur de la bougie, chaque paroi taillée en rayons.
+[play: Heavy purse]
 [else if: Floor is Halls and Halls is Up]
 [set: Floor = Deep]
 [set: Arrival = Bottom]
@@ -283,6 +286,13 @@ Vous remontez les marches de cire molle jusqu’aux salles de trempage.
 [set: Floor = Lane]
 [end]
 
+# Scene: Heavy purse
+[if: Pennies >= 30 and Furnace is Lit]
+— Garran : Elle devient lourde, cette bourse, petit. Le monte-charge des salles nous mènerait chez Maud en un rien de temps, et elle en ferait une lame plus tranchante.
+[else if: Pennies >= 30]
+— Garran : Elle devient lourde, cette bourse, petit. Le puits des voûtes remonte jusqu’à la ruelle, et Maud en ferait une lame plus tranchante.
+[end]
+
 # Scene: At the chandlery
 [bg: chandlery]
 [if: Quest is Given]
@@ -298,6 +308,7 @@ Vous remontez les marches de cire molle jusqu’aux salles de trempage.
 — Hesper : Et tenez : douze sous de cire, pour votre peine. Toute la ruelle les accepte. La forge de Maud est juste à côté, si vous voulez plus tranchant qu’un couteau à mèches.
 [end]
 [set: Candle = 4.00]
+[set: Candle warned = 0]
 Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant, moins à mesure qu’elle se consume.
 [if: Spare candles < 2]
 [set: Spare candles = 2]
@@ -487,12 +498,13 @@ Garran glisse deux pots dans sa trousse, pour la prochaine fois que vous reprend
 Sous la paille, un cornet de papier renferme 8 sous de cire.
 
 # Scene: Old carving
-Des mots sont gravés dans le mur, en vieilles lettres carrées : « Ce que nous faisons donne de la lumière, et raccourcit à la tâche. » La marque des chandeliers est taillée dessous.
+Des mots sont gravés dans le mur en vieilles lettres carrées, la marque des chandeliers taillée dessous.
+« Ce que nous faisons donne de la lumière, et raccourcit en la donnant. »
 
 # Scene: Silk cocoon
 Au bout du passage pend un paquet de soie grise de la taille d’un homme. Une bouilloire cabossée gît dessous, près d’une longue perche d’allumeur de réverbères. Le paquet remue.
 [enter: corin center silk fade]
-— Corin : Mmf… allô ? Il y a quelqu’un… oh, une lumière. Oh, Dieu merci, une lumière. Pardon. Bonsoir.
+— Corin : Mmf… hé ho ? Il y a quelqu’un… oh, une lumière. Oh, Dieu merci, une lumière. Pardon. Bonsoir.
 [choice: Cocoon]
 > Le libérer = Free
 > Le laisser pour l’instant = Leave
@@ -534,8 +546,12 @@ Il porte trois flacons d’huile à lampe ; Hesper les remplira.
 Garran s’agenouille, les genoux craquant, près d’une traînée de gouttes de cire, encore molles. Elles quittent la salle par l’est, vers le passage du fond.
 
 # Scene: Carved door
+[if: Riddle tries > 0]
+Le visage sculpté rouvre ses yeux de bois. « Grande quand je suis jeune, petite quand je suis vieille, dit-il. Alors ? »
+[else]
 Une porte de chêne noir barre le passage, un visage sculpté dans son bois. Quand la bougie approche, ses yeux s’ouvrent.
 « Je suis grande quand je suis jeune, et petite quand je suis vieille, dit la porte. Qui suis-je ? »
+[end]
 [if: Riddle tries > 1]
 Wren regarde la bougie dans sa lanterne. Elle était grande quand Hesper l’a allumée. Elle est plus petite maintenant.
 [end]
@@ -575,6 +591,32 @@ Quelque chose de blanc bat contre la vitre de la lanterne : une teigne grosse c
 [set: Moth = Beaten]
 — Bryn : Vous avez vu ça, sergent ?
 — Garran : J’ai vu. Ta garde est tombée au deuxième coup.
+[end]
+
+# Scene: Each step
+[if: Candle <= 0 and Candle warned < 2]
+[set: Candle warned = 2]
+[if: Spare candles > 0]
+La bougie vacille et s’éteint. Dans le noir, Wren tâte la besace : il reste de quoi en rallumer une à la halte.
+[else]
+La bougie vacille et s’éteint, et la besace est vide. À tâtons le long des murs, il faut regagner la ruelle.
+[end]
+[else if: Candle <= 1 and Candle warned < 1]
+[set: Candle warned = 1]
+[if: Spare candles > 0]
+— Wren : La bougie n’est plus qu’un moignon. J’en allumerai une de rechange à la halte avant qu’elle s’éteigne.
+[else]
+— Wren : La bougie n’est plus qu’un moignon, et il n’y en a plus de rechange. Il faudrait remonter.
+[end]
+[end]
+[if: Danger is 1 and Safe steps < 0 and Floor is Undercroft]
+[play: Undercroft foes]
+[else if: Danger is 1 and Safe steps < 0 and Floor is Deep]
+[play: Deep foes]
+[else if: Danger is 1 and Safe steps < 0 and Floor is Halls]
+[play: Halls foes]
+[else if: Danger is 1 and Safe steps < 0]
+[play: Hive foes]
 [end]
 
 # Scene: Undercroft foes
@@ -739,7 +781,6 @@ Au milieu de la salle se dresse une silhouette faite de bougies empilées, haute
 [play: Fight]
 [if: Result is Won]
 [set: Warden = Beaten]
-Derrière l’endroit où il se tenait, des marches étroites descendent vers la chaleur.
 [stop walking: Down]
 [end]
 [end]
@@ -753,10 +794,11 @@ La plupart sortent toutes bosselées. Une seule sort entière.
 # Scene: Tally ledger
 Sur un lutrin repose le registre des chandeliers, aux pages raidies de vieille cire. La dernière ligne, d’une écriture soignée : « Le suif pour la ruelle, le laurier pour la fête, la cire d’abeille pour l’autel. »
 Dans la marge, un sceau est pressé à côté de chaque cire : blanc pour le suif, vert pour le laurier, doré pour la cire d’abeille.
+[set: Clues = Ledger]
 
 # Scene: Rendering furnace
-Le grand fourneau à fondre emplit le fond de la salle, la porte entrebâillée, la grille froide.
 [if: Lamplighter is Freed and Oil > 0]
+[play: Cold furnace]
 — Corin : Oh, je connais ce modèle. De l’huile à lampe sur le petit bois, une étincelle, et… pardon, reculez un peu.
 [add: Oil -1]
 [set: Furnace = Lit]
@@ -764,11 +806,18 @@ Le grand fourneau à fondre emplit le fond de la salle, la porte entrebâillée,
 [flash: white]
 Le fourneau s’éveille dans un rugissement. La chaleur roule à travers les salles, et quelque part, une chaudière se met à siffler.
 — Corin : Ça doit être le monte-charge. Il remonte jusqu’à l’arrière-cave de Hesper. Enfin, il remontait, quand j’étais petit.
-[else if: Lamplighter is Freed]
-— Corin : Un flacon d’huile à lampe suffirait à l’allumer. Seulement, je n’en ai plus. Pardon.
-[else]
+[else if: Lamplighter is Freed and Furnace is not Dry]
+[set: Furnace = Dry]
+[play: Cold furnace]
+— Corin : Un flacon d’huile à lampe suffirait à l’allumer. Seulement, je n’en ai plus. Pardon. Il y avait une cave à huile à cet étage, si ça peut aider.
+[else if: Lamplighter is not Freed and Furnace is not Cold]
+[set: Furnace = Cold]
+[play: Cold furnace]
 — Garran : Froid comme une tombe. Un peu d’huile à lampe le ferait repartir, si on en avait.
 [end]
+
+# Scene: Cold furnace
+Le grand fourneau à fondre emplit le fond de la salle, la porte entrebâillée, la grille froide.
 
 # Scene: Drying racks
 Quelque chose bruisse dans les séchoirs. Une teigne de cire en jaillit, deux chauves-souris de braise sur ses talons, des étincelles plein les ailes.
@@ -808,7 +857,13 @@ Corin remplit ses trois flacons en fredonnant.
 Wren laisse tomber un sou dans le vieux puits. Il tinte longtemps. Puis, tout au fond, quelque chose bourdonne, comme des abeilles en été.
 
 # Scene: Seal door
-Une porte de carreaux verts, avec trois sceaux de cire alignés : un doré, un blanc et un vert. Au-dessus, des lettres sont pressées dans la cire : « Pressez ce que nous faisions, dans l’ordre. »
+[if: Seals is Seen]
+Les trois sceaux attendent, alignés : un doré, un blanc et un vert.
+[else]
+[set: Seals = Seen]
+Une porte de carreaux verts, avec trois sceaux de cire alignés : un doré, un blanc et un vert. Au-dessus, des lettres sont pressées dans la cire : « Pressez ce que nous avons fait, dans l’ordre. »
+[end]
+[loop]
 [if: Seal tries > 2]
 — Bryn : C’était dans le registre des chandeliers : le suif, le laurier, la cire d’abeille. Je les presse ?
 [choice: Offer]
@@ -818,7 +873,8 @@ Une porte de carreaux verts, avec trois sceaux de cire alignés : un doré, un 
 [if: Seal tries > 2 and Offer is Help]
 Bryn presse les sceaux l’un après l’autre : le blanc pour le suif, le vert pour le laurier, le doré pour la cire d’abeille.
 [set: Seals = Open]
-[else]
+[break]
+[end]
 [set: Seals pressed = 0]
 [loop]
 [choice: Seal]
@@ -842,13 +898,15 @@ Le sceau vert s’enfonce à son tour, avec un autre clic.
 [break]
 [end]
 [end]
+[if: Seals is Open or Seal is Leave]
+[break]
+[end]
+Les sceaux ressortent avec un bruit sourd. Ce n’était pas le bon ordre.
 [end]
 [if: Seals is Open]
 Les sceaux se brisent l’un après l’autre, blanc, vert, doré, et la porte s’ouvre.
-[else if: Seal is Leave]
-Vous reculez. Les sceaux attendent.
 [else]
-Les sceaux ressortent avec un bruit sourd. Ce n’était pas le bon ordre.
+Vous reculez. Les sceaux attendent.
 [end]
 
 # Scene: Beetle larder
@@ -888,24 +946,28 @@ Vous la laissez brûler. La niche en paraît plus chaude.
 
 # Scene: Nursery
 Des œufs de teigne couvrent les rayons, chacun gros comme une prune, et tiède.
-[if: Lamplighter is Freed and Oil > 0]
+[if: Lamplighter is Freed and Oil < 1]
+— Corin : Un flacon d’huile suffirait à les brûler, et les miens sont tous vides. Pardon. Les teignes ont descendu l’huile de la ruelle quelque part par ici.
+[else if: Lamplighter is not Freed]
+— Garran : Pour les brûler, il faudrait de l’huile à lampe, et on n’en a pas.
+[end]
 [choice: Nursery]
-> Les brûler avec un flacon d’huile = Burn
+> Les brûler avec un flacon d’huile = Burn [if: Lamplighter is Freed and Oil > 0]
 > Les laisser tranquilles = Leave
+> Revenir plus tard = Later [cancel]
 [if: Nursery is Burn]
 [add: Oil -1]
 [sound: flare]
 Corin verse l’huile, et Wren tend la bougie. Les œufs éclatent en sifflant comme des châtaignes.
-[else]
+[else if: Nursery is Leave]
 — Bryn : Ils n’ont encore rien fait. Laissez-les.
-[end]
 [else]
-[set: Nursery = Leave]
-— Bryn : Ils n’ont encore rien fait. Laissez-les.
+Vous laissez les œufs à leur chaleur, pour l’instant.
 [end]
 
 # Scene: The hum
 Ici, les rayons bourdonnent doucement, les cinq mêmes notes, encore et encore : dom, di, di, dom, di.
+[set: Clues = Tune]
 
 # Scene: Grub nest
 Un nid de soie, et dedans, deux larves dodues et un feu follet qui les tient au chaud.
@@ -963,7 +1025,14 @@ De l’autre côté, dans un pli de soie : 10 sous de cire et un pot d’onguen
 [end]
 
 # Scene: Comb door
+[if: Hum is Seen]
+Le mur de rayons bourdonne faiblement, attendant toujours son air.
+[else]
+[set: Hum = Seen]
 Un mur de rayons barre le chemin, bourdonnant faiblement. On dirait qu’il attend un air de cinq notes.
+Wren pose la main sur les rayons, prêt à taper l’air, une note après l’autre.
+[end]
+[loop]
 [if: Hum tries > 2]
 — Garran : L’air du passage me trotte dans la tête depuis tout à l’heure. Laisse-moi le fredonner.
 [choice: Offer]
@@ -973,8 +1042,8 @@ Un mur de rayons barre le chemin, bourdonnant faiblement. On dirait qu’il atte
 [if: Hum tries > 2 and Offer is Help]
 Garran s’éclaircit la gorge et fredonne, d’une voix grave et bourrue : dom, di, di, dom, di.
 [set: Hum = Open]
-[else]
-Wren pose la main sur les rayons, prêt à taper l’air, une note après l’autre.
+[break]
+[end]
 [set: Hum notes = 0]
 [loop]
 [choice: Note]
@@ -1003,13 +1072,15 @@ Dom, di, di, dom…
 [break]
 [end]
 [end]
+[if: Hum is Open or Note is Leave]
+[break]
+[end]
+Les rayons vrombissent, fâchés, puis se taisent. Ce n’était pas leur air.
 [end]
 [if: Hum is Open]
 Les rayons reprennent l’air, plus fort, et s’écartent comme un rideau.
-[else if: Note is Leave]
-Vous reculez. Les rayons continuent de bourdonner pour eux-mêmes.
 [else]
-Les rayons vrombissent, fâchés, puis se taisent. Ce n’était pas leur air.
+Vous reculez. Les rayons continuent de bourdonner pour eux-mêmes.
 [end]
 
 # Scene: The Moth Mother
@@ -2015,11 +2086,7 @@ Ceux que le follet a enflammés brûlent encore : 2 PV en moins chacun.
 [play: Cap health]
 
 # Scene: Camp
-[if: Lamplighter is Freed]
-Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du groupe {Level} ; sous de cire en poche : {Pennies}. Wren a {Wren HP} PV sur {Wren max}, Bryn {Bryn HP} sur {Bryn max}, Garran {Garran HP} sur {Garran max}, Corin {Corin HP} sur {Corin max}.
-[else]
-Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du groupe {Level} ; sous de cire en poche : {Pennies}. Wren a {Wren HP} PV sur {Wren max}, Bryn {Bryn HP} sur {Bryn max}, Garran {Garran HP} sur {Garran max}.
-[end]
+Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du groupe {Level} ; sous de cire en poche : {Pennies}.
 [loop]
 [choice: Camp]
 > Changer d’équipement = Party
@@ -2033,11 +2100,18 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau du 
 [play: Count hurt]
 [if: Camp is Party]
 [play: Outfitting]
+[else if: Camp is Look and Floor is Undercroft]
+[observe: otherwise « Rien ici que de la poussière de brique et des gouttes de vieille cire. »]
+[else if: Camp is Look and Floor is Deep]
+[observe: otherwise « Rien que de la pierre froide, et une poussière que personne n’a remuée depuis cent ans. »]
+[else if: Camp is Look and Floor is Halls]
+[observe: otherwise « Une mèche tombée, un moule fêlé, l’empreinte d’un pouce de chandelier dans le vernis. Rien à emporter. »]
 [else if: Camp is Look]
-[observe: otherwise « Rien ici que de la poussière et de la vieille cire. »]
+[observe: otherwise « Rien que des rayons, tièdes sous la main, qui bourdonnent faiblement. Rien ici que de la cire et de la soie. »]
 [else if: Camp is Candle]
 [add: Spare candles -1]
 [set: Candle = 4.00]
+[set: Candle warned = 0]
 [sound: flare]
 Wren allume une bougie de rechange au moignon de l’ancienne. La lumière porte de nouveau à quatre cases. Bougies de rechange restantes : {Spare candles}.
 [else if: Hurt is 0]
@@ -2090,11 +2164,7 @@ L’onguent pique, puis apaise. Chacun encore debout regagne 8 PV : Wren en a 
 [play: Cap health]
 
 # Scene: Outfitting
-[if: Lamplighter is Freed]
-Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears} (armure {Wren ward}) ; Bryn, {Bryn wields} (frappe +{Bryn edge}) et {Bryn wears} (armure {Bryn ward}) ; Garran, {Garran wields} (frappe +{Garran edge}) et {Garran wears} (armure {Garran ward}) ; Corin, {Corin wields} (frappe +{Corin edge}) et {Corin wears} (armure {Corin ward}). Choisissez qui change d’équipement.
-[else]
-Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears} (armure {Wren ward}) ; Bryn, {Bryn wields} (frappe +{Bryn edge}) et {Bryn wears} (armure {Bryn ward}) ; Garran, {Garran wields} (frappe +{Garran edge}) et {Garran wears} (armure {Garran ward}). Choisissez qui change d’équipement.
-[end]
+Choisissez qui change d’équipement, pour voir son arme et son armure.
 [loop]
 [choice: Outfit on party]
 > Wren = Wren
