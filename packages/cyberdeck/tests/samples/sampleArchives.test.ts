@@ -70,8 +70,7 @@ describe('the samples built', () => {
 
         expect(project.details.inLanguages?.fr?.name).toBe('Les Caves de la ruelle des Mèches')
         expect(['Rat A', 'Moth', 'Mother', 'Sprite B', 'Warden', 'Bat C', 'Beetle', 'Grub A', 'Wick'].map(frenchOf)).toEqual([
-            'Rat A', 'Teigne', 'Mère-Teigne', 'Lutin de suie B', 'Gardien de cire', 'Chauve-souris de braise C', 'Scarabée de suif', 'Larve à soie A',
-            'Feu follet',
+            'le rat A', 'la teigne', 'la Mère-Teigne', 'le lutin B', 'le Gardien', 'la chauve-souris C', 'le scarabée', 'la larve A', 'le feu follet',
         ])
     }, 60_000)
 

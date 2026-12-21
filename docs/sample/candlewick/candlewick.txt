@@ -78,7 +78,7 @@
 [decision: Seal = White | Green | Gold | Leave]
 [decision: Note = Dum | Dee | Leave]
 [decision: Offer = Help | Try]
-[decision multi: Clues = Ledger as the ledger's seals (white then green then gold) | Tune as the comb's tune (dum dee dee dum dee)]
+[decision multi: Clues = Ledger as the ledger's seals: white – green – gold | Tune as the comb's tune: dum dee dee dum dee]
 
 [counter: Candle = 4.00]
 [counter: Candle warned = 0]

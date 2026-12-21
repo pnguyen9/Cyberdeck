@@ -101,13 +101,13 @@ describe('the Candlewick Undercroft sample’s places, walked again', () => {
 
         expect(clues()).toBeUndefined()
         english.reach('T')
-        expect(clues()).toEqual(['the ledger\'s seals (white then green then gold)'])
+        expect(clues()).toEqual(['the ledger\'s seals: white – green – gold'])
 
         const french = started(candlewickInFrench())
 
         french.decide('Clues', 'Ledger')
         expect(journalOf(french.story.project, french.runtime.snapshot, []).entries.find(entry => entry.name === 'Indices')?.items)
-            .toEqual(['les sceaux du registre (blanc puis vert puis doré)'])
+            .toEqual(['les sceaux du registre\u00a0: blanc – vert – doré'])
     })
 
     it('keeps the nursery for later while Corin has no oil, and offers to burn it once he has', () => {
