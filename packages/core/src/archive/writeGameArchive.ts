@@ -1,3 +1,4 @@
+import { dungeonsOf } from '../format/dungeons'
 import { chapterIn, languagesOf, type ChapterView } from '../format/languages'
 import type { Asset, ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
 import { flattenStoredNodes, mapInnerLists } from '../format/storyNodes'
@@ -6,7 +7,7 @@ import { omit } from '../shared/omit'
 import { assetArchivePath } from './assetPaths'
 import { assetsUsedBy } from './assetsUsedBy'
 import {
-    ARCHIVE_FORMAT,
+    archiveFormatFor,
     chapterPath,
     MANIFEST_PATH,
     MAXIMUM_RELEASE_LENGTH,
@@ -16,9 +17,11 @@ import {
     type ArchivedChapter,
     type GameManifest,
     type LeftOutChapters,
+    type LeftOutContent,
 } from './gameArchive'
 import { extensionOfMediaType } from './mediaTypes'
 import { playerFormatVersion } from './playerFormatVersion'
+import { contentReachedBy, shippedContent, type ShippedContent } from './shippedContent'
 import { writeZip, type ZipEntryToWrite } from './zip'
 
 export interface GameArchiveSource {
@@ -43,28 +46,34 @@ export interface GameArchiveSource {
     exportedAt: Date
 }
 
-/** What an archive ships of the story: the chapters included and every scene, and their texts in each language players get. */
+/**
+ * What an archive ships of the story: the chapters included, the scenes and dungeons they reach, and the texts of
+ * those chapters and scenes in each language players get.
+ */
 interface ShippedDocuments {
     included: ChapterDocument[]
     scenes: ChapterDocument[]
+    content: ShippedContent
     languages: string[]
     everyText: ChapterView[]
 }
 
 export async function createGameArchive(source: GameArchiveSource): Promise<Uint8Array<ArrayBuffer>> {
     const { project } = source
-    const { included, scenes, languages, everyText } = shippedDocuments(source)
+    const { included, scenes, content, languages, everyText } = shippedDocuments(source)
     const release = checkedRelease(source.release)
-    const { assetFiles, assetEntries } = await archivedAssets(project, everyText, source.readAsset)
-    const shipped = shippedProject(project, languages)
+    const shipped = shippedProject(project, languages, content.dungeonIds)
+    const { assetFiles, assetEntries } = await archivedAssets(shipped, everyText, source.readAsset)
     const formatVersion = playerFormatVersion(shipped, everyText)
+    const leftOut = leftOutOf(project, content)
     const manifest: GameManifest = {
-        archiveFormat: ARCHIVE_FORMAT,
+        archiveFormat: archiveFormatFor(leftOut),
         release,
         exportedAt: source.exportedAt.toISOString(),
         project: { ...shipped, formatVersion },
         chapters: archivedChapters(source, [...included, ...scenes]),
         assetFiles,
+        ...(leftOut === undefined ? {} : { leftOut }),
     }
 
     return writeZip([
@@ -76,8 +85,8 @@ export async function createGameArchive(source: GameArchiveSource): Promise<Uint
 }
 
 /**
- * The chapters included, in playing order, and every scene. Refused when the project lacks one, or when
- * a language players get has no text for one of them: none ships hollow.
+ * The chapters included, in playing order, and the scenes and dungeons they reach (`shippedContent`). Refused when
+ * the project lacks one, or when a language players get has no text for one of them: none ships hollow.
  */
 function shippedDocuments({ project, chapters, includedChapterIds, languages: chosenLanguages }: GameArchiveSource): ShippedDocuments {
     const chaptersById = new Map(chapters.map(chapter => [chapter.id, chapter]))
@@ -89,7 +98,8 @@ function shippedDocuments({ project, chapters, includedChapterIds, languages: ch
     const included = project.chapterOrder
         .filter(chapterId => includedChapterIds.includes(chapterId))
         .map(chapterId => required(chaptersById.get(chapterId)))
-    const scenes = project.sceneOrder.map(sceneId => {
+    const content = shippedContent(project, chapters, includedChapterIds)
+    const scenes = content.sceneIds.map(sceneId => {
         const scene = chaptersById.get(sceneId)
 
         if (scene === undefined) {
@@ -110,7 +120,15 @@ function shippedDocuments({ project, chapters, includedChapterIds, languages: ch
     if (hollow !== undefined) {
         throw new Error(`${hollow.title ?? hollow.id} is not written in ${hollow.language} yet`)
     }
-    return { included, scenes, languages, everyText }
+    return { included, scenes, content, languages, everyText }
+}
+
+/** The scenes and dungeons of the project an archive carrying this content leaves out. Undefined when none. */
+function leftOutOf(project: ProjectDocument, content: ShippedContent): LeftOutContent | undefined {
+    const sceneIds = project.sceneOrder.filter(sceneId => !content.sceneIds.includes(sceneId))
+    const dungeonIds = dungeonsOf(project).map(dungeon => dungeon.id).filter(dungeonId => !content.dungeonIds.includes(dungeonId))
+
+    return sceneIds.length === 0 && dungeonIds.length === 0 ? undefined : { sceneIds, dungeonIds }
 }
 
 function checkedRelease(written: string): string {
@@ -158,13 +176,14 @@ async function archivedAssets(
     return { assetFiles, assetEntries }
 }
 
-/** The project in the languages players get, its endings' translations included. */
-function shippedProject(project: ProjectDocument, languages: string[]): ProjectDocument {
+/** The project in the languages players get, its endings' translations included, with the dungeons the archive carries. */
+function shippedProject(project: ProjectDocument, languages: string[], dungeonIds: readonly string[]): ProjectDocument {
     const { inLanguages, ...details } = project.details
     const detailsShipped = onlyIn(inLanguages ?? {}, languages)
 
     return {
         ...project,
+        ...(project.dungeons === undefined ? {} : { dungeons: project.dungeons.filter(dungeon => dungeonIds.includes(dungeon.id)) }),
         languages,
         details: Object.keys(detailsShipped).length === 0 ? details : { ...details, inLanguages: detailsShipped },
         endings: project.endings.map(({ translations, ...rest }) => {
@@ -188,7 +207,7 @@ function archivedChapters(source: GameArchiveSource, shippedDocuments: readonly 
         const document = chaptersById.get(chapterId)
         const ownEndingIds =
             shown === 'hidden' && document !== undefined
-                ? [...new Set(endingIdsIn(document))].filter(endingId => !shippedEndingIds.has(endingId))
+                ? [...new Set(reachedDocuments(source, chapterId).flatMap(endingIdsIn))].filter(endingId => !shippedEndingIds.has(endingId))
                 : []
 
         return {
@@ -199,6 +218,13 @@ function archivedChapters(source: GameArchiveSource, shippedDocuments: readonly 
             ...(ownEndingIds.length === 0 ? {} : { endingIds: ownEndingIds }),
         }
     })
+}
+
+/** A chapter, and the scenes it reaches: where the endings it leads to are written. */
+function reachedDocuments({ project, chapters }: GameArchiveSource, chapterId: string): ChapterDocument[] {
+    const reachedIds = new Set([chapterId, ...contentReachedBy(project, chapters, [chapterId]).sceneIds])
+
+    return chapters.filter(document => reachedIds.has(document.id))
 }
 
 /** The endings a document leads to. */

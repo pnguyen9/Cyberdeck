@@ -59,9 +59,11 @@ export {
     MANIFEST_PATH,
     uncountedEndingIds,
     countedEndingCount,
+    carriedSceneIds,
     type ArchivedAssetFile,
     type ArchivedChapter,
     type LeftOutChapters,
+    type LeftOutContent,
     type GameArchive,
     type GameManifest,
 } from './archive/gameArchive'
