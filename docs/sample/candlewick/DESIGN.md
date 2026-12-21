@@ -78,7 +78,7 @@ beetles graze the drips.
 | `R` | **The seal door** (locked until `Seals is Open`). Three wax seals in a row, gold, white and green, pressed as choices in the ledger's order. After three wrong tries, Bryn offers to press them. |
 | `B` | **The beetle larder** (fight, once): two tallow beetles over a heap of wax scraps. Loot: 12 pennies. |
 | `X` | **The hoist** (way out to the lane, locked until `Furnace is Lit`). A cage on chains that once lifted wax to the chandlery's cellar. |
-| `K` | **The shrine candle** (choice, once). A stub that has burned for a hundred years before the chandlers' mark. Take it (a spare candle) or leave it burning (a line at the ending: Hesper goes down to see it). |
+| `K` | **The shrine candle** (choice, once). A stub that has burned for a hundred years before the chandlers' mark. Take it (a spare candle) or leave it burning (a line at the ending: Hesper goes down to see it). Taken, its niche is gone from the view (`show Candle niche only if Shrine is not Take`). |
 | `D` | Way out down to the hive. |
 
 Wandering foes: `random 1 10`, after the 3 safe steps.
@@ -111,12 +111,12 @@ honey-gold cells, doorways hung with curtains of grey silk, the air warm and sti
 |---|---|
 | `U` | Way out up to the halls. |
 | `S` | Where the stairs arrive, facing west. |
-| `N` | **The nursery** (choice, until made). Moth eggs on the comb, each the size of a plum, warm. Burn them with a flask of Corin's oil, or leave them; the ending says which. Without oil, Corin (or Garran) says so and the party may come back later. |
+| `N` | **The nursery** (choice, until made). Moth eggs on the comb, each the size of a plum, warm. Burn them with a flask of Corin's oil, or leave them; the ending says which. Without oil, Corin (or Garran) says so and the party may come back later. Burnt, the eggs are gone from the view (`show Moth eggs only if Nursery is not Burn`). |
 | `E` | **The hum**, on the passage west, heard each time the party passes. The comb itself hums a tune: the same five notes, over and over. The clue to the comb door, kept in the journal under Clues. |
 | `G` | **The grub nest** (fight, once): two silk grubs and a will-o'-wick. |
 | `W` | **The weeping candle** (curious, once). A candle as tall as Garran, its wax running down into the comb like tears; the moths built the hive around it. Words on it in the chandlers' letters: "Light is a thing you give away." |
-| `L` | **The lamp hoard** (once). The wicks and oil of every lamp in the lane, carried down by the moths: a spare candle, `Oil = 3`, and `Lamps = Found` for the ending. |
-| `C` | **The sleepy cocoon** (once). A small silk bundle snoring: Pip, the inn's cat, missing a fortnight and fat on wax. Bryn carries her. `Pip = Found`. |
+| `L` | **The lamp hoard** (once). The wicks and oil of every lamp in the lane, carried down by the moths: a spare candle, `Oil = 3`, and `Lamps = Found` for the ending, after which the heap is gone from the view. |
+| `C` | **The sleepy cocoon** (once). A small silk bundle snoring: Pip, the inn's cat, missing a fortnight and fat on wax. Bryn carries her. `Pip = Found`, after which the bundle is gone from the view. |
 | `B` | **The silk bridge** (choice, once). A crevice spanned by ropes of silk. Cross carefully (Garran tests each rope: nothing happens) or hurry (a tallow beetle drops from the rope: fight). |
 | `R` | **The comb door** (locked until `Hum is Open`): a wall of comb that opens when its tune is tapped back, five choices of "dum" or "dee" (French « dom » or « di »). After three wrong tries, Garran offers to hum it. |
 | `Q` | **The Moth Mother** (fight, once, shown on the map): the Mother and two silk grubs. Won: the walk ends. |
