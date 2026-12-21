@@ -1471,8 +1471,14 @@ export interface Messages {
             /** Nothing. */
             readonly hidden: string
         }
-        /** Under the chapters: the scenes every archive carries, listed; {count} counts them. */
-        readonly scenesToo: (parameters: { readonly count: number; readonly titles: string | number }) => string
+        /** Under the chapters, when the game carries every scene: the scenes, listed; {count} counts them. */
+        readonly everyScene: (parameters: { readonly count: number; readonly titles: string | number }) => string
+        /** Under the chapters, when some are left out: the scenes the chapters ticked play, listed; {carried} counts them, {count} counts every scene of the story. */
+        readonly scenesReached: (parameters: { readonly carried: number; readonly count: string | number; readonly titles: string | number }) => string
+        /** Under the chapters, when the chapters ticked play no scene; {count} counts every scene of the story. */
+        readonly noSceneReached: (parameters: { readonly count: number }) => string
+        /** Under the chapters, when the chapters ticked walk none of some dungeons: their names, listed; {count} counts them. */
+        readonly dungeonsLeftOut: (parameters: { readonly count: number; readonly names: string | number }) => string
         /** The button exporting the game. */
         readonly export: string
         /** Beside the story's first language among those to export. */

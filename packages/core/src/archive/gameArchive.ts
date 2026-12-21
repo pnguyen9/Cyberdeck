@@ -9,7 +9,8 @@ import type { ChapterDocument, ProjectDocument } from '../format/storyFormat'
  *   - every chapter, with whether this archive includes it;
  *   - the file of each asset with its SHA-256, so that a file altered after export is refused.
  * - `chapters/<id>/chapter.json` for each included chapter.
- * - `scenes/<id>/scene.json` for every scene, in every archive, since any chapter may play them.
+ * - `scenes/<id>/scene.json` for each scene the included chapters reach (`shippedContent`): every scene in an
+ *   archive of every chapter.
  * - `assets/cover.<extension>`, in every archive of the game, so that the library always shows it.
  * - `assets/backgrounds/<name>`, `assets/characters/<character>/<expression>`,
  *   `assets/illustrations/<name>`, `assets/music/<name>`, `assets/sounds/<name>` and
@@ -18,8 +19,17 @@ import type { ChapterDocument, ProjectDocument } from '../format/storyFormat'
  *
  * The whole game and a few chapters are the same format. Installing merges archives of one game.
  * What only the editor needs, such as the file a chapter was imported from, is left out.
+ *
+ * An archive carrying every scene and dungeon of the game is of format 1, which every Datajack reads.
  */
 export const ARCHIVE_FORMAT = 1
+
+/**
+ * The format of an archive leaving scenes or dungeons out (`leftOut`). Datajack before 3.15 would look for every
+ * scene's file, and on merging would keep only the dungeons of the newer export: it refuses this format as a game made
+ * for a newer Datajack.
+ */
+export const ARCHIVE_FORMAT_LEAVING_OUT = 2
 
 export const MANIFEST_PATH = 'game.json'
 
@@ -55,8 +65,17 @@ export interface ArchivedAssetFile {
     sha256: string
 }
 
+/**
+ * The scenes and dungeons of the game an archive leaves out, by identifier, no chapter it includes reaching them. The
+ * project still lists every scene in `sceneOrder`; it holds only the dungeons carried.
+ */
+export interface LeftOutContent {
+    sceneIds: string[]
+    dungeonIds: string[]
+}
+
 export interface GameManifest {
-    archiveFormat: typeof ARCHIVE_FORMAT
+    archiveFormat: typeof ARCHIVE_FORMAT | typeof ARCHIVE_FORMAT_LEAVING_OUT
     /** Chosen by the author and shown to players: `1.0`, `Chapter 3`… Installing orders archives by `exportedAt`. */
     release: string
     exportedAt: string
@@ -65,13 +84,27 @@ export interface GameManifest {
     chapters: ArchivedChapter[]
     /** The file of each asset the archive includes, by asset identifier. */
     assetFiles: Record<string, ArchivedAssetFile>
+    /** What the archive leaves out of the game's scenes and dungeons. Absent when it carries them all. */
+    leftOut?: LeftOutContent
+}
+
+/** The format of an archive leaving this out: the oldest that says so. */
+export function archiveFormatFor(leftOut: LeftOutContent | undefined): GameManifest['archiveFormat'] {
+    return leftOut === undefined ? ARCHIVE_FORMAT : ARCHIVE_FORMAT_LEAVING_OUT
+}
+
+/** The scenes a manifest's archive carries, or a player installed, in the project's order. */
+export function carriedSceneIds(manifest: GameManifest): string[] {
+    const leftOut = new Set(manifest.leftOut?.sceneIds)
+
+    return manifest.project.sceneOrder.filter(sceneId => !leftOut.has(sceneId))
 }
 
 export interface GameArchive {
     manifest: GameManifest
     /** The included chapters, in playing order. */
     chapters: ChapterDocument[]
-    /** Every scene of the game, in the order of `project.sceneOrder`. */
+    /** The scenes the archive carries (`carriedSceneIds`), in the order of `project.sceneOrder`. */
     scenes: ChapterDocument[]
     /** Contents of the asset files, by archive path. Each matches its SHA-256. */
     assetFiles: Map<string, Uint8Array<ArrayBuffer>>

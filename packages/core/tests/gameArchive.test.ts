@@ -103,11 +103,11 @@ async function alter(
     )
 }
 
-/** A game of two chapters and a scene, archived with only its second chapter. */
+/** A game of two chapters and a scene the second plays, archived with only that chapter. */
 async function gameWithScene(): Promise<{ bytes: Uint8Array<ArrayBuffer>; sceneId: string }> {
     let nextId = 1
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
-    const text = ['# One', 'Hello.', '[play: Farewell]', '# Two', 'Later.', '# Scene: Farewell', '[bg: rooftop]', 'Bye.'].join('\n')
+    const text = ['# One', 'Hello.', '# Two', 'Later.', '[play: Farewell]', '# Scene: Farewell', '[bg: rooftop]', 'Bye.'].join('\n')
     const stored = storeImport(
         importText(text, { layout: monospaceLayout, locale: 'en' }),
         createProject({ name: 'Scenes', locale: 'en' }, environment),
@@ -223,7 +223,7 @@ describe('game archives', () => {
         expect(street?.assetId).toBeNull()
     })
 
-    it('carries every scene with the assets it uses, even in an archive of a chapter that does not play it', async () => {
+    it('carries the scenes its chapters play, with the assets they use', async () => {
         const { bytes, sceneId } = await gameWithScene()
         const archive = await readGameArchive(bytes)
 
@@ -358,7 +358,7 @@ describe('game archives refuse', () => {
 
     it('a game made for a newer Datajack', async () => {
         expect(await refusal(files => changeJson(files, MANIFEST_PATH, manifest => {
-            manifest.archiveFormat = 2
+            manifest.archiveFormat = 3
         }))).toEqual({ code: 'newerPlayer' })
         expect(await refusal((files, game) => changeJson(files, chapterPath(game.one.id), chapter => {
             chapter.formatVersion = '3.16'
@@ -398,7 +398,7 @@ describe('game archives refuse', () => {
         }
         expect(await problemOf(files => files.delete(MANIFEST_PATH))).toEqual({ code: 'notAGame', path: 'game.json' })
         expect(await problemOf(files => changeJson(files, MANIFEST_PATH, manifest => {
-            manifest.archiveFormat = 2
+            manifest.archiveFormat = 3
         }))).toEqual({ code: 'newerPlayer' })
         expect(
             await problemOf((files, game) =>

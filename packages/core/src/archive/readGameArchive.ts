@@ -3,7 +3,7 @@ import type { ChapterDocument } from '../format/storyFormat'
 import { readArchiveDocument, type ArchiveEntries, type DocumentFault } from './archiveDocument'
 import { ArchiveError } from './archiveError'
 import { checkGameManifest, documentArchiveError } from './checkGameManifest'
-import { chapterPath, MANIFEST_PATH, scenePath, sha256, type GameArchive, type GameManifest } from './gameArchive'
+import { carriedSceneIds, chapterPath, MANIFEST_PATH, scenePath, sha256, type GameArchive, type GameManifest } from './gameArchive'
 import { readZip } from './zip'
 
 /**
@@ -14,7 +14,7 @@ export async function readGameArchive(bytes: Uint8Array<ArrayBuffer>): Promise<G
     const entries: ArchiveEntries = new Map(readZip(bytes).map(entry => [entry.path, entry]))
     const manifest = await readArchiveDocument(entries, MANIFEST_PATH, checkGameManifest, gameFault(MANIFEST_PATH))
     const chapters = await readDocuments(entries, manifest.chapters.filter(chapter => chapter.included).map(chapter => chapter.id), 'chapter')
-    const scenes = await readDocuments(entries, manifest.project.sceneOrder, 'scene')
+    const scenes = await readDocuments(entries, carriedSceneIds(manifest), 'scene')
 
     return { manifest, chapters, scenes, assetFiles: await readAssetFiles(entries, manifest) }
 }

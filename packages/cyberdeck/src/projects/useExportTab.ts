@@ -1,4 +1,4 @@
-import { languageNameOrCode, languagesOf, type LeftOutChapters, type PageLayout } from '@cyberdeck/core'
+import { dungeonsOf, languageNameOrCode, languagesOf, shippedContent, type LeftOutChapters, type PageLayout } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { listText } from '@cyberdeck/stage/listText'
 import { computed, ref, watch } from 'vue'
@@ -48,20 +48,36 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         isIncluded: !excludedChapterIds.value.includes(chapter.id),
     })))
     const isLeavingOut = computed(() => included.value.length < chapters.value.length)
-    const scenesText = computed(() => scenes.value.length === 0
-        ? null
-        : messages().scenesToo({ titles: listText(scenes.value.map(scene => scene.title ?? ''), locale()), count: scenes.value.length }))
+    /** The scenes and dungeons the game carries: those the chapters ticked reach, in any of the story's languages. */
+    const shipped = computed(() => shippedContent(project.value, everyText.value, included.value.map(chapter => chapter.id)))
+    const scenesText = computed(() => {
+        const count = scenes.value.length
+        const carried = scenes.value.filter(scene => shipped.value.sceneIds.includes(scene.id))
+        const titles = listText(carried.map(scene => scene.title ?? ''), locale())
+
+        if (count === 0) {
+            return null
+        }
+        return carried.length === count ? messages().everyScene({ count, titles })
+            : carried.length === 0 ? messages().noSceneReached({ count }) : messages().scenesReached({ carried: carried.length, count, titles })
+    })
+    const dungeonsText = computed(() => {
+        const leftOut = dungeonsOf(project.value).filter(dungeon => !shipped.value.dungeonIds.includes(dungeon.id))
+        const names = listText(leftOut.map(dungeon => dungeon.name), locale())
+
+        return leftOut.length === 0 ? null : messages().dungeonsLeftOut({ names, count: leftOut.length })
+    })
 
     watch(dependencies.paragraphsAsWritten, () => {
         textDownload.forget()
     })
 
     /**
-     * The story's languages, each with the chapters shipped and scenes it has no text for yet: a
+     * The story's languages, each with the chapters and scenes shipped it has no text for yet: a
      * language players get has every one. The first always goes.
      */
     const languages = computed(() => {
-        const shippedIds = new Set([...included.value.map(chapter => chapter.id), ...scenes.value.map(scene => scene.id)])
+        const shippedIds = new Set([...included.value.map(chapter => chapter.id), ...shipped.value.sceneIds])
 
         return languagesOf(project.value).map((code, index) => {
             const missing = everyText.value
@@ -161,6 +177,7 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         chapterChoices,
         isLeavingOut,
         scenesText,
+        dungeonsText,
         languageChoices,
         shippedLanguages,
         canExport,

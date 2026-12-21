@@ -59,14 +59,18 @@ export {
     MANIFEST_PATH,
     uncountedEndingIds,
     countedEndingCount,
+    carriedSceneIds,
+    archiveFormatFor,
     type ArchivedAssetFile,
     type ArchivedChapter,
     type LeftOutChapters,
+    type LeftOutContent,
     type GameArchive,
     type GameManifest,
 } from './archive/gameArchive'
 export { isSupportedAssetMediaType, MEDIA_TYPES_BY_EXTENSION, mediaTypeOfFile } from './archive/mediaTypes'
 export { assetsUsedBy } from './archive/assetsUsedBy'
+export { contentReachedBy, shippedContent, type ShippedContent } from './archive/shippedContent'
 export { safeFileName } from './archive/assetPaths'
 export { checkGameManifest } from './archive/checkGameManifest'
 export { readGameArchive } from './archive/readGameArchive'

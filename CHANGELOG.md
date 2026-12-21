@@ -3,6 +3,18 @@
 ## 3.15.0 — unreleased
 
 ### Both applications
+- **A game of some chapters carries only what they reach**: an export with chapters left out carries the
+  scenes and dungeons its chapters reach, followed as far as they lead (a scene playing another, a
+  dungeon's marks and every step, a walk's Menu button), and only the pictures, music, sounds, voices
+  and videos of those, where it carried every scene and dungeon with their files. A free prologue of a
+  paid story holds nothing of the paid chapters' scenes or maps. The Export tab says how many scenes
+  the game carries and names the dungeons it leaves out. The whole game carries everything, as before.
+- Installing keeps every scene and dungeon installed: a newer prologue installed over the whole game
+  takes nothing away, and an older whole game installed over a prologue adds what it lacked; saves and
+  progress stay as they were. A game lacking a scene or dungeon its story leads to stops there, as at
+  the end of the chapters installed.
+- An archive leaving scenes or dungeons out is of archive format 2, which needs Datajack 3.15: an
+  older Datajack says the game needs a newer one. Other archives still open in every Datajack.
 - **Sight that fades**: a dungeon seeing as far as a counter with decimals, `seeing {Candle} squares`,
   lights the square past its whole squares by what is left over: at 2.4, two squares are lit and the
   third is drawn at four tenths of its light, so a candle burning down dims the view step by step

@@ -6,7 +6,7 @@ import type { ProjectBackup } from './projectBackup'
  * A game exported, as a project again, for an author who lost their own. What the archive carries
  * comes back as it was written, under the same identifier, so that players' saves still know the
  * game.
- * - Chapters the archive left out leave the story's order.
+ * - Chapters and scenes the archive left out leave the story's order.
  * - Entries whose file it left out stay, waiting for one.
  * - Definitions written among the pages, which archives drop, are kept by the project itself and
  *   come back in Definitions.
@@ -17,10 +17,12 @@ export function projectFromGame(archive: GameArchive): { backup: ProjectBackup; 
     const kept = (assetId: string | null) => assetId !== null && shippedAssetIds.has(assetId) ? assetId : null
     const shipped = manifest.project
     const chapterIds = new Set(archive.chapters.map(chapter => chapter.id))
+    const sceneIds = new Set(archive.scenes.map(scene => scene.id))
     const project: ProjectDocument = {
         ...shipped,
         formatVersion: FORMAT_VERSION,
         chapterOrder: shipped.chapterOrder.filter(chapterId => chapterIds.has(chapterId)),
+        sceneOrder: shipped.sceneOrder.filter(sceneId => sceneIds.has(sceneId)),
         assets: shipped.assets.filter(asset => shippedAssetIds.has(asset.id)),
         backgrounds: shipped.backgrounds.map(background => ({ ...background, assetId: kept(background.assetId) })),
         music: shipped.music.map(track => ({ ...track, assetId: kept(track.assetId) })),

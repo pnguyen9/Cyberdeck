@@ -1,14 +1,18 @@
 import { checkProjectDocument, isPlainIdentifier } from '../format/checkDocuments'
+import { dungeonsOf } from '../format/dungeons'
 import { DocumentError } from '../format/documentChecks'
 import type { ProjectDocument } from '../format/storyFormat'
 import { ArchiveError } from './archiveError'
 import {
     ARCHIVE_FORMAT,
+    ARCHIVE_FORMAT_LEAVING_OUT,
+    archiveFormatFor,
     MANIFEST_PATH,
     MAXIMUM_RELEASE_LENGTH,
     type ArchivedAssetFile,
     type ArchivedChapter,
     type GameManifest,
+    type LeftOutContent,
 } from './gameArchive'
 import { ASSET_FILE_PATH } from './mediaTypes'
 import { isSafeArchivePath } from './zip'
@@ -24,7 +28,7 @@ export function checkGameManifest(value: unknown): GameManifest {
         }
         const fields = value
 
-        if (fields.archiveFormat !== ARCHIVE_FORMAT) {
+        if (fields.archiveFormat !== ARCHIVE_FORMAT && fields.archiveFormat !== ARCHIVE_FORMAT_LEAVING_OUT) {
             throw new ArchiveError({ code: 'newerPlayer' })
         }
 
@@ -43,13 +47,16 @@ export function checkGameManifest(value: unknown): GameManifest {
         const chapters = checkArchivedChapters(fields.chapters, project)
 
         checkSceneOrder(project)
+        const leftOut = checkLeftOut(fields.leftOut, project)
+
         return {
-            archiveFormat: ARCHIVE_FORMAT,
+            archiveFormat: archiveFormatFor(leftOut),
             release: fields.release,
             exportedAt: fields.exportedAt,
             project,
             chapters,
             assetFiles: checkAssetFiles(fields.assetFiles, project),
+            ...(leftOut === undefined ? {} : { leftOut }),
         }
     })
 }
@@ -104,6 +111,27 @@ function checkSceneOrder(project: ProjectDocument): void {
             throw new DocumentError(`game.project.sceneOrder[${String(index)}]`, 'a plain identifier')
         }
     })
+}
+
+/**
+ * The scenes and dungeons an archive leaves out: scenes of the project's order, dungeons it does not hold, whose
+ * identifiers are plain. Undefined when it leaves none out, an archive from before 3.15 included.
+ */
+function checkLeftOut(value: unknown, project: ProjectDocument): LeftOutContent | undefined {
+    if (value === undefined) {
+        return undefined
+    }
+    const { sceneIds, dungeonIds } = fieldsOf(value)
+    const isIdList = (list: unknown): list is string[] => Array.isArray(list) && list.every(item => typeof item === 'string' && isPlainIdentifier(item))
+
+    if (!isIdList(sceneIds) || sceneIds.some(sceneId => !project.sceneOrder.includes(sceneId))) {
+        throw new DocumentError('game.leftOut.sceneIds', 'scenes of game.project.sceneOrder')
+    }
+
+    if (!isIdList(dungeonIds) || dungeonsOf(project).some(dungeon => dungeonIds.includes(dungeon.id))) {
+        throw new DocumentError('game.leftOut.dungeonIds', 'dungeons game.project does not hold')
+    }
+    return sceneIds.length === 0 && dungeonIds.length === 0 ? undefined : { sceneIds, dungeonIds }
 }
 
 /** The file of each asset: a path Datajack plays, of one SHA-256 wherever it is named, for an asset of the project. */
