@@ -97,9 +97,9 @@ export function sightPhrase(sight: number | string): string {
 /**
  * How far the party sees in a dungeon: `squares` whole squares lit past its own, and `fraction`, from 0 to under 1, how
  * much light reaches the square after them, which the view draws dimmed by as much. The count of a counter, `seeing
- * {Candle} squares`, gives both: 2.4 lights 2 squares and the third at 0.4, the whole part taken down as a whole count
- * is, so that a candle above 2 lights 2 squares as it always has. The count is kept from 0 (too dark to see past its own
- * square) to `MAXIMUM_SIGHT`, which has no square after it. A number written, or `DEFAULT_SIGHT`, has no fraction.
+ * {Candle} squares`, gives both: 2.4 lights 2 squares and the third at 0.4, the whole part taken down as for any whole
+ * count, so that 2.99 still lights 2 squares. The count is kept from 0 (too dark to see past its own square) to
+ * `MAXIMUM_SIGHT`, which has no square after it. A number written, or `DEFAULT_SIGHT`, has no fraction.
  */
 export interface DungeonSightReach {
     squares: number
