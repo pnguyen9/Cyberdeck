@@ -15,6 +15,7 @@ import type {
 } from '../format/storyFormat'
 import { omit } from '../shared/omit'
 import { withLayer, withMemberPicture, type LayersByCharacter } from './characterLayers'
+import { partyInOrder } from './partyOrder'
 import { letteredFoes, withFoeAdded, withFoePicture, withoutFoes, type FoeOnStage } from './foeCards'
 
 /** An animation with the project defaults filled in. */
@@ -123,6 +124,11 @@ export interface StageState {
     gauges: readonly GaugeOnStage[]
     /** The party's cards, `[party]`, in order: each member and the picture its card shows. Since 3.13. */
     party: readonly CharacterPicture[]
+    /**
+     * The order the player set the party in, by character, from the party check: each party the story sets after
+     * follows it, a member joining standing last. Absent until the player sets one. Since 3.16.
+     */
+    partyOrder?: readonly string[]
     /** The party's row runs along the top edge of the stage, `[party: … at the top]`, not along the bottom. Since 3.13. */
     partyAtTop: boolean
     /** The party's cards are not shown beside a walk's or a street's view, `[party: …, hidden while walking]`. Since 3.13. */
@@ -317,7 +323,12 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
 function withCards(stage: StageState, command: Extract<StageCommand, { type: 'party' | 'foes' | 'removeFoes' | 'addFoe' | 'frame' | 'overlay' }>): StageState {
     switch (command.type) {
         case 'party':
-            return { ...stage, party: command.members, partyAtTop: command.atTop === true, partyHiddenWhileWalking: command.hiddenWhileWalking === true }
+            return {
+                ...stage,
+                party: partyInOrder(command.members, stage.partyOrder),
+                partyAtTop: command.atTop === true,
+                partyHiddenWhileWalking: command.hiddenWhileWalking === true,
+            }
         case 'foes':
             return { ...stage, foes: letteredFoes(command.members) }
         case 'removeFoes':

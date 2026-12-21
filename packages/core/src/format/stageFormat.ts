@@ -415,3 +415,15 @@ export interface PictureTurn {
     durationMs: number
     wait?: true
 }
+
+/** The corners of the stage a gauge stands in. Bars in the same corner stack. */
+export const GAUGE_PLACES = ['top left', 'top right', 'bottom left', 'bottom right'] as const
+export type GaugePlace = typeof GAUGE_PLACES[number]
+/** Where a gauge stands when its tag names no corner. */
+export const DEFAULT_GAUGE_PLACE: GaugePlace = 'top left'
+/**
+ * A gauge's own colour. Without one, the gauge goes from green to gold to red as it empties, as
+ * health does.
+ */
+export const GAUGE_COLORS = ['green', 'blue', 'red', 'gold', 'purple', 'pink'] as const
+export type GaugeColor = typeof GAUGE_COLORS[number]

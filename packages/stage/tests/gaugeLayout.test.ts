@@ -4,7 +4,7 @@ import { messagesIn } from '../src/i18n/messages'
 import { gaugeColor, gaugeCorners, gaugePercent } from '../src/player/gaugeLayout'
 
 function gauge(counterId: string, fields: Partial<ShownGauge> = {}): ShownGauge {
-    return { counterId, label: counterId, share: 1, numbers: null, place: 'top left', color: null, characterId: null, letter: null, ...fields }
+    return { counterId, label: counterId, share: 1, numbers: null, place: 'top left', color: null, characterId: null, letter: null, onParty: false, ...fields }
 }
 
 describe('the gauges', () => {
@@ -24,6 +24,7 @@ describe('the gauges', () => {
             gauge('health'),
             gauge('mana'),
             gauge('fear', { place: 'top right' }),
+            gauge('experience', { onParty: true }),
         ], messagesIn('en').player)
 
         expect(corners.map(corner => [corner.place, corner.cornerClass, corner.gauges.map(shown => shown.counterId), corner.sharesSide])).toEqual([

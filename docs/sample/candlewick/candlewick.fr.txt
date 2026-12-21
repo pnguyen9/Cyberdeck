@@ -159,10 +159,10 @@
 [gauge: Wren HP / {Wren max} numbers on Wren = PV]
 [gauge: Bryn HP / {Bryn max} numbers on Bryn = PV]
 [gauge: Garran HP / {Garran max} numbers on Garran = PV]
-[gauge: XP / {Next XP} blue numbers on Wren = Niveau {Level}]
+[gauge: XP / {Next XP} blue numbers on the party = Niveau {Level}]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
 Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier. Garran, le sergent à la retraite qui l’a formée, apporte sa hache de guerre et sa vieille trousse de soldat.
-En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier. Le groupe partage un même niveau, affiché sur la carte de Wren.
+En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier. Le groupe partage un même niveau, que montre le bouton Groupe.
 [loop]
 [choice: Visit as a street of shopfront]
 > Chez Hesper, chandelière = Chandler
@@ -2880,7 +2880,7 @@ Niveau {Level} ! PV max : Wren {Wren max} (+3), Bryn {Bryn max} (+5), Garran {
 [end]
 [if: Level is 6]
 [set: XP = {Next XP}]
-[gauge: XP / {Next XP} blue on Wren = Niveau {Level}]
+[gauge: XP / {Next XP} blue on the party = Niveau {Level}]
 [end]
 
 # Scene: Party fallen

@@ -236,8 +236,8 @@ export interface GaugeNode {
     type: 'gauge'
     sourceLine: number
     counter: string | null
-    /** `on`: the character on whose party card the bar stands. */
-    shown: { maximum: AskBound; place: GaugePlace; color: GaugeColor | null; numbers: boolean; label: string | null; on?: string } | null
+    /** `on`: the character on whose party card the bar stands; `onParty`, `on the party`: the bar stands in the party check. */
+    shown: { maximum: AskBound; place: GaugePlace; color: GaugeColor | null; numbers: boolean; label: string | null; on?: string; onParty?: true } | null
 }
 
 export type Condition =

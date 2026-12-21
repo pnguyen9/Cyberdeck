@@ -4,6 +4,7 @@ import type { AskedField } from './useAskedQuestion'
 import type { PlayerPanel } from './usePanels'
 import type { FullScreenPage } from './usePlayerScreen'
 import type { FoesPlace, PartyCard, PartyPlace } from './partyCards'
+import type { GaugeRow } from './gaugeLayout'
 
 type ShownChoice = Extract<PlayerStep, { type: 'choice' }>['choice']
 type GridStep = Extract<PlayerStep, { type: 'grid' }>
@@ -29,6 +30,8 @@ export interface ShownPartsDependencies {
     grid: () => GridStep | null
     askedField: () => AskedField | null
     gauges: () => ShownGauge[]
+    /** The gauges of the whole party, `on the party`, shown in the party check. */
+    partyGauges: () => GaugeRow[]
     /** The party's cards, `[party]`. */
     party: () => PartyCard[]
     /** Where the party's row stands, null while none shows. */
@@ -62,6 +65,8 @@ export interface ShownParts {
     party: ComputedRef<PartyCard[]>
     /** The party's cards checked full screen, every one, whatever shows. */
     checkedParty: ComputedRef<PartyCard[]>
+    /** The gauges of the whole party over its cards checked full screen. */
+    partyGauges: ComputedRef<GaugeRow[]>
     /** Where the party's row stands: under a framed view, along the bottom edge or along the top. */
     partyPlace: ComputedRef<PartyPlace>
     /** The foes' cards: none while the HUD is hidden. */
@@ -112,6 +117,7 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
         gauges: computed(() => isHudShown() ? dependencies.gauges() : []),
         party: computed(() => isHudShown() && dependencies.partyPlace() !== null ? dependencies.party() : []),
         checkedParty: computed(() => dependencies.party()),
+        partyGauges: computed(() => dependencies.partyGauges()),
         partyPlace: computed(() => dependencies.partyPlace() ?? 'bottom'),
         foes,
         foesPlace: computed(() => dependencies.foesPlace() ?? 'top'),

@@ -1166,6 +1166,14 @@ During a walk or a street, the cards stand in two columns either side of the fra
 
 The cards come back in the scenes between walks. During a walk, the **Party** button beside **Map**, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as `[check party]` does from a camp.
 
+What the whole party shares, its experience say, belongs on no one card: a gauge written `on the party` shows over the cards of that full-screen view, and nowhere else.
+
+```text
+[gauge: XP / {Next XP} blue numbers on the party = Level {Level}]
+```
+
+There, the player may also set the party in another order: drag a card onto another's place, or press <kbd>Enter</kbd> on it, move it with the arrows and press <kbd>Enter</kbd> again (<kbd>Escape</kbd> puts it back). The cards beside the view and in fights follow that order, every `[party]` after keeps it, a member joining standing last, and saves keep it.
+
 ### A hit on one card
 
 A shake or a flash can be aimed at one character, on the stage or on its card in the party row:

@@ -46,6 +46,7 @@ export function storeGaugeNode(node: GaugeNode, id: string, { counters, stage }:
         numbers: node.shown.numbers,
         label: node.shown.label,
         ...(node.shown.on === undefined ? {} : stage.aimedCard(node.shown.on)),
+        ...(node.shown.onParty === true ? { onParty: true as const } : {}),
     }
 
     return { type: 'gauge', id, counterId: counter?.id ?? null, shown }

@@ -186,8 +186,8 @@ export function describePlaceParty(node: StoredPlaceParty, project: ProjectDocum
 }
 
 /**
- * `gauge: HP / {MaxHP} top right numbers = {Name}`, `gauge: Bryn HP / 30 on Bryn`, as the tag is written. `gauge: none` takes every
- * bar away.
+ * `gauge: HP / {MaxHP} top right numbers = {Name}`, `gauge: Bryn HP / 30 on Bryn`, `gauge: XP / 15 on the party`, as the tag is
+ * written. `gauge: none` takes every bar away.
  */
 export function describeGauge(node: StoredGauge, project: ProjectDocument): string {
     const counter = counterById(project, node.counterId)
@@ -199,13 +199,13 @@ export function describeGauge(node: StoredGauge, project: ProjectDocument): stri
     if (node.shown === null) {
         return `gauge: ${counter?.name ?? '?'} none`
     }
-    const { maximum, place, color, numbers, label, characterId, letter, cardFrom } = node.shown
+    const { maximum, place, color, numbers, label, characterId, letter, cardFrom, onParty } = node.shown
     const valueCard = cardFrom === undefined ? undefined : `{${nameOf(project.decisions, cardFrom)}}`
     const card = characterId === undefined
         ? undefined
         : valueCard ?? cardName(project.characters, { characterId, ...(letter === undefined ? {} : { letter }) })
-    const onCharacter = characterId === undefined ? '' : `on ${card ?? '?'}`
-    const corner = place === DEFAULT_GAUGE_PLACE || characterId !== undefined ? '' : place
+    const onCharacter = onParty === true ? 'on the party' : characterId === undefined ? '' : `on ${card ?? '?'}`
+    const corner = place === DEFAULT_GAUGE_PLACE || characterId !== undefined || onParty === true ? '' : place
     const words = [corner, color ?? '', numbers ? 'numbers' : '', onCharacter].filter(word => word !== '')
     const labelled = label === null ? '' : ` = ${label}`
 

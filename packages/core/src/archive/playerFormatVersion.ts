@@ -118,6 +118,8 @@ function testsCardPicked({ project, nodes, conditions }: GameParts): boolean {
  * and files it does not know: told the game is newer, its player knows to update.
  */
 const FORMAT_RULES: readonly FormatRule[] = [
+    // Datajack 3.15 would show a gauge meant for the party check, `on the party`, in a corner of the stage.
+    { format: '3.16', needs: ({ nodes }) => nodes.some(node => node.type === 'gauge' && node.shown?.onParty === true) },
     // Datajack 3.14 would show a line agreeing with a value's gender, `{Aim: ébloui | éblouie}`, as written, and would
     // find a decision holding a card picked never to be the value named like that card, `Aim is Rat A`.
     { format: '3.15', needs: game => agreesInGender(game) || testsCardPicked(game) },

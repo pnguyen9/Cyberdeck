@@ -6,7 +6,8 @@
 // top edge, the gauges under it; in a walk, the cards stand in two columns beside the framed view, clear of the view,
 // the menu, the message box and the corner gauge at 100 %, 150 % and on a phone, and the Party key shows them full
 // screen until Escape: four cards on one line, each name and gauge inside the screen, whatever the window and the
-// interface's size.
+// interface's size. A gauge `on the party` shows over the checked cards alone; there, Enter, the arrows and a drag set
+// the party in another order, which the columns beside the view follow.
 import { advanceUntil, createProjectWithStory, pause, shownStep } from './harness.mjs'
 
 const STORY = `[dungeon: Hall]
@@ -23,12 +24,14 @@ const STORY = `[dungeon: Hall]
 [counter: Kit HP = 15]
 [counter: Gold = 5]
 [counter: First = 0]
+[counter: XP = 3]
 [party: Bryn, Ash, Wren]
 [gauge: Bryn HP / 30 numbers on Bryn = HP]
 [gauge: Ash HP / 30 numbers on Ash = HP]
 [gauge: Wren HP / 30 numbers on Wren = HP]
 [gauge: Kit HP / 30 numbers on Kit = HP]
 [gauge: Gold / 10 gold top right]
+[gauge: XP / 10 blue numbers on the party = Level 1]
 [enter: Wisp center]
 [frame: Gilded on Wisp]
 [frame: Gilded on Ash]
@@ -275,12 +278,52 @@ async function besideTheView(page) {
         ['Wren', 1, true],
         ['Kit', 1, true],
     ])
+    page.check(
+        'the gauge on the party shows over the checked cards, on none of them',
+        await page.evaluate(`[...document.querySelectorAll('.viewport [role=dialog] .party-gauges .gauge')]
+  .map(gauge => [gauge.querySelector('.label').textContent, gauge.querySelector('.numbers').textContent])`),
+        [['Level 1', '3 / 10']],
+    )
     await page.screenshot('party-check')
     await partyCheckFits(page)
+    await reordered(page)
     await page.press('Escape')
     await pause(400)
     page.check('Escape closes it, back to the walk', await page.evaluate(`[
   !!document.querySelector('.viewport [role=dialog]'),
   !!document.querySelector('.viewport .walk-pad'),
 ]`), [false, true])
+    page.check('the columns beside the view follow the order set', await page.evaluate(`['left', 'right'].map(side => [
+  ...document.querySelectorAll('.viewport .party.beside.' + side + ' .card .plate'),
+].map(plate => plate.textContent.trim()))`), [['Kit', 'Ash'], ['Bryn', 'Wren']])
+    await page.screenshot('party-row-reordered')
+}
+
+const checkedNames = page => page.evaluate(`[...document.querySelectorAll('.viewport [role=dialog] .card .plate')].map(plate => plate.textContent.trim())`)
+
+/**
+ * In the party check, Enter lifts the card focused, an arrow moves it and Enter sets it down, Escape then still closing
+ * nothing but the lift; a card dragged onto another takes its place.
+ */
+async function reordered(page) {
+    await page.press('ArrowRight')
+    await page.press('Enter')
+    await page.press('ArrowRight')
+    await pause(200)
+    page.check('Enter lifts the card focused and an arrow moves it one place on', await checkedNames(page), ['Ash', 'Bryn', 'Wren', 'Kit'])
+    await page.press('Enter')
+    await pause(200)
+    await page.evaluate(`(() => {
+    const cards = [...document.querySelectorAll('.viewport [role=dialog] .card')]
+    const named = name => cards.find(card => card.querySelector('.plate').textContent.trim() === name)
+    const dataTransfer = new DataTransfer()
+    const fire = (card, type) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
+    fire(named('Kit'), 'dragstart')
+    fire(named('Ash'), 'dragover')
+    fire(named('Ash'), 'drop')
+    fire(named('Kit'), 'dragend')
+  })()`)
+    await pause(300)
+    page.check('a card dragged onto another takes its place', await checkedNames(page), ['Kit', 'Ash', 'Bryn', 'Wren'])
+    await page.screenshot('party-check-reordered')
 }
