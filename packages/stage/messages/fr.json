@@ -209,6 +209,7 @@
     "player.confirmNewGameToBeContinued": "Commencer une nouvelle partie\u00a0? Elle remplacera votre sauvegarde automatique, d’où l’histoire reprendra une fois ses prochains chapitres installés. Vos emplacements de sauvegarde ne changent pas.",
     "player.cancel": "Annuler",
     "player.targetPrompt": "Choisissez avec les flèches et Entrée, ou d’un clic.",
+    "player.targetPromptForMove": "{move} — choisissez avec les flèches et Entrée, ou d’un clic.",
     "player.settings": "Paramètres",
     "player.autosaveSlot": "Sauvegarde automatique",
     "player.slot": "Emplacement {slot}",

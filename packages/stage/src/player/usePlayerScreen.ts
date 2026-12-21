@@ -6,6 +6,7 @@ import {
     RESERVED_STYLE_NAMES,
     styleClassName,
     type PlayableStory,
+    type BacklogEntry,
     type StageCatalog,
     type StoredPage,
     type StoryRuntime,
@@ -78,9 +79,16 @@ export interface PlayerScreen {
     readonly endingsReached: ComputedRef<{ reached: number; counted: number }>
     /**
      * While a code is asked, the page read just before it, kept in the text box so that what the page asks (a riddle, a
-     * door's clue) stays in view while the player types. Null otherwise, and in full-screen text, whose pages stay shown.
+     * door's clue) stays in view while the player types. At a choice picked on cards, the page that asks it, when no
+     * option was picked since but ones backing out (`[cancel]`): whose gear to change. Null otherwise, and in
+     * full-screen text, whose pages stay shown.
      */
-    readonly codePage: ComputedRef<StoredPage | null>
+    readonly keptPage: ComputedRef<StoredPage | null>
+    /**
+     * At a choice picked on cards, the option picked just before it, options backing out passed over: the move the
+     * card picked is for, such as a fight's « Wren strikes ». Null when a page came after it, and at any other stop.
+     */
+    readonly cardMove: ComputedRef<string | null>
     /** The name of the speaker of the page in the text box, which may be one the player gave. Null for narration. */
     readonly speakerName: ComputedRef<string | null>
     /** Where the speaker stands, for the name plate to sit above. Null when the speaker is not on stage. */
@@ -162,14 +170,24 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                     : dependencies.screenMessages().storyLocked
     })
 
-    const codePage = computed(() => {
+    /** What the stop shown asks about: the backlog's last entry before a code, the last but options backing out before a choice on cards. */
+    const askedAbout = computed((): BacklogEntry | undefined => {
         const { step, stage } = snapshot.value
-        const before = step.type === 'askCode' && stage.textMode !== 'full' ? runtime.backlog().at(-1) : undefined
 
-        return before?.type === 'page' ? before.page : null
+        if (stage.textMode === 'full') {
+            return undefined
+        }
+
+        if (step.type === 'askCode') {
+            return runtime.backlog().at(-1)
+        }
+        return step.type === 'choice' && step.choice.onCards !== undefined
+            ? runtime.backlog().findLast(entry => entry.type !== 'choice' || !entry.isCancel)
+            : undefined
     })
-    /** The page the text box shows: the one reached, or the one a code asked keeps in view. */
-    const boxPage = computed(() => page.value ?? codePage.value)
+    const keptPage = computed(() => askedAbout.value?.type === 'page' ? askedAbout.value.page : null)
+    /** The page the text box shows: the one reached, or the one a code asked or a choice on cards keeps in view. */
+    const boxPage = computed(() => page.value ?? keptPage.value)
     const speakerName = computed(() => boxPage.value?.speakerId == null ? null : characterName(boxPage.value.speakerId))
 
     /**
@@ -244,7 +262,8 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         endingName,
         endWords,
         endingsReached,
-        codePage,
+        keptPage,
+        cardMove: computed(() => snapshot.value.step.type === 'choice' && askedAbout.value?.type === 'choice' ? askedAbout.value.optionText : null),
         speakerName,
         speakerX: computed(() => snapshot.value.stage.characters.find(onStage => onStage.characterId === boxPage.value?.speakerId)?.x ?? null),
         pageStyles: computed(() => boxPage.value === null ? [] : stylesOf(boxPage.value)),

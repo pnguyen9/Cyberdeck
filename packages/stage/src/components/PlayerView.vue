@@ -114,8 +114,8 @@ const {
     interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom, leaveButtonClearance, framed,
 } = layout
 const {
-    gauges, party, checkedParty, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid,
-    askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
+    gauges, party, checkedParty, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, keptPage, gridCaption, choice, isStreetShown, grid,
+    askedField, cardMove, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = shown
 /** What the choice menu shows, in either of its two places: null when no choice is shown. */
 const choiceMenu = computed(() => choice.value === null ? null : {
@@ -127,6 +127,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
     bindings: bindings.value,
     showsKeys: settings.value.showKeys,
     words: storyMessages.value.player,
+    move: cardMove.value,
 })
 </script>
 
@@ -214,14 +215,14 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :is-complete="isTypingComplete"
             />
             <!--
-                The page read; the page before a code asked, kept whole while the player types the answer; or a grid's
+                The page read; the page before a code asked or a choice on cards, kept whole meanwhile; or a grid's
                 caption, its values filled in, kept while the grid waits.
             -->
             <PlayerTextBox
-                v-else-if="page !== null || codePage !== null || gridCaption !== null"
+                v-else-if="page !== null || keptPage !== null || gridCaption !== null"
                 ref="textBox"
                 :page="page"
-                :code-page="codePage"
+                :kept-page="keptPage"
                 :grid-caption="gridCaption"
                 :speaker="speakerName"
                 :visible-length="visibleLength"

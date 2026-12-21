@@ -30,6 +30,8 @@ export interface ChoiceMenuDependencies {
     focusOption: (index: number) => void
     choose: (optionId: string) => void
     text: () => Messages['player']
+    /** At a choice picked on cards, the move the card picked is for: the option picked just before, such as « Wren strikes ». Null for none. */
+    move: () => string | null
     /**
      * `, buttons stay`: the choice came back while the staging after the pick still plays. Its options stay in
      * view, and in focus, but take no press until it is over.
@@ -42,7 +44,10 @@ export interface ChoiceMenu {
     listedOptions: ComputedRef<readonly StoredChoiceOption[]>
     /** The option that backs out, `[cancel]`, drawn apart as a small button. Null for none. */
     cancelOption: ComputedRef<StoredChoiceOption | null>
-    /** At a choice picked on cards, which shows no option of its own: how to pick a card. Null at any other choice. */
+    /**
+     * At a choice picked on cards, which shows no option of its own: how to pick a card, after the move it is for where
+     * one was picked just before. Null at any other choice.
+     */
     targetPrompt: ComputedRef<string | null>
     /** Whether the options take clicks yet. */
     isArmed: Readonly<Ref<boolean>>
@@ -152,7 +157,13 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
         isArmed,
         listedOptions,
         cancelOption: computed(() => choice().options.find(option => option.cancel === true) ?? null),
-        targetPrompt: computed(() => choice().onCards === undefined ? null : dependencies.text().targetPrompt),
+        targetPrompt: computed(() => {
+            const move = dependencies.move()
+
+            return choice().onCards === undefined ? null
+                : move === null ? dependencies.text().targetPrompt
+                    : dependencies.text().targetPromptForMove({ move })
+        }),
         isCompact: computed(() => listedOptions.value.length > 0 && choice().options.length >= COMPACT_FROM),
         columnsBelow: computed(() => {
             const count = listedOptions.value.length

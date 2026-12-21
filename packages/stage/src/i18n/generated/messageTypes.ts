@@ -469,6 +469,8 @@ export interface Messages {
         readonly cancel: string
         /** Under the view at a choice picked on the cards of the party or the foes, `[choice: Target on foes]`, whose cards are its options: how to pick one. */
         readonly targetPrompt: string
+        /** The same, after an option picked just before the choice on cards, its text as `move` (« Wren strikes »): what the card picked is for. */
+        readonly targetPromptForMove: (parameters: { readonly move: string | number }) => string
         /** The menu button opening the settings. */
         readonly settings: string
         /** The name of the autosave, among the slots. */

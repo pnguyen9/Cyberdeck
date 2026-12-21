@@ -171,21 +171,56 @@ describe('the player\'s screen', () => {
         const lines = ['— Marie: What has keys, but opens no lock?', '[ask code: Keys riddle = piano]', 'Indeed.']
         const { screen, runtime, move } = screenOver(lines)
 
-        expect(screen.codePage.value).toBeNull()
+        expect(screen.keptPage.value).toBeNull()
         move(() => runtime.next())
-        expect(screen.codePage.value?.text).toBe('What has keys, but opens no lock?')
+        expect(screen.keptPage.value?.text).toBe('What has keys, but opens no lock?')
         expect(screen.speakerName.value).toBe('Marie')
         move(() => runtime.answerCode('piano'))
-        expect(screen.codePage.value).toBeNull()
+        expect(screen.keptPage.value).toBeNull()
         expect(screen.speakerName.value).toBeNull()
     })
 
+    it('at a choice on cards, keeps the page asking it in the text box, past options backing out, else names the move picked before', () => {
+        const lines = [
+            '[party: Wren, Bryn]',
+            '[loop]',
+            '[choice: Move below]',
+            '> Wren strikes = Strike',
+            '> Rest = Rest',
+            '[if: Move is Rest]',
+            '[break]',
+            '[end]',
+            '[choice: Aim on party]',
+            '> Other move = Back [cancel]',
+            '[end]',
+            'Pick whose gear to change.',
+            '[choice: Outfit on party]',
+            '> Back to camp = Back [cancel]',
+            'Done.',
+        ]
+        const { screen, runtime, move } = screenOver(lines)
+        const pick = (text: string) => move(() => {
+            const { step } = runtime.snapshot
+
+            runtime.choose(step.type === 'choice' ? step.choice.options.find(option => option.text === text)?.id ?? '' : '')
+        })
+
+        expect([screen.keptPage.value, screen.cardMove.value]).toEqual([null, null])
+        pick('Wren strikes')
+        expect([screen.keptPage.value, screen.cardMove.value]).toEqual([null, 'Wren strikes'])
+        pick('Other move')
+        expect(screen.cardMove.value).toBeNull()
+        pick('Rest')
+        move(() => runtime.next())
+        expect([screen.keptPage.value?.text, screen.cardMove.value]).toEqual(['Pick whose gear to change.', null])
+    })
+
     it('keeps no page in the text box for a code asked first, nor in full-screen text, whose pages stay shown', () => {
-        expect(screenOver(['[ask code: Vault door = swordfish]', 'Done.']).screen.codePage.value).toBeNull()
+        expect(screenOver(['[ask code: Vault door = swordfish]', 'Done.']).screen.keptPage.value).toBeNull()
         const full = screenOver(['[text: full]', 'What has keys?', '[ask code: Keys riddle = piano]'])
 
         full.move(() => full.runtime.next())
         expect(full.runtime.snapshot.step.type).toBe('askCode')
-        expect(full.screen.codePage.value).toBeNull()
+        expect(full.screen.keptPage.value).toBeNull()
     })
 })

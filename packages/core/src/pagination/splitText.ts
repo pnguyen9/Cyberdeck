@@ -6,6 +6,12 @@ const ENDS_WITH_ABBREVIATION = /(?:^|[\s(«"“])(?:\p{Lu}|Mr|Mrs|Ms|Dr|St|Jr|Sr
 /** What follows a quotation inside the same sentence: `» dit-elle.`, `she asked.` */
 const CONTINUES_PREVIOUS_SENTENCE = /^[\p{Ll}»”’)\]]/u
 
+/**
+ * The closing marks a sentence segmenter may leave at the start of the next sentence, with the spaces after
+ * them: `» ` after `plus.\u00a0»`, where a non-breaking space comes before the guillemet. They end the sentence before.
+ */
+const LEADING_CLOSING_MARKS = /^[»”’)\]]+\s*/u
+
 const sentenceSegmenters = new Map<string, Intl.Segmenter>()
 
 function sentenceSegmenterFor(locale: string): Intl.Segmenter {
@@ -20,7 +26,8 @@ function sentenceSegmenterFor(locale: string): Intl.Segmenter {
 
 /**
  * Splits a range into sentences with the platform's sentence segmenter, then rejoins the pieces it
- * cuts too eagerly: after abbreviations, and before the speech tag following a quotation.
+ * cuts too eagerly: after abbreviations, and before the speech tag following a quotation. A closing
+ * mark it leaves at the start of a sentence goes back to the sentence it closes.
  * Sentences keep their trailing spaces, so they cover the whole range.
  */
 export function splitSentences(text: string, locale: string, range: TextRange = wholeTextRange(text)): TextRange[] {
@@ -30,10 +37,17 @@ export function splitSentences(text: string, locale: string, range: TextRange = 
         const sentence = { start: range.start + segment.index, end: range.start + segment.index + segment.segment.length }
         const previousSentence = sentences.at(-1)
 
-        if (previousSentence !== undefined && isSameSentence(text, previousSentence, sentence)) {
+        if (previousSentence === undefined) {
+            sentences.push(sentence)
+            continue
+        }
+        const ownStart = sentence.start + (LEADING_CLOSING_MARKS.exec(segment.segment)?.[0].length ?? 0)
+
+        if (isSameSentence(text, previousSentence, { start: ownStart, end: sentence.end })) {
             previousSentence.end = sentence.end
         } else {
-            sentences.push(sentence)
+            previousSentence.end = ownStart
+            sentences.push({ start: ownStart, end: sentence.end })
         }
     }
 
@@ -41,8 +55,11 @@ export function splitSentences(text: string, locale: string, range: TextRange = 
 }
 
 function isSameSentence(text: string, previousSentence: TextRange, sentence: TextRange): boolean {
+    const ownText = textOfRange(text, sentence).trimStart()
+
     return ENDS_WITH_ABBREVIATION.test(textOfRange(text, previousSentence).trimEnd())
-        || CONTINUES_PREVIOUS_SENTENCE.test(textOfRange(text, sentence).trimStart())
+        || ownText === ''
+        || CONTINUES_PREVIOUS_SENTENCE.test(ownText)
 }
 
 /**

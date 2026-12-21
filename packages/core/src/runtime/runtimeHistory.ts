@@ -24,7 +24,8 @@ export type WalkEvent = 'enter' | 'mark' | 'leave'
  */
 export type BacklogEntry =
     | { type: 'page'; page: StoredPage; stopIndex: number }
-    | { type: 'choice'; choice: StoredChoice; optionText: string; stopIndex: number }
+    /** `isCancel`: the option picked backs out, `[cancel]`. */
+    | { type: 'choice'; choice: StoredChoice; optionText: string; isCancel: boolean; stopIndex: number }
     | { type: 'code'; ask: StoredAskCode; isRight: boolean; stopIndex: number }
     /**
      * The party came into a dungeon, arrived on a mark, or left by a way out: where it stood and faced then, and
@@ -131,7 +132,9 @@ export class RuntimeHistory {
                 const picked = this.stops[stopIndex + 1]?.snapshot.choices.at(-1)
                 const option = step.choice.options.find(candidate => candidate.id === picked?.optionId)
 
-                return option === undefined ? [] : [{ type: 'choice', choice: step.choice, optionText: option.text, stopIndex }]
+                return option === undefined
+                    ? []
+                    : [{ type: 'choice', choice: step.choice, optionText: option.text, isCancel: option.cancel === true, stopIndex }]
             }
 
             if (step.type === 'askCode' && stop.isCodeRight !== undefined) {

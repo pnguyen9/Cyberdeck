@@ -20,6 +20,7 @@ function choiceOf(count: number, fields: Partial<StoredChoice> = {}): StoredChoi
 /** A choice's menu over fake timers and a page whose listening is kept, with the focus steps and picks it asked for. */
 function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selectedIndex: number | null = null) {
     const timers = createFakeTimers()
+    const move = ref<string | null>(null)
     const isHeld = ref(false)
     const shownChoice = ref(choice)
     const listening: PageInputs[] = []
@@ -42,9 +43,10 @@ function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selected
         choose: optionId => chosen.push(optionId),
         text: () => messagesIn('en').player,
         isHeld: () => isHeld.value,
+        move: () => move.value,
     }))
 
-    return { timers, menu, shownChoice, isHeld, listening, focusSteps, chosen, focusedIndexes }
+    return { timers, menu, shownChoice, move, isHeld, listening, focusSteps, chosen, focusedIndexes }
 }
 
 function key(code: string, fields: { isRepeat?: boolean; focus?: 'button' | 'other' } = {}) {
@@ -97,6 +99,13 @@ describe('a choice picked on cards', () => {
         expect(menu.targetPrompt.value).toBe('Pick one with the arrows and Enter, or click it.')
         shownChoice.value = choiceOf(2)
         expect(menu.targetPrompt.value).toBeNull()
+    })
+
+    it('names the move the card is picked for, picked just before', () => {
+        const { menu, move } = menuOver(choiceOf(2, { onCards: 'foes' }))
+
+        move.value = 'Wren strikes'
+        expect(menu.targetPrompt.value).toBe('Wren strikes — pick one with the arrows and Enter, or click it.')
     })
 })
 
