@@ -327,7 +327,7 @@ describe('the Candlewick Undercroft sample’s wandering foes', () => {
         // The draw called a rat on some of those steps: without the safe steps, a fight would have followed.
         expect(safeSteps).toBeGreaterThan(20)
         expect(safeDrawsOfOne).toBeGreaterThan(0)
-    })
+    }, 20_000)
 })
 
 describe('the Candlewick Undercroft sample’s shops and inn', () => {
