@@ -4,28 +4,28 @@ import type { PlayableStory } from '../../src/index'
 import { playThrough, type PageSeen } from './candlewickAutoplay'
 import { candlewick, candlewickInFrench } from './candlewickStory'
 
-/** The words a language of the sample writes about a fight's end, and the kinds of foe by the names its cards show. */
+/** The words a language of the sample writes about a fight's end, and the kinds of foe by the names its cards and lines give them. */
 interface FightWords {
     /** The line saying a foe is beaten, its name in the first group. */
     beaten: RegExp
-    /** The line closing a fight won, by the kind of foe it speaks of. */
-    endings: Readonly<Record<string, string>>
-    /** Each kind's name on the cards, a letter after it when several stand in the row. */
+    /** The lines closing a fight won, by the kind of foe they speak of: a common foe's, one of three in turn. */
+    endings: Readonly<Record<string, readonly string[]>>
+    /** Each kind by its name on the cards and in the lines, a letter after it when several stand in the row. */
     kinds: Readonly<Record<string, string>>
 }
 
 const ENGLISH: FightWords = {
     beaten: /^(.+) is beaten\.$/u,
     endings: {
-        Mother: 'The Moth Mother folds her wings',
-        Warden: 'The Warden\'s wicks go out',
-        Rat: 'The rat squeals',
-        Moth: 'The moth drops to the floor',
-        Sprite: 'The soot sprite puffs apart',
-        Bat: 'The ember bat fizzles out',
-        Beetle: 'The beetle rolls onto its back',
-        Grub: 'The grub curls up',
-        Wick: 'The will-o\'-wick shrinks',
+        Mother: ['The Moth Mother folds her wings'],
+        Warden: ['The Warden\'s wicks go out'],
+        Rat: ['The rat squeals', 'The rat scrambles off', 'The rat gives up'],
+        Moth: ['The moth drops to the floor', 'The moth spirals down', 'The moth flutters against'],
+        Sprite: ['The soot sprite puffs apart', 'The soot sprite sneezes', 'The soot sprite\'s ember eyes'],
+        Bat: ['The ember bat fizzles out', 'The ember bat flutters down', 'The ember bat bursts'],
+        Beetle: ['The beetle rolls onto its back', 'The beetle\'s shell cracks', 'The beetle tucks in'],
+        Grub: ['The grub curls up', 'The grub sighs', 'The grub flops'],
+        Wick: ['The will-o\'-wick shrinks', 'The will-o\'-wick gutters', 'The will-o\'-wick blows itself out'],
     },
     kinds: {
         'Moth Mother': 'Mother', Warden: 'Warden', Rat: 'Rat', Moth: 'Moth', Sprite: 'Sprite', Bat: 'Bat', Beetle: 'Beetle', Grub: 'Grub',
@@ -34,21 +34,23 @@ const ENGLISH: FightWords = {
 }
 
 const FRENCH: FightWords = {
-    beaten: /^(.+) est hors de combat\.$/u,
+    beaten: /^Et voilà (.+) hors de combat\.$/u,
     endings: {
-        Mother: 'La Mère-Teigne replie ses ailes',
-        Warden: 'Les mèches du Gardien s’éteignent',
-        Rat: 'Le rat couine',
-        Moth: 'La teigne tombe au sol',
-        Sprite: 'Le lutin de suie se dissipe',
-        Bat: 'La chauve-souris de braise grésille',
-        Beetle: 'Le scarabée roule sur le dos',
-        Grub: 'La larve se roule',
-        Wick: 'Le feu follet rétrécit',
+        Mother: ['La Mère-Teigne replie ses ailes'],
+        Warden: ['Les mèches du Gardien s’éteignent'],
+        Rat: ['Le rat couine', 'Le rat détale', 'Le rat renonce'],
+        Moth: ['La teigne tombe au sol', 'La teigne descend en spirale', 'La teigne se cogne'],
+        Sprite: ['Le lutin de suie se dissipe', 'Le lutin de suie éternue', 'Les yeux de braise du lutin'],
+        Bat: ['La chauve-souris de braise grésille', 'La chauve-souris de braise retombe', 'La chauve-souris de braise éclate'],
+        Beetle: ['Le scarabée roule sur le dos', 'La carapace du scarabée', 'Le scarabée replie'],
+        Grub: ['La larve se roule', 'La larve soupire', 'La larve bascule'],
+        Wick: ['Le feu follet rétrécit', 'Le feu follet vacille', 'Le feu follet se souffle'],
     },
     kinds: {
         'Mère-Teigne': 'Mother', 'Gardien de cire': 'Warden', Rat: 'Rat', Teigne: 'Moth', 'Lutin de suie': 'Sprite', 'Chauve-souris de braise': 'Bat',
         'Scarabée de suif': 'Beetle', 'Larve à soie': 'Grub', 'Feu follet': 'Wick',
+        'la Mère-Teigne': 'Mother', 'le Gardien': 'Warden', 'le rat': 'Rat', 'la teigne': 'Moth', 'le lutin': 'Sprite', 'la chauve-souris': 'Bat',
+        'le scarabée': 'Beetle', 'la larve': 'Grub', 'le feu follet': 'Wick',
     },
 }
 
@@ -80,7 +82,7 @@ function fightsRead(pages: readonly PageSeen[], words: FightWords): { ends: Figh
         if (first === '' && page.foes.length > 0) {
             first = kindOf(page.foes[0] ?? '')
         }
-        const closing = Object.entries(words.endings).find(([, line]) => page.text.startsWith(line))?.[0]
+        const closing = Object.entries(words.endings).find(([, lines]) => lines.some(line => page.text.startsWith(line)))?.[0]
 
         // The closing line comes once the row is cleared; a boss's line read while foes stand is its fall.
         if (closing !== undefined && page.foes.length > 0) {
@@ -114,7 +116,15 @@ describe.each([
     it('says a boss\'s own line as it falls when other foes still stand, so every run reads the Moth Mother\'s', () => {
         expect(bossFalls.length).toBeGreaterThan(0)
         expect(bossFalls.filter(fall => !['Mother', 'Warden'].includes(fall.boss) || fall.beatenBefore !== fall.boss)).toEqual([])
-        expect(runs.filter(run => !run.pages.some(page => page.text.startsWith(words.endings.Mother ?? '')))).toEqual([])
+        expect(runs.filter(run => !run.pages.some(page => page.text.startsWith(words.endings.Mother?.[0] ?? '')))).toEqual([])
+    })
+
+    it('closes the fights against each common kind in turns of phrase that change from one fight to the next', () => {
+        const texts = runs.flatMap(run => run.pages.map(page => page.text))
+        const used = Object.entries(words.endings).filter(([, lines]) => lines.length > 1)
+            .map(([kind, lines]) => [kind, lines.filter(line => texts.some(text => text.startsWith(line))).length])
+
+        expect(used.filter(([, count]) => Number(count) > 1).length).toBeGreaterThan(3)
     })
 })
 
@@ -127,6 +137,17 @@ describe('the sample played in French', () => {
 
         expect(shown.filter(text => english.test(text))).toEqual([])
         expect(shown.filter(text => text.includes('{'))).toEqual([])
+    })
+
+    it('names each foe with its article, as the narration does, and agrees with no member’s gender it cannot know', () => {
+        const pages = runs.flatMap(run => run.pages.map(page => page.text))
+        // The cards' names, capitalised as cards show them, read only where a card shows them.
+        const bareName = /(?<!Mère-)\b(Teigne|Rat|Lutin|Chauve-souris|Scarabée|Larve|Feu follet)\b/u
+
+        expect(pages.filter(text => bareName.test(text))).toEqual([])
+        expect(pages.filter(text => /^(Le|La) (rat|teigne|lutin|chauve-souris|scarabée|larve|feu follet)( [ABC])? /u.test(text)).length).toBeGreaterThan(20)
+        expect(pages.filter(text => /^Et voilà (le|la) /u.test(text)).length).toBeGreaterThan(20)
+        expect(pages.filter(text => /Ligoté|Ébloui/u.test(text))).toEqual([])
     })
 
     it('calls the burning a foe or a member suffers brûlure, never feu', () => {

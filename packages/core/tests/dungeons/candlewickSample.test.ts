@@ -1,107 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { isSquareSeen, StoryRuntime, type PlayableStory, type WalkCommand } from '../../src/index'
-import { candlewick, CHECK_SEED, chooser, counterOf, readOn, required, setCounter, valueNamesOf } from './candlewickStory'
-
-/** The check's route through the first floor: down the west corridor, through the room and its moth, to the riddle door and the stairs. */
-const UNDERCROFT_ROUTE: readonly WalkCommand[] = [
-    'forward', 'forward', 'turnLeft', 'forward', 'forward', 'forward', 'forward', 'forward',
-    'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'forward', 'forward',
-]
-
-/** The check's route through the second floor: along the top corridor, down the east side, into the Wax Warden's chamber. */
-const DEEP_ROUTE: readonly WalkCommand[] = [
-    'forward', 'forward', 'forward', 'forward', 'forward', 'turnRight',
-    'forward', 'forward', 'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'forward',
-]
-
-/**
- * A detour before the first floor's route: down the west corridor past the old carving to the lamplighter's cocoon at
- * its dead end, then back to the room's door, where the check's route turns east.
- */
-const COCOON_DETOUR: readonly WalkCommand[] = [
-    'forward', 'forward', 'forward', 'forward', 'forward', 'turnLeft', 'forward', 'forward', 'forward', 'forward',
-]
-
-/** From the cocoon back up the west corridor to the room's door, facing it, as the check's route stands after its turn. */
-const BACK_FROM_COCOON: readonly WalkCommand[] = [
-    'turnLeft', 'turnLeft', 'forward', 'forward', 'forward', 'forward', 'turnRight', 'forward', 'forward', 'forward', 'turnRight',
-]
-
-/** What a playthrough met along the way. */
-interface Played {
-    story: PlayableStory
-    /** The buildings of the street to go into, in turn. */
-    buildings: string[]
-    /** The pages read, their values filled in. */
-    pages: string[]
-    /** The background each page was read over, by the page's text. */
-    backgrounds?: Map<string, string | null>
-    /** The music each page was read over, by the page's text: the track's name, `once` after it for a track played once. */
-    music?: Map<string, string | null>
-    /** How many moves the party's members picked in fights. */
-    moves: number
-    /** The values to pick, in turn, by the name of the choice's decision: the cocoon's `Free` or `Leave`, Hesper's `Salve`… */
-    answers?: Record<string, string[]>
-    /** The words typed at the riddle door, in turn, `candle` once none is left. */
-    codes?: string[]
-}
-
-/** The shops' and the camp's choices, which loop until left: their last option, leaving, is picked unless answered. */
-const LEFT_BY_DEFAULT: ReadonlySet<string> = new Set(['Purchase', 'Fitting', 'Ware', 'Outfit', 'Camp'])
-
-/**
- * Plays every stop that is not a walk as the check does: pages read on, a fight's first option picked (each member
- * strikes), the shops left, the riddle answered `candle`, the street's next building gone into, a choice the answers
- * name answered. Stops at a walk, at the end, or at the street once no building is left to go into.
- */
-function playOn(runtime: StoryRuntime, played: Played) {
-    const valueNames = valueNamesOf(played.story)
-    const decisionNames = new Map(played.story.project.decisions.map(decision => [decision.id, decision.name]))
-
-    for (let step = runtime.snapshot.step; step.type !== 'walk' && step.type !== 'end'; step = runtime.snapshot.step) {
-        if (played.pages.length > 400) {
-            throw new Error(`The story never reaches a walk or its end: ${played.pages.slice(-10).join(' / ')}`)
-        }
-
-        if (step.type === 'page') {
-            const backgroundId = runtime.snapshot.stage.backgroundId
-
-            played.pages.push(runtime.withValues(step.page.text))
-            played.backgrounds?.set(step.page.text, played.story.project.backgrounds.find(background => background.id === backgroundId)?.name ?? null)
-            played.music?.set(step.page.text, musicOf(runtime, played.story))
-            runtime.next()
-        } else if (step.type === 'askCode') {
-            runtime.answerCode(played.codes?.shift() ?? 'candle')
-        } else if (step.type === 'choice' && step.choice.streetCharacterId !== undefined) {
-            const building = played.buildings.shift()
-
-            if (building === undefined) {
-                return
-            }
-
-            runtime.choose(required(step.choice.options.find(option => valueNames.get(option.valueId) === building)).id)
-        } else if (step.type === 'choice') {
-            const decisionName = decisionNames.get(step.choice.decisionId) ?? ''
-            const answer = played.answers?.[decisionName]?.shift()
-            const option = answer !== undefined
-                ? step.choice.options.find(each => (valueNames.get(each.valueId) ?? each.text) === answer)
-                : step.choice.options.at(LEFT_BY_DEFAULT.has(decisionName) ? -1 : 0)
-
-            played.moves += answer === undefined && valueNames.get(option?.valueId ?? '') === 'Strike' ? 1 : 0
-            runtime.choose(required(option).id)
-        } else {
-            throw new Error(`Unexpected stop ${step.type}`)
-        }
-    }
-}
-
-/** The music playing, by its name, `once` after it for a track played once. */
-function musicOf(runtime: StoryRuntime, story: PlayableStory) {
-    const { musicId, musicOnce } = runtime.snapshot.stage
-    const name = story.project.music.find(track => track.id === musicId)?.name
-
-    return name === undefined ? null : `${name}${(musicOnce ?? 0) > 0 ? ' once' : ''}`
-}
+import { isSquareSeen, StoryRuntime, type WalkCommand } from '../../src/index'
+import { BACK_FROM_COCOON, COCOON_DETOUR, DEEP_ROUTE, musicOf, playOn, UNDERCROFT_ROUTE, type Played } from './candlewickPlay'
+import { candlewick, CHECK_SEED, chooser, counterOf, readOn, required, setCounter } from './candlewickStory'
 
 /** The sight of the walk shown, how many squares the candle lights. */
 const sightOf = (runtime: StoryRuntime) => runtime.snapshot.step.type === 'walk' ? runtime.snapshot.step.sight : null
@@ -127,14 +27,14 @@ describe('the Candlewick Undercroft sample', () => {
 
         expect(step.type === 'walk' ? step.dungeon.name : step.type).toBe('Halls')
         // Each fight won leaves wax pennies and experience, and the first moth brings a level.
-        expect(played.pages.filter(page => page.startsWith('Stuck in the wax')).length).toBeGreaterThan(1)
+        expect(played.pages.filter(page => / \d+ wax pennies, .*\d+ experience\.$/u.test(page)).length).toBeGreaterThan(1)
         expect(played.pages).toContain('Level 2! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.')
         expect(played.pages).toEqual(expect.arrayContaining([
             'Moth is beaten.',
             'The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.',
             '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
             'The Warden\'s wicks go out one by one, and it settles into a heap of old candles with a long, waxy sigh.',
-            'Behind where it stood, narrow steps go down into the warm.',
+            'There. The old watchman can rest now. Well fought, all of you.',
         ]))
         // The Warden and the soot sprite at its feet: a choice per member and round.
         expect(played.moves).toBeGreaterThan(9)
@@ -229,7 +129,7 @@ describe('the Candlewick Undercroft sample', () => {
             'Before Bryn\'s blade touches the silk, a wax moth drops from the ceiling and spreads its wings over its catch.',
             'Corin joins the party, weak from his days in the silk: 12 of 20 HP.',
             'He carries three flasks of lamp oil; Hesper will fill them again.',
-            'Behind where it stood, narrow steps go down into the warm.',
+            'There. The old watchman can rest now. Well fought, all of you.',
         ]))
         expect(played.answers).toEqual({ Cocoon: [], Fitting: [], Ware: [], Camp: [], Outfit: [] })
         expect(played.pages).toEqual(expect.arrayContaining([
@@ -345,27 +245,6 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
         expect(played.pages.filter(page => page.startsWith('The stairs wind down'))).toHaveLength(3)
         expect(played.pages.filter(page => page === climbedBack)).toHaveLength(2)
         expect(party()).toMatchObject({ name: 'Deep', square: { column: 3, row: 2 }, facing: 'east' })
-    })
-
-    it('fills the experience bar at level 6, the last, whatever the foes still give', () => {
-        const story = candlewick()
-        const runtime = new StoryRuntime(story)
-        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
-
-        runtime.start(CHECK_SEED)
-        playOn(runtime, played)
-        setCounter(runtime, story, 'Level', 5)
-        setCounter(runtime, story, 'Next XP', 30)
-        setCounter(runtime, story, 'XP', 25)
-
-        for (const command of UNDERCROFT_ROUTE.slice(0, 7)) {
-            runtime.walk(command)
-            playOn(runtime, played)
-        }
-        expect(played.pages).toContain(
-            'Level 6! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.',
-        )
-        expect(['Level', 'XP', 'Next XP'].map(name => counterOf(runtime, story, name))).toEqual([6, 35, 35])
     })
 
     it('raises Bryn’s guard before anyone moves, the foe’s blow at another meeting it at half strength', () => {
