@@ -7,6 +7,7 @@ import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { coverStyle, musicHeardOf, sceneStyle } from '../player/stageLayers'
 import type { ViewWindow } from '../player/framedLayout'
 import type { StageAnimation, StageEffectTarget } from '../player/stageEffects'
+import type { PictureTargets } from '../player/useCardTargets'
 import StageView from './StageView.vue'
 import MusicPlayer from './MusicPlayer.vue'
 
@@ -25,13 +26,13 @@ const props = defineProps<{
     /** The interface's scale, which the scene undoes to keep the stage at its size. */
     interfaceScale: number
     musicVolume: number
-    /** The foe a choice on cards highlights on the stage. */
-    targetedCharacterId?: string | null
-    /** The foe's card a choice on cards highlights, by its `cardKey`, on its sprite standing in the framed view. */
-    targetedFoeKey?: string | null
+    /** The foes a choice on cards offers, whose pictures take a click, and those a red rectangle surrounds. */
+    pictureTargets: PictureTargets
     /** The framed view's window the scene is drawn in, during a walk or a street. Null for the whole stage. */
     viewWindow?: ViewWindow | null
 }>()
+/** `pick`: a foe's picture offered was clicked, by its card's key; `point`: the pointer came over one, or left it (null). */
+const emit = defineEmits<{ pick: [key: string]; point: [key: string | null] }>()
 
 const { elements } = usePlayerSurroundings()
 const sceneElement = useTemplateRef<HTMLElement>('scene')
@@ -72,9 +73,10 @@ defineExpose({
             :stage="drawn"
             :catalog="catalog"
             :scheduler="scheduler"
-            :targeted-character-id="targetedCharacterId"
-            :targeted-foe-key="targetedFoeKey"
+            :picture-targets="pictureTargets"
             :foes-in-view="viewWindow != null"
+            @pick="emit('pick', $event)"
+            @point="emit('point', $event)"
         />
     </div>
     <slot />

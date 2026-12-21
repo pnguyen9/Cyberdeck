@@ -85,7 +85,7 @@ const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, s
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
 const { messages, storyMessages, panels, notice, endingsLine } = game
 const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption, hasMenu: hasWalkMenu, walking } = game.walk
-const { rowTargets, targetedCharacterId, targetedFoeKey } = game.cardTargets
+const { rowTargets, pictureTargets } = game.cardTargets
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
 const { full: dungeonMap, corner: cornerMap, summary: dungeonMapSummary, placeName: dungeonMapPlace } = game.dungeonMap
 const { shown: walkPlace } = game.walkPlace
@@ -186,9 +186,10 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :scheduler="scheduler"
                 :interface-scale="interfaceScale"
                 :music-volume="musicVolume"
-                :targeted-character-id="targetedCharacterId"
-                :targeted-foe-key="targetedFoeKey"
+                :picture-targets="pictureTargets"
                 :view-window="viewWindow"
+                @pick="game.cardTargets.pickCard"
+                @point="game.cardTargets.point"
             >
                 <GaugePanel
                     v-if="gauges.length > 0"
@@ -287,6 +288,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :foes-announcement="foesAnnouncement"
                 :targets-label="storyMessages.player.targetCards"
                 @pick="game.cardTargets.pickCard"
+                @point="game.cardTargets.point"
                 @focus="game.cardTargets.noteFocus"
                 @blur="game.cardTargets.noteBlur"
             />
