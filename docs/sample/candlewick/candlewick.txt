@@ -40,9 +40,9 @@
 [decision: Mother = Beaten]
 [decision: Lamplighter = Freed]
 [decision: Cocoon = Free | Leave]
-[decision: Furnace = Lit]
+[decision: Furnace = Cold | Dry | Lit]
 [decision: Shrine = Take | Leave]
-[decision: Nursery = Burn | Leave]
+[decision: Nursery = Burn | Leave | Later]
 [decision: Bridge = Careful | Hurry]
 [decision: Lamps = Found]
 [decision: Racks = Cleared]
@@ -73,13 +73,15 @@
 [decision: Outfit = Wren | Bryn | Garran | Corin | Back]
 [decision: Purchase = Salve | Spare | Leave]
 [decision: Forge = Met]
-[decision: Seals = Open]
-[decision: Hum = Open]
+[decision: Seals = Seen | Open]
+[decision: Hum = Seen | Open]
 [decision: Seal = White | Green | Gold | Leave]
 [decision: Note = Dum | Dee | Leave]
 [decision: Offer = Help | Try]
+[decision multi: Clues = Ledger as the ledger's seals (white then green then gold) | Tune as the comb's tune (dum dee dee dum dee)]
 
 [counter: Candle = 4.00]
+[counter: Candle warned = 0]
 [counter: Spare candles = 0]
 [counter: Riddle tries = 0]
 [counter: Seal tries = 0]
@@ -154,7 +156,7 @@
 [counter: Garran ward = 0]
 [counter: Corin ward = 0]
 
-[shown: Level, XP as Experience, Pennies as Wax pennies, Salve as Salve jars, Spare candles, Wren wields as Wren's weapon, Wren wears as Wren's armour, Bryn wields as Bryn's weapon, Bryn wears as Bryn's armour, Garran wields as Garran's weapon, Garran wears as Garran's armour, Corin wields as Corin's weapon, Corin wears as Corin's armour, Gear as Gear bought]
+[shown: Level, XP as Experience, Pennies as Wax pennies, Salve as Salve jars, Spare candles, Wren wields as Wren's weapon, Wren wears as Wren's armour, Bryn wields as Bryn's weapon, Bryn wears as Bryn's armour, Garran wields as Garran's weapon, Garran wears as Garran's armour, Corin wields as Corin's weapon, Corin wears as Corin's armour, Gear as Gear bought, Clues]
 
 [list: Speed = 7 | 3 | 1 | 2 | 0 | 0 | 0]
 [list: Turns]
@@ -178,7 +180,7 @@
 [at W: play Wax trail, when observed]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Undercroft foes, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
 [view: Undercroft 8,6 facing south = carved-door]
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named The deep vaults]
@@ -196,7 +198,7 @@
 [at Q: play Warden stairs, show Downstairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Deep foes, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
 
 [dungeon: Halls, walls of tile, seeing {Candle} squares, map top right, named The dipping halls]
 # # # # # # # # # # #
@@ -222,7 +224,7 @@
 [at X: play Hoist cage, shown on the map]
 [at K: play Shrine candle, once]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Halls foes, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
 
 [dungeon: Hive, walls of comb, seeing {Candle} squares, map top right, named The wax hive]
 # # # # # # # # # # #
@@ -236,7 +238,7 @@
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
-[at N: play Nursery, once]
+[at N: play Nursery, only if Nursery is not Burn and Nursery is not Leave]
 [at E: play The hum]
 [at G: play Grub nest, only if Nest is not Cleared]
 [at W: play Weeping candle, once]
@@ -245,7 +247,7 @@
 [at B: play Silk bridge, once]
 [at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Hive foes, only if Danger is 1 and Safe steps < 0]
+[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
 
 # Candlewick Lane
 [game mode]
@@ -263,7 +265,7 @@
 [gauge: Garran HP / {Garran max} numbers on Garran = HP]
 [gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
-Tonight, Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
+Tonight, Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield. Garran, the retired sergeant who trained her, brings his war-axe and an old soldier's field kit.
 Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first. The party shares one level, shown on Wren's card.
 [loop]
 [choice: Visit as a street of shopfront]
@@ -381,7 +383,8 @@ The stairs wind down a long way, into older stone. The air smells of smoke and d
 [set: Arrival = Top]
 [bg: stairs-tile]
 [music: halls]
-Behind the Warden's post, narrow steps go down to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers' workshop.
+Down and down, into air that grows warm, to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers' workshop.
+[play: Heavy purse]
 [else if: Floor is Deep and Deep is Up]
 [set: Floor = Undercroft]
 [set: Arrival = Bottom]
@@ -398,6 +401,7 @@ In the corner, rusted rungs climb a narrow shaft to a hatch. Garran shoulders it
 [bg: stairs-comb]
 [music: hive]
 The last stairs are not stone but wax, soft underfoot and warm. They lead down into a cavern that glows gold in the candlelight, every wall a honeycomb.
+[play: Heavy purse]
 [else if: Floor is Halls and Halls is Up]
 [set: Floor = Deep]
 [set: Arrival = Bottom]
@@ -418,6 +422,13 @@ You climb the soft wax stairs back to the dipping halls.
 [set: Floor = Lane]
 [end]
 
+# Scene: Heavy purse
+[if: Pennies >= 30 and Furnace is Lit]
+— Garran: That purse is getting heavy, lad. The hoist in the halls would have us at Maud's in no time, and she'd turn it into a sharper edge.
+[else if: Pennies >= 30]
+— Garran: That purse is getting heavy, lad. The shaft in the vaults climbs to the lane, and Maud would turn it into a sharper edge.
+[end]
+
 # Scene: At the chandlery
 [bg: chandlery]
 [if: Quest is Given]
@@ -433,6 +444,7 @@ You climb the soft wax stairs back to the dipping halls.
 — Hesper: And here: twelve wax pennies, for your trouble. Everyone on the lane takes them. Maud's smithy is next door, if you want something sharper than a wick knife.
 [end]
 [set: Candle = 4.00]
+[set: Candle warned = 0]
 Wren sets a fresh candle in his lantern. It lights four squares ahead, fewer as it burns down.
 [if: Spare candles < 2]
 [set: Spare candles = 2]
@@ -622,7 +634,8 @@ Garran tucks two jars into his kit, for when you next stop to catch your breath.
 Under the straw, a twist of paper holds 8 wax pennies.
 
 # Scene: Old carving
-Words are carved into the wall in old, square letters: “What we make gives light, and grows shorter for it.” The chandlers' mark is cut beneath them.
+Words are carved into the wall in old, square letters, the chandlers' mark cut beneath them.
+“What we make gives light, and grows shorter for it.”
 
 # Scene: Silk cocoon
 At the end of the passage hangs a bundle of grey silk as long as a man. A dented kettle lies under it, beside a lamplighter's long pole. The bundle twitches.
@@ -669,8 +682,12 @@ He carries three flasks of lamp oil; Hesper will fill them again.
 Garran kneels, knees creaking, by a trail of wax drips, still soft. They lead out of the room to the east, toward the far passage.
 
 # Scene: Carved door
+[if: Riddle tries > 0]
+The carved face opens its wooden eyes again. “Tall when young, short when old,” it says. “Well?”
+[else]
 A door of black oak bars the way, with a face carved into it. As the candle comes near, its wooden eyes open.
 “I am tall when I am young, and short when I am old,” the door says. “What am I?”
+[end]
 [if: Riddle tries > 1]
 Wren looks at the candle in his lantern. It was tall when Hesper lit it. It is shorter now.
 [end]
@@ -710,6 +727,32 @@ Something white beats against the lantern's glass: a moth as big as a dog, its w
 [set: Moth = Beaten]
 — Bryn: Did you see that, Sergeant?
 — Garran: I saw. Your guard dropped on the second swing.
+[end]
+
+# Scene: Each step
+[if: Candle <= 0 and Candle warned < 2]
+[set: Candle warned = 2]
+[if: Spare candles > 0]
+The candle gutters and goes out. In the dark, Wren feels for the satchel: a spare can be lit at camp.
+[else]
+The candle gutters and goes out, and the satchel is empty. Feel along the walls, back to the lane.
+[end]
+[else if: Candle <= 1 and Candle warned < 1]
+[set: Candle warned = 1]
+[if: Spare candles > 0]
+— Wren: The candle's down to a stub. I'll light a spare at camp before it goes.
+[else]
+— Wren: The candle's down to a stub, and there's no spare left. We should head back up.
+[end]
+[end]
+[if: Danger is 1 and Safe steps < 0 and Floor is Undercroft]
+[play: Undercroft foes]
+[else if: Danger is 1 and Safe steps < 0 and Floor is Deep]
+[play: Deep foes]
+[else if: Danger is 1 and Safe steps < 0 and Floor is Halls]
+[play: Halls foes]
+[else if: Danger is 1 and Safe steps < 0]
+[play: Hive foes]
 [end]
 
 # Scene: Undercroft foes
@@ -957,10 +1000,11 @@ Most come out lumpy. One comes out whole.
 # Scene: Tally ledger
 On a lectern lies the chandlers' book, its pages stiff with old wax. The last entry, in a careful hand: “Tallow for the lane, bayberry for the feast, beeswax for the altar.”
 Beside each wax, a seal is pressed into the margin: white for the tallow, green for the bayberry, gold for the beeswax.
+[set: Clues = Ledger]
 
 # Scene: Rendering furnace
-The great rendering furnace fills the end of the hall, its door hanging open, its grate cold.
 [if: Lamplighter is Freed and Oil > 0]
+[play: Cold furnace]
 — Corin: Oh, I know this sort. Lamp oil on the kindling, a spark, and— sorry, stand back a bit.
 [add: Oil -1]
 [set: Furnace = Lit]
@@ -968,11 +1012,18 @@ The great rendering furnace fills the end of the hall, its door hanging open, it
 [flash: white]
 The furnace roars into life. Warmth rolls through the halls, and somewhere a boiler starts to hiss.
 — Corin: That'll be the hoist. It runs up to Hesper's back cellar. Well, it did, when I was small.
-[else if: Lamplighter is Freed]
-— Corin: A flask of lamp oil would light it. I'm out, though. Sorry.
-[else]
+[else if: Lamplighter is Freed and Furnace is not Dry]
+[set: Furnace = Dry]
+[play: Cold furnace]
+— Corin: A flask of lamp oil would light it. I'm out, though. Sorry. There used to be an oil cellar on this floor, if that helps.
+[else if: Lamplighter is not Freed and Furnace is not Cold]
+[set: Furnace = Cold]
+[play: Cold furnace]
 — Garran: Cold as a grave. A splash of lamp oil would get it going, if we had any.
 [end]
+
+# Scene: Cold furnace
+The great rendering furnace fills the end of the hall, its door hanging open, its grate cold.
 
 # Scene: Drying racks
 Something rustles in the drying racks. Out bursts a wax moth, and two ember bats behind it, sparks trailing from their wings.
@@ -1012,7 +1063,13 @@ Corin fills his three flasks, humming.
 Wren drops a penny down the old well. It rings for a long time. Then, far below, something hums, like bees in summer.
 
 # Scene: Seal door
+[if: Seals is Seen]
+The three seals wait in their row: gold, white and green.
+[else]
+[set: Seals = Seen]
 A door of green tile, with three wax seals set in a row: gold, white and green. Letters are pressed into the wax above them: “Press what we made, in order.”
+[end]
+[loop]
 [if: Seal tries > 2]
 — Bryn: The chandlers' ledger had it: tallow, bayberry, beeswax. Shall I press them?
 [choice: Offer]
@@ -1022,7 +1079,8 @@ A door of green tile, with three wax seals set in a row: gold, white and green. 
 [if: Seal tries > 2 and Offer is Help]
 Bryn presses the seals one after the other: white for the tallow, green for the bayberry, gold for the beeswax.
 [set: Seals = Open]
-[else]
+[break]
+[end]
 [set: Seals pressed = 0]
 [loop]
 [choice: Seal]
@@ -1046,13 +1104,15 @@ The green seal sinks in after it, with another click.
 [break]
 [end]
 [end]
+[if: Seals is Open or Seal is Leave]
+[break]
+[end]
+The seals pop back out with a dull clack. That was not the right order.
 [end]
 [if: Seals is Open]
 The seals crack one after the other, white, green, gold, and the door swings open.
-[else if: Seal is Leave]
-You step back from the door. The seals wait.
 [else]
-The seals pop back out with a dull clack. That was not the right order.
+You step back from the door. The seals wait.
 [end]
 
 # Scene: Beetle larder
@@ -1092,24 +1152,28 @@ You leave it burning. The niche looks warmer for it.
 
 # Scene: Nursery
 Moth eggs cover the comb here, each the size of a plum, and warm.
-[if: Lamplighter is Freed and Oil > 0]
+[if: Lamplighter is Freed and Oil < 1]
+— Corin: A flask of oil would burn them, and mine are all empty. Sorry. The moths carried the lane's oil down here somewhere.
+[else if: Lamplighter is not Freed]
+— Garran: Burning these would take lamp oil, and we've none.
+[end]
 [choice: Nursery]
-> Burn them with a flask of oil = Burn
+> Burn them with a flask of oil = Burn [if: Lamplighter is Freed and Oil > 0]
 > Leave them be = Leave
+> Come back to them later = Later [cancel]
 [if: Nursery is Burn]
 [add: Oil -1]
 [sound: flare]
 Corin pours, and Wren holds out the candle. The eggs pop and hiss like chestnuts.
-[else]
+[else if: Nursery is Leave]
 — Bryn: They haven't done anything yet. Let them be.
-[end]
 [else]
-[set: Nursery = Leave]
-— Bryn: They haven't done anything yet. Let them be.
+You leave the eggs to their warmth, for now.
 [end]
 
 # Scene: The hum
 The comb here hums, softly, the same five notes over and over: dum, dee, dee, dum, dee.
+[set: Clues = Tune]
 
 # Scene: Grub nest
 A nest of silk, and in it, two plump grubs and a will-o'-wick keeping them warm.
@@ -1167,7 +1231,14 @@ On the far side, in a fold of silk: 10 wax pennies and a jar of salve.
 [end]
 
 # Scene: Comb door
+[if: Hum is Seen]
+The wall of comb hums faintly, still waiting for its tune.
+[else]
+[set: Hum = Seen]
 A wall of comb blocks the way, humming faintly. It seems to be waiting for a tune of five notes.
+Wren lays a hand on the comb, ready to tap the tune, one note at a time.
+[end]
+[loop]
 [if: Hum tries > 2]
 — Garran: That tune in the passage has been stuck in my head all the way here. Let me hum it.
 [choice: Offer]
@@ -1177,8 +1248,8 @@ A wall of comb blocks the way, humming faintly. It seems to be waiting for a tun
 [if: Hum tries > 2 and Offer is Help]
 Garran clears his throat and hums, low and gruff: dum, dee, dee, dum, dee.
 [set: Hum = Open]
-[else]
-Wren lays a hand on the comb, ready to tap the tune, one note at a time.
+[break]
+[end]
 [set: Hum notes = 0]
 [loop]
 [choice: Note]
@@ -1207,13 +1278,15 @@ Dum, dee, dee, dum…
 [break]
 [end]
 [end]
+[if: Hum is Open or Note is Leave]
+[break]
+[end]
+The comb buzzes crossly and falls quiet. That was not its tune.
 [end]
 [if: Hum is Open]
 The comb hums the tune back, louder, and parts like a curtain.
-[else if: Note is Leave]
-You step back. The comb goes on humming to itself.
 [else]
-The comb buzzes crossly and falls quiet. That was not its tune.
+You step back. The comb goes on humming to itself.
 [end]
 
 # Scene: The Moth Mother
@@ -2327,11 +2400,7 @@ Those the wick set alight are still burning: 2 damage each.
 [play: Cap health]
 
 # Scene: Camp
-[if: Lamplighter is Freed]
-You set the lantern down and stop to catch your breath. Party level {Level}; wax pennies in the purse: {Pennies}. Wren has {Wren HP} of {Wren max} HP, Bryn {Bryn HP} of {Bryn max}, Garran {Garran HP} of {Garran max}, Corin {Corin HP} of {Corin max}.
-[else]
-You set the lantern down and stop to catch your breath. Party level {Level}; wax pennies in the purse: {Pennies}. Wren has {Wren HP} of {Wren max} HP, Bryn {Bryn HP} of {Bryn max}, Garran {Garran HP} of {Garran max}.
-[end]
+You set the lantern down and stop to catch your breath. Party level {Level}; wax pennies in the purse: {Pennies}.
 [loop]
 [choice: Camp]
 > Change gear = Party
@@ -2345,11 +2414,18 @@ You set the lantern down and stop to catch your breath. Party level {Level}; wax
 [play: Count hurt]
 [if: Camp is Party]
 [play: Outfitting]
+[else if: Camp is Look and Floor is Undercroft]
+[observe: otherwise "Nothing here but brick dust and drips of old wax."]
+[else if: Camp is Look and Floor is Deep]
+[observe: otherwise "Only cold stone, and dust nobody has stirred in a hundred years."]
+[else if: Camp is Look and Floor is Halls]
+[observe: otherwise "A dropped wick, a cracked mould, a chandler's thumbprint in the glaze. Nothing to take."]
 [else if: Camp is Look]
-[observe: otherwise "Nothing here but dust and old wax."]
+[observe: otherwise "Only comb, warm to the touch and humming faintly. Nothing here but wax and silk."]
 [else if: Camp is Candle]
 [add: Spare candles -1]
 [set: Candle = 4.00]
+[set: Candle warned = 0]
 [sound: flare]
 Wren lights a spare candle from the stub of the old one. The light reaches four squares again. Spare candles left: {Spare candles}.
 [else if: Hurt is 0]
@@ -2402,11 +2478,7 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [play: Cap health]
 
 # Scene: Outfitting
-[if: Lamplighter is Freed]
-What each wears: Wren, {Wren wields} (strike +{Wren edge}) and {Wren wears} (armour {Wren ward}); Bryn, {Bryn wields} (strike +{Bryn edge}) and {Bryn wears} (armour {Bryn ward}); Garran, {Garran wields} (strike +{Garran edge}) and {Garran wears} (armour {Garran ward}); Corin, {Corin wields} (strike +{Corin edge}) and {Corin wears} (armour {Corin ward}). Pick whose gear to change.
-[else]
-What each wears: Wren, {Wren wields} (strike +{Wren edge}) and {Wren wears} (armour {Wren ward}); Bryn, {Bryn wields} (strike +{Bryn edge}) and {Bryn wears} (armour {Bryn ward}); Garran, {Garran wields} (strike +{Garran edge}) and {Garran wears} (armour {Garran ward}). Pick whose gear to change.
-[end]
+Pick whose gear to change, to see their weapon and armour.
 [loop]
 [choice: Outfit on party]
 > Wren = Wren

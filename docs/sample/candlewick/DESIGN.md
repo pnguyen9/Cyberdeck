@@ -69,8 +69,8 @@ beetles graze the drips.
 | `U` | Way out up to the deep vaults. |
 | `S` | Where the stairs from floor 2 arrive, facing east. |
 | `V` | **The dipping vat** (once). A rack of wicks hangs over a vat of cold tallow; Wren turns the crank and the rack dips, again and again, until a candle hangs on every wick. One comes out whole: a spare candle. |
-| `T` | **The tally ledger** (read each time the party steps there). The chandlers' book, open on a lectern: "Tallow for the lane, bayberry for the feast, beeswax for the altar.", a seal beside each wax: white, green, gold. The clue to the seal door. |
-| `F` | **The rendering furnace** (`great-furnace.svg`, standing in its square). Cold. With Corin in the party and a flask of oil, he lights it (`Furnace = Lit`): the halls warm up and the hoist's boiler hisses. Without Corin, Garran notes it needs lamp oil. |
+| `T` | **The tally ledger** (read each time the party steps there). The chandlers' book, open on a lectern: "Tallow for the lane, bayberry for the feast, beeswax for the altar.", a seal beside each wax: white, green, gold. The clue to the seal door, kept in the journal under Clues once read. |
+| `F` | **The rendering furnace** (`great-furnace.svg`, standing in its square). Cold. With Corin in the party and a flask of oil, he lights it (`Furnace = Lit`): the halls warm up and the hoist's boiler hisses. Without Corin, Garran notes it needs lamp oil. Each of those lines is said once: crossing the cold furnace again says nothing until Corin has oil. |
 | `M` | **The drying racks** (fight, once): a wax moth and two ember bats burst from the racks. |
 | `P` | **The moulds** (curious, once). A hundred pewter moulds; in one, a candle shaped like a little old woman with Hesper's nose. Corin: "That's her grandmother. She made one every year. For luck. Sorry, I'll put it back." 15 pennies under the bench. |
 | `W` | **The oil cellar** (once). Barrels of lamp oil: Corin's flasks are filled again (`Oil = 3`). |
@@ -111,8 +111,8 @@ honey-gold cells, doorways hung with curtains of grey silk, the air warm and sti
 |---|---|
 | `U` | Way out up to the halls. |
 | `S` | Where the stairs arrive, facing west. |
-| `N` | **The nursery** (choice, once). Moth eggs on the comb, each the size of a plum, warm. Burn them with a flask of Corin's oil, or leave them; the ending says which. |
-| `E` | **The hum**, on the passage west, heard each time the party passes. The comb itself hums a tune: the same five notes, over and over. The clue to the comb door. |
+| `N` | **The nursery** (choice, until made). Moth eggs on the comb, each the size of a plum, warm. Burn them with a flask of Corin's oil, or leave them; the ending says which. Without oil, Corin (or Garran) says so and the party may come back later. |
+| `E` | **The hum**, on the passage west, heard each time the party passes. The comb itself hums a tune: the same five notes, over and over. The clue to the comb door, kept in the journal under Clues. |
 | `G` | **The grub nest** (fight, once): two silk grubs and a will-o'-wick. |
 | `W` | **The weeping candle** (curious, once). A candle as tall as Garran, its wax running down into the comb like tears; the moths built the hive around it. Words on it in the chandlers' letters: "Light is a thing you give away." |
 | `L` | **The lamp hoard** (once). The wicks and oil of every lamp in the lane, carried down by the moths: a spare candle, `Oil = 3`, and `Lamps = Found` for the ending. |
@@ -250,6 +250,19 @@ Found while writing the story and playing it through (the core test's seeded run
 - **French foe names take their article** in the fights' lines (« la teigne A », « le rat »), from the French words of
   `Acting` (capitalised, starting its lines) and `Aim`; a foe picked on its card is turned back into `Aim`'s own value
   (`Name aim`) so that it reads so too. No line makes a participle agree with a member or a foe it cannot know.
+- **Walking the floors again.** The doors pressed as choices keep the party at the door after a wrong press, the
+  presses offered again at once, and tell their intro in full only the first time; the riddle door asks in short after a
+  wrong answer. The cold furnace speaks once per state, and the nursery waits for oil (`Nursery = Later`) instead of
+  deciding for the party. Camp's Look around has a line of its own on each floor.
+- **The candle warns before it fails.** Every step plays `Each step`, which says once when the candle burns down to 1
+  (a stub: light a spare at camp, or head back up without one) and once when it goes out, then plays the floor's
+  wandering foes. `Candle warned` remembers what was said, back to 0 with each fresh candle.
+- **Clues in the journal.** `Clues`, shown in the journal, holds the ledger's seal order and the comb's tune once the
+  party has read or heard them.
+- **A heavy purse.** Arriving on the halls or the hive with 30 pennies or more, Garran points the party back to Maud's,
+  by the hoist once the furnace is lit, by the vaults' shaft before.
+- **A member bound in silk** skips picking a move and loses the turn; Garran's bind cuts it, and also puts out the
+  burning a will-o'-wick sets on its target.
 
 Seeded runs of a party that frees Corin, camps for salve and candles, takes the straight way through every floor (about
 125 steps) and clears the Moth Mother's grubs before her (the core tests' autoplay): over 30 seeds, level 2–3 on the

@@ -21,7 +21,7 @@ describe('the Candlewick Undercroft sample, played from the lane to its ending',
         expect(run.floors).toEqual(['Undercroft', 'Deep', 'Halls', 'Hive'])
         expect(run.ending).toBe('The wax runs true')
         expect(run.pages.map(page => page.text)).toEqual(expect.arrayContaining([
-            'Behind the Warden\'s post, narrow steps go down to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers\' workshop.',
+            'Down and down, into air that grows warm, to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers\' workshop.',
             'The green seal sinks in after it, with another click.',
             'The seals crack one after the other, white, green, gold, and the door swings open.',
             'The furnace roars into life. Warmth rolls through the halls, and somewhere a boiler starts to hiss.',
