@@ -170,12 +170,13 @@ defineExpose({
 /*
  * Beside a walk's or a street's view, a column of cards on either side, both starting at the same height, under the
  * band that holds what stands in the top corners (gauges, the corner map); the movement buttons stand under the right one.
- * The cards of a column are as tall as its tallest, a name on two lines included.
+ * The cards of a column are as tall as its tallest, a name on two lines included, and as wide as the column.
  */
 .beside {
   top: var(--column-cards-top);
   left: auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: 1fr;
   align-content: start;
   width: var(--column-width);

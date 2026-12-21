@@ -1,10 +1,10 @@
-// Long names on the party's and the foes' cards, in the smallest window the desktop applications allow (640 × 400):
-// a name wraps on up to two lines, cut short with an ellipsis past them, every card of a row, and of a column beside
-// a walk's view, as tall as the others. A name cut short shows whole on the card under the pointer, and on the card a
-// choice on foes highlights, in the name's own box reaching over the picture: never over a gauge of the card nor out
-// of the screen, however long the name, a name of any length on a row along the top included. Screen readers read it
-// whole on the card and on the button picking it, never twice. The Party key's full-screen cards keep the same
-// heights on a line.
+// Long names on the party's and the foes' cards, in the smallest window the desktop applications allow (640 × 400): a
+// name wraps on up to two lines, cut short with an ellipsis past them, every card of a row, and of a column beside a
+// walk's view, as tall as the others, and the cards of each column as wide as it. A name cut short shows whole on the
+// card under the pointer, and on the card a choice on foes highlights, in the name's own box reaching over the
+// picture: never over a gauge of the card nor out of the screen, however long the name, a name of any length on a row
+// along the top included. Screen readers read it whole on the card and on the button picking it, never twice. The
+// Party key's full-screen cards keep the same heights on a line.
 import { advanceUntil, createProjectWithStory, pause } from './harness.mjs'
 
 const LONG_NAME = 'Corin, allumeur de la ruche de cire et des voûtes profondes'
@@ -109,6 +109,12 @@ export default async function check(page, { url }) {
         party.map(card => [card.name, card.lines, card.cut, card.whole]),
         heights(party),
     ], [[['Bryn', 1, false, false], [LONG_NAME, 2, true, false]], 1])
+    page.check(
+        'the cards of both columns are as wide as their column, short names or long',
+        await page.evaluate(`[...document.querySelectorAll('.viewport .party.beside')].flatMap(column =>
+          [...column.querySelectorAll('.card')].map(card => Math.abs(card.offsetWidth - column.clientWidth) <= 1))`),
+        [true, true, true, true],
+    )
     await page.screenshot('card-names-walk')
 
     await page.hover('.viewport .party.beside.right .card:nth-child(2) .plate')
