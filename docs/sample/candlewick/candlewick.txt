@@ -276,7 +276,9 @@ Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fi
 [else if: Visit is Inn]
 [play: At the inn]
 [else if: Quest is not Given]
+[bg: trapdoor]
 The trapdoor behind the chandlery is bolted. Hesper keeps the key.
+[bg: lane]
 [else]
 [play: Way down]
 [loop]
