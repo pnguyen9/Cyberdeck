@@ -180,7 +180,7 @@
 [at W: play Wax trail, when observed, show Wax drips]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
+[every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 12, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 [view: Undercroft 8,6 facing south = carved-door]
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named The deep vaults]
@@ -198,7 +198,7 @@
 [at Q: play Warden stairs, show Downstairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
+[every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 
 [dungeon: Halls, walls of tile, seeing {Candle} squares, map top right, named The dipping halls]
 # # # # # # # # # # #
@@ -224,7 +224,7 @@
 [at X: play Hoist cage, show Iron cage, shown on the map]
 [at K: play Shrine candle, once, show Candle niche only if Shrine is not Take]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
+[every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 
 [dungeon: Hive, walls of comb, seeing {Candle} squares, map top right, named The wax hive]
 # # # # # # # # # # #
@@ -247,7 +247,7 @@
 [at B: play Silk bridge, once, show Silk ropes]
 [at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
+[every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 9, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 
 # Candlewick Lane
 [game mode]
@@ -447,9 +447,9 @@ You climb the soft wax stairs back to the dipping halls.
 [set: Candle = 4.00]
 [set: Candle warned = 0]
 Wren sets a fresh candle in his lantern. It lights four squares ahead, fewer as it burns down.
-[if: Spare candles < 2]
-[set: Spare candles = 2]
-Hesper tucks spare candles into Wren's satchel, to be lit at camp: {Spare candles} now.
+[if: Spare candles < 1]
+[set: Spare candles = 1]
+Hesper tucks a spare candle into Wren's satchel, to be lit at camp.
 [end]
 [if: Lamplighter is Freed]
 [set: Oil = 3]
@@ -732,8 +732,9 @@ Something white beats against the lantern's glass: a moth as big as a dog, its w
 [end]
 
 # Scene: Each step
-[if: Candle <= 0 and Candle warned < 2]
+[if: Candle <= 0.8 and Candle warned < 2]
 [set: Candle warned = 2]
+[set: Candle = 0]
 [if: Spare candles > 0]
 The candle gutters and goes out. In the dark, Wren feels for the satchel: a spare can be lit at camp.
 [else]
@@ -1222,7 +1223,7 @@ A crevice cuts across the passage, spanned by ropes of grey silk. On the far sid
 > Cross carefully, rope by rope (burns some light) = Careful
 > Hurry across = Hurry
 [if: Bridge is Careful]
-[add: Candle -0.4]
+[add: Candle -{Candle} * 0.1]
 Garran tests every rope before anyone puts a foot on it. It takes a long time, and the candle burns lower, but nothing gives.
 [else]
 Halfway across, the ropes sway, and a tallow beetle drops off them onto the far edge.
@@ -1648,7 +1649,7 @@ Wrapped in the grub's silk, {Picking} struggles and tears free, but the turn is 
 [play: Party layers]
 [else if: Wren action is Flare]
 [wren: attack]
-[add: Candle -0.5]
+[add: Candle -{Candle} * 0.12]
 [sound: flare]
 [flash: white]
 [play: Dazzle foes]
@@ -2057,7 +2058,7 @@ Cornered, {Acting} flies into a frenzy and bites again: {Damage} damage to {Targ
 [sprite: attack]
 [set: Danger = random 1 3]
 [if: Danger is 1 and Candle > 0.5]
-[add: Candle -0.4]
+[add: Candle -{Candle} * 0.1]
 [sound: sting]
 {Acting} darts at the lantern and pinches the wick. The candle gutters, and burns lower.
 [else]

@@ -131,17 +131,41 @@ describe('the Candlewick Undercroft sample’s places, walked again', () => {
         expect(run.reach('N')).toEqual([])
     })
 
+    it('burns a fresh candle fast while it is tall and slowly as a stub, the last square lit until it nearly goes out', () => {
+        const run = intoUndercroft()
+        const sights: number[] = []
+        let warnedAt = 0
+
+        setCounter(run.runtime, run.story, 'Safe steps', 200)
+
+        // Back and forth between the first two squares, each move a step.
+        for (let stepIndex = 1; run.counter('Candle') > 0; stepIndex++) {
+            run.runtime.walk(stepIndex % 2 === 1 ? 'forward' : 'back')
+            warnedAt = run.read().some(line => line.includes('down to a stub')) ? stepIndex : warnedAt
+            const step = run.runtime.snapshot.step
+
+            sights.push(step.type === 'walk' ? step.sight : -1)
+        }
+        // The step each whole square of sight is lost on: the fourth on the first step, the last on step 91.
+        expect([3, 2, 1, 0].map(squares => sights.indexOf(squares) + 1)).toEqual([1, 19, 47, 91])
+        // The stub warns as the last square starts to fade, and goes out 19 steps later.
+        expect([warnedAt, sights.length]).toEqual([91, 110])
+    })
+
     it('warns as the candle burns down to a stub, and says so when it goes out, once each', () => {
         const run = intoUndercroft()
 
-        setCounter(run.runtime, run.story, 'Candle', 104)
+        // A step burns 0.015 of what is left: from 1.01 down to 0.99.
+        setCounter(run.runtime, run.story, 'Candle', 101)
         run.runtime.walk('forward')
         expect(run.read()).toEqual(['The candle\'s down to a stub. I\'ll light a spare at camp before it goes.'])
         run.runtime.walk('forward')
         expect(run.read()).toEqual([])
-        setCounter(run.runtime, run.story, 'Candle', 5)
+        // From 0.81 down to 0.80, where the stub goes out and the light with it.
+        setCounter(run.runtime, run.story, 'Candle', 81)
         run.runtime.walk('forward')
         expect(run.read()).toEqual(['The candle gutters and goes out. In the dark, Wren feels for the satchel: a spare can be lit at camp.'])
+        expect(run.counter('Candle')).toBe(0)
         run.runtime.walk('forward')
         expect(run.read()).toEqual([])
     })

@@ -24,6 +24,14 @@
   written as a number, `seeing 3 squares`, is unchanged. Needs Datajack 3.15; earlier players show the
   whole squares alone.
 
+### Samples
+- **The Candlewick Undercroft**: the candle keeps the near squares longest. Each step burns a share of
+  what is left, fast while the candle is tall and slowly as a stub: the fourth square fades over the
+  first 18 steps, the third by step 46, and the last square stays lit until step 90, where the stub
+  warns; it goes out at step 110, against 67 before. A flare, a soot sprite's snuff and the careful
+  silk bridge take a share too, about as many steps whether the candle is tall or short. Hesper puts
+  one spare candle in an empty satchel, where she topped it up to two.
+
 ## 3.14.1 — 2026-12-20
 
 ### Both applications

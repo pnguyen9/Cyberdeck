@@ -132,7 +132,7 @@ a fourth member adds, as the story's `Foe stats for four` does today.
 |---|---|---|---|---|---|---|---|---|
 | Wax rat | le rat de cire | 1, 2 | 12 (+3) | 4 | 2–4 | Comes in pairs; cheap to beat, wears the party down. | **Frenzy**: its first turn below half HP, it bites twice. | 4 / 2–4 |
 | Wax moth | la teigne de cire | 1, 2, 3 | 18 (+4) | 8 | 2–4 | Quick; its dust poisons. | **Choking dust** (1 in 2): 1 damage and poisoned. | 9 / 4–7 |
-| Soot sprite | le lutin de suie | 2, 3 | 10 (+2) | 9 | 1–3 | Goes for the light, not the party. | **Snuff** (1 in 3): pinches the candle's wick, `Candle -0.4`, no damage. Dazzled by Wren's flare, it flees its turn as other foes do. | 5 / 2–3 |
+| Soot sprite | le lutin de suie | 2, 3 | 10 (+2) | 9 | 1–3 | Goes for the light, not the party. | **Snuff** (1 in 3): pinches the candle's wick, `Candle -{Candle} * 0.1`, no damage. Dazzled by Wren's flare, it flees its turn as other foes do. | 5 / 2–3 |
 | Wax Warden | le Gardien de cire | 2 (guardian) | 60 (+12) | 2 | 6–9 | Slow and heavy; every blow hurts. | **Relight**: the first time it falls below half HP, its wicks flare and it heals 15, unless it is burning (Corin's oil keeps the wax from setting). | 30 / 20, and a spare candle |
 | Ember bat | la chauve-souris de braise | 3 | 9 (+2) | 10 | 2–3 | Comes in threes and always acts first; fireproof: oil and burning do it no harm. | **Swoop** (1 in 3): strikes two members, 2–3 each. | 3 / 1–3 |
 | Tallow beetle | le scarabée de suif | 3, 4 | 26 (+5) | 3 | 3–5 | Its shell takes 2 off every blow. | **Shell up** (1 in 3): shut tight, blows deal half until its next turn. Burning ignores the shell. | 10 / 5–8 |
@@ -181,22 +181,39 @@ grubs that bind make five or six rounds, with a storm every third turn, enough t
 
 ## Light: candles and spares
 
-Today one candle (4.00, `-0.06` a step, `-0.5` a flare) lasts about 66 steps. A whole floor with its way back takes
-45 steps on floors 1 and 2, about 60 on floors 3 and 4; with flares and the sprites' snuffs, a run from the lane
-to the Mother needs about five candles.
+A candle lights `seeing {Candle} squares`: its whole part in squares, and the square after them dimmed by the fraction
+left. In a first-person view the near squares fill most of the screen, so the candle burns to keep them longest: each
+step takes 0.015 of what is left (`add Candle -{Candle} * 0.015`), fast while the candle is tall, slowly as a stub. A
+fresh candle, 4.00, walked without a flare:
 
-- **Step cost stays `-0.06`**: light visibly shrinks within a floor, which keeps it a worry.
-- **`Spare candles`**, shown beside the candle gauge. Hesper tops it up to 2 at every visit (`Spare candles < 2`),
-  and sells more at 4 pennies each, buying up to 3; candles found on the floors bring the satchel to 6 at most, the gauge's maximum.
-- **Found below**: one from the Wax Warden (floor 2), one at the dipping vat and one at the shrine if taken (floor
-  3), one in the lamp hoard (floor 4).
+| Steps | Whole squares lit | The square after them |
+| --- | --- | --- |
+| 0 | 4 | none |
+| 1–18 | 3 | the fourth, fading |
+| 19–46 | 2 | the third, fading |
+| 47–90 | 1 | the second, fading |
+| 91–109 | 0 | the first, fading, the dark closing in |
+| 110 | out | dark |
+
+- **The stub warns, then goes out.** At 1 the candle is a stub, and `Each step` says so once (light a spare at camp, or
+  head back up without one). At 0.80 it gutters out: `Each step` sets `Candle` to 0 and says so, and the dark comes,
+  19 steps after the warning. `Candle warned` remembers what was said, back to 0 with each fresh candle.
+- **What else burns light takes a share too**, so it costs about as many steps tall or short: Wren's flare an eighth
+  of what is left (`-{Candle} * 0.12`, about 8 steps), the soot sprite's snuff and the careful crossing of the silk
+  bridge a tenth (`-{Candle} * 0.1`, about 7 steps).
+- **`Spare candles`**, shown beside the candle gauge. Hesper puts one in the satchel when it is empty (`Spare candles
+  < 1`), and sells more at 4 pennies each, buying up to 3; candles found on the floors bring the satchel to 6 at most,
+  the gauge's maximum.
+- **Found below**: one at the dipping vat and one at the shrine if taken (floor 3), one in the lamp hoard (floor 4).
 - **At camp**: "Light a spare candle ({Spare candles} left)" sets `Candle` back to 4.00, offered while spares are
   left.
 
-A party that leaves the lane with a fresh candle and 2 spares, and finds the floors' candles, holds 6 or 7
-candles: one or two to spare for flares and a few wrong turns, none for wandering every corner twice. The ways back
-up (floor 2's shaft, floor 3's hoist) keep a party that runs short from being stranded: the lane is never more than
-one floor away.
+A whole floor with its way back takes 45 steps on floors 1 and 2, about 60 on floors 3 and 4: a candle sees a floor
+through with two squares lit for most of it, and the next floor with one. A party that leaves the lane with a fresh
+candle and Hesper's spare, and finds the floors' candles, holds 5: a straight run lights one or two spares, a party
+that wanders twice as far about three, and the shrine's candle is the one a careful party can leave burning. The ways
+back up (floor 2's shaft, floor 3's hoist) keep a party that runs short from being stranded: the lane is never more
+than one floor away, and Hesper fills an empty satchel again.
 
 ## Music
 
@@ -217,7 +234,7 @@ Found while writing the story and playing it through (the core test's seeded run
 - **The hoist is a mark, `X`**, ending the walk with `[stop walking: Lane]` once the furnace is lit. On the lane, the
   undercroft door then offers the steps or the hoist, so no new shopfront is needed.
 - **The hive's arrival faces east**, along the passage: west faces the stairs up.
-- **The silk bridge leads somewhere:** a ledge with 10 pennies and a jar of salve. Crossing carefully burns 0.4 of the
+- **The silk bridge leads somewhere:** a ledge with 10 pennies and a jar of salve. Crossing carefully burns a tenth of the
   candle; hurrying drops a tallow beetle into a fight. Light or blood, the player's pick.
 - **Doors a child or a non-native player can open:** the seal door and the comb door are pressed as choices, not typed:
   white, green, gold for the ledger's waxes, and the hum `dum dee dee dum dee`. The floor 1 riddle stays a typed word
@@ -267,5 +284,5 @@ Found while writing the story and playing it through (the core test's seeded run
 Seeded runs of a party that frees Corin, camps for salve and candles, takes the straight way through every floor (about
 125 steps) and clears the Moth Mother's grubs before her (the core tests' autoplay): over 30 seeds, level 2–3 on the
 deep vaults, 3–5 in the halls (mostly 3–4) and 4–6 in the hive, mostly 5 when it meets the Moth Mother; a party that
-wanders reaches 6 there. Buying no gear and never going back to the inn, 2 runs in 30 fall to the Moth Mother. Two
-spare candles lit and four left; a party that wanders twice as far lights about four.
+wanders reaches 6 there. Buying no gear and never going back to the inn, 2 runs in 30 fall to the Moth Mother. One or
+two spare candles lit, two or three left; a party that wanders twice as far lights about three.

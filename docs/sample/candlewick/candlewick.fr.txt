@@ -67,7 +67,7 @@
 [at W: play Wax trail, when observed, show Wax drips]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
+[every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 12, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 [view: Undercroft 8,6 facing south = carved-door]
 
 [dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named Les voûtes profondes]
@@ -85,7 +85,7 @@
 [at Q: play Warden stairs, show Downstairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
+[every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 
 [dungeon: Halls, walls of tile, seeing {Candle} squares, map top right, named Les salles de trempage]
 # # # # # # # # # # #
@@ -111,7 +111,7 @@
 [at X: play Hoist cage, show Iron cage, shown on the map]
 [at K: play Shrine candle, once, show Candle niche only if Shrine is not Take]
 [at D: way out = Down, show Downstairs, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
+[every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 
 [dungeon: Hive, walls of comb, seeing {Candle} squares, map top right, named La ruche de cire]
 # # # # # # # # # # #
@@ -134,7 +134,7 @@
 [at B: play Silk bridge, once, show Silk ropes]
 [at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
-[every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0 and Candle warned < 2]
+[every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 9, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 
 # La ruelle des Mèches
 [game mode]
@@ -334,9 +334,9 @@ Vous remontez les marches de cire molle jusqu’aux salles de trempage.
 [set: Candle = 4.00]
 [set: Candle warned = 0]
 Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant, moins à mesure qu’elle se consume.
-[if: Spare candles < 2]
-[set: Spare candles = 2]
-Hesper glisse des bougies de rechange dans la besace de Wren, à allumer à la halte : {Spare candles} désormais.
+[if: Spare candles < 1]
+[set: Spare candles = 1]
+Hesper glisse une bougie de rechange dans la besace de Wren, à allumer à la halte.
 [end]
 [if: Lamplighter is Freed]
 [set: Oil = 3]
@@ -619,8 +619,9 @@ Quelque chose de blanc bat contre la vitre de la lanterne : une teigne grosse c
 [end]
 
 # Scene: Each step
-[if: Candle <= 0 and Candle warned < 2]
+[if: Candle <= 0.8 and Candle warned < 2]
 [set: Candle warned = 2]
+[set: Candle = 0]
 [if: Spare candles > 0]
 La bougie vacille et s’éteint. Dans le noir, Wren tâte la besace : il reste de quoi en rallumer une à la halte.
 [else]
@@ -1109,7 +1110,7 @@ Une crevasse coupe le passage, enjambée par des cordes de soie grise. De l’au
 > Traverser prudemment, corde par corde (coûte un peu de lumière) = Careful
 > Traverser en vitesse = Hurry
 [if: Bridge is Careful]
-[add: Candle -0.4]
+[add: Candle -{Candle} * 0.1]
 Garran éprouve chaque corde avant que quiconque y pose le pied. C’est très long, et la bougie baisse, mais rien ne cède.
 [else]
 À mi-chemin, les cordes oscillent, et un scarabée de suif s’en détache pour tomber sur le bord opposé.
@@ -1535,7 +1536,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [play: Party layers]
 [else if: Wren action is Flare]
 [wren: attack]
-[add: Candle -0.5]
+[add: Candle -{Candle} * 0.12]
 [sound: flare]
 [flash: white]
 [play: Dazzle foes]
@@ -1944,7 +1945,7 @@ L’huile brûle encore sur {Aim} : 2 PV en moins.
 [sprite: attack]
 [set: Danger = random 1 3]
 [if: Danger is 1 and Candle > 0.5]
-[add: Candle -0.4]
+[add: Candle -{Candle} * 0.1]
 [sound: sting]
 {Acting} file vers la lanterne et pince la mèche. La flamme vacille, et la bougie baisse.
 [else]

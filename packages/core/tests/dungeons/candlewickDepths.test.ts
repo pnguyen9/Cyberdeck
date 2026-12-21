@@ -78,7 +78,7 @@ describe('the Candlewick Undercroft sample, played from the lane to its ending',
         const texts = run.pages.map(page => page.text)
 
         expect(texts.filter(text => text.startsWith('Wren lights a spare candle from the stub of the old one.')).length).toBeGreaterThan(1)
-        expect(texts).toContain('Hesper tucks spare candles into Wren\'s satchel, to be lit at camp: 2 now.')
+        expect(texts).toContain('Hesper tucks a spare candle into Wren\'s satchel, to be lit at camp.')
         // The dipping vat's candle, the shrine's and the lamp hoard's.
         expect(['Hesper would make me melt the rest down.', 'Wren pinches it out, gently,', 'Wren finds a candle in the heap too']
             .map(start => texts.some(text => text.startsWith(start)))).toEqual([true, true, true])
@@ -121,14 +121,12 @@ describe('the Candlewick Undercroft sample’s camp', () => {
         readOn(runtime, pages)
         expect(offered()).toEqual(['Party', 'Candle', 'Look', 'On'])
         expect(runtime.snapshot.step.type === 'choice' && runtime.withValues(runtime.snapshot.step.choice.options[1]?.text ?? ''))
-            .toBe('Light a spare candle (2 left)')
+            .toBe('Light a spare candle (1 left)')
         pick('Candle')
         readOn(runtime, pages)
-        expect(pages.at(-1)).toBe('Wren lights a spare candle from the stub of the old one. The light reaches four squares again. Spare candles left: 1.')
-        expect([counterOf(runtime, story, 'Candle'), counterOf(runtime, story, 'Spare candles')]).toEqual([400, 1])
-        pick('Candle')
-        readOn(runtime, pages)
-        // With the last spare lit, the camp offers none.
+        expect(pages.at(-1)).toBe('Wren lights a spare candle from the stub of the old one. The light reaches four squares again. Spare candles left: 0.')
+        expect([counterOf(runtime, story, 'Candle'), counterOf(runtime, story, 'Spare candles')]).toEqual([400, 0])
+        // With Hesper's one spare lit, the camp offers none.
         expect(offered()).toEqual(['Party', 'Look', 'On'])
     })
 })
