@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.15.0 — unreleased
+## 3.15.0 — 2026-12-21
 
 ### Both applications
 - **A game of some chapters carries only what they reach**: an export with chapters left out carries the
