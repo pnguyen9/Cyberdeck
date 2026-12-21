@@ -287,6 +287,7 @@ export function usePlayerGame(
     const isViewFramed = computed(() => isViewUnderWay() && playback.isHudShown.value)
     const dungeonMap = useDungeonMap({
         walking: () => walk.walking.value,
+        project: () => props.story.project,
         messages: () => messages.value.player,
         list: items => listText(items, locale.value),
     })

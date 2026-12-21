@@ -1,5 +1,5 @@
 import { computed, type ComputedRef } from 'vue'
-import { mapSquares, type GaugePlace } from '@cyberdeck/core'
+import { mapSquares, placeNameOf, type GaugePlace, type ProjectDocument } from '@cyberdeck/core'
 import { scrollingKeyUse } from '../app/useDialogFocus'
 import type { Messages } from '../i18n/messages'
 import type { KeyUse } from '../input/keyUse'
@@ -11,6 +11,8 @@ export type DungeonMapMessages = Pick<Messages['player'], 'dungeonMapFacing' | '
 export interface DungeonMapDependencies {
     /** The dungeon walked and where the party stands, during a walk. Null at any other stop. */
     walking: () => Pick<Walking, 'dungeon' | 'party'> | null
+    /** The project as it is played, in the language played (`projectIn`): the dungeon's name in its words. */
+    project: () => ProjectDocument
     messages: () => DungeonMapMessages
     /** The ways on, listed as the player's language lists names. */
     list: (items: readonly string[]) => string
@@ -21,6 +23,8 @@ export interface DungeonMap {
     readonly full: ComputedRef<DungeonMapDrawing | null>
     /** The small map following the party in a corner of the stage, when the dungeon asks for one. */
     readonly corner: ComputedRef<{ drawing: DungeonMapDrawing; place: GaugePlace } | null>
+    /** The name of the dungeon the full map shows, `named` in the language played: the floor, the place. Empty when no walk is shown. */
+    readonly placeName: ComputedRef<string>
     /** The map in words, shown under it and told to screen readers: the way the party faces, and the ways on around it. */
     readonly summary: ComputedRef<string>
     /** Nothing on the map is a control: the keys are the player's, Escape and the Map key closing it. */
@@ -44,6 +48,7 @@ export function useDungeonMap(dependencies: DungeonMapDependencies): DungeonMap 
                 ? null
                 : { drawing: dungeonMapDrawing(shown.value.dungeon, shown.value.party, shown.value.squares, CORNER_MAP_WINDOW), place }
         }),
+        placeName: computed(() => shown.value === null ? '' : placeNameOf(shown.value.dungeon, undefined, dependencies.project())),
         summary: computed(() => {
             const map = shown.value
 

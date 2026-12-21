@@ -742,7 +742,7 @@
     "@dungeons.theMap.heading": "The heading of this part of the section.",
     "dungeons.theMap.heading": "The map",
     "@dungeons.theMap.mapButton": "Section 28, “Dungeons to walk”, under “The map”: a paragraph leading into the example of story text below it, which stays in English.",
-    "dungeons.theMap.mapButton": "During a walk, the <strong>Map</strong> button opens the dungeon map: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:",
+    "dungeons.theMap.mapButton": "During a walk, the <strong>Map</strong> button opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:",
     "@dungeons.theMap.letterShown": "Section 28, “Dungeons to walk”, under “The map”: a paragraph following an example of story text, which stays in English.",
     "dungeons.theMap.letterShown": "<code>map top right</code> (or <code>top left</code>, <code>bottom left</code>, <code>bottom right</code>) puts the corner map there; <code>shown on the map</code> writes the square's letter on both maps once the party has seen it, so the way out is easy to find again.",
     "@dungeons.placeName": "The part of section 28, “Dungeons to walk”, headed “Where the party stands”.",

@@ -6,7 +6,7 @@
 // open and the key's mark played. Leaving by the way out ends the game. Cyberdeck's preview, which lets the
 // author go back anyway, goes back to where the walk began; its State panel shows the party's square and facing
 // and moves the party, into the 3 × 3 room too, whose view from its centre the wall set composes, side walls included.
-// The Map key opens the dungeon map over the walk: the squares seen only, the party's arrow on its square, the same in
+// The Map key opens the dungeon map over the walk, named as players read the dungeon: the squares seen only, the party's arrow on its square, the same in
 // words; the corner map follows the party. Reloading the page mid-walk and continuing finds the party where it stood.
 // A square's line, counting the steps the dungeon's every step adds, shows in the walk's caption; the way out's letter,
 // shown on the map, appears on the corner map once seen. The message box is headed by the place's name, the
@@ -145,14 +145,15 @@ async function dungeonMap(page) {
     const squares = await page.evaluate(`[...document.querySelectorAll('.dungeon-map g[data-square]')].map(tile => tile.dataset.square).sort().join(' ')`)
 
     page.check(
-        'the Map key opens the dungeon map: the arrow on the party’s square, the squares seen only, and the same in words',
+        'the Map key opens the dungeon map named for players: the arrow on the party’s square, the squares seen only, and the same in words',
         [
+            await page.evaluate(`document.querySelector('#dungeon-map-place').textContent.trim()`),
             await arrowOf(page, '.dungeon-map'),
             squares,
             await page.evaluate(`document.querySelector('.dungeon-map g[data-square="5,2"]').getAttribute('class')`),
             await page.evaluate(`document.querySelector('#dungeon-map-summary').textContent.trim()`),
         ],
-        ['2,2 east', '2,1 2,2 2,3 3,1 3,2 3,3 4,1 4,2 4,3 5,1 5,2 5,3', 'doorClosed', 'You are facing east. Ways on: east and south.'],
+        ['The cider cellar', '2,2 east', '2,1 2,2 2,3 3,1 3,2 3,3 4,1 4,2 4,3 5,1 5,2 5,3', 'doorClosed', 'You are facing east. Ways on: east and south.'],
     )
     await page.screenshot('dungeon-map')
     await page.press('ArrowUp')

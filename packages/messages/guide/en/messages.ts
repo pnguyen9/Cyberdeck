@@ -477,7 +477,7 @@ export const messages: Messages = {
         },
         theMap: {
             heading: "The map",
-            mapButton: "During a walk, the <strong>Map</strong> button opens the dungeon map: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:",
+            mapButton: "During a walk, the <strong>Map</strong> button opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:",
             letterShown: "<code>map top right</code> (or <code>top left</code>, <code>bottom left</code>, <code>bottom right</code>) puts the corner map there; <code>shown on the map</code> writes the square's letter on both maps once the party has seen it, so the way out is easy to find again.",
         },
         placeName: {

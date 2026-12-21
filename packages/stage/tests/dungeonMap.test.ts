@@ -16,7 +16,7 @@ import { storyFromText } from './storyFromText'
  *   row 4  # # D # . #
  */
 const CELLAR = [
-    '[dungeon: Cellar, map bottom right]',
+    '[dungeon: Cellar, map bottom right, named The cider cellar]',
     '# # # # # #',
     '# S . . L #',
     '# # . # . #',
@@ -46,7 +46,8 @@ function walkingOf(runtime: StoryRuntime): { dungeon: StoredDungeon; party: Dung
 }
 
 function mapOfTheCellar(locale: 'en' | 'fr' = 'en') {
-    const runtime = new StoryRuntime(storyFromText(CELLAR))
+    const story = storyFromText(CELLAR)
+    const runtime = new StoryRuntime(story)
     const walking = shallowRef<ReturnType<typeof walkingOf>>(null)
     const scope = effectScope()
 
@@ -55,6 +56,7 @@ function mapOfTheCellar(locale: 'en' | 'fr' = 'en') {
     walking.value = walkingOf(runtime)
     const map = scope.run(() => useDungeonMap({
         walking: () => walking.value,
+        project: () => story.project,
         messages: () => messagesIn(locale).player,
         list: items => listText(items, locale),
     }))
@@ -71,6 +73,10 @@ function mapOfTheCellar(locale: 'en' | 'fr' = 'en') {
 }
 
 describe('the dungeon map', () => {
+    it('names the dungeon it shows, in the words the story names it', () => {
+        expect(mapOfTheCellar().map.placeName.value).toBe('The cider cellar')
+    })
+
     it('draws the squares seen, the door with its lock, and the party’s arrow on its square', () => {
         const { map } = mapOfTheCellar()
         const drawing = map.full.value

@@ -87,7 +87,7 @@ const { messages, storyMessages, panels, notice, endingsLine } = game
 const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption, hasMenu: hasWalkMenu, walking } = game.walk
 const { rowTargets, targetedCharacterId, targetedFoeKey } = game.cardTargets
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
-const { full: dungeonMap, corner: cornerMap, summary: dungeonMapSummary } = game.dungeonMap
+const { full: dungeonMap, corner: cornerMap, summary: dungeonMapSummary, placeName: dungeonMapPlace } = game.dungeonMap
 const { shown: walkPlace } = game.walkPlace
 const { heading: placeHeading } = game.placeHeading
 const { catalog, remembered } = game.session
@@ -403,6 +403,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             <DungeonMapPanel
                 v-if="openPanel === 'map' && dungeonMap !== null"
                 :drawing="dungeonMap"
+                :place-name="dungeonMapPlace"
                 :summary="dungeonMapSummary"
                 :is-routes-map-offered="isRoutesMapOffered"
                 :shows-keys="settings.showKeys"

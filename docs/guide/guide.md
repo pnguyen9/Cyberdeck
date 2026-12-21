@@ -1031,7 +1031,7 @@ A statue, a barrel or a brazier can stand in a square, drawn as tall as the squa
 
 ### The map
 
-During a walk, the **Map** button opens the dungeon map: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:
+During a walk, the **Map** button opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:
 
 ```text
 [dungeon: Crypt, map top right]
