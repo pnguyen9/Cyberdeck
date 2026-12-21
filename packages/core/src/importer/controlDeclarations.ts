@@ -1,6 +1,7 @@
 import { readListItems } from '../format/lists'
 import { normalizeName } from '../format/names'
 import { FOE_SIZES } from '../format/storyFormat'
+import { readGenderMark } from '../format/grammaticalGender'
 import { required } from '../shared/required'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import type { FoeStatsDeclaration } from './importTypes'
@@ -27,10 +28,18 @@ function declareDecision(written: WrittenControl, context: ControlContext) {
         context.addProblem('error', 'invalidDecision', line, text)
         return
     }
-    const { shownAs, ...rest } = declaration
+    const { shownAs, gender, misspelt, ...rest } = declaration
 
-    context.result.decisions.push({ sourceLine: line, ...rest, ...(Object.keys(shownAs).length === 0 ? {} : { shownAs }), multiple, lasting })
+    context.result.decisions.push({
+        sourceLine: line,
+        ...rest,
+        ...(Object.keys(shownAs).length === 0 ? {} : { shownAs }),
+        ...(Object.keys(gender).length === 0 ? {} : { gender }),
+        multiple,
+        lasting,
+    })
     reportCommasInValues(written, context)
+    misspelt.forEach(word => { reportMisspeltGender(word, line, context) })
     context.addNode({ type: 'definition', sourceLine: line, kind: 'decision', name: declaration.name })
 }
 
@@ -49,6 +58,11 @@ function reportCommasInValues({ directive, line }: WrittenControl, context: Cont
             context.result.problems.push({ severity: 'warning', code: 'commaInValue', line, subject: value, suggestion })
         }
     }
+}
+
+/** `(féminin)` ending a value's or a character's words: a gender mark misspelt, read as words. */
+function reportMisspeltGender(word: string, line: number, context: ControlContext) {
+    context.result.problems.push({ severity: 'warning', code: 'misspeltGender', line, subject: word })
 }
 
 function declareCounter({ directive, text, line }: WrittenControl, context: ControlContext) {
@@ -76,17 +90,26 @@ function declareList({ text, line }: WrittenControl, context: ControlContext) {
 
 /**
  * A character showing another's pictures, `[character: card1 = card]`, or the name players read for one in the text's
- * language, `[character: Moth as Teigne]`.
+ * language, `[character: Moth as Teigne]`, perhaps with its grammatical gender there, `[character: Moth as Teigne
+ * (feminine)]`, or its gender alone, `[character: Bryn (feminine)]`.
  */
 function declareCharacter({ directive, text, line }: WrittenControl, context: ControlContext) {
     const assignment = readAssignment(text)
     const named = assignment === null ? readShownAs(asWrittenWords(directive.written ?? text)) : null
+    const marked = named === null ? null : readGenderMark(named.shownAs ?? named.name)
+    const name = named === null || marked === null ? '' : asInTags(named.shownAs === undefined ? marked.words : named.name)
 
-    if (named?.shownAs !== undefined && named.name !== '') {
-        context.result.characterNames = [
-            ...(context.result.characterNames ?? []),
-            { sourceLine: line, name: asInTags(named.name), shownAs: named.shownAs },
-        ]
+    if (marked !== null && marked.misspelt !== undefined) {
+        reportMisspeltGender(marked.misspelt, line, context)
+    }
+
+    if (name !== '' && marked !== null && (named?.shownAs !== undefined || marked.gender !== undefined || marked.misspelt !== undefined)) {
+        const words = named?.shownAs === undefined ? {} : { shownAs: marked.words }
+        const gender = marked.gender === undefined ? {} : { gender: marked.gender }
+
+        if (marked.misspelt === undefined || named?.shownAs !== undefined) {
+            context.result.characterNames = [...(context.result.characterNames ?? []), { sourceLine: line, name, ...words, ...gender }]
+        }
         return
     }
 

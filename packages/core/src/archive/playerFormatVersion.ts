@@ -13,6 +13,7 @@ import {
 import { commandsOf, flattenStoredNodes, textsShownBy } from '../format/storyNodes'
 import { STYLE_PROPERTIES_OF_1_1 } from '../format/textStyles'
 import { isAskableName, placeholdersAsWritten } from '../format/textValues'
+import { readAgreement } from '../format/grammaticalGender'
 import { drawsNumbers } from '../format/drawsNumbers'
 import { normalizeName } from '../format/names'
 
@@ -73,11 +74,28 @@ function namesCardByValue(command: StageCommand): boolean {
         || ((command.type === 'shake' || command.type === 'flash' || command.type === 'frame' || command.type === 'overlay') && command.cardFrom !== undefined)
 }
 
+/** A grammatical gender given a value or a character, or a line agreeing with one, `{Aim: ébloui | éblouie}`: 3.15's. */
+function agreesInGender({ project, documents, nodes }: GameParts): boolean {
+    const translated = documents.flatMap(document => Object.values(document.translations ?? {}).flatMap(translation => flattenStoredNodes(translation.nodes)))
+    const dungeonLines = dungeonsOf(project).flatMap(dungeon => [
+        ...dungeon.marks.flatMap(mark => Object.values(mark.line ?? {})),
+        ...Object.values(dungeon.everyStep?.line ?? {}),
+    ])
+    const agrees = (text: string) => placeholdersAsWritten(text).some(written => readAgreement(written) !== null)
+
+    return project.decisions.some(decision => decision.values.some(value => value.gender !== undefined))
+        || project.characters.some(character => character.gender !== undefined)
+        || dungeonLines.some(agrees)
+        || [...nodes, ...translated].some(node => textsShownBy(node).some(agrees) || (node.type === 'observe' && agrees(node.otherwise ?? '')))
+}
+
 /**
  * The formats a game may need, newest first. An older Datajack refuses the nodes, conditions, commands
  * and files it does not know: told the game is newer, its player knows to update.
  */
 const FORMAT_RULES: readonly FormatRule[] = [
+    // Datajack 3.14 would show a line agreeing with a value's gender, `{Aim: ébloui | éblouie}`, as written.
+    { format: '3.15', needs: agreesInGender },
     // Datajack 3.13 would refuse foes' stats, a card added to the foes, a test of the foes left and a card named by a
     // value, `on {Aim}`, and would offer no card in a choice on cards with no option naming one.
     {

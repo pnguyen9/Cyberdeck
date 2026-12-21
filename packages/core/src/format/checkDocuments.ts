@@ -15,6 +15,7 @@ import {
     FOE_SIZES,
 } from './storyFormat'
 import { STYLE_PROPERTIES } from './textStyles'
+import { GENDERS } from './grammaticalGender'
 import { isRecord } from '../shared/jsonValues'
 import { isOneOf } from '../shared/isOneOf'
 import {
@@ -89,8 +90,14 @@ function withFormerNames<Shape extends object>(check: Check<Shape>): Check<Shape
     return withOptional('formerNames', array(string), check)
 }
 
-/** A decision's value, with the words players read for it by language when it has some. */
-const decisionValue: Check<DecisionValue> = withFormerNames(withOptional('shownAs', byLanguage(string), object({ id: string, name: string })))
+/** A grammatical gender, by language. */
+const genders = byLanguage(oneOf(...GENDERS))
+
+/** A decision's value, with the words players read for it and its grammatical gender, by language, when it has some. */
+const decisionValue: Check<DecisionValue> = withFormerNames(withOptional('gender', genders, withOptional('shownAs', byLanguage(string), object({
+    id: string,
+    name: string,
+}))))
 
 const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
 
@@ -211,7 +218,7 @@ const checkProjectFields: Check<ProjectDocument> = object({
     characters: array((value, path) => {
         const checkCharacter = object({ id: string, name: string, expressions: array(withAssetId), drawnFacing: nullable(facing) })
         const character: Character = checkCharacter(value, path)
-        const { nameColor: color, picturesFrom, framing, named } = record(value, path)
+        const { nameColor: color, picturesFrom, framing, named, gender } = record(value, path)
         const isColor = typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)
         const colored = color === undefined
             ? character
@@ -220,7 +227,9 @@ const checkProjectFields: Check<ProjectDocument> = object({
 
         const framed = framing === undefined ? lending : { ...lending, framing: oneOf('fullBody', 'upperBody')(framing, `${path}.framing`) }
 
-        return named === undefined ? framed : { ...framed, named: byLanguage(string)(named, `${path}.named`) }
+        const worded = named === undefined ? framed : { ...framed, named: byLanguage(string)(named, `${path}.named`) }
+
+        return gender === undefined ? worded : { ...worded, gender: genders(gender, `${path}.gender`) }
     }),
     backgrounds: array(withAssetId),
     music: array(withAssetId),

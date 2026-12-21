@@ -13,6 +13,7 @@ import {
     type StoredNode,
 } from '../format/storyFormat'
 import { omit } from '../shared/omit'
+import { placeholderName, readAgreement } from '../format/grammaticalGender'
 import { pageWithPlaceholders, withPlaceholders, type PlaceholderReplacement } from '../format/textValues'
 import { nameReadsAs } from './nameReading'
 
@@ -108,11 +109,16 @@ export function renameProblem(project: ProjectDocument, entry: RenamedEntry, wri
     return formerBearer === null ? null : { code: 'formerlyTaken', currentName: formerBearer }
 }
 
-/** The `{…}` naming `from` written with `to`, the others and `{{` as they are. */
+/** The `{…}` naming `from` written with `to`, an agreement's forms kept, `{Aim: ébloui | éblouie}`; the others and `{{` as they are. */
 function placeholderRenaming(from: string, to: string): PlaceholderReplacement {
     const wanted = normalizeName(from)
 
-    return (placeholder, name) => name !== undefined && normalizeName(name) === wanted ? `{${to}}` : placeholder
+    return (placeholder, written) => {
+        if (written === undefined || normalizeName(placeholderName(written)) !== wanted) {
+            return placeholder
+        }
+        return readAgreement(written) === null ? `{${to}}` : `{${to}${written.slice(written.indexOf(':'))}}`
+    }
 }
 
 /** A node with the texts it shows written again: a page's, its options', a grid's caption, a gauge's name, an observation's line. */

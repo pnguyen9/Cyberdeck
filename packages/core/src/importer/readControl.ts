@@ -12,6 +12,7 @@ import { MAXIMUM_COUNTER_DECIMALS } from '../format/counterNumbers'
 import { required } from '../shared/required'
 import { isOneOf } from '../shared/isOneOf'
 import { TAG_KEYWORDS } from '../format/tags'
+import { readGenderMark, type Gender } from '../format/grammaticalGender'
 
 /**
  * The `[shown…]` directives, each with when what it names is shown: `[shown: Bag]` always,
@@ -149,19 +150,38 @@ export function readWrittenDecisionValues(written: string): { name: string; valu
 
 /**
  * `Confession = Accept | Refuse | Ignore` → name and values. Null when either is missing. A value may give the words
- * players read for it in the text's language, `Foe = Rat as le rat | Moth as la teigne`: `shownAs`, by value.
+ * players read for it in the text's language, `Foe = Rat as le rat | Moth as la teigne`: `shownAs`, by value, and
+ * end them with its grammatical gender there, `Moth as la teigne (feminine)`, or `Moth (feminine)` without words:
+ * `gender`, by value. A mark misspelt, `(féminin)`, is listed in `misspelt` and the words kept whole.
  * Names are read as tags read them, commas taken for spaces; the words after ` as ` run to the next `|` or the end
  * and keep their commas and non-breaking spaces (`asWrittenWords`), since only `|` ends them.
  */
-export function readDecisionDeclaration(written: string): { name: string; values: string[]; shownAs: Record<string, string> } | null {
+export function readDecisionDeclaration(written: string): DecisionDeclarationRead | null {
     const declaration = readWrittenDecisionValues(written)
     const read = (declaration?.values ?? [])
-        .map(value => ({ name: asInTags(value.name), shownAs: value.shownAs === undefined ? '' : asWrittenWords(value.shownAs) }))
+        .map(value => {
+            const marked = readGenderMark(asWrittenWords(value.shownAs ?? value.name))
+            const words = value.shownAs === undefined ? '' : marked.words
+
+            return { ...marked, name: asInTags(value.shownAs === undefined ? marked.words : value.name), shownAs: words }
+        })
         .filter(value => value.name !== '')
     const shownAs = Object.fromEntries(read.flatMap(value => value.shownAs === '' ? [] : [[value.name, value.shownAs]]))
+    const gender = Object.fromEntries(read.flatMap(value => value.gender === undefined ? [] : [[value.name, value.gender]]))
+    const misspelt = read.flatMap(value => value.misspelt === undefined ? [] : [value.misspelt])
     const name = asInTags(declaration?.name ?? '')
 
-    return name === '' || read.length === 0 ? null : { name, values: read.map(value => value.name), shownAs }
+    return name === '' || read.length === 0 ? null : { name, values: read.map(value => value.name), shownAs, gender, misspelt }
+}
+
+/** A decision's declaration as read: its name, its values, and by value the words players read and the gender. */
+export interface DecisionDeclarationRead {
+    name: string
+    values: string[]
+    shownAs: Record<string, string>
+    gender: Record<string, Gender>
+    /** Words in parentheses ending a value's words that look like a gender misspelt, `féminin`. */
+    misspelt: string[]
 }
 
 /** A number as written in a tag: `3`, `-1`, `+2`, and with a point for decimals, `0.50`. */

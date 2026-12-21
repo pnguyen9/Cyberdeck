@@ -6,7 +6,8 @@ import { normalizeName } from '../format/names'
 import type { CounterState, DecisionState, ListState, NameState } from './playerSnapshot'
 import { listsOf, listPlaceSplitter } from '../format/lists'
 import { required } from '../shared/required'
-import { cardCounterNamed, cardCounterOf, cardValueNames, counterIdHeld } from '../format/foeCounters'
+import { cardCounterNamed, cardCounterOf, cardOfValue, cardValueNames, counterIdHeld } from '../format/foeCounters'
+import { agreeingForm, sharedGender, type Gender } from '../format/grammaticalGender'
 
 /** What a playthrough holds: the values of its decisions, its counters and the names given. */
 export interface HeldValues {
@@ -19,7 +20,8 @@ export interface HeldValues {
 /**
  * Reads what a playthrough holds as the text shows it, by name: the name the player gave (its
  * default, or its own name, until then), a counter's number, a decision's values joined by commas
- * (nothing until it holds one). The project's names are looked up once, the values at each reading.
+ * (nothing until it holds one). An agreement, `{Aim: ébloui | éblouie}`, reads the form agreeing with the gender of the
+ * decision's values, its first form for anything else. The project's names are looked up once, the values at each reading.
  */
 export function valuesReader(project: ProjectDocument): (held: HeldValues) => ValueOf {
     const askedByName = new Map(project.askedNames.map(asked => [normalizeName(asked.name), asked]))
@@ -29,7 +31,19 @@ export function valuesReader(project: ProjectDocument): (held: HeldValues) => Va
     const listsByName = new Map(lists.map(list => [normalizeName(list.name), list]))
     const splitPlace = listPlaceSplitter(lists.map(list => list.name))
 
-    return held => name => {
+    return held => (name, forms) => {
+        const shown = shownValue(name, held)
+
+        if (forms === undefined || shown === undefined) {
+            return shown
+        }
+        const decision = decisionsByName.get(normalizeName(name))
+        const valueIds = decision === undefined || !Object.hasOwn(held.decisions, decision.id) ? [] : held.decisions[decision.id] ?? []
+
+        return agreeingForm(forms, decision === undefined ? undefined : sharedGender(valueIds.map(valueId => genderOfValue(project, decision.id, valueId))))
+    }
+
+    function shownValue(name: string, held: HeldValues): string | undefined {
         // `{Board 3}`, `{Board Cell}`, `{Board size}`: a place of a list, or how many values it holds.
         const placed = splitPlace(name)
 
@@ -75,6 +89,17 @@ export function valuesReader(project: ProjectDocument): (held: HeldValues) => Va
             .map(valueId => cardValueNames(project, valueId)?.shown ?? valueShown(decision.values.find(value => value.id === valueId), project))
             .join(', ')
     }
+}
+
+/**
+ * A value's grammatical gender in the language played (`projectIn`): its own, else that of the character it names, a
+ * foe's card included, `Moth A`.
+ */
+export function genderOfValue(project: ProjectDocument, decisionId: string, valueId: string): Gender | undefined {
+    const value = project.decisions.find(decision => decision.id === decisionId)?.values.find(candidate => candidate.id === valueId)
+    const characterId = cardOfValue(project, decisionId, valueId)?.characterId
+
+    return wordsIn(value?.gender, project) ?? wordsIn(project.characters.find(character => character.id === characterId)?.gender, project)
 }
 
 /** A foe card's counter a name names, `HP of Rat A`, or `HP of {Aim}` for the card `Aim` holds now. */

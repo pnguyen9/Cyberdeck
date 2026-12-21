@@ -9,6 +9,7 @@ export { wrapLines, type MeasureText } from './pagination/wrapLines'
 export { storeImport, type StoredImport } from './storing/storeImport'
 export * from './format/storyFormat'
 export * from './format/storyNodes'
+export { GENDERS, type Gender } from './format/grammaticalGender'
 export { countingEnvironment } from './format/countingEnvironment'
 export {
     chapterIn,

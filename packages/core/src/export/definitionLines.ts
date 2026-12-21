@@ -9,6 +9,7 @@ import { required } from '../shared/required'
 import { dungeonsOf } from '../format/dungeons'
 import { firstLanguageOf } from '../format/languages'
 import { dungeonLines } from './dungeonLines'
+import type { Gender } from '../format/grammaticalGender'
 
 /**
  * The declaration of a decision, a counter or a style, as written, the words its values read as in `language`. Null for
@@ -28,7 +29,9 @@ export function definitionLine(
         }
         const flags = `${decision.multiple ? ' multi' : ''}${decision.lasting === true ? ' lasting' : ''}`
 
-        return `[decision${flags}: ${decision.name} = ${decision.values.map(value => shownAsText(value.name, value.shownAs, language)).join(' | ')}]`
+        const values = decision.values.map(value => withGenderMark(shownAsText(value.name, value.shownAs, language), value.gender?.[language]))
+
+        return `[decision${flags}: ${decision.name} = ${values.join(' | ')}]`
     }
 
     if (kind === 'counter') {
@@ -96,8 +99,11 @@ export function globalDefinitionLines(
         }),
         ...project.characters.flatMap(character => {
             const words = character.named?.[language]
+            const gender = character.gender?.[language]
 
-            return words === undefined ? [] : [`[character: ${character.name} as ${words}]`]
+            return words === undefined && gender === undefined
+                ? []
+                : [`[character: ${withGenderMark(shownAsText(character.name, character.named, language), gender)}]`]
         }),
         ...shownLines(project, language),
     ]
@@ -136,6 +142,11 @@ function listItemsText(items: readonly string[]): string {
     const first = required(items[0])
 
     return items.length > 1 && items.every(item => item === first) ? ` = ${String(items.length)} × ${first}` : ` = ${items.join(' | ')}`
+}
+
+/** Words with the grammatical gender ending them, `la teigne (feminine)`, or as they are for no gender. */
+function withGenderMark(words: string, gender: Gender | undefined): string {
+    return gender === undefined ? words : `${words} (${gender})`
 }
 
 /** A name with the words players read for it in a language, `Rat as le rat`, or the name alone when it has none there. */

@@ -1103,6 +1103,8 @@ export const messages: Messages = {
         looksLikeStageKeyword: (parameters) => "[" + String(parameters.subject) + "] would create a character called “" + String(parameters.subject) + "”. Did you mean [" + String(parameters.suggestion) + "]?",
         aimedAtNewCharacter: (parameters) => "“" + String(parameters.subject) + "” never enters the stage nor joins the party: a new character of that name is made. Is the name misspelt?",
         commaInValue: (parameters) => "“" + String(parameters.subject) + "”: a value can’t contain a comma; tags read it as a space, so this value is “" + String(parameters.suggestion) + "”. Write it without the comma.",
+        misspeltGender: (parameters) => "“(" + String(parameters.subject) + ")”: a grammatical gender is written (masculine), (feminine) or (neuter), so these words are read as they are, parentheses included. Write one of those, or leave the parentheses out.",
+        invalidAgreement: (parameters) => "“" + String(parameters.subject) + "”: words agreeing in gender name a decision, then give one form per gender, masculine | feminine | neuter (the first two are enough), none empty. A counter or a name asked for has no gender.",
         invalidDungeon: "[dungeon] needs a name: [dungeon: Undercroft], then the map on the lines below, up to [end].",
         invalidMapCorner: (parameters) => "“" + String(parameters.subject) + "” is not a corner: the small map shows top left, top right, bottom left or bottom right, as in [dungeon: Undercroft, map top right].",
         placeNameTooLong: (parameters) => "“" + String(parameters.subject) + "” is longer than the " + String(parameters.maximumLength) + " characters a place’s heading shows: players will see it cut short.",

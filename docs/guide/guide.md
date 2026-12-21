@@ -712,6 +712,15 @@ Or pick it under **Language of the text**, in the Import tab, by its name or its
 [decision: Foe = Rat as le rat | Moth as la teigne]
 ```
 
+Where a language gives its words a gender, a line can agree with the value it names. End a value's words, or a character's name, with its gender in that language: `(masculine)`, `(feminine)` or `(neuter)`, a character's alone when its name stays as it is. Then write the agreeing words in braces, after the decision's name and a colon, one form per gender in that order, parted by `|`: `{Foe: vaincu | vaincue}` reads *vaincue* while Foe holds the moth. A value without a gender takes the gender of the character it names, a foe's card included, so the party and the foes are marked once, on their characters; a value of no gender, or several values that differ, take the first form. Two forms are enough for a language without neuter.
+
+```text
+[character: Bryn (feminine)]
+[decision: Foe = Rat as le rat | Moth as la teigne (feminine)]
+Et voilà {Foe} {Foe: vaincu | vaincue}.
+{Picking: Ligoté | Ligotée} dans la soie, {Picking} se débat.
+```
+
 **Story in**, at the top of the project, shows the story in one language at a time. **Add a language…** starts another, and **Remove this language** takes one out again, as long as it has no text. While your story has only one language, **Change the story's language…** fixes it if Cyberdeck guessed wrong. In the Export tab, tick the languages players get: a language that still has a chapter not written in it can't be exported yet, and the tab says which chapter is missing. When you export the story as text, its language goes on the first line, so a translator's version comes back in as a translation.
 
 ![The story's level in French: the first chapter translated, the second not written in French yet, its English title standing in, and Story in: French at the top.](images/languages.png)

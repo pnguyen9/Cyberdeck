@@ -994,6 +994,8 @@
     "problem.looksLikeStageKeyword": "[{subject}] créerait un personnage appelé «\u00a0{subject}\u00a0». Vouliez-vous dire [{suggestion}]\u00a0?",
     "problem.aimedAtNewCharacter": "«\u00a0{subject}\u00a0» n’entre jamais en scène ni dans le groupe\u00a0: un nouveau personnage de ce nom est créé. Le nom est-il mal orthographié\u00a0?",
     "problem.commaInValue": "«\u00a0{subject}\u00a0»\u00a0: une valeur ne peut pas contenir de virgule\u00a0; les balises la lisent comme un espace, donc cette valeur est «\u00a0{suggestion}\u00a0». Écrivez-la sans la virgule.",
+    "problem.misspeltGender": "«\u00a0({subject})\u00a0»\u00a0: un genre grammatical s’écrit en anglais, (masculine), (feminine) ou (neuter)\u00a0; ces mots sont donc lus tels quels, parenthèses comprises. Écrivez l’un de ceux-là, ou retirez les parenthèses.",
+    "problem.invalidAgreement": "«\u00a0{subject}\u00a0»\u00a0: des mots qui s’accordent en genre nomment une décision, puis donnent une forme par genre, masculin | féminin | neutre (les deux premières suffisent), aucune vide. Un compteur ou un nom demandé n’a pas de genre.",
     "problem.invalidDungeon": "[dungeon] attend un nom\u00a0: [dungeon: Souterrain], puis la carte sur les lignes suivantes, jusqu’à [end].",
     "problem.invalidMapCorner": "«\u00a0{subject}\u00a0» n’est pas un coin\u00a0: la petite carte se place top left, top right, bottom left ou bottom right, comme dans [dungeon: Souterrain, map top right].",
     "problem.placeNameTooLong": "«\u00a0{subject}\u00a0» dépasse les {maximumLength} caractères que montre l’en-tête d’un lieu\u00a0: les joueurs le verront coupé.",

@@ -1,4 +1,5 @@
 import { writtenAmount } from './counterNumbers'
+import { placeholderName, readAgreement } from './grammaticalGender'
 import { normalizeName } from './names'
 import type { ProjectDocument, StoredNode, StoredPage } from './storyFormat'
 import { textsShownBy } from './storyNodes'
@@ -11,7 +12,8 @@ const COUNTER_WIDTH = '-0000000'
 
 /**
  * `{Hour}` in a text: where a value the story keeps goes. The value may be a name the player gave, a
- * counter or a decision. `{{` writes a brace itself.
+ * counter or a decision. `{Aim: ébloui | éblouie}` writes instead the form agreeing with the gender of the decision's
+ * value (`readAgreement`). `{{` writes a brace itself.
  */
 const PLACEHOLDER = /\{\{|\{([^{}\n]+)\}/gu
 
@@ -26,9 +28,9 @@ export function isAskableName(name: string): boolean {
     return /^[\p{L}\p{N}_-]+$/u.test(name)
 }
 
-/** The names a text shows with `{…}`, spaces around them left out. `{{` names nothing. */
+/** The names a text shows with `{…}`, spaces around them left out, an agreement's name included. `{{` names nothing. */
 export function placeholdersIn(text: string): string[] {
-    return placeholdersAsWritten(text).map(name => name.trim())
+    return placeholdersAsWritten(text).map(placeholderName)
 }
 
 /** The `{…}` of a stored node's texts: a page's, its options', a grid's caption, a gauge's name. */
@@ -91,8 +93,11 @@ export function givenName(typed: string): string {
     return Array.from(typed.trim().replace(/\s+/g, ' ')).slice(0, MAXIMUM_ASKED_NAME_LENGTH).join('')
 }
 
-/** What `{name}` shows, or undefined for a name the story does not know, which is left as written. */
-export type ValueOf = (name: string) => string | undefined
+/**
+ * What `{name}` shows, or undefined for a name the story does not know, which is left as written. Given the forms of an
+ * agreement, `{name: ébloui | éblouie}`, the form agreeing with what the name holds.
+ */
+export type ValueOf = (name: string, forms?: readonly string[]) => string | undefined
 
 /**
  * How a `{…}` is written again: given it as written and what it holds, `name` undefined for a `{{`, the text put in
@@ -101,8 +106,14 @@ export type ValueOf = (name: string) => string | undefined
 export type PlaceholderReplacement = (placeholder: string, name: string | undefined) => string
 
 /** What a `{…}` shows: the value the story knows, else the placeholder as written; a brace for `{{`. */
-const shownFor = (valueOf: ValueOf): PlaceholderReplacement => (placeholder, name) =>
-    name === undefined ? '{' : valueOf(name.trim()) ?? placeholder
+const shownFor = (valueOf: ValueOf): PlaceholderReplacement => (placeholder, name) => {
+    if (name === undefined) {
+        return '{'
+    }
+    const agreement = readAgreement(name)
+
+    return (agreement === null ? valueOf(name.trim()) : valueOf(agreement.name, agreement.forms)) ?? placeholder
+}
 
 /** The text with each `{…}` the story knows replaced by its value, and `{{` by a brace. */
 export function withValues(text: string, valueOf: ValueOf): string {

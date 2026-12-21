@@ -2136,6 +2136,10 @@ export interface Messages {
         readonly aimedAtNewCharacter: (parameters: { readonly subject: string | number }) => string
         /** A warning: a value with a comma; {subject} is the value, {suggestion} the value as read. */
         readonly commaInValue: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+        /** A warning: words in parentheses ending a value’s or a character’s words that look like a gender misspelt; {subject} is the word. */
+        readonly misspeltGender: (parameters: { readonly subject: string | number }) => string
+        /** Words agreeing in gender, {Aim: … | …}, that name no decision or give forms that cannot be read; {subject} is the braces as written. */
+        readonly invalidAgreement: (parameters: { readonly subject: string | number }) => string
         /** [dungeon] written without a name. */
         readonly invalidDungeon: string
         /** A dungeon's small map placed in a corner that is none; {subject} is what was written after “map”. */

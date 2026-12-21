@@ -1,14 +1,18 @@
 [import: story fr]
 
-[character: Mother as Mère-Teigne]
-[character: Warden as Gardien de cire]
-[character: Rat as Rat]
-[character: Moth as Teigne]
-[character: Sprite as Lutin de suie]
-[character: Bat as Chauve-souris de braise]
-[character: Beetle as Scarabée de suif]
-[character: Grub as Larve à soie]
-[character: Wick as Feu follet]
+[character: Mother as Mère-Teigne (feminine)]
+[character: Warden as Gardien de cire (masculine)]
+[character: Rat as Rat (masculine)]
+[character: Moth as Teigne (feminine)]
+[character: Sprite as Lutin de suie (masculine)]
+[character: Bat as Chauve-souris de braise (feminine)]
+[character: Beetle as Scarabée de suif (masculine)]
+[character: Grub as Larve à soie (feminine)]
+[character: Wick as Feu follet (masculine)]
+[character: Wren (masculine)]
+[character: Bryn (feminine)]
+[character: Garran (masculine)]
+[character: Corin (masculine)]
 
 [decision: Acting = Mother as La Mère-Teigne | Warden as Le Gardien | Rat as Le rat | Rat A as Le rat A | Rat B as Le rat B | Moth as La teigne | Moth A as La teigne A | Moth B as La teigne B | Sprite as Le lutin | Sprite A as Le lutin A | Sprite B as Le lutin B | Bat as La chauve-souris | Bat A as La chauve-souris A | Bat B as La chauve-souris B | Bat C as La chauve-souris C | Beetle as Le scarabée | Beetle A as Le scarabée A | Beetle B as Le scarabée B | Grub as La larve | Grub A as La larve A | Grub B as La larve B | Wick as Le feu follet]
 [decision: Aim = Mother as la Mère-Teigne | Warden as le Gardien | Rat as le rat | Rat A as le rat A | Rat B as le rat B | Moth as la teigne | Moth A as la teigne A | Moth B as la teigne B | Sprite as le lutin | Sprite A as le lutin A | Sprite B as le lutin B | Bat as la chauve-souris | Bat A as la chauve-souris A | Bat B as la chauve-souris B | Bat C as la chauve-souris C | Beetle as le scarabée | Beetle A as le scarabée A | Beetle B as le scarabée B | Grub as la larve | Grub A as la larve A | Grub B as la larve B | Wick as le feu follet | Back]
@@ -1521,7 +1525,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [end]
 
 # Scene: Silk holds
-{Picking} se débat dans la soie de la larve et finit par s’en arracher, mais son tour est perdu.
+{Picking: Ligoté | Ligotée} dans la soie de la larve, {Picking} se débat et finit par s’en arracher, mais son tour est perdu.
 
 # Scene: Wren acts
 [set: Picking = Wren]
@@ -1674,7 +1678,7 @@ L’huile en flammes glisse sur les ailes de {Aim} sans lui faire le moindre mal
 [play: Hit foe]
 [set: Burning of {Aim} = 2]
 [overlay: flames on {Aim}]
-L’huile s’embrase sur {Aim} : {Damage} PV en moins, et la brûlure ne lâche pas prise.
+L’huile s’embrase sur {Aim} : {Damage} PV en moins, et {Aim: le voilà | la voilà} en flammes pour de bon.
 [play: Foe falls]
 [end]
 
@@ -1743,7 +1747,7 @@ L’huile s’embrase sur {Aim} : {Damage} PV en moins, et la brûlure ne lâch
 [set: Danger = random 1 3]
 [if: Danger is 1]
 [set: Missed = 1]
-Le coup traverse {Aim} comme de la fumée. La lumière de Wren l’empêcherait d’esquiver.
+Le coup traverse {Aim} comme de la fumée. {Aim: Ébloui | Éblouie} par la lumière de Wren, {Aim: il | elle} ne pourrait plus esquiver.
 [end]
 [end]
 [if: Armour of {Aim} > 0]
@@ -1774,7 +1778,7 @@ Le coup traverse {Aim} comme de la fumée. La lumière de Wren l’empêcherait 
 [gauge: HP of {Aim} none]
 [play: Note last kind]
 [foes: remove {Aim}]
-Et voilà {Aim} hors de combat.
+Et voilà {Aim} {Aim: vaincu | vaincue}.
 [if: Last kind is Mother and foes are left]
 La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
 [else if: Last kind is Warden and foes are left]
@@ -1873,7 +1877,7 @@ L’huile brûle encore sur {Aim} : 2 PV en moins.
 # Scene: Foe turn
 [if: HP of {Acting} > 0 and Dazzled of {Acting} is 1]
 [set: Dazzled of {Acting} = 0]
-{Acting} titube dans la lumière et perd son tour.
+{Acting}, {Acting: aveuglé | aveuglée} par la lumière, titube et perd son tour.
 [else if: HP of {Acting} > 0]
 [play: Foe acts]
 [end]
@@ -1914,7 +1918,7 @@ L’huile brûle encore sur {Aim} : 2 PV en moins.
 [set: Damage = random 2 4]
 [sound: bite]
 [play: Hurt target]
-{Acting}, dos au mur, se déchaîne et mord encore : {Damage} PV en moins pour {Target name}.
+{Acting}, {Acting: acculé | acculée}, se déchaîne et mord encore : {Damage} PV en moins pour {Target name}.
 [end]
 [rat: normal]
 
@@ -1927,7 +1931,7 @@ L’huile brûle encore sur {Aim} : 2 PV en moins.
 [sound: dust]
 [play: Hurt target]
 [play: Poison target]
-{Acting} secoue ses ailes sur {Target name}, et une poussière suffocante retombe : {Damage} PV en moins, et le poison avec.
+{Acting} secoue ses ailes sur {Target name}, et une poussière suffocante retombe : {Damage} PV en moins, et {Target name} est {Target name: empoisonné | empoisonnée}.
 [else]
 [set: Damage = random 2 4]
 [sound: sting]
@@ -2006,7 +2010,7 @@ L’huile brûle encore sur {Aim} : 2 PV en moins.
 [if: Cut is 1]
 {Acting} crache une corde de soie autour de {Target name}, mais Garran a déjà sa trousse ouverte et va la trancher.
 [else if: Late is 1]
-{Acting} crache une corde de soie autour de {Target name}, qui passera son prochain tour à s’en dégager.
+{Acting} ligote {Target name} d’une corde de soie : {Target name: il | elle} passera son prochain tour à s’en dégager.
 [else]
 {Acting} crache une corde de soie autour de {Target name}, si vite que l’action prévue pour ce tour est perdue.
 [end]
@@ -2026,9 +2030,9 @@ L’huile brûle encore sur {Aim} : 2 PV en moins.
 [sound: flare]
 [play: Kindle target]
 [if: Target name is Bryn]
-{Acting} bondit sur Bryn et l’embrase : 2 PV en moins à la fin de chaque tour, pendant deux tours.
+{Acting} bondit sur Bryn et l’embrase : la voilà en flammes, et 2 PV en moins à la fin de chaque tour, pendant deux tours.
 [else]
-{Acting} bondit sur {Target name} et l’embrase : 2 PV en moins à la fin de chaque tour, pendant deux tours.
+{Acting} bondit sur {Target name} et l’embrase : {Target name: le voilà | la voilà} en flammes, et 2 PV en moins à la fin de chaque tour, pendant deux tours.
 [end]
 [else]
 [set: Damage = random 3 5]

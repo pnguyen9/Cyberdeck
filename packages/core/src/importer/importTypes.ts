@@ -1,4 +1,5 @@
 import type { CardRow, DungeonSounds, GaugeColor, GaugePlace, ShownWhen, SortOrder, WalkFacing } from '../format/storyFormat'
+import type { Gender } from '../format/grammaticalGender'
 
 /**
  * Result of importing a text (pasted or from a Word document) into chapters.
@@ -394,6 +395,8 @@ export interface DecisionDeclaration {
     values: string[]
     /** `Rat as le rat`: the words players read for a value in the text's language, by the value's name as written. */
     shownAs?: Record<string, string>
+    /** `Moth as la teigne (feminine)`: a value's grammatical gender in the text's language, by the value's name as written. */
+    gender?: Record<string, Gender>
     multiple: boolean
     lasting: boolean
 }
@@ -517,6 +520,8 @@ export type ImportProblemCode =
     | 'looksLikeStageKeyword'
     | 'aimedAtNewCharacter'
     | 'commaInValue'
+    | 'misspeltGender'
+    | 'invalidAgreement'
     | 'unreachable'
     | 'breakOutsideLoop'
     | 'unclosedLoop'
@@ -599,8 +604,11 @@ export interface ImportResult {
     dungeons?: DungeonDeclaration[]
     /** `[character: card1 = card]`: a character showing another's pictures. */
     sharedPictures?: { sourceLine: number; name: string; from: string }[]
-    /** `[character: Moth as Teigne]`: the name players read for a character in the text's language. */
-    characterNames?: { sourceLine: number; name: string; shownAs: string }[]
+    /**
+     * `[character: Moth as Teigne]`: the name players read for a character in the text's language, and its grammatical
+     * gender there, `[character: Moth as Teigne (feminine)]`, `[character: Bryn (feminine)]`.
+     */
+    characterNames?: { sourceLine: number; name: string; shownAs?: string; gender?: Gender }[]
     /** `[stats: Rat has HP 12, Speed 4]`: the counters each foe's card of a character gets. */
     foeStats?: FoeStatsDeclaration[]
     problems: ImportProblem[]

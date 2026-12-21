@@ -3,7 +3,9 @@ import { listPlaceSplitter } from '../format/lists'
 import { normalizeName } from '../format/names'
 import type { ImportProblem, ImportResult, StoryNode } from './importTypes'
 import type { KnownNames } from './knownNames'
-import { importedNodesOf, placeholdersOfNode } from './storyNodes'
+import { importedNodesOf, placeholdersOfNode, textsOfNode } from './storyNodes'
+import { GENDERS, readAgreement } from '../format/grammaticalGender'
+import { placeholdersAsWritten } from '../format/textValues'
 import { checkCondition, nameAndValueProblem, referenceProblem, type ReferenceContext } from './referenceContext'
 import { isFoeCounterName } from '../format/foeCounters'
 import { cardDecisionsOf } from './cardDecisions'
@@ -88,6 +90,13 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
             name => placeOf(name) !== null || isFoeCounter(name),
         ),
     )
+    const asked = askedNamesOf(allNodes, knownNames.askedNames ?? [])
+
+    problems.push(...checkAgreements(
+        allNodes,
+        name => decisions.values.has(normalizeName(name)),
+        name => asked.has(normalizeName(name)) || counters.has(normalizeName(name)) || placeOf(name) !== null || isFoeCounter(name),
+    ))
     return problems.sort((first, second) => first.line - second.line)
 }
 
@@ -111,6 +120,11 @@ function checkChoiceValues(offers: readonly OfferedDecision[], decisions: Declar
     })
 }
 
+/** The names asked for, those of the project and those this import asks, normalized. */
+function askedNamesOf(allNodes: readonly StoryNode[], knownAskedNames: readonly string[]): Set<string> {
+    return new Set([...knownAskedNames, ...allNodes.flatMap(node => node.type === 'ask' ? [node.name] : [])].map(normalizeName))
+}
+
 function memoriesRemembered(allNodes: readonly StoryNode[]): string[] {
     return allNodes.flatMap(node => node.type === 'remember' && node.forget !== true ? [normalizeName(node.name)] : [])
 }
@@ -129,6 +143,21 @@ function checkShown(result: ImportResult, context: ReferenceContext): ImportProb
 }
 
 /**
+ * `{Aim: ébloui | éblouie}`: words agreeing with the gender of a decision's value, a form for each gender at most
+ * (`GENDERS`), none empty. One naming a counter or a name asked for, which have no gender, is reported; one naming
+ * nothing the story keeps is left to `checkPlaceholders`.
+ */
+function checkAgreements(allNodes: readonly StoryNode[], isDecision: (name: string) => boolean, isGenderless: (name: string) => boolean): ImportProblem[] {
+    return allNodes.flatMap(node => textsOfNode(node).flatMap(placeholdersAsWritten).flatMap(written => {
+        const agreement = readAgreement(written)
+        const isInvalid = agreement !== null && (isGenderless(agreement.name)
+            || (isDecision(agreement.name) && (agreement.forms.length > GENDERS.length || agreement.forms.includes(''))))
+
+        return isInvalid ? [referenceProblem('invalidAgreement', node.sourceLine, `{${written}}`)] : []
+    }))
+}
+
+/**
  * `{…}` in a page, a speaker or an option naming nothing the story keeps: no name asked for, no
  * counter (a list's place and a foe card's counter included), no decision. A name asked for that is also a counter's or a decision's is reported where
  * it is asked: `{…}` could not tell which is meant.
@@ -141,7 +170,7 @@ function checkPlaceholders(
     isPlaceOrFoeCounter: (name: string) => boolean,
 ): ImportProblem[] {
     const asks = allNodes.flatMap(node => node.type === 'ask' ? [node] : [])
-    const asked = new Set([...knownAskedNames, ...asks.map(node => node.name)].map(normalizeName))
+    const asked = askedNamesOf(allNodes, knownAskedNames)
     const unknown = allNodes.flatMap(node => [...new Set(placeholdersOfNode(node))]
         .filter(name => !asked.has(normalizeName(name)) && !counterAndDecisionNames.has(normalizeName(name)) && !isPlaceOrFoeCounter(name))
         .map((name): ImportProblem => ({ severity: 'error', code: 'unknownValue', line: node.sourceLine, subject: name })))

@@ -10,7 +10,11 @@ import type { ProjectDocument } from './storyFormat'
 export type WordsByLanguage = Readonly<Record<string, string>>
 
 /** Words by language with those a text in `language` writes, or without that language's when it writes none. */
-export function withWordsIn(words: WordsByLanguage | undefined, language: string, written: string | undefined): Record<string, string> | undefined {
+export function withWordsIn<Words extends string>(
+    words: Readonly<Record<string, Words>> | undefined,
+    language: string,
+    written: Words | undefined,
+): Record<string, Words> | undefined {
     const others = withoutEntry(words ?? {}, language)
     const kept = written === undefined ? others : { ...others, [language]: written }
 
@@ -18,6 +22,6 @@ export function withWordsIn(words: WordsByLanguage | undefined, language: string
 }
 
 /** The words in the language the project is read in (`projectIn`), else in its first language. Undefined when it has neither. */
-export function wordsIn(words: WordsByLanguage | undefined, project: ProjectDocument): string | undefined {
+export function wordsIn<Words extends string>(words: Readonly<Record<string, Words>> | undefined, project: ProjectDocument): Words | undefined {
     return words?.[project.locale] ?? words?.[firstLanguageOf(project)]
 }

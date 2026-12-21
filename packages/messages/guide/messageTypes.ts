@@ -647,6 +647,8 @@ export interface Messages {
         readonly translationLives: string
         /** Section 26, “Translating your story”: a paragraph between two examples of story text, which stay in English. */
         readonly pickLanguage: string
+        /** Section 26, “Translating your story”: a paragraph leading into an example of French story text below it, whose tags stay in English. */
+        readonly agreement: string
         /** Section 26, “Translating your story”: a paragraph following an example of story text, which stays in English. */
         readonly storyTop: string
         /** Section 26, “Translating your story”: the text alternative of the screenshot images/languages.png, read aloud in its place and shown when it cannot load. */

@@ -34,7 +34,7 @@ const ENGLISH: FightWords = {
 }
 
 const FRENCH: FightWords = {
-    beaten: /^Et voilà (.+) hors de combat\.$/u,
+    beaten: /^Et voilà (.+) vaincue?\.$/u,
     endings: {
         Mother: ['La Mère-Teigne replie ses ailes'],
         Warden: ['Les mèches du Gardien s’éteignent'],
@@ -139,7 +139,7 @@ describe('the sample played in French', () => {
         expect(shown.filter(text => text.includes('{'))).toEqual([])
     })
 
-    it('names each foe with its article, as the narration does, and agrees with no member’s gender it cannot know', () => {
+    it('names each foe with its article, as the narration does', () => {
         const pages = runs.flatMap(run => run.pages.map(page => page.text))
         // The cards' names, capitalised as cards show them, read only where a card shows them.
         const bareName = /(?<!Mère-)\b(Teigne|Rat|Lutin|Chauve-souris|Scarabée|Larve|Feu follet)\b/u
@@ -147,7 +147,26 @@ describe('the sample played in French', () => {
         expect(pages.filter(text => bareName.test(text))).toEqual([])
         expect(pages.filter(text => /^(Le|La) (rat|teigne|lutin|chauve-souris|scarabée|larve|feu follet)( [ABC])? /u.test(text)).length).toBeGreaterThan(20)
         expect(pages.filter(text => /^Et voilà (le|la) /u.test(text)).length).toBeGreaterThan(20)
-        expect(pages.filter(text => /Ligoté|Ébloui/u.test(text))).toEqual([])
+    })
+
+    it('agrees each state with the gender of the foe or the member it names', () => {
+        const pages = runs.flatMap(run => run.pages.map(page => page.text))
+        // A state after a foe named with its article, `la teigne … vaincue`, or before a member's name, `Ligotée …, Bryn`.
+        const afterFoe = /^(?:Et voilà )?(le|la|Le|La) [^,.]+?,? (vaincue?|aveuglée?|acculée?)[,.]/u
+        const beforeMember = /^(Ligotée?) dans la soie de la larve, (\p{Lu}\p{L}+) /u
+        const agrees = (text: string) => {
+            const foe = afterFoe.exec(text)
+            const member = beforeMember.exec(text)
+
+            return (foe === null || (foe[1]?.toLowerCase() === 'la') === (foe[2]?.endsWith('e') ?? false))
+                && (member === null || (member[2] === 'Bryn') === (member[1] === 'Ligotée'))
+        }
+        const agreeing = pages.filter(text => afterFoe.test(text) || beforeMember.test(text))
+
+        expect(pages.filter(text => !agrees(text))).toEqual([])
+        expect(agreeing.filter(text => /^Et voilà la .+ vaincue\.$/u.test(text)).length).toBeGreaterThan(5)
+        expect(agreeing.filter(text => /^Et voilà le .+ vaincu\.$/u.test(text)).length).toBeGreaterThan(5)
+        expect(shown.filter(text => text.includes('{') || /\b(?:masculine|feminine)\b/u.test(text))).toEqual([])
     })
 
     it('calls the burning a foe or a member suffers brûlure, never feu', () => {

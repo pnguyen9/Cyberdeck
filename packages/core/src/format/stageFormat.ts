@@ -1,3 +1,5 @@
+import type { Gender } from './grammaticalGender'
+
 /**
  * The stage and the files a project holds, as stored in its documents: characters and their
  * expressions, backgrounds, music, sounds and videos, positions, and the commands that change the
@@ -47,6 +49,12 @@ export interface Character {
      * the speaker's plate and the character's card show it there. Absent where the language gives none. Since 3.13.
      */
     named?: Record<string, string>
+    /**
+     * The character's grammatical gender in each language, by language code, `[character: Bryn (feminine)]` in the French
+     * text: a line agreeing with a decision whose value names the character follows it, `{Picking: ligoté | ligotée}`.
+     * Since 3.15.
+     */
+    gender?: Record<string, Gender>
 }
 
 /** The file an expression shows: its own, or that of the expression of the same name of the character it takes its pictures from. */
