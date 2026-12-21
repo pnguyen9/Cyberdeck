@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredDungeon } from '@cyberdeck/core'
 import { composedLayers, walkScene, type WalkPictures } from '../src/player/walkScene'
 import { viewLayers, type ViewLayer } from '../src/player/wallView'
+import { slotSketch } from '../src/player/wallSketch'
 import { storyFromText } from './storyFromText'
 
 /**
@@ -97,6 +98,55 @@ describe('the layers of a composed view', () => {
         expect(pieces.filter(slot => slot.lane === 0).map(slot => slot.depth)).toEqual([1])
         expect(pieces.filter(slot => slot.face === 'side' && Math.abs(slot.lane) === 1).map(slot => slot.depth)).toEqual([0])
         expect(layers.every(layer => layer.type !== 'object')).toBe(true)
+    })
+})
+
+describe('doors opened and the party’s own square', () => {
+    const barrelNamed = (characterId: string) => (id: string) => id === characterId ? 'barrel' : '?'
+
+    it('shows a door the party opened as its open doorway, and what lies beyond it as far as the party sees', () => {
+        const { dungeon, party, characterId } = hallWalk(4)
+        const layers = named(viewLayers(dungeon, { ...party, opened: ['4,2'] }, 4), barrelNamed(characterId('barrel')))
+
+        expect(layers).toContain('open door front 3')
+        expect(layers).not.toContain('door front 3')
+        expect(layers).toContain('front 4')
+        expect(named(viewLayers(dungeon, party, 4), () => '')).not.toContain('front 4')
+    })
+
+    it('shows a picture standing in the party’s own square, nearest of all', () => {
+        const { dungeon, party, sight, characterId } = hallWalk()
+        const layers = named(viewLayers(dungeon, { ...party, square: { column: 4, row: 4 } }, sight), barrelNamed(characterId('barrel')))
+
+        expect(layers.at(-1)).toBe('barrel at 0,0')
+        expect(viewLayers(dungeon, { ...party, square: { column: 4, row: 4 } }, 0)).toEqual([])
+    })
+
+    it('shows the doorway the party stands in when it faces the way through, and not when it faces the rock beside', () => {
+        const { dungeon, party, sight } = hallWalk()
+        const inDoorway = { ...party, square: { column: 4, row: 2 }, opened: ['4,2'] }
+
+        expect(named(viewLayers(dungeon, { ...inDoorway, facing: 'south' }, sight), () => '').at(-1)).toBe('open door front 0')
+        expect(named(viewLayers(dungeon, { ...inDoorway, facing: 'east' }, sight), () => '')).not.toContain('open door front 0')
+    })
+
+    it('sketches an open doorway in a wall facing the party with its door swung back, and one along the lane without', () => {
+        const [front, swung] = slotSketch({ face: 'front', depth: 1, lane: 0, door: 'open' }, 'open door front 1')
+        const side = slotSketch({ face: 'side', depth: 0, lane: -1, door: 'open' }, 'open door left 0')
+
+        expect(front?.points.split(' ')).toHaveLength(8)
+        expect(swung).toMatchObject({ id: 'open door front 1 door', isDoor: true })
+        expect(side.map(shape => [shape.id, shape.points.split(' ').length])).toEqual([['open door left 0', 8]])
+    })
+
+    it('leaves the author’s drawn view for the composed one once the party has opened a door it shows', () => {
+        const { dungeon, party, sight, characterId } = hallWalk()
+        const drawn: StoredDungeon = { ...dungeon, views: [{ square: '4,5', facing: 'north', backgroundId: 'hall-view' }] }
+        const sceneOf = (state: DungeonWalkState) =>
+            walkScene({ dungeon: drawn, party: state, sight }, viewLayers(drawn, state, sight), pictures(characterId('stone'), [], ['hall-view']))
+
+        expect(sceneOf(party).pictureUrl).toBe('view:hall-view')
+        expect(sceneOf({ ...party, opened: ['4,2'] }).pictureUrl).toBeNull()
     })
 })
 

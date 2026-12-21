@@ -1006,6 +1006,7 @@ Without pictures, the engine draws every view as a simple sketch. Give the dunge
 | `stone-front-1.png` | The wall straight in front of the party; `front 2` to `front 5` stand one square further each |
 | `stone-left-0.png` | The wall along the left of the party's own square; `left 1` to `left 4` run on ahead |
 | `stone-door-front-2.png` | A closed door where `front 2` stands |
+| `stone-open-door-front-2.png` | The same door once the party has opened it: the wall with its doorway left clear, the door swung back; `open door front 0` is the doorway the party stands in |
 | `stone-backdrop.png` | The floor and ceiling, behind everything |
 
 A right-hand piece is the left one mirrored, unless you draw it too, and a piece you leave out is drawn by the engine in the colours of stone: start with a few and add more as the dungeon needs them. `front left`, `front far left` and `far left` give the walls one or two lanes aside, for rooms wider than a corridor.
@@ -1018,11 +1019,11 @@ Some places deserve a picture of their own: the gate at the entrance, a carved a
 [view: Crypt 2,2 facing east = crypt-gate]
 ```
 
-Every other square and facing keeps its composed view, so you draw only the views that matter.
+Every other square and facing keeps its composed view, so you draw only the views that matter. A drawn view shows its doors as you drew them, shut: once the party opens a door straight ahead, that square and facing show the composed view, the door open.
 
 ### Things standing in squares
 
-A statue, a barrel or a brazier can stand in a square, drawn as tall as the square right ahead and smaller farther off, the party walking past it. `show` names a character, whose picture, here `brazier.png`, stands there:
+A statue, a barrel or a brazier can stand in a square, drawn as tall as the square right ahead and smaller farther off, the party walking past it and seeing past it, and close in front of the party on the square it stands on. Draw it on a full-stage transparent picture, filling the passage no more than the thing would: the floor showing around it tells players they can walk on. `show` names a character, whose picture, here `brazier.png`, stands there:
 
 ```text
 [at B: show brazier]

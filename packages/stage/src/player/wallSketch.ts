@@ -15,8 +15,9 @@ type Point = readonly [number, number]
 export interface SketchShape {
     id: string
     points: string
-    /** `side` a wall along a lane, the party's or one beside it, `front` one facing the party; with a door inside it when `isDoor`. */
+    /** `side` a wall along a lane, the party's or one beside it, `front` one facing the party. */
     kind: 'side' | 'front'
+    /** A door, shut in its wall or swung open, drawn in wood. */
     isDoor: boolean
     depth: number
 }
@@ -37,16 +38,41 @@ function sectionAt(depth: number, lane = 0) {
 
 const pointsText = (points: readonly Point[]) => points.map(([across, down]) => `${across.toFixed(1)},${down.toFixed(1)}`).join(' ')
 
-/** A door drawn inside a wall: a narrower opening standing on the wall's foot. */
+const along = (from: Point, to: Point, share: number): Point => [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
+
+/** A door drawn inside a wall: a narrower opening standing on the wall's foot, its corners head left, head right, foot right, foot left. */
 function doorInside(points: readonly Point[]): Point[] {
     const [topLeft = [0, 0], topRight = [0, 0], bottomRight = [0, 0], bottomLeft = [0, 0]] = points
-    const along = (from: Point, to: Point, share: number): Point => [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
     const footLeft = along(bottomLeft, bottomRight, 0.25)
     const footRight = along(bottomLeft, bottomRight, 0.75)
     const headLeft = along(along(topLeft, topRight, 0.25), footLeft, 0.25)
     const headRight = along(along(topLeft, topRight, 0.75), footRight, 0.25)
 
     return [headLeft, headRight, footRight, footLeft]
+}
+
+/** A wall with its doorway left open: its outline, round the doorway's sides and head from its foot on the right to its foot on the left. */
+function wallAroundDoorway(outline: readonly Point[], doorway: readonly Point[]): Point[] {
+    const [topLeft = [0, 0], topRight = [0, 0], bottomRight = [0, 0], bottomLeft = [0, 0]] = outline
+    const [headLeft = [0, 0], headRight = [0, 0], footRight = [0, 0], footLeft = [0, 0]] = doorway
+
+    return [topLeft, topRight, bottomRight, footRight, headRight, headLeft, footLeft, bottomLeft]
+}
+
+/** How far an opened door swings back from its doorway, in squares: about a right angle, the door being half a square wide. */
+const DOOR_SWING = 0.45
+
+/**
+ * The door of a doorway facing the party, `doorway` being its corners, swung open: hinged on the doorway's left side
+ * and swung away from the party into the square beyond, its free edge running toward the middle of the view, where
+ * every line going straight ahead meets. A door in a wall along a lane swings out of sight, beyond the wall.
+ */
+function openedDoor(depth: number, doorway: readonly Point[]): Point[] {
+    const [headLeft = [0, 0], , , footLeft = [0, 0]] = doorway
+    const farther = scaleAt(depth + DOOR_SWING) / scaleAt(depth)
+    const middle: Point = [SKETCH_WIDTH / 2, SKETCH_HEIGHT / 2]
+
+    return [headLeft, along(middle, headLeft, farther), along(middle, footLeft, farther), footLeft]
 }
 
 /** The outline of the wall a slot holds: a rectangle facing the party, or one along a lane, its own or one beside it, seen aslant. */
@@ -65,13 +91,22 @@ function wallOutline(slot: ViewSlot): Point[] {
     return [[nearEdge, near.top], [farEdge, far.top], [farEdge, far.bottom], [nearEdge, near.bottom]]
 }
 
-/** The engine's sketch of a slot's piece: its wall, and a door inside it for a door. */
+/** The engine's sketch of a slot's piece: its wall, and a door inside it for a closed door, or its doorway open and the door swung back. */
 export function slotSketch(slot: ViewSlot, id: string): SketchShape[] {
     const outline = wallOutline(slot)
     const shown = { kind: slot.face, depth: slot.depth }
-    const wall: SketchShape = { id, points: pointsText(outline), isDoor: false, ...shown }
 
-    return slot.isDoor ? [wall, { id: `${id} door`, points: pointsText(doorInside(outline)), isDoor: true, ...shown }] : [wall]
+    if (slot.door === 'none') {
+        return [{ id, points: pointsText(outline), isDoor: false, ...shown }]
+    }
+    const doorway = doorInside(outline)
+
+    if (slot.door === 'closed') {
+        return [{ id, points: pointsText(outline), isDoor: false, ...shown }, { id: `${id} door`, points: pointsText(doorway), isDoor: true, ...shown }]
+    }
+    const wall: SketchShape = { id, points: pointsText(wallAroundDoorway(outline, doorway)), isDoor: false, ...shown }
+
+    return slot.face === 'front' ? [wall, { id: `${id} door`, points: pointsText(openedDoor(slot.depth, doorway)), isDoor: true, ...shown }] : [wall]
 }
 
 /** A box on the view, in hundredths of its width and height. */

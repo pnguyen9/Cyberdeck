@@ -72,7 +72,11 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
             return outcome
         },
         hear: outcome => heard.push(outcome),
-        pictures: { background: backgroundId => `picture:${backgroundId}`, picture: () => null, characterName: () => '' },
+        pictures: {
+            background: backgroundId => `picture:${backgroundId}`,
+            picture: () => null,
+            characterName: characterId => story.project.characters.find(character => character.id === characterId)?.name ?? '',
+        },
         holds: condition => runtime.holds(condition),
         readyPicture: url => readied.push(url),
         placeNews: () => '',
@@ -194,6 +198,16 @@ describe('the walk presenter', () => {
         expect(walk.description.value).toBe('Facing east. A door 3 squares ahead. A wall on the left, a wall on the right.')
         walk.press('forward')
         expect(walk.description.value).toBe('You step forward. Facing east. A door 2 squares ahead. A wall on the left, a way on the right.')
+    })
+
+    it('tells screen readers what stands in the square the party stands on', () => {
+        const { walk } = walkTheCellar({
+            lessMotion: true,
+            story: ['[dungeon: Shed]', '# # # # #', '# B . D #', '# # # # #', '[end]', '[at B: show barrel]', '[at D: way out = Door]', '# In',
+                '[walk: Shed from B facing east]'],
+        })
+
+        expect(walk.description.value).toBe('Facing east. A wall 3 squares ahead. A wall on the left, a wall on the right. Here, where you stand: barrel.')
     })
 
     it('stops moving as a mark’s scene takes over, and takes no move until the walk comes back', async () => {
@@ -323,8 +337,8 @@ describe('the views readied around the party', () => {
         // Turning left and right only: stepping back into the wall or at the locked door leaves the party where it stands.
         expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures, () => false)).toHaveLength(2)
         expect(asked).toHaveLength(2)
-        // With the key found, the door opens, and the view through it is readied too.
-        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures, () => true)).toHaveLength(3)
+        // With the key found, the door opens: the view of it shut is not readied, the view through it being composed.
+        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight }, pictures, () => true)).toHaveLength(2)
     })
 })
 

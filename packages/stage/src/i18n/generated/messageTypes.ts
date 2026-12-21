@@ -512,8 +512,8 @@ export interface Messages {
         readonly walkAhead: (parameters: { readonly kind: "wall" | "door" | "open"; readonly distance: number }) => string
         /** Told to screen readers during a walk: what stands on either side of the party; {left} and {right} are wall, door or open. */
         readonly walkSides: (parameters: { readonly left: "wall" | "door" | "open"; readonly right: "wall" | "door" | "open" }) => string
-        /** Told to screen readers during a walk: a picture standing in a square seen; {name} is its name as the author wrote it, {side} ahead, left or right (in the lane beside), {distance} how many squares on. */
-        readonly walkStanding: (parameters: { readonly side: "left" | "right" | "ahead"; readonly distance: number; readonly name: string | number }) => string
+        /** Told to screen readers during a walk: a picture standing in a square seen; {name} is its name as the author wrote it, {side} ahead, left or right (in the lane beside), or here for the square the party stands on, {distance} how many squares on. */
+        readonly walkStanding: (parameters: { readonly side: "left" | "right" | "ahead" | "here"; readonly distance: number; readonly name: string | number }) => string
         /** Told to screen readers during a walk where the party sees no square at all, as a candle burnt out. */
         readonly walkDark: string
         /** Told to screen readers during a walk, when the party comes into a place named otherwise than the last; {place} is the place's name as the author wrote it. */

@@ -6,7 +6,7 @@ Every block is shaded by the party's candle, held low in the middle of the passa
 and towards the ceiling. Each piece names its gradients with a prefix of its own, since the corridor pictures lay
 several pieces into one SVG; the light comes from the middle, so the engine's mirrored right-hand pieces stay true.
 """
-from dungeon_views import HEIGHT, WIDTH, along, door_inside, full_stage, left_side_corners, polygon
+from dungeon_views import HEIGHT, WIDTH, along, door_inside, full_stage, left_side_corners, opened_door, polygon, wall_around_doorway
 from gradients import Defs, tone
 
 # How the walls darken with distance: by 26% of their colour a square, down to a fifth of it.
@@ -128,10 +128,9 @@ def gloom_above(defs, corners):
     return polygon(corners, shade)
 
 
-def wooden_door(defs, corners, depth, kind):
-    """A door of planks bound with two iron bands, studded with rivets, standing in the wall's foot."""
-    inside = door_inside(corners)
-    factor = light(depth)
+def wooden_door(defs, inside, depth, kind, factor=None):
+    """A door of planks bound with two iron bands, studded with rivets, filling `inside`, its corners; lit as a wall `depth` squares off unless `factor` says."""
+    factor = light(depth) if factor is None else factor
     wood, dark = tone(kind['door'], factor * 1.1), tone(kind['door'], factor * 0.55)
     plank = defs.bands('plank', [(0, dark), (0.35, wood), (0.7, wood), (1, dark)], 1, 0)
     iron = defs.bands('iron', [(0, tone(IRON, factor * 1.2)), (0.5, tone(IRON, factor * 0.7)), (1, tone(IRON_DARK, factor))])
@@ -152,9 +151,8 @@ def wooden_door(defs, corners, depth, kind):
     return frame + planks + seams + bands + ring
 
 
-def silk_door(defs, corners, depth, kind):
-    """A doorway hung with curtains of moth silk, drapes falling in folds to a ragged hem."""
-    inside = door_inside(corners)
+def silk_door(defs, inside, depth, kind):
+    """A doorway, `inside` its corners, hung with curtains of moth silk, drapes falling in folds to a ragged hem."""
     factor = light(depth)
     silk = defs.bands('silk', [(0, tone(kind['door'], factor * 0.5)), (0.3, tone(kind['door'], factor * 1.1)),
                                (0.6, tone(kind['door'], factor)), (1, tone(kind['door'], factor * 0.45))], 1, 0)
@@ -171,16 +169,55 @@ def silk_door(defs, corners, depth, kind):
     return opening + drapes + '<g opacity="0.35">' + strands + '</g>'
 
 
+def silk_drawn_aside(defs, inside, depth, kind):
+    """A doorway, `inside` its corners, its silk curtains drawn aside: a gathered drape down each side, tied at the waist."""
+    factor = light(depth)
+    silk = defs.bands('silk', [(0, tone(kind['door'], factor * 0.5)), (0.4, tone(kind['door'], factor * 1.1)), (1, tone(kind['door'], factor * 0.45))], 1, 0)
+    tie = tone('#8a6a34', factor)
+    drapes = ''
+    for outer, inner_edge in ((0, 0.2), (1, 0.8)):
+        waist = along((outer, 0.55), (inner_edge, 0.55), 0.35)
+        points = [on_wall(inside, outer, 0), on_wall(inside, inner_edge, 0), on_wall(inside, waist[0], 0.55),
+                  on_wall(inside, inner_edge * 0.9 + outer * 0.1, 0.97), on_wall(inside, outer, 1)]
+        drapes += polygon(points, silk, 'opacity="0.95"')
+        drapes += line(on_wall(inside, outer, 0.55), on_wall(inside, waist[0], 0.55), tie, max(2, 7 - depth * 1.2))
+    return drapes
+
+
+def open_doorway(defs, corners, depth, kind):
+    """
+    The edge of an open doorway, dark where the wall's thickness turns, and its door: silk drawn aside, or wood swung
+    back, seen in a wall facing the party, out of sight beyond a wall along a lane.
+    """
+    doorway = door_inside(corners)
+    edge = polygon(doorway, 'none', 'stroke="#0c0603" stroke-width="{0:.1f}" stroke-linejoin="round"'.format(max(3, 12 - depth * 2.5)))
+    if kind.get('silk'):
+        return edge + silk_drawn_aside(defs, doorway, depth, kind)
+    if is_side(corners):
+        return edge
+    return edge + wooden_door(defs, opened_door(corners, doorway), depth, kind, light(depth + 0.2) * 0.8)
+
+
+# What the gradients of a piece start with, after the set's name, by the door it holds.
+DOOR_PREFIXES = {None: '', 'closed': 'door-', 'open': 'open-door-'}
+
+
 def piece_of(kind):
-    """How a piece of the wall set of `kind` is drawn: a wall of its masonry, with a door in it for a door piece."""
-    def wall_piece(corners, depth, is_door):
-        prefix = '{0}-{1}{2:.0f}-{3:.0f}-{4:.0f}-'.format(kind['name'], 'door-' if is_door else '', corners[0][0], corners[1][0], corners[0][1])
+    """
+    How a piece of the wall set of `kind` is drawn: a wall of its masonry, with a door in it for a door piece (`door`
+    `closed`), or its doorway cut out and its door open for an opened door (`door` `open`).
+    """
+    def wall_piece(corners, depth, door):
+        prefix = '{0}-{1}{2:.0f}-{3:.0f}-{4:.0f}-'.format(kind['name'], DOOR_PREFIXES[door], corners[0][0], corners[1][0], corners[0][1])
         defs = Defs(prefix)
         mortar = polygon(corners, tone(kind['mortar'], light(depth)), 'stroke="{0}" stroke-width="4"'.format(kind['mortar']))
         pattern = comb_cells if kind.get('cells') else masonry
         body = mortar + pattern(defs, corners, depth, kind) + gloom_above(defs, corners)
-        if is_door:
-            body += (silk_door if kind.get('silk') else wooden_door)(defs, corners, depth, kind)
+        if door == 'closed':
+            body += (silk_door if kind.get('silk') else wooden_door)(defs, door_inside(corners), depth, kind)
+        elif door == 'open':
+            cut = defs.clip('cut', wall_around_doorway(corners, door_inside(corners)), 'evenodd')
+            body = '<g clip-path="{0}">{1}</g>'.format(cut, body) + open_doorway(defs, corners, depth, kind)
         return full_stage(defs.svg() + body)
     return wall_piece
 
@@ -236,6 +273,6 @@ def mirrored(body):
 def corridor(kind, depth, end):
     """A corridor `depth` squares long seen from inside, its walls on both sides, ended by `end` (a picture's body)."""
     piece = piece_of(kind)
-    sides = ''.join(inner(piece(left_side_corners(square), square + 0.5, False)) for square in range(depth))
+    sides = ''.join(inner(piece(left_side_corners(square), square + 0.5, None)) for square in range(depth))
     return inner(backdrop(kind)) + sides + mirrored(without_defs(sides)) + end
 

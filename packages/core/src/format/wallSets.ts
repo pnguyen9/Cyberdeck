@@ -11,7 +11,9 @@ import type { StoredDungeon } from './storyFormat'
  * - `front left 1`, `front far left 2`: the same wall in the lane beside the party's, or two lanes over;
  * - `left 0` to `left 4`: the wall along the corridor, on the left of the square that many squares on;
  * - `far left 1` to `far left 4`: in a room, the same wall one lane further out, beyond the lane beside the party's;
- * - each with `door` before it for a closed door there, `door front 1`, `door left 0`;
+ * - each with `door` before it for a closed door there, `door front 1`, `door left 0`, and `open door` for a door the
+ *   party has opened, its doorway open and the door swung back, `open door front 1`; `open door front 0` is the
+ *   doorway of the party's own square, the party standing in it;
  * - `backdrop`: the floor and ceiling behind everything.
  *
  * A right-hand piece is the left one mirrored unless the author draws it (`right 0`, `front right 1`).
@@ -29,6 +31,9 @@ export const BACKDROP_PIECE = 'backdrop'
 /** The lanes a view shows, the party's own lane 0, negative to its left: two lanes over at most. */
 export const VIEW_LANES = [-2, -1, 0, 1, 2] as const
 
+/** The door a wall holds, if any: shut, or opened by the party, its doorway open to what lies beyond. */
+export type SlotDoor = 'none' | 'closed' | 'open'
+
 /** A place of a view a piece fills: a wall facing the party, or one along the corridor beside its lane or one lane further out. */
 export interface ViewSlot {
     face: 'front' | 'side'
@@ -36,18 +41,20 @@ export interface ViewSlot {
     depth: number
     /** For a front, its lane, negative to the left; for a side, -1 on the left and 1 on the right, -2 and 2 one lane further out. */
     lane: number
-    isDoor: boolean
+    door: SlotDoor
 }
+
+const DOOR_WORDS: Readonly<Record<SlotDoor, string>> = { none: '', closed: 'door ', open: 'open door ' }
 
 const sideWord = (lane: number) => lane < 0 ? 'left' : 'right'
 
-/** The name of the piece filling a slot, as its file is named after the set: `front far left 2`, `door left 0`, `far left 1`. */
+/** The name of the piece filling a slot, as its file is named after the set: `front far left 2`, `door left 0`, `open door front 1`. */
 export function wallPieceName(slot: ViewSlot): string {
     const where = slot.face === 'side' ? `${Math.abs(slot.lane) === 1 ? '' : 'far '}${sideWord(slot.lane)}`
         : slot.lane === 0 ? 'front'
             : Math.abs(slot.lane) === 1 ? `front ${sideWord(slot.lane)}` : `front far ${sideWord(slot.lane)}`
 
-    return `${slot.isDoor ? 'door ' : ''}${where} ${String(slot.depth)}`
+    return `${DOOR_WORDS[slot.door]}${where} ${String(slot.depth)}`
 }
 
 /** The same piece seen from the other side: a left piece for a right one and back; a piece in the middle is itself. */
@@ -55,15 +62,19 @@ export function mirroredPieceName(name: string): string {
     return name.replace(/\b(left|right)\b/, side => side === 'left' ? 'right' : 'left')
 }
 
+/** The slot of the doorway the party stands in: the open door at the near edge of its own square. */
+export const OWN_DOORWAY: ViewSlot = { face: 'front', depth: 0, lane: 0, door: 'open' }
+
 /** Every slot a view may hold, for a sight as far as `MAXIMUM_SIGHT`. */
 function allSlots(): ViewSlot[] {
     const depths = Array.from({ length: MAXIMUM_SIGHT + 1 }, (_, depth) => depth)
+    const doors: readonly SlotDoor[] = ['none', 'closed', 'open']
 
-    return [false, true].flatMap(isDoor => depths.flatMap(depth => [
-        ...VIEW_LANES.filter(lane => depth >= Math.max(1, Math.abs(lane))).map((lane): ViewSlot => ({ face: 'front', depth, lane, isDoor })),
-        ...(depth < MAXIMUM_SIGHT ? [-1, 1].map((lane): ViewSlot => ({ face: 'side', depth, lane, isDoor })) : []),
-        ...(depth >= 1 && depth < MAXIMUM_SIGHT ? [-2, 2].map((lane): ViewSlot => ({ face: 'side', depth, lane, isDoor })) : []),
-    ]))
+    return [OWN_DOORWAY, ...doors.flatMap(door => depths.flatMap(depth => [
+        ...VIEW_LANES.filter(lane => depth >= Math.max(1, Math.abs(lane))).map((lane): ViewSlot => ({ face: 'front', depth, lane, door })),
+        ...(depth < MAXIMUM_SIGHT ? [-1, 1].map((lane): ViewSlot => ({ face: 'side', depth, lane, door })) : []),
+        ...(depth >= 1 && depth < MAXIMUM_SIGHT ? [-2, 2].map((lane): ViewSlot => ({ face: 'side', depth, lane, door })) : []),
+    ]))]
 }
 
 const PIECE_NAMES: ReadonlySet<string> = new Set([BACKDROP_PIECE, ...allSlots().map(wallPieceName)])

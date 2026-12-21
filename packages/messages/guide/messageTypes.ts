@@ -836,6 +836,8 @@ export interface Messages {
                 readonly left: string
                 /** Section 28, “Dungeons to walk”, under “Walls drawn from pieces”: the table “File / Goes to”, its “Goes to” cell beside stone-door-front-2.png. */
                 readonly door: string
+                /** Section 28, “Dungeons to walk”, under “Walls drawn from pieces”: the table “File / Goes to”, its “Goes to” cell beside stone-open-door-front-2.png. */
+                readonly openDoor: string
                 /** Section 28, “Dungeons to walk”, under “Walls drawn from pieces”: the table “File / Goes to”, its “Goes to” cell beside stone-backdrop.png. */
                 readonly backdrop: string
             }

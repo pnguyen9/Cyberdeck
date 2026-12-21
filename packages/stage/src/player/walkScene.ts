@@ -89,16 +89,21 @@ export function composedLayers(dungeon: StoredDungeon, layers: readonly ViewLaye
     return drawn
 }
 
+/** Whether the party sees a door it opened straight ahead, or stands in its doorway: a drawn view shows its doors shut. */
+const seesOpenedDoorAhead = (layers: readonly ViewLayer[]) =>
+    layers.some(layer => layer.type === 'piece' && layer.slot.face === 'front' && layer.slot.lane === 0 && layer.slot.door === 'open')
+
 /**
  * The view from where the party stands: the author's drawn view when there is one, else the view composed of
- * `layers`, the party's `viewLayers`.
+ * `layers`, the party's `viewLayers`. A drawn view pictures the doors ahead as the author drew them, shut: once the
+ * party has opened one, the composed view shows it open.
  */
 export function walkScene(
     { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
     layers: readonly ViewLayer[],
     pictures: WalkPictures,
 ): WalkScene {
-    const backgroundId = viewOf(dungeon, party.square, party.facing)
+    const backgroundId = seesOpenedDoorAhead(layers) ? null : viewOf(dungeon, party.square, party.facing)
     const pictureUrl = backgroundId === null ? null : pictures.background(backgroundId)
 
     return {

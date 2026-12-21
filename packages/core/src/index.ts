@@ -217,7 +217,9 @@ export {
     sightPhrase,
     VIEW_LANES,
     mirroredPieceName,
+    OWN_DOORWAY,
     wallPieceName,
+    type SlotDoor,
     type ViewSlot,
 } from './format/wallSets'
 export { CODE_FIELD_LENGTH, CODE_VALUES, codeLength, isRightCode, MAXIMUM_CODE_LENGTH } from './format/codes'
