@@ -144,12 +144,19 @@ const PHRASES: readonly SentencePhrase<MarkParts>[] = [
     ...playedPhrases<MarkParts>(),
 ]
 
-/** `show barrel` a picture standing in the square, or, with nothing captured, `shown on the map`. */
-function readShown(picture: string, parts: MarkParts): MarkParts | null {
-    if (picture === '') {
+/**
+ * `show barrel` a picture standing in the square, `show Moth eggs only if Nursery is not Burnt` one standing there
+ * while a condition holds, or, with nothing captured, `shown on the map`.
+ */
+function readShown(said: string, parts: MarkParts): MarkParts | null {
+    if (said === '') {
         return parts.onMap === undefined ? { ...parts, onMap: true } : null
     }
-    return parts.show === undefined ? { ...parts, show: picture } : null
+    const onlyIf = /^(.*?\S)\s+only\s+if\s+(\S.*)$/i.exec(said)
+    const show = onlyIf?.[1] ?? said
+    const condition = onlyIf?.[2]
+
+    return parts.show !== undefined ? null : { ...parts, show, ...(condition === undefined ? {} : { showCondition: readCondition(condition) }) }
 }
 
 /** The quotation marks a line opens with, each with the one closing it. */
@@ -239,13 +246,28 @@ function describeMark({ directive, line }: WrittenControl, context: ControlConte
         return
     }
 
-    for (const condition of [parts.condition, parts.lockedUntil]) {
+    for (const condition of [parts.condition, parts.lockedUntil, parts.showCondition]) {
         if (condition?.type === 'invalid') {
             context.addProblem('error', 'invalidCondition', line, condition.text)
         }
     }
     warnOfLongPlaceName(parts.named, line, context)
+    warnOfUnusedCondition(sentence, parts, line, context)
     dungeon.marks.push({ sourceLine: line, letter: directive.mark, ...parts })
+}
+
+/**
+ * An `only if` between commas on a mark with no scene, line or way out for it to tell when they play is reported, and
+ * kept: it changes nothing. Its subject is the condition as written, its suggestion the picture the mark shows, which
+ * `show barrel only if …`, with no comma, would make stand only while the condition holds.
+ */
+function warnOfUnusedCondition(sentence: string, parts: MarkParts, line: number, context: ControlContext) {
+    const governs = parts.play !== undefined || parts.line !== undefined || parts.wayOut !== undefined
+    const written = sentencePhrases(sentence).map(phrase => /^only\s+if\s+(\S.*)$/i.exec(phrase)?.[1]).find(condition => condition !== undefined)
+
+    if (!governs && written !== undefined) {
+        context.addProblem('warning', 'markConditionUnused', line, written, parts.show)
+    }
 }
 
 /** `, menu Camp` at the end of a walk: the scene its Menu button plays. */

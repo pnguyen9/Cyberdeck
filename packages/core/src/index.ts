@@ -109,6 +109,7 @@ export {
     moveParty,
     squareSight,
     squareToward,
+    standingCharacter,
     turnedFacing,
     type DungeonWalkState,
     type SquareSight,

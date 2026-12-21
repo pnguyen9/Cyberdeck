@@ -115,7 +115,11 @@ const dungeonMark: Check<DungeonMark> = withFlag('observed', withOptional('named
                 withOptional(
                     'door',
                     withOptional('lockedUntil', storedCondition, object({})),
-                    withOptional('wayOutValueId', string, withOptional('showCharacterId', string, object({ letter: string }))),
+                    withOptional(
+                        'wayOutValueId',
+                        string,
+                        withOptional('showCharacterId', string, withOptional('showCondition', storedCondition, object({ letter: string }))),
+                    ),
                 ),
             ),
         ),

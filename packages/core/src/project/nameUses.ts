@@ -1,5 +1,5 @@
 import type { DungeonEveryStep, DungeonMark, ListPlace, ListValue, ProjectDocument, StoredCondition, StoredNode } from '../format/storyFormat'
-import { dungeonsOf } from '../format/dungeons'
+import { conditionsOfMark, dungeonsOf } from '../format/dungeons'
 import { decisionNamingCardCounter } from '../format/foeCounters'
 import { idsReadBy, listPlaceSplitter, listsOf } from '../format/lists'
 import { normalizeName } from '../format/names'
@@ -164,11 +164,7 @@ function recordMarkUses(mark: DungeonMark, decisionId: string, recorder: UseReco
         recorder.use('decision', decisionId, 'set', { valueId: mark.wayOutValueId })
     }
 
-    for (const condition of [mark.condition, mark.door?.lockedUntil]) {
-        if (condition !== undefined) {
-            recorder.tested(condition)
-        }
-    }
+    conditionsOfMark(mark).forEach(condition => { recorder.tested(condition) })
 }
 
 /** What a dungeon's every step uses wherever it is walked: the changes it makes, the scene it plays, the condition it holds. */

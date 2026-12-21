@@ -5,6 +5,7 @@ import {
     type DungeonEveryStep,
     type DungeonMark,
     type ProjectDocument,
+    type StoredCondition,
     type StoredDungeon,
 } from '../format/storyFormat'
 import { TAG_KEYWORDS, tagText } from '../format/tags'
@@ -77,13 +78,18 @@ export function markPhrases(
         ...(mark.door === undefined ? [] : ['door']),
         ...(mark.door?.lockedUntil === undefined ? [] : [`locked until ${conditionText(mark.door.lockedUntil, project)}`]),
         ...(wayOut === undefined ? [] : [`way out = ${wayOut.name}`]),
-        ...(shown === undefined ? [] : [`show ${shown.name}`]),
+        ...(shown === undefined ? [] : [shownPhrase(shown.name, mark.showCondition, project)]),
         ...(mark.onMap === undefined ? [] : ['shown on the map']),
         ...namedPhrase(mark.named, language),
         ...playedPhrases(mark, project, documents, language).map(phrase => mark.observed === true ? `${phrase} when observed` : phrase),
         ...(mark.once === undefined ? [] : ['once']),
         ...(mark.condition === undefined ? [] : [`only if ${conditionText(mark.condition, project)}`]),
     ]
+}
+
+/** `show barrel`, and `only if …` after the picture's name when it stands there only while a condition holds. */
+function shownPhrase(name: string, condition: StoredCondition | undefined, project: ProjectDocument): string {
+    return condition === undefined ? `show ${name}` : `show ${name} only if ${conditionText(condition, project)}`
 }
 
 /**

@@ -39,7 +39,7 @@ export interface WalkDependencies {
     hear: (outcome: WalkOutcome, dungeon: StoredDungeon) => void
     /** The files the views are drawn from. */
     pictures: WalkPictures
-    /** Whether a condition holds where the story stands: a door locked until it opens once it does. */
+    /** Whether a condition holds where the story stands: a door locked until it opens once it does, a picture standing only if it does shows while it does. */
     holds: (condition: StoredCondition) => boolean
     /** Decodes a picture, so that it is drawn the moment it is needed. */
     readyPicture: (url: string) => void
@@ -151,7 +151,12 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             : { dungeon, party, sight: dungeonSight(dungeon, counterId => wholeCountIn(dependencies.counters(), snapshot.counters, counterId)) }
     })
     /** The layers of the view from where the party stands, which the view draws and the screen readers' words tell. */
-    const layers = computed(() => underWay.value === null ? [] : viewLayers(underWay.value.dungeon, underWay.value.party, underWay.value.sight))
+    const layers = computed(() => underWay.value === null ? [] : viewLayers(
+        underWay.value.dungeon,
+        underWay.value.party,
+        underWay.value.sight,
+        dependencies.holds,
+    ))
     const scene = computed((): WalkScene | null => underWay.value === null ? null : walkScene(underWay.value, layers.value, dependencies.pictures))
     const lastOutcome = ref<WalkOutcomeWords | null>(null)
     const caption = computed(() => {

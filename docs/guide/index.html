@@ -928,6 +928,8 @@ A cold draught bends the flame low.
 <h3>Things standing in squares</h3>
 <p>A statue, a barrel or a brazier can stand in a square, drawn as tall as the square right ahead and smaller farther off, the party walking past it and seeing past it, and close in front of the party on the square it stands on. Draw it on a full-stage transparent picture, filling the passage no more than the thing would: the floor showing around it tells players they can walk on. <code>show</code> names a character, whose picture, here <code>brazier.png</code>, stands there:</p>
 <pre>[at B: show brazier]</pre>
+<p>A thing the party takes, burns or breaks should leave the view too. Write <code>only if</code> and a condition right after the picture's name, with no comma: the picture stands there only while the condition holds, checked each time the view is drawn, far off and up close, and in what screen readers hear. An <code>only if</code> after a comma still tells when the square's scene plays (Datajack 3.14.2; earlier players keep the picture standing):</p>
+<pre>[at N: show Moth eggs only if Nest is not Burnt, play Moth nest, only if Nest is not Burnt]</pre>
 
 <h3>The map</h3>
 <p>During a walk, the <strong>Map</strong> button opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:</p>

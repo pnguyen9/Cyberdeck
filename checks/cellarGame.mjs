@@ -1,6 +1,6 @@
 // A small dungeon game the walk checks share, written here with its pictures: Hollin Farm's yard turned past as a
 // street, then a cellar of corridors and a 3 × 3 room walked square by square. Two views are drawn for it, the others
-// composed from the stone wall set; a barrel stands in a corridor; a door, a key that opens the iron door before the
+// composed from the stone wall set; a barrel stands in a corridor, a rusty key on its nail until taken; a door, a key that opens the iron door before the
 // stairs out, a loose flagstone dropping the party further on, three rats fought on their cards, and a camp.
 //
 //   column  1 2 3 4 5 6 7
@@ -45,7 +45,7 @@ export const CELLAR_STORY = `[import: story en]
 # # # # # # #
 [end]
 [at C: "Something has been gnawing the apple crates here. {Steps} steps from the stairs."]
-[at K: play Old key, once]
+[at K: play Old key, once, show rusty key only if Key is not Found]
 [at R: play Rats, once]
 [at P: play Loose flagstone, once]
 [at L: door, locked until Key is Found]

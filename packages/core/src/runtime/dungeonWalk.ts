@@ -152,6 +152,11 @@ export function isLockedDoor(mark: DungeonMark, holds: (condition: StoredConditi
     return mark.door?.lockedUntil !== undefined && !holds(mark.door.lockedUntil)
 }
 
+/** The character whose picture stands in a mark's squares, `show barrel`: null when it shows none, or while its `only if` does not hold. */
+export function standingCharacter(mark: DungeonMark, holds: (condition: StoredCondition) => boolean): string | null {
+    return mark.showCharacterId !== undefined && holdsIfAny(mark.showCondition, holds) ? mark.showCharacterId : null
+}
+
 /**
  * What arriving on a square does: play a scene, say a line in the box under the view, or leave the dungeon by its way
  * out, the decision taking this value. `once` marks the square played, so that its mark does it the first time only.

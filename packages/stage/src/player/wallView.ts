@@ -5,12 +5,14 @@ import {
     squarePlaceText,
     squareSight,
     squareToward,
+    standingCharacter,
     turnedFacing,
     VIEW_LANES,
     type DungeonWalkState,
     type SlotDoor,
     type SquarePlace,
     type SquareSight,
+    type StoredCondition,
     type StoredDungeon,
     type ViewSlot,
 } from '@cyberdeck/core'
@@ -26,11 +28,17 @@ export type ViewLayer =
 /** The party's place and what it opened, as a view reads them. */
 export type PartyPlace = Pick<DungeonWalkState, 'square' | 'facing' | 'opened'>
 
+/** Whether a condition holds where the story stands: a picture standing only if one does shows while it does. */
+export type Holds = (condition: StoredCondition) => boolean
+
+/** Every condition holding, for what reads no picture: every picture standing. */
+const ALWAYS: Holds = () => true
+
 /**
  * What stands at each place of the view, by depth (squares on) and lane (negative to the left): what the party sees
- * there, the wall it draws (a door shut or opened) and the picture standing there.
+ * there, the wall it draws (a door shut or opened) and the picture standing there while `holds` says its condition does.
  */
-export function viewReader(dungeon: StoredDungeon, party: PartyPlace) {
+export function viewReader(dungeon: StoredDungeon, party: PartyPlace, holds: Holds = ALWAYS) {
     const marks = marksByLetter(dungeon)
     const opened = new Set(party.opened ?? [])
     const leftFacing = turnedFacing(party.facing, false)
@@ -54,7 +62,7 @@ export function viewReader(dungeon: StoredDungeon, party: PartyPlace) {
         shownAt: (depth: number, lane: number): string | null => {
             const square = squareAt(depth, lane)
 
-            return square.kind === 'floor' ? square.mark?.showCharacterId ?? null : null
+            return square.kind === 'floor' && square.mark !== null ? standingCharacter(square.mark, holds) : null
         },
     }
 }
@@ -85,11 +93,12 @@ const DARK_REACH = 1
  * what lies behind, while a door it opened shows its open doorway and what lies beyond. A wall along a lane beside the
  * party's is seen while that lane is open all the way from the party to it. Standing in a doorway, facing the way
  * through it, the party sees the doorway around it last of all. In the dark, at a sight of 0, it still makes out the
- * walls close around it, `DARK_REACH` squares on, which the view draws dimly, and no picture standing anywhere.
+ * walls close around it, `DARK_REACH` squares on, which the view draws dimly, and no picture standing anywhere. A
+ * picture standing only if a condition holds stands while `holds` says it does.
  */
-export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, seen: number): ViewLayer[] {
+export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, seen: number, holds: Holds = ALWAYS): ViewLayer[] {
     const sight = Math.max(seen, DARK_REACH)
-    const { kindAt, wallAt, shownAt } = viewReader(dungeon, party)
+    const { kindAt, wallAt, shownAt } = viewReader(dungeon, party, holds)
     const openReach = new Map([-1, 1].map(lane => [lane, openBeside(kindAt, lane, sight)]))
     let reach = sight
 

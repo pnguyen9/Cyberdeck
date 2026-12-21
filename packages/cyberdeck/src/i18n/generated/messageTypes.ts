@@ -2169,6 +2169,13 @@ export interface Messages {
             /** {subject} is what the writer wrote, the letter first. */
             readonly written: (parameters: { readonly subject: string | number }) => string
         }
+        /** An only if between commas in [at …] on a square with no scene, line or way out to play under it, so it changes nothing. */
+        readonly markConditionUnused: {
+            /** The square shows a picture; {subject} is the condition as written, {suggestion} the picture's name. */
+            readonly picture: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+            /** The square shows no picture; {subject} is the condition as written. */
+            readonly alone: (parameters: { readonly subject: string | number }) => string
+        }
         /** An [at …] sentence with no dungeon above it. */
         readonly markWithoutDungeon: string
         /** An [at …] sentence for a letter the map does not show; {subject} is the letter. */

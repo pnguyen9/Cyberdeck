@@ -475,6 +475,7 @@ export const messages: Messages = {
         standing: {
             heading: "Things standing in squares",
             showPicture: "A statue, a barrel or a brazier can stand in a square, drawn as tall as the square right ahead and smaller farther off, the party walking past it and seeing past it, and close in front of the party on the square it stands on. Draw it on a full-stage transparent picture, filling the passage no more than the thing would: the floor showing around it tells players they can walk on. <code>show</code> names a character, whose picture, here <code>brazier.png</code>, stands there:",
+            onlyWhile: "A thing the party takes, burns or breaks should leave the view too. Write <code>only if</code> and a condition right after the picture's name, with no comma: the picture stands there only while the condition holds, checked each time the view is drawn, far off and up close, and in what screen readers hear. An <code>only if</code> after a comma still tells when the square's scene plays (Datajack 3.14.2; earlier players keep the picture standing):",
         },
         theMap: {
             heading: "The map",

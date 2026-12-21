@@ -861,6 +861,8 @@ export interface Messages {
             readonly heading: string
             /** Section 28, “Dungeons to walk”, under “Things standing in squares”: a paragraph leading into the example of story text below it, which stays in English. */
             readonly showPicture: string
+            /** Section 28, “Dungeons to walk”, under “Things standing in squares”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly onlyWhile: string
         }
         /** The part of section 28, “Dungeons to walk”, headed “The map”. */
         readonly theMap: {

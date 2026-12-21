@@ -1,6 +1,7 @@
 // The Cellar of cellarGame.mjs walked in Datajack: the framed view above its message box, the author's drawn view where
 // there is one and elsewhere the view composed of its stone wall set, a barrel standing in a corridor; steps and
-// turns by the arrows and the buttons, a bump, a door opened, a mark's scene played and the walk back after it.
+// turns by the arrows and the buttons, a rusty key standing on its square until the key is found, a bump, a door
+// opened, a mark's scene played and the walk back after it.
 // The walk is played as a game: no going back, saving or loading there, with the usual reason, its notice under
 // the view; leaving and continuing finds the party where it stood, facing the same way, the door it opened still
 // open and the key's mark played. Leaving by the way out ends the game. Cyberdeck's preview, which lets the
@@ -54,6 +55,9 @@ const isNoticeBelowView = page => page.evaluate(`(() => {
 })()`)
 const composedPieces = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
   && document.querySelector('.viewport .walk-scene:first-child .walk-standing img') !== null`)
+/** The names on the plates of pictures standing in the view without a file: the rusty key's, while it stands. */
+const standingNames = page => page.evaluate(`[...document.querySelectorAll('.viewport .walk-scene:first-child .walk-standing-name')]
+  .map(name => name.textContent.trim())`)
 const quickButton = (page, label) => page.evaluate(`(() => {
   const button = [...document.querySelectorAll('.viewport .quick-button')]
     .find(candidate => candidate.textContent.trim().startsWith(${JSON.stringify(label)}))
@@ -114,6 +118,11 @@ async function walkToTheKey(page) {
     page.check('the square’s line counts the steps taken', await caption(page), `${GNAWED} 4 steps from the stairs.`)
     await walk(page, 'ArrowRight')
     page.check('a quarter turn right swings the needle south', await placePanel(page), [CELLAR_NAME, 'S', 'rotate(180deg)'])
+    page.check(
+        'the rusty key, standing only while it is not found, shows just ahead, its name on a plate, and is said in words',
+        [await standingNames(page), (await announced(page)).endsWith('Just ahead: rusty key.')],
+        [['rusty key'], true],
+    )
     await page.evaluate(`document.querySelector('.viewport .walk-button.forward').click()`)
     await pause(600)
     page.check('the key’s mark plays its scene, the walk’s buttons put away', [await isWalking(page), await shownStep(page)], [
@@ -128,8 +137,9 @@ async function walkToTheKey(page) {
             await drawnView(page),
             await composedPieces(page),
             (await announced(page)).endsWith('The way goes on as far as you can see. A wall on the left, a wall on the right. 2 squares ahead: barrel.'),
+            await standingNames(page),
         ],
-        [false, true, true],
+        [false, true, true, []],
     )
     await page.screenshot('walk-barrel')
     await walk(page, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp')

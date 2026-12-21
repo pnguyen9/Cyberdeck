@@ -9,6 +9,7 @@ import {
     importText,
     matchAssetFile,
     mirroredPieceName,
+    standingCharacter,
     StoryRuntime,
     unusedNames,
     wallPieceName,
@@ -91,6 +92,49 @@ describe('wall sets and sight, read and written', () => {
     it('reads a mark that only shows a picture, and refuses one showing twice', () => {
         expect(problemsOf(['[dungeon: Cave]', '# S B D #', '[end]', '[at B: show barrel, show crate]', '[at D: way out = Out]']))
             .toEqual(['4 invalidMark B: show barrel, show crate'])
+    })
+})
+
+describe('a picture standing in a square only if a condition holds', () => {
+    const lines = [
+        '[decision: Barrel = Whole | Broken]',
+        ...CELLAR.map(line => line === '[at B: show barrel]' ? '[at B: show barrel only if Barrel is Whole, "It creaks.", once]' : line),
+    ]
+    const story = storyFromText(lines)
+    const mark = required(story.project.dungeons?.[0]?.marks.find(candidate => candidate.letter === 'B'))
+
+    it('keeps the condition apart from the one the line is said under, and the picture stands while it holds', () => {
+        expect(mark.showCondition).toMatchObject({ type: 'is' })
+        expect(mark.condition).toBeUndefined()
+        expect(standingCharacter(mark, () => true)).toBe(mark.showCharacterId)
+        expect(standingCharacter(mark, () => false)).toBeNull()
+    })
+
+    it('writes it back after the picture’s name, keeps it in a project read back, and counts the decision as tested', () => {
+        const text = exportText(story.project, story.chapters, { declareDecisions: true, scenes: [] })
+
+        expect(text).toContain('show barrel only if Barrel is Whole')
+        expect(checkProjectDocument(JSON.parse(JSON.stringify(story.project)), 'project')).toEqual(story.project)
+        expect(unusedNames(story.project, story.chapters).map(entry => entry.name)).not.toContain('Whole')
+    })
+
+    it('reports a condition that does not read, or names nothing the story declares', () => {
+        const map = ['[dungeon: Cave]', '# S B D #', '[end]', '[at D: way out = Out]']
+
+        expect(problemsOf([...map, '[at B: show barrel only if Barrel is]'])).toEqual(['5 invalidCondition Barrel is'])
+        expect(problemsOf([...map, '[at B: show barrel only if Lid is Open]'])).toEqual(['5 unknownDecision Lid'])
+    })
+
+    it('warns of an only if between commas on a square with nothing for it to tell, suggesting the picture’s own', () => {
+        const warningsOf = (mark: string) => importText(['[dungeon: Cave]', '# S B D #', '[end]', '[at D: way out = Out]', mark].join('\n'), {
+            layout: monospaceLayout,
+            locale: 'en',
+        }).problems.filter(problem => problem.severity === 'warning').map(({ code, subject, suggestion }) => [code, subject, suggestion])
+
+        expect(warningsOf('[at B: show barrel, only if Lid is Open]')).toEqual([['markConditionUnused', 'Lid is Open', 'barrel']])
+        expect(warningsOf('[at B: named The pantry, only if Lid is Open]')).toEqual([['markConditionUnused', 'Lid is Open', undefined]])
+        expect(warningsOf('[at B: show barrel, "It creaks.", only if Lid is Open]')).toEqual([])
+        expect(warningsOf('[at B: show barrel only if Lid is Open]')).toEqual([])
     })
 })
 

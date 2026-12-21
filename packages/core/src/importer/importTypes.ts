@@ -529,6 +529,7 @@ export type ImportProblemCode =
     | 'invalidDungeon'
     | 'invalidMapCorner'
     | 'placeNameTooLong'
+    | 'markConditionUnused'
     | 'invalidDungeonPhrase'
     | 'dungeonSentenceWithoutDungeon'
     | 'dungeonSentenceTwice'
@@ -690,6 +691,8 @@ export interface MarkSentence {
     wayOut?: string
     /** `show barrel`: the name of the character whose picture stands in the square. */
     show?: string
+    /** `only if …` after the picture's name, `show Moth eggs only if Nursery is not Burnt`: when the picture stands there. */
+    showCondition?: Condition
     /** `named The wax store`: the place's name players read from the square on, in the language of the text. */
     named?: string
     /** `"Something has been gnawing the candles."`: the line said on arrival, as written between the quotation marks. */
