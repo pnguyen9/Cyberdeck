@@ -79,8 +79,8 @@ useDialogFocus(() => list.value)
 }
 
 /*
- * Up to four cards on one line, each taking a quarter of the width and at most the whole height; the list scrolls
- * only when even their smallest pictures leave no room for the names and gauges.
+ * Up to four cards on one line, each taking a quarter of the width and at most the whole height, as tall as the others
+ * on its line; the list scrolls only when even their smallest pictures leave no room for the names and gauges.
  */
 .cards {
   --per-line: 4;
