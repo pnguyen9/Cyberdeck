@@ -174,6 +174,10 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
                     </div>
                 </template>
             </template>
+            <div
+                v-if="scene.isDark"
+                class="walk-dark"
+            />
         </template>
     </FramedView>
 </template>
@@ -207,6 +211,16 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
 
 .floor {
   fill: #2a2018;
+}
+
+/*
+ * Too dark to see: the darkness closes in around the party, the walls beside it dimly made out at the edges, nothing
+ * past them.
+ */
+.walk-dark {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 85% at 50% 50%, rgb(3 2 1 / 0.97) 30%, rgb(3 2 1 / 0.62) 75%, rgb(3 2 1 / 0.4) 100%);
 }
 
 /* Beyond sight, the far middle of the view sinks into the dark. */

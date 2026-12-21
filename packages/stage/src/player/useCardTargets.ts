@@ -4,7 +4,7 @@ import type { TargetDirection } from '../input/usePlayerInput'
 import type { Scheduler } from '../ports/timers'
 import { wrappedIndex } from '../shared/wrappedIndex'
 import { useArming } from './useArming'
-import type { CardIdentity } from './partyCards'
+import { besidePlace, type CardIdentity } from './partyCards'
 
 /** A card a choice on cards offers: the card, the option naming it, and its place in its row, from 0. */
 export interface CardTarget extends CardIdentity {
@@ -40,8 +40,8 @@ export interface CardTargetsDependencies {
     /** `, buttons stay`: the choice came back while the staging after the pick plays, and takes no pick yet. */
     isHeld: () => boolean
     /**
-     * Whether a row's cards stand in two columns, the first on the left, the second on the right, and so on: the party's
-     * beside a framed view. Else they stand in a line.
+     * Whether a row's cards stand in two columns, the first half on the left, the rest on the right (`besidePlace`): the
+     * party's beside a framed view. Else they stand in a line.
      */
     isInColumns: (row: CardRow) => boolean
     choose: (optionId: string) => void
@@ -92,10 +92,10 @@ const LINE_STEPS: Readonly<Record<TargetDirection, number>> = { left: -1, up: -1
 
 /**
  * The index of the target that a move that way reaches from the one at `index`, among targets standing in two
- * columns: the same one when no other target lies that way.
+ * columns, in a row of `count` cards: the same one when no other target lies that way.
  */
-export function columnMove(targets: readonly CardTarget[], index: number, direction: TargetDirection): number {
-    const placed = targets.map((target, targetIndex) => ({ targetIndex, column: target.place % 2, line: Math.floor(target.place / 2) }))
+export function columnMove(targets: readonly CardTarget[], count: number, index: number, direction: TargetDirection): number {
+    const placed = targets.map((target, targetIndex) => ({ targetIndex, ...besidePlace(target.place, count) }))
     const here = placed[index]
 
     if (here === undefined) {
@@ -206,7 +206,7 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
                 return
             }
             highlightedIndex.value = row.value !== null && dependencies.isInColumns(row.value)
-                ? columnMove(targets.value, index, direction)
+                ? columnMove(targets.value, dependencies.cards(row.value).length, index, direction)
                 : wrappedIndex(index, LINE_STEPS[direction], count)
             focusHighlighted()
         },

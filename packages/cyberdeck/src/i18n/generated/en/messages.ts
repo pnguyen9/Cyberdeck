@@ -996,7 +996,7 @@ export const messages: Messages = {
             elsewhere: (parameters) => "The decision “" + String(parameters.subject) + "” is already declared in " + String(parameters.suggestion) + ": change it there, or move it to Definitions first.",
         },
         invalidCounter: (parameters) => "“" + String(parameters.subject) + "” should look like: Name = 0, a number (0.00 for one counting in hundredths), or the name alone to start at 0.",
-        invalidStats: (parameters) => "“" + String(parameters.subject) + "” should look like: Rat has HP 12, Speed 4, the foe, then each stat with its number, no stat named twice.",
+        invalidStats: (parameters) => "“" + String(parameters.subject) + "” should look like: Rat has HP 12, Speed 4, the foe, then each stat with its number, no stat named twice, and last, if wanted, its size from 0.5 to 3: drawn twice as large.",
         invalidAdd: {
             blank: "[add: …] needs the name of a counter, and an amount if not 1: [add: Trust 2], [add: Trust -1].",
             written: (parameters) => "“" + String(parameters.subject) + "” should look like: Counter 2, Counter -1, or the counter alone to add 1.",

@@ -9,13 +9,15 @@ import DungeonMapTiles from './DungeonMapTiles.vue'
 import OverlayPanel from './OverlayPanel.vue'
 
 /**
- * The dungeon map, full screen over a walk: the squares seen from above around the party, the same in words below,
- * and the map of the routes explored one tab away when the application offers it.
+ * The dungeon map, full screen over a walk: the name of the dungeon shown over the squares seen from above around the
+ * party, the same in words below, and the map of the routes explored one tab away when the application offers it.
  *
  * `showsKeys`: the close button shows its key, as the player's settings ask.
  */
 defineProps<{
     drawing: DungeonMapDrawing
+    /** The dungeon's name as players read it: the floor, the place. */
+    placeName: string
     summary: string
     isRoutesMapOffered: boolean
     showsKeys?: boolean
@@ -53,11 +55,15 @@ useDialogFocus(() => map.value)
                 >{{ messages.player.routesMap }}</button>
             </nav>
         </template>
+        <p
+            id="dungeon-map-place"
+            class="place-name"
+        >{{ placeName }}</p>
         <div
             ref="map"
             class="map panel-focus"
             tabindex="0"
-            aria-labelledby="dungeon-map-title"
+            aria-labelledby="dungeon-map-title dungeon-map-place"
             aria-describedby="dungeon-map-summary"
         >
             <DungeonMapTiles :drawing="drawing" />
@@ -102,6 +108,19 @@ useDialogFocus(() => map.value)
 .routes-tab:hover,
 .routes-tab:focus-visible {
   color: #9eeaff;
+}
+
+/* The dungeon's name, as over the walk's message box. */
+.place-name {
+  margin: 12px 0 0;
+  overflow: hidden;
+  font: 600 calc(36px * var(--text-scale, 1))/1.2 Gelasio, Georgia, serif;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: #e8c68e;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .map {

@@ -90,22 +90,27 @@ export function partyPlace(stage: Pick<StageState, 'party' | 'partyAtTop' | 'par
     return stage.partyAtTop ? 'top' : 'bottom'
 }
 
-/** The least cards a column beside the view shows: the places a party member leaves empty show a card's back. */
-const CARDS_PER_COLUMN = 2
-
-/** The party's cards beside a framed view: the first on the left, the second on the right, and so on, and the backs filling each column. */
+/**
+ * The party's cards beside a framed view: the first half on the left, the rest on the right, each column read from the
+ * top, so that the party reads in the same order as in a row, from left to right.
+ */
 export interface BesideColumns {
     left: PartyCard[]
     right: PartyCard[]
-    backs: { left: number; right: number }
 }
 
-/** The party's cards in the two columns beside a framed view, alternating from the left, each column filled with backs. */
-export function besideColumns(cards: readonly PartyCard[]): BesideColumns {
-    const left = cards.filter((_card, index) => index % 2 === 0)
-    const right = cards.filter((_card, index) => index % 2 === 1)
+/** Where a card of the party stands beside a framed view, by its place in the party of `count`: its column and its line in it, from 0. */
+export function besidePlace(place: number, count: number): { column: 'left' | 'right'; line: number } {
+    const leftCount = Math.ceil(count / 2)
 
-    return { left, right, backs: { left: Math.max(0, CARDS_PER_COLUMN - left.length), right: Math.max(0, CARDS_PER_COLUMN - right.length) } }
+    return place < leftCount ? { column: 'left', line: place } : { column: 'right', line: place - leftCount }
+}
+
+/** The party's cards in the two columns beside a framed view, `besidePlace`. */
+export function besideColumns(cards: readonly PartyCard[]): BesideColumns {
+    const columnOf = (place: number) => besidePlace(place, cards.length).column
+
+    return { left: cards.filter((_card, place) => columnOf(place) === 'left'), right: cards.filter((_card, place) => columnOf(place) === 'right') }
 }
 
 /**

@@ -995,7 +995,7 @@ A cold draught bends the flame low.
 [add: Candle -1]
 ```
 
-The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Only whole squares count: at 0, or 0.4 for a counter with decimals, it is too dark to see, and the map marks only the squares the party stands on. What the party could not see stays off its map.
+The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Only whole squares count: at 0, or 0.4 for a counter with decimals, it is too dark to see: the view sinks into the dark, only the walls within reach dimly made out, and the map marks only the squares the party stands on. What the party could not see stays off its map.
 
 ### Walls drawn from pieces
 
@@ -1031,7 +1031,7 @@ A statue, a barrel or a brazier can stand in a square, drawn as tall as the squa
 
 ### The map
 
-During a walk, the **Map** button opens the dungeon map: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:
+During a walk, the **Map** button opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:
 
 ```text
 [dungeon: Crypt, map top right]
@@ -1143,7 +1143,7 @@ The row runs along the bottom of the stage, under the text box, or along the top
 
 ### The party beside the view
 
-During a walk or a street, the cards stand in two columns either side of the framed view, the first member on the left, the second on the right, two to a column; the empty places show a card's back. For a lone explorer, or to leave the view on its own, hide them while walking:
+During a walk or a street, the cards stand in two columns either side of the framed view, the first half of the party on the left and the rest on the right, each read from the top, so the party keeps its order from left to right. For a lone explorer, or to leave the view on its own, hide them while walking:
 
 ```text
 [party: Wren, hidden while walking]
@@ -1275,3 +1275,9 @@ Each card counts in `HP of Rat A`, `Speed of Moth`, which start at their stats a
 Every tag aimed at a card takes the value instead of a name: `HP of {Aim}`, `on {Aim}` for a flash, a frame, an overlay or a gauge, `[shake: {Aim}]`, `[foes: remove {Aim}]`. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. `[if: Aim is Rat A]` tests which card it holds, and `[if: no foes are left]` ends the fight. The Index lists each kind's stats, and the suggestions in a tag offer the cards' counters wherever a counter goes.
 
 The next pick replaces the card in `Aim`. To keep it, say the foe a spell marked, copy it into another decision: `[set: Marked = {Aim}]` gives `Marked` the same card, and `HP of {Marked}` or `on {Marked}` aim at it until it is set again. Declare that decision with a value for the time it holds no card, `[decision: Marked = nobody]`; a counter or a place of a list cannot keep a card.
+
+During a walk, each foe also stands in the view, all at the same size. A boss stands out drawn larger: `drawn twice as large`, or `drawn 1.5 times as large` (from 0.5 to 3), after its stats. It takes as many shares of the view's width as its size, the other foes making room, and stays clear of the foes' cards along the top of the view. Datajack 3.14.2 or later draws it so; earlier players, at the usual size:
+
+```text
+[stats: Queen has HP 60, Speed 3, drawn twice as large]
+```

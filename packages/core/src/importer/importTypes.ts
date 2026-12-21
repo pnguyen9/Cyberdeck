@@ -407,6 +407,8 @@ export interface FoeStatsDeclaration {
     sourceLine: number
     character: string
     stats: { name: string; initial: number; decimals: number }[]
+    /** `drawn twice as large`: how many times as large its sprites are drawn. Absent for the usual size. */
+    size?: number
 }
 
 export interface CounterDeclaration {

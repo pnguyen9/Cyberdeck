@@ -45,6 +45,8 @@ export interface WalkScene {
     /** The wall set's backdrop, the floor and ceiling; null for the engine's. */
     backdropUrl: string | null
     layers: DrawnLayer[]
+    /** At a sight of 0, too dark to see: the view sinks into the dark, the walls around the party dimly made out. */
+    isDark: boolean
 }
 
 /** A piece of the wall set by name, or the other side's mirrored; null when the set holds neither, or there is no set. */
@@ -111,6 +113,7 @@ export function walkScene(
         pictureUrl,
         backdropUrl: pictureUrl === null ? pieceOf(dungeon, BACKDROP_PIECE, pictures)?.url ?? null : null,
         layers: pictureUrl === null ? composedLayers(dungeon, layers, pictures) : [],
+        isDark: sight === 0,
     }
 }
 

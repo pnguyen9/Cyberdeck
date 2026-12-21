@@ -452,7 +452,7 @@ export const messages: Messages = {
         candle: {
             heading: "Seeing far, or by a candle",
             sightThree: "The party sees 3 squares ahead unless the dungeon says otherwise: <code>seeing 2 squares</code> for a narrow, gloomy place, up to 5. A counter can set it, so a candle burning low shows less and less:",
-            readEachTime: "The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Only whole squares count: at 0, or 0.4 for a counter with decimals, it is too dark to see, and the map marks only the squares the party stands on. What the party could not see stays off its map.",
+            readEachTime: "The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Only whole squares count: at 0, or 0.4 for a counter with decimals, it is too dark to see: the view sinks into the dark, only the walls within reach dimly made out, and the map marks only the squares the party stands on. What the party could not see stays off its map.",
         },
         wallPieces: {
             heading: "Walls drawn from pieces",
@@ -477,7 +477,7 @@ export const messages: Messages = {
         },
         theMap: {
             heading: "The map",
-            mapButton: "During a walk, the <strong>Map</strong> button opens the dungeon map: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:",
+            mapButton: "During a walk, the <strong>Map</strong> button opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:",
             letterShown: "<code>map top right</code> (or <code>top left</code>, <code>bottom left</code>, <code>bottom right</code>) puts the corner map there; <code>shown on the map</code> writes the square's letter on both maps once the party has seen it, so the way out is easy to find again.",
         },
         placeName: {
@@ -521,7 +521,7 @@ export const messages: Messages = {
         },
         besideView: {
             heading: "The party beside the view",
-            twoColumns: "During a walk or a street, the cards stand in two columns either side of the framed view, the first member on the left, the second on the right, two to a column; the empty places show a card's back. For a lone explorer, or to leave the view on its own, hide them while walking:",
+            twoColumns: "During a walk or a street, the cards stand in two columns either side of the framed view, the first half of the party on the left and the rest on the right, each read from the top, so the party keeps its order from left to right. For a lone explorer, or to leave the view on its own, hide them while walking:",
             partyButton: "The cards come back in the scenes between walks. During a walk, the <strong>Party</strong> button beside <strong>Map</strong>, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as <code>[check party]</code> does from a camp.",
         },
         hit: {
@@ -557,6 +557,7 @@ export const messages: Messages = {
             counters: "Each card counts in <code>HP of Rat A</code>, <code>Speed of Moth</code>, which start at their stats as the card enters the row and work like any counter: in conditions, in the text as <code>{HP of Rat A}</code>, in gauges, lists and saves. A lone Rat becomes Rat A, keeping its HP, as Rat B arrives. A choice <code>on foes</code> with no option naming a card offers every card of the row and keeps the one picked in its decision, here <code>Aim</code>:",
             aimed: "Every tag aimed at a card takes the value instead of a name: <code>HP of {Aim}</code>, <code>on {Aim}</code> for a flash, a frame, an overlay or a gauge, <code>[shake: {Aim}]</code>, <code>[foes: remove {Aim}]</code>. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. <code>[if: Aim is Rat A]</code> tests which card it holds, and <code>[if: no foes are left]</code> ends the fight. The Index lists each kind's stats, and the suggestions in a tag offer the cards' counters wherever a counter goes.",
             kept: "The next pick replaces the card in <code>Aim</code>. To keep it, say the foe a spell marked, copy it into another decision: <code>[set: Marked = {Aim}]</code> gives <code>Marked</code> the same card, and <code>HP of {Marked}</code> or <code>on {Marked}</code> aim at it until it is set again. Declare that decision with a value for the time it holds no card, <code>[decision: Marked = nobody]</code>; a counter or a place of a list cannot keep a card.",
+            size: "During a walk, each foe also stands in the view, all at the same size. A boss stands out drawn larger: <code>drawn twice as large</code>, or <code>drawn 1.5 times as large</code> (from 0.5 to 3), after its stats. It takes as many shares of the view's width as its size, the other foes making room, and stays clear of the foes' cards along the top of the view. Datajack 3.14.2 or later draws it so; earlier players, at the usual size:",
         },
     },
 }

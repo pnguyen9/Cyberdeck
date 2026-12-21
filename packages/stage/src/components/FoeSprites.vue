@@ -87,15 +87,21 @@ defineExpose({
   pointer-events: none;
 }
 
-/* `left` is the sprite's middle; its feet stand on the view's floor, the stage's bottom edge. */
+/*
+ * `left` is the sprite's middle; its feet stand on the view's floor, the stage's bottom edge. A large foe, `drawn twice
+ * as large`, grows from its feet, the highlight and the overlay with it; the shakes and flashes aimed at it move its
+ * picture inside.
+ */
 .foe-sprite {
   position: absolute;
   bottom: 0;
   translate: -50% 0;
+  scale: var(--foe-size, 1);
+  transform-origin: 50% 100%;
   transition: left 0.5s ease-in-out;
 }
 
-/* Fitted to its box, which shrinks as more foes share the view. */
+/* Fitted to its box, which shrinks as more foes share the view, before its size grows it. */
 .sprite {
   display: block;
   max-width: var(--foe-width);

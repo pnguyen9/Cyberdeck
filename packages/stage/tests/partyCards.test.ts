@@ -77,14 +77,15 @@ describe('the party\'s cards', () => {
         expect(partyPlace(EMPTY_STAGE, false)).toBeNull()
     })
 
-    it('stand beside a framed view in two columns, the first member on the left, empty places filled with backs', () => {
+    it('stand beside a framed view in two columns, the first half of the party on the left, the rest on the right, nothing filling a column', () => {
         const [bryn, ash] = rowCards('party', stage, gauges, CATALOG, MESSAGES)
-        const names = (columns: ReturnType<typeof besideColumns>) =>
-            [columns.left.map(card => card.name), columns.right.map(card => card.name), columns.backs]
+        const names = (columns: ReturnType<typeof besideColumns>) => [columns.left.map(card => card.name), columns.right.map(card => card.name)]
 
-        expect(names(besideColumns([required(bryn)]))).toEqual([['Bryn'], [], { left: 1, right: 2 }])
-        expect(names(besideColumns([required(bryn), required(ash), required(bryn)]))).toEqual([['Bryn', 'Bryn'], ['ash'], { left: 0, right: 1 }])
-        expect(names(besideColumns([required(bryn), required(ash), required(bryn), required(ash), required(bryn)])))
-            .toEqual([['Bryn', 'Bryn', 'Bryn'], ['ash', 'ash'], { left: 0, right: 0 }])
+        expect(names(besideColumns([required(bryn)]))).toEqual([['Bryn'], []])
+        expect(names(besideColumns([required(bryn), required(ash)]))).toEqual([['Bryn'], ['ash']])
+        expect(names(besideColumns([required(bryn), required(bryn), required(ash)]))).toEqual([['Bryn', 'Bryn'], ['ash']])
+        expect(names(besideColumns([required(bryn), required(bryn), required(ash), required(ash)]))).toEqual([['Bryn', 'Bryn'], ['ash', 'ash']])
+        expect(names(besideColumns([required(bryn), required(bryn), required(bryn), required(ash), required(ash)])))
+            .toEqual([['Bryn', 'Bryn', 'Bryn'], ['ash', 'ash']])
     })
 })

@@ -144,7 +144,7 @@ export default async function check(page, { url, output }) {
     page.check(
         'the first floor is walked from the stairs, its view composed of the brick wall set, the party as cards with their health beside it, the place named',
         [await arrow(page), await composed(page), await cards(page), await partyBesideView(page), await placeName(page)],
-        ['2,3 south', true, [['Wren', '18 / 18', false], ['Garran', '28 / 28', false], ['Bryn', '30 / 30', false]], true, 'The undercroft'],
+        ['2,3 south', true, [['Wren', '18 / 18', false], ['Bryn', '30 / 30', false], ['Garran', '28 / 28', false]], true, 'The undercroft'],
     )
     const walkColumnTops = await columnTops(page)
 
@@ -365,7 +365,7 @@ async function putOnSabre(page, seen) {
     page.check(
         'then each member\'s gear is told and changed, the member picked on the cards',
         [seen.pages.at(-1), await targets(page)],
-        [GEAR_TOLD, ['Wren ◻', 'Garran', 'Bryn']],
+        [GEAR_TOLD, ['Wren ◻', 'Bryn', 'Garran']],
     )
     await page.screenshot('camp-outfit')
     await page.evaluate(`document.querySelector('.viewport .party .card .target[aria-label="Bryn"]').click()`)

@@ -31,6 +31,7 @@ function catalogOf(options: { urls?: readonly string[]; framing?: Framing } = {}
         illustrationName: illustrationId => `Scene ${illustrationId}`,
         illustrationUrl: urlOf,
         frameUrl: () => null,
+        foeSize: () => 1,
         nameColor: () => null,
         fonts: [],
     }

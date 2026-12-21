@@ -37,7 +37,7 @@ export function stagePictureUrls(stage: StageState, catalog: StageCatalog, foesI
     const urls = [
         stage.backgroundId === null ? null : catalog.backgroundUrl(stage.backgroundId),
         ...stage.characters.map(onStage => catalog.expressionUrl(onStage.characterId, onStage.expressionId)),
-        ...foeSprites(stage, foesInView).map(sprite => catalog.expressionUrl(sprite.card.characterId, sprite.expressionId)),
+        ...foeSprites(stage, foesInView, catalog.foeSize).map(sprite => catalog.expressionUrl(sprite.card.characterId, sprite.expressionId)),
         stage.illustrationId === null ? null : catalog.illustrationUrl(stage.illustrationId),
     ]
 
@@ -115,17 +115,22 @@ function spriteStep(
     }
 }
 
-/** A foe standing in a walk's or a street's view: centred on its place, fitted to its box, on the bottom edge, tinted with the stage. */
+/**
+ * A foe standing in a walk's or a street's view: centred on its place, fitted to its box and grown by its size, on the
+ * bottom edge, tinted with the stage.
+ */
 function foeStep(sprite: FoeSprite, url: string, size: ImageSize, tint: string): StageDrawStep {
     const box = fullBodyBox(size, sprite.maximum)
+    const width = box.width * sprite.size
+    const height = box.height * sprite.size
 
     return {
         kind: 'image',
         url,
-        x: sprite.x / 100 * STAGE_WIDTH - box.width / 2,
-        y: box.top,
-        width: box.width,
-        height: box.height,
+        x: sprite.x / 100 * STAGE_WIDTH - width / 2,
+        y: STAGE_HEIGHT - height,
+        width,
+        height,
         mirroredAround: null,
         filter: tint,
     }
@@ -164,7 +169,7 @@ export function stagePictureLayout(
         }
     }
 
-    for (const sprite of foeSprites(stage, foesInView)) {
+    for (const sprite of foeSprites(stage, foesInView, catalog.foeSize)) {
         const url = catalog.expressionUrl(sprite.card.characterId, sprite.expressionId)
         const size = url === null ? null : sizeOf(url)
 

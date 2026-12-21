@@ -284,7 +284,7 @@ function placementOf(onStage: StageState['characters'][number], isInUpperBody: b
 
 /** The foes' cards standing as sprites in a walk's or a street's view, as `foeSprites` places them, each with its picture's file. */
 function useFoeSprites({ stage, catalog, foesInView }: Pick<StageViewDependencies, 'stage' | 'catalog' | 'foesInView'>) {
-    return computed(() => foeSprites(stage(), foesInView?.() ?? false).map(sprite => ({
+    return computed(() => foeSprites(stage(), foesInView?.() ?? false, catalog().foeSize).map(sprite => ({
         ...sprite,
         imageUrl: catalog().expressionUrl(sprite.card.characterId, sprite.expressionId),
     })))
@@ -311,6 +311,7 @@ function foeSpriteShown(
             left: `${String(sprite.x)}%`,
             '--foe-width': `${String(sprite.maximum.width)}px`,
             '--foe-height': `${String(sprite.maximum.height)}px`,
+            '--foe-size': String(sprite.size),
         },
         layers: characterLayersShown(overlay === undefined ? undefined : { overlay }, catalog, STAGE_FRAME_WIDTH, drawn),
         targetStyle: targetMarkStyle(drawn, 0, 0),

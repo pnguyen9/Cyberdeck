@@ -172,8 +172,7 @@ async function freeCorin(page, url) {
         ),
         (await cards(page)).map(card => card[0]),
         (await cards(page)).at(-1)?.[1],
-        await page.evaluate(`document.querySelectorAll('.viewport .party:not(.foes) .card-back').length`),
-    ], [true, ['Wren', 'Garran', 'Bryn', 'Corin'], '12 / 20', 0])
+    ], [true, ['Wren', 'Bryn', 'Garran', 'Corin'], '12 / 20'])
     await page.screenshot('party-four')
     await walk(page, BACK_TO_ROOM, freeing)
     page.check(

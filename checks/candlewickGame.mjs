@@ -21,7 +21,7 @@ export const isOnStreet = page => page.evaluate(`!!document.querySelector('.view
 export const isAsked = page => page.evaluate(`!!document.querySelector('.viewport #asked-code')`)
 export const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
 /** The party's cards, the left column's then the right's: name, HP numbers, whether a frame is laid on it. */
-export const cards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party:not(.foes) .card:not(.card-back)')].map(card => [
+export const cards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party:not(.foes) .card')].map(card => [
   card.querySelector('.plate').textContent.trim(),
   card.querySelector('.numbers')?.textContent.trim() ?? null,
   card.querySelector('.frame') !== null,
