@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import type { FoesPlace, PartyCard, PartyPlace } from '../player/partyCards'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
+import CardName from './CardName.vue'
 import CardPortrait from './CardPortrait.vue'
 import GaugeBar from './GaugeBar.vue'
 
@@ -11,7 +12,8 @@ import GaugeBar from './GaugeBar.vue'
  * bottom edge of the stage or along its top; or the party's, beside a framed view, in a column on the `side` given,
  * the places left empty showing `backs` cards' backs. Each card holds its character's picture, the frame and
  * overlay laid on it, beside its name plate and the gauges standing on it, small enough for the row to leave the
- * characters on the stage in view. At a choice picked on its cards, those it offers take a click, and the one
+ * characters on the stage in view. A name too long for two lines shows whole over the card under the pointer and
+ * the one highlighted. At a choice picked on its cards, those it offers take a click, and the one
  * highlighted shows a red rectangle while the focus is not away on another button. The cards offered are one stop of
  * the keyboard focus, the highlighted one standing for them all: the arrows move between them.
  */
@@ -36,6 +38,8 @@ withDefaults(defineProps<{
 const emit = defineEmits<{ pick: [key: string]; focus: []; blur: [isToElement: boolean] }>()
 
 const { elements } = usePlayerSurroundings()
+/** The card under the pointer, by its key, whose name shows whole: the button taking the pick may cover the name. */
+const hoveredKey = ref<string | null>(null)
 const row = useTemplateRef<HTMLElement>('row')
 /** Each card's element, by its key, for the shakes and flashes aimed at it. */
 const cardElements = new Map<string, Element>()
@@ -85,6 +89,8 @@ defineExpose({
             :ref="element => keep(cardElements, card.key, element, isElement)"
             class="card"
             :class="{ targeted: isHighlightShown && card.key === highlightedKey }"
+            @pointerenter="hoveredKey = card.key"
+            @pointerleave="hoveredKey = null"
         >
             <button
                 v-if="targetKeys.includes(card.key)"
@@ -99,9 +105,11 @@ defineExpose({
             />
             <CardPortrait :card="card" />
             <div class="details">
-                <p class="plate">
-                    {{ card.name }}
-                </p>
+                <CardName
+                    class="plate"
+                    :name="card.name"
+                    :is-whole="card.key === hoveredKey || (isHighlightShown && card.key === highlightedKey)"
+                />
                 <GaugeBar
                     v-for="gauge in card.gauges"
                     :key="gauge.counterId"
@@ -162,12 +170,14 @@ defineExpose({
 /*
  * Beside a walk's or a street's view, a column of cards on either side, both starting at the same height, under the
  * band that holds what stands in the top corners (gauges, the corner map); the movement buttons stand under the right one.
+ * The cards of a column are as tall as its tallest, a name on two lines included.
  */
 .beside {
   top: var(--column-cards-top);
   left: auto;
-  flex-direction: column;
-  justify-content: flex-start;
+  display: grid;
+  grid-auto-rows: 1fr;
+  align-content: start;
   width: var(--column-width);
   transform: none;
 }
@@ -178,10 +188,6 @@ defineExpose({
 
 .beside.right {
   right: var(--column-side);
-}
-
-.beside .card {
-  flex: 0 0 auto;
 }
 
 .card {
@@ -265,10 +271,7 @@ defineExpose({
 
 .plate {
   margin: 0;
-  overflow: hidden;
   font: 600 calc(24px * var(--text-scale, 1))/1.2 Gelasio, Georgia, serif;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .card-gauge {

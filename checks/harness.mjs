@@ -169,6 +169,12 @@ function createPage(outputDirectory, connection, stop) {
         setViewport: (width, height, scale = 1) =>
             send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false }),
         resetViewport: () => send('Emulation.clearDeviceMetricsOverride'),
+        /** Moves the mouse to the middle of an element, pressing nothing: the pointer hovers it. */
+        hover: async selector => {
+            const point = await middleOf(page, selector)
+
+            await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y, button: 'none', clickCount: 0 })
+        },
         /** Clicks the middle of an element with the mouse, as a real click: pointer capture and all. */
         clickAt: async selector => {
             const point = await middleOf(page, selector)

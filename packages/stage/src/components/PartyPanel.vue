@@ -3,6 +3,7 @@ import { useTemplateRef } from 'vue'
 import { useDialogFocus } from '../app/useDialogFocus'
 import type { PartyCard } from '../player/partyCards'
 import { useStageMessages } from '../i18n/messages'
+import CardName from './CardName.vue'
 import CardPortrait from './CardPortrait.vue'
 import GaugeBar from './GaugeBar.vue'
 import OverlayPanel from './OverlayPanel.vue'
@@ -43,9 +44,11 @@ useDialogFocus(() => list.value)
                     class="card"
                 >
                     <CardPortrait :card="card" />
-                    <h3 class="plate">
-                        {{ card.name }}
-                    </h3>
+                    <CardName
+                        class="plate"
+                        tag="h3"
+                        :name="card.name"
+                    />
                     <GaugeBar
                         v-for="gauge in card.gauges"
                         :key="gauge.counterId"
@@ -76,8 +79,8 @@ useDialogFocus(() => list.value)
 }
 
 /*
- * Up to four cards on one line, each taking a quarter of the width and at most the whole height; the list scrolls
- * only when even their smallest pictures leave no room for the names and gauges.
+ * Up to four cards on one line, each taking a quarter of the width and at most the whole height, as tall as the others
+ * on its line; the list scrolls only when even their smallest pictures leave no room for the names and gauges.
  */
 .cards {
   --per-line: 4;
@@ -88,7 +91,7 @@ useDialogFocus(() => list.value)
   display: flex;
   flex-wrap: wrap;
   align-content: center;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   gap: var(--card-gap);
   height: 100%;
@@ -134,10 +137,7 @@ useDialogFocus(() => list.value)
 .plate {
   flex: none;
   margin: 4px 0 0;
-  overflow: hidden;
   font: 600 calc(36px * var(--text-scale, 1))/1.2 Gelasio, Georgia, serif;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .card-gauge {
