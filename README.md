@@ -1515,10 +1515,11 @@ imports each sample the normal way and compares every page's end.
   who also leave wax pennies; each level adds health to every member and strength to every blow, Wren's card showing
   the experience under the level reached (`[gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]`). Four floors, each a dungeon of corridors with
   its own wall set (`walls of brick`, `walls of vault`, `walls of tile`, `walls of comb`), its own music and a corner
-  map; the candle burns with every step (`[every step: add Candle -0.06, …]`), a counter with decimals, and the party
-  sees as many squares as it holds (`seeing {Candle} squares`), four when fresh. Spare candles, two from the chandlery
-  at every visit, more sold there or found below, are lit at camp, and counted under the candle in the top left corner
-  (`[gauge: Spare candles / 4 top left gold numbers = Spare candles]`). Every step may also draw a wandering fight of
+  map; the candle burns a share of what is left with every step (`[every step: add Candle -{Candle} * 0.015, …]`), a
+  counter with decimals, and the party sees as many squares as it holds (`seeing {Candle} squares`), four when fresh,
+  the square after them dimmed by the decimals, the near squares lit longest. Spare candles, one from the chandlery
+  whenever the satchel is empty, more sold there or found below, are lit at camp, and counted under the candle in the top left corner
+  (`[gauge: Spare candles / 6 top left gold numbers = Spares]`). Every step may also draw a wandering fight of
   one to three foes, more often the deeper the floor (`random 1 12` on the first, `random 1 9` on the fourth). The
   first floor's room holds a wax moth, its east passage a carved door asking a riddle (`[at R: door, locked until
   Riddle is right, play Carved door]`, `[ask code]`, a drawn `[view]`) before the stairs down (a way out); on the
