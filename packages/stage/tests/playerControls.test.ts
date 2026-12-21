@@ -46,6 +46,7 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
             partyRow: () => null,
             foesRow: () => null,
             endScreen: () => null,
+            choiceBackOut: () => null,
         },
     }
     const surroundings = fakePlayerSurroundings(timers)

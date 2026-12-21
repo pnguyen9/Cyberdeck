@@ -725,6 +725,8 @@ export interface Messages {
         readonly markTileHelp: string
         /** On the controls: what the actions moving through a dungeon do. */
         readonly walkHelp: string
+        /** On the controls: what the arrows do at a choice, where they move over its buttons, not going back or on. */
+        readonly choiceKeysHelp: string
         /** On the controls: what the back-out action does; its name is settings.actions.cancelChoice. */
         readonly cancelHelp: string
         /** At the foot of the accessibility settings. */

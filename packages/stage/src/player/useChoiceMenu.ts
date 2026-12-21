@@ -1,6 +1,6 @@
 import type { StoredChoice, StoredChoiceOption } from '@cyberdeck/core'
 import { computed, onScopeDispose, watch, type ComputedRef, type Ref } from 'vue'
-import type { FocusStep } from '../app/useDialogFocus'
+import { ARROW_DIRECTIONS, boxToward, type Box } from '../input/arrowNavigation'
 import { BUTTON_KEYS } from '../input/keyUse'
 import type { KeyPress } from '../input/usePlayerInput'
 import type { Scheduler } from '../ports/timers'
@@ -22,11 +22,15 @@ export interface ChoiceMenuDependencies {
     time: () => ChoiceTime | null | undefined
     scheduler: Scheduler
     page: Pick<PlayerPagePort, 'listenToInputs'>
-    /** Moves the keyboard focus through the option buttons drawn. */
-    stepOptionFocus: (move: FocusStep) => void
+    /** Where the menu's buttons stand, in order: the listed options, then the one backing out; null for one not drawn. */
+    buttonBoxes: () => readonly (Box | null)[]
+    /** The place of the button with the keyboard focus, in the same order: -1 for none. */
+    focusedButton: () => number
+    /** Whether the arrows are the menu's: no panel covers it. */
+    takesKeys: () => boolean
     /** The place of the option to select once the options take clicks (`useRememberedOption`), null for none, the first option then taking the focus. */
     selectedIndex: () => number | null
-    /** Gives the keyboard focus to the option button at this place. */
+    /** Gives the keyboard focus to the button at this place: the listed options, then the one backing out. */
     focusOption: (index: number) => void
     choose: (optionId: string) => void
     text: () => Messages['player']
@@ -67,9 +71,10 @@ export interface ChoiceMenu {
     /** Picks an option once armed, and while it is not held. */
     choose: (optionId: string) => void
     /**
-     * Up and down arrows move the focus through the options, and enter the menu when no option has it. Enter or
-     * Space picks the focused one, as on any button, but not as it repeats, held down. Left and right stay free
-     * for going back and forward. Whether the key was taken: its default is then cancelled.
+     * The arrows move the focus from button to button the way they stand (`boxToward`), the one backing out
+     * included, and enter the menu when no button has it: going down or right on the first option, up or left on the
+     * last. Enter or Space picks the focused one, as on any button, but not as it repeats, held down. At a choice
+     * on cards, the cards take the arrows. Whether the key was taken: its default is then cancelled.
      */
     pressKey: (press: KeyPress) => boolean
     /**
@@ -102,14 +107,19 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
         if (press.isRepeat && press.focus === 'button' && BUTTON_KEYS.has(press.code)) {
             return true
         }
-        const step = { ArrowDown: 1, ArrowUp: -1 }[press.code]
-        const count = listedOptions.value.length
+        const direction = ARROW_DIRECTIONS[press.code]
+        const boxes = dependencies.buttonBoxes()
 
-        if (step === undefined || count === 0) {
+        if (direction === undefined || boxes.length === 0 || choice().onCards !== undefined || !dependencies.takesKeys()) {
             return false
         }
+        const focusedIndex = dependencies.focusedButton()
+        const isForward = direction === 'down' || direction === 'right'
+
         hasMovedFocus = true
-        dependencies.stepOptionFocus({ step, enteringIndex: step > 0 ? 0 : count - 1, wraps: true })
+        dependencies.focusOption(focusedIndex === -1
+            ? (isForward ? 0 : Math.max(listedOptions.value.length - 1, 0))
+            : boxToward(boxes, focusedIndex, direction))
         return true
     }
 

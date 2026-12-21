@@ -7,6 +7,7 @@ import { applyKeyUse } from '../input/keyUse'
 import type { TouchSurroundings } from '../input/touchTracker'
 import { useGridMenu } from '../player/useGridMenu'
 import { useStageMessages } from '../i18n/messages'
+import { usePlayerSurroundings } from '../player/playerSurroundings'
 
 /**
  * A choice shown as rows of picture buttons. Each place shows the picture its list names, or the
@@ -19,6 +20,7 @@ import { useStageMessages } from '../i18n/messages'
  * - `area`: what the grid may take on the stage, from `top` down, above the menu and clear of the
  *   gauges.
  * - `touchSurroundings`: the player's, for its long presses.
+ * - `takesKeys`: whether the arrows are the grid's, false while a panel covers it.
  */
 const props = defineProps<{
     grid: StoredGrid
@@ -28,6 +30,7 @@ const props = defineProps<{
     bindings: Bindings
     area: { width: number; height: number; top: number }
     touchSurroundings: TouchSurroundings
+    takesKeys: boolean
 }>()
 const emit = defineEmits<{ pick: [number: number]; mark: [number: number] }>()
 const messages = useStageMessages()
@@ -50,6 +53,8 @@ const menu = useGridMenu({
     touchSurroundings: props.touchSurroundings,
     tileAt,
     focusTile: number => void nextTick(() => buttons.value?.[number - 1]?.focus()),
+    page: usePlayerSurroundings().page,
+    takesKeys: () => props.takesKeys,
     pick: number => emit('pick', number),
     mark: number => emit('mark', number),
     messages: () => messages.value,

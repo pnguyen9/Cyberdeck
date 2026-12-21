@@ -44,6 +44,7 @@ const partyCards = {
             row?.focusCard(key)
         }
     },
+    cardBox: (key: string) => [partyRow.value, leftColumn.value, rightColumn.value].map(row => row?.cardBox(key) ?? null).find(box => box !== null) ?? null,
 }
 
 defineExpose({

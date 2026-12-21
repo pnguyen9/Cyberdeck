@@ -333,7 +333,8 @@ The classroom was empty.
 <table>
   <tr><th>To</th><th>Press</th></tr>
   <tr><td>Go on</td><td><kbd>Space</kbd>, <kbd>Enter</kbd> or a click</td></tr>
-  <tr><td>Go back</td><td><kbd>←</kbd> or the mouse wheel up</td></tr>
+  <tr><td>Go back</td><td><kbd>←</kbd> (<kbd>Backspace</kbd> at a choice) or the mouse wheel up</td></tr>
+  <tr><td>Pick an option</td><td>The arrows, which move from option to option the way they stand on the screen, a button backing out included, then <kbd>Enter</kbd>; or a click</td></tr>
   <tr><td>Read what came before</td><td><kbd>L</kbd> (the log)</td></tr>
   <tr><td>Hide the text to see the picture</td><td><kbd>H</kbd> or a right click</td></tr>
   <tr><td>Skip what you've already read</td><td><kbd>S</kbd></td></tr>
@@ -1041,7 +1042,7 @@ The floor gives way. You slide down into the dark.
 <p>Gauges, flashes, frames and overlays take <code>on Rat A</code>, and a shake <code>[shake: Rat A]</code>. <code>remove</code> takes a foe away, the others keeping their letters, and <code>none</code> clears the row. Screen readers hear the foes present, and saves keep them. During a walk or a street, each card also stands in the view as its foe, side by side on the floor in the row’s order, smaller when there are several, posing and moving as the card’s picture does; a shake, a flash, an overlay or the red rectangle of a choice reaches it too, while a frame stays on the card. A foe brought in with <code>[enter]</code> stands where it was put, with no second picture. This needs Datajack 3.14.1: earlier players show the cards alone.</p>
 
 <h3>Picking a target</h3>
-<p>A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked <code>[cancel]</code> backs out:</p>
+<p>A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards, and the arrows reach that button as they reach a card. An option marked <code>[cancel]</code> backs out:</p>
 <pre>[loop]
 [choice: Action below, buttons stay]
 > Strike = Strike

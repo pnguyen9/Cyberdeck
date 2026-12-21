@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { StoredChoice } from '@cyberdeck/core'
 import { ref } from 'vue'
-import type { FocusStep } from '../src/app/useDialogFocus'
+import type { Box } from '../src/input/arrowNavigation'
 import type { PageInputs } from '../src/input/playerPage'
 import { messagesIn } from '../src/i18n/messages'
 import { ARMING_DELAY_MILLISECONDS } from '../src/player/useArming'
@@ -17,16 +17,27 @@ function choiceOf(count: number, fields: Partial<StoredChoice> = {}): StoredChoi
     return { options, ...fields } as unknown as StoredChoice
 }
 
-/** A choice's menu over fake timers and a page whose listening is kept, with the focus steps and picks it asked for. */
-function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selectedIndex: number | null = null) {
+/** Buttons in a column, each under the one before; or with `inRow`, side by side in a row, the last one under them. */
+function buttonBoxesOf(count: number, inRow: boolean): Box[] {
+    return Array.from({ length: count }, (_unused, index) => inRow && index < count - 1
+        ? { left: index * 120, top: 0, width: 100, height: 40 }
+        : { left: 0, top: (index + 1) * 60, width: inRow ? 360 : 100, height: 40 })
+}
+
+/**
+ * A choice's menu over fake timers and a page whose listening is kept, with the focus given and the picks it asked for.
+ * Its buttons stand in a column, or with `inRow` in a row, the one backing out under it.
+ */
+function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selectedIndex: number | null = null, inRow = false) {
     const timers = createFakeTimers()
     const move = ref<string | null>(null)
     const isHeld = ref(false)
+    const takesKeys = ref(true)
     const shownChoice = ref(choice)
     const listening: PageInputs[] = []
-    const focusSteps: FocusStep[] = []
     const chosen: string[] = []
     const focusedIndexes: number[] = []
+    const buttonCount = () => shownChoice.value.onCards === undefined ? shownChoice.value.options.length : 0
     const menu = inScope(() => useChoiceMenu({
         choice: () => shownChoice.value,
         time: () => time,
@@ -37,7 +48,9 @@ function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selected
                 return () => listening.splice(listening.indexOf(inputs), 1)
             },
         },
-        stepOptionFocus: move => focusSteps.push(move),
+        buttonBoxes: () => buttonBoxesOf(buttonCount(), inRow),
+        focusedButton: () => focusedIndexes.at(-1) ?? -1,
+        takesKeys: () => takesKeys.value,
         selectedIndex: () => selectedIndex,
         focusOption: index => focusedIndexes.push(index),
         choose: optionId => chosen.push(optionId),
@@ -46,7 +59,7 @@ function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selected
         move: () => move.value,
     }))
 
-    return { timers, menu, shownChoice, move, isHeld, listening, focusSteps, chosen, focusedIndexes }
+    return { timers, menu, shownChoice, move, isHeld, takesKeys, listening, chosen, focusedIndexes }
 }
 
 function key(code: string, fields: { isRepeat?: boolean; focus?: 'button' | 'other' } = {}) {
@@ -130,32 +143,66 @@ describe('a timed choice', () => {
 })
 
 describe('the keys of a choice', () => {
-    it('step through the options with the arrows, entering from the first going down and the last going up', () => {
-        const { menu, focusSteps } = menuOver(choiceOf(3))
-
-        expect(menu.pressKey(key('ArrowDown'))).toBe(true)
-        expect(menu.pressKey(key('ArrowUp'))).toBe(true)
-        expect(focusSteps).toEqual([{ step: 1, enteringIndex: 0, wraps: true }, { step: -1, enteringIndex: 2, wraps: true }])
+    const backingOut = (count: number) => choiceOf(0, {
+        options: [...choiceOf(count).options, { id: 'back', text: 'Back', cancel: true }] as StoredChoice['options'],
     })
 
-    it('leave every other key, and a menu without options, to the player', () => {
-        const { menu, focusSteps } = menuOver(choiceOf(3))
+    it('enter the options from the first going down or right, from the last going up or left', () => {
+        const presses = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].map(code => {
+            const { menu, focusedIndexes } = menuOver(backingOut(3))
 
-        expect(menu.pressKey(key('ArrowLeft'))).toBe(false)
+            expect(menu.pressKey(key(code))).toBe(true)
+            return focusedIndexes
+        })
+
+        expect(presses).toEqual([[0], [0], [2], [2]])
+    })
+
+    it('go down a column to the button backing out, and around from it, left and right staying put', () => {
+        const { menu, focusedIndexes } = menuOver(backingOut(3))
+
+        for (const code of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp']) {
+            menu.pressKey(key(code))
+        }
+        expect(focusedIndexes).toEqual([0, 1, 2, 3, 0, 0, 0, 3])
+    })
+
+    it('go left and right along a row, around from either end, and down to the button backing out under it', () => {
+        const { menu, focusedIndexes } = menuOver(backingOut(3), null, null, true)
+
+        for (const code of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp']) {
+            menu.pressKey(key(code))
+        }
+        expect(focusedIndexes).toEqual([0, 1, 2, 0, 2, 3, 1])
+    })
+
+    it('reach a button backing out alone', () => {
+        const { menu, focusedIndexes } = menuOver(backingOut(0))
+
+        expect(menu.pressKey(key('ArrowUp'))).toBe(true)
+        expect(focusedIndexes).toEqual([0])
+    })
+
+    it('leave every other key, a menu without buttons, a choice on cards and a menu under a panel to the player', () => {
+        const { menu, focusedIndexes, takesKeys } = menuOver(choiceOf(3))
+
         expect(menu.pressKey(key('Enter'))).toBe(false)
         expect(menuOver(choiceOf(0)).menu.pressKey(key('ArrowDown'))).toBe(false)
-        expect(focusSteps).toEqual([])
+        expect(menuOver(choiceOf(2, { onCards: 'foes' })).menu.pressKey(key('ArrowDown'))).toBe(false)
+        takesKeys.value = false
+        expect(menu.pressKey(key('ArrowLeft'))).toBe(false)
+        expect(focusedIndexes).toEqual([])
     })
 
     it('are listened to from the start, leaving the mouse buttons, until the scope ends with the arming called off', () => {
-        const { timers, menu, listening, focusSteps } = menuOver(choiceOf(2))
+        const { timers, menu, listening, focusedIndexes } = menuOver(choiceOf(2))
 
         expect(listening).toHaveLength(0)
         menu.start()
         expect(listening).toHaveLength(1)
         expect(listening[0]?.pressKey(key('ArrowDown'))).toBe(true)
         expect(listening[0]?.pressButton(0)).toBe(false)
-        expect(focusSteps).toHaveLength(1)
+        expect(focusedIndexes).toEqual([0])
         stopScopes()
         expect(listening).toHaveLength(0)
         expect(timers.waitingCount()).toBe(0)
@@ -179,7 +226,7 @@ describe('the option selected as a choice appears', () => {
         menu.start()
         menu.pressKey(key('ArrowDown'))
         await timers.pass(ARMING_DELAY_MILLISECONDS)
-        expect(focusedIndexes).toEqual([])
+        expect(focusedIndexes).toEqual([0])
     })
 
     it('is the first option when none is selected, or when the one selected backs out', async () => {
@@ -248,7 +295,7 @@ describe('the options of a choice whose buttons stay, held', () => {
         menu.pressKey(key('ArrowUp'))
         isHeld.value = false
         await timers.pass(0)
-        expect(focusedIndexes).toEqual([2, 2])
+        expect(focusedIndexes).toEqual([2, 2, 1])
     })
 
     it('leave the focus on the option picked once the hold is over, when none is selected', async () => {

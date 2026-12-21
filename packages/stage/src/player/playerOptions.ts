@@ -2,7 +2,9 @@ import type { Ref } from 'vue'
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../shared/saveStore'
 import type { PlayerSettings } from '../settings/playerSettings'
+import type { Box } from '../input/arrowNavigation'
 import type { StageAnimation, StageEffectTarget } from './stageEffects'
+import type { BackOutButton } from './useCardTargets'
 
 /** What the application asks of a player, as `PlayerView`'s properties say it: a flag left out is false. */
 /** Whose settings a game follows: its own, or the profile's shared by every game. */
@@ -34,6 +36,8 @@ export interface CardRowPart {
     element: () => HTMLElement | undefined
     /** Gives the keyboard focus to a card a choice is picked on, by its key, when the row has it. */
     focusCard: (key: string) => void
+    /** Where a card a choice is picked on stands, by its key: null when the row has none drawn. */
+    cardBox: (key: string) => Box | null
 }
 
 /** The parts of the player's screen its presenter reaches, once drawn: what they measure, play or focus. */
@@ -50,6 +54,8 @@ export interface PlayerScreenParts {
     /** The foes' cards, likewise, an effect aimed at a lettered foe moving its card alone. */
     foesRow: () => CardRowPart | null
     endScreen: () => { focusQuestion: () => void; focusAsker: () => void } | null
+    /** The button backing out of a choice picked on cards, which the arrows reach from the cards: null for none. */
+    choiceBackOut: () => BackOutButton | null
 }
 
 export interface PlayerOptions {

@@ -141,6 +141,7 @@ export function usePlayerControls(
             isPartyOffered: () => isPartyOffered.value,
             isAtEnd: () => snapshot.value.step.type === 'end',
             canCancel: () => playback.choice.value?.options.some(option => option.cancel === true) === true,
+            isChoiceShown: () => (playback.choice.value !== null && !isOnStreet()) || game.grid.value !== null,
             keepsPlayerIn: () => isWalkUnderWay.value || isOnStreet() || snapshot.value.stage.foes.length > 0,
         },
         commands: {
@@ -178,7 +179,6 @@ export function usePlayerControls(
         },
         targets: {
             isShown: () => game.cardTargets.targets.value.length > 0,
-            hasFocus: () => game.cardTargets.hasFocus.value,
             move: game.cardTargets.move,
             pick: game.cardTargets.pick,
         },

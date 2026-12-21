@@ -385,6 +385,7 @@ export const messages: Messages = {
         motionHelp: "With less motion, animated pictures stand still, pictures change without turning, the screen doesn’t shake and flashes are softer.",
         markTileHelp: "“Mark a tile” is for game boards whose tiles can be marked, like flags in Minesweeper. On such a board, its keys and buttons mark the tile. Everywhere else, they do what they usually do.",
         walkHelp: "The actions “in a dungeon” move the party while it walks through one. During a walk, their keys move; everywhere else, they do what they usually do.",
+        choiceKeysHelp: "At a choice, the arrows move from button to button, card to card or tile to tile the way they stand on the screen, the button backing out included, and Enter picks. There, ← and → don’t go back or on.",
         cancelHelp: "“Back out of a choice” works at choices with an option that backs out, such as Back when picking a target. There, its keys and buttons pick that option; everywhere else, they do what they usually do.",
         accessibilityHelp: "Larger text makes the text box taller.",
         actions: {

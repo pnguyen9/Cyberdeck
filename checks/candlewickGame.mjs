@@ -116,6 +116,26 @@ export const hasOptions = async page => (await options(page)).length > 0
 /** Whether a choice on the party's cards is shown. */
 export const hasTargets = async page => (await targets(page)).length > 0
 
+/** The text of the button with the focus, and whether it backs out; null when no option has it. */
+export const focusedButton = page => page.evaluate(`(() => {
+  const focused = document.activeElement
+  return focused?.classList.contains('option') ? [focused.textContent.trim(), focused.classList.contains('cancel')] : null
+})()`)
+
+/** At the first target picked, the down arrow reaches the button backing out under the foes, and the up arrow comes back to a card. */
+async function arrowsToBackOut(page) {
+    await page.press('ArrowDown')
+    await pause(150)
+    const backOut = await focusedButton(page)
+
+    await page.press('ArrowUp')
+    await pause(150)
+    page.check('picking a target, the down arrow reaches the button backing out, the up arrow a card again', [
+        backOut,
+        await page.evaluate(`document.activeElement?.classList.contains('target') === true`),
+    ], [['Other move', true], true])
+}
+
 /** Clicks the option of that text. */
 export async function clickOption(page, text) {
     await page.clickButton(text, '.viewport .option')
@@ -235,6 +255,10 @@ export async function playOn(page, seen, isReached = isWalking) {
         if (cardsOffered.length > 0) {
             await pause(200)
             await noteTargets(page, seen, cardsOffered)
+
+            if (seen.picks.length === 0) {
+                await arrowsToBackOut(page)
+            }
 
             if (seen.picks.length < 3) {
                 seen.picks.push({ options: offered, targets: cardsOffered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })

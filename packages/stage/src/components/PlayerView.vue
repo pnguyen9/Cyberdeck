@@ -63,6 +63,7 @@ const languageChoice = defineModel<LanguageChoice>('languageChoice')
 
 const stageLayers = useTemplateRef<InstanceType<typeof StageLayers>>('stageLayers')
 const cardRows = useTemplateRef<InstanceType<typeof CardRows>>('cardRows')
+const cardsChoiceMenu = useTemplateRef<InstanceType<typeof ChoiceMenu>>('cardsChoiceMenu')
 const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
@@ -80,6 +81,7 @@ const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, s
         partyRow: () => cardRows.value?.party() ?? null,
         foesRow: () => cardRows.value?.foes() ?? null,
         endScreen: () => endScreen.value,
+        choiceBackOut: () => cardsChoiceMenu.value?.cancelButton() ?? null,
     },
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
@@ -128,6 +130,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
     showsKeys: settings.value.showKeys,
     words: storyMessages.value.player,
     move: cardMove.value,
+    takesKeys: openPanel.value === 'none',
 })
 </script>
 
@@ -255,6 +258,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :bindings="bindings"
                 :area="gridArea"
                 :touch-surroundings="gestures.touchSurroundings"
+                :takes-keys="openPanel === 'none'"
                 @pick="controls.pickCell"
                 @mark="controls.markCell"
             />
@@ -293,6 +297,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             <!-- A choice picked on cards comes after them, so that Tab goes from the cards to its button backing out, Shift+Tab back. -->
             <ChoiceMenu
                 v-if="choiceMenu !== null && choiceMenu.choice.onCards !== undefined"
+                ref="cardsChoiceMenu"
                 :key="choiceMenu.choice.id"
                 v-bind="choiceMenu"
                 @choose="controls.chooseOption"

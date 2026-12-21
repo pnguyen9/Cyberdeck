@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import type { WalkCommand } from '@cyberdeck/core'
+import { ARROW_DIRECTIONS, type Direction } from './arrowNavigation'
 import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type Bindings, type PlayerAction } from './bindings'
 import { BUTTON_KEYS, ENTERING_KEYS } from './keyUse'
 import { actionForSwipe, type SwipeGesture } from './touchGestures'
@@ -25,12 +26,6 @@ const SWIPED_COMMANDS: Readonly<Record<SwipeGesture, WalkCommand>> = {
     swipeLeft: 'turnLeft',
     swipeRight: 'turnRight',
 }
-
-/** Which way an arrow moves the highlight over the cards of a choice on cards. */
-export type TargetDirection = 'left' | 'right' | 'up' | 'down'
-
-/** At a choice on cards, the arrows move the highlight from card to card. */
-const TARGET_DIRECTIONS: Readonly<Partial<Record<string, TargetDirection>>> = { ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down' }
 
 /** A key pressed. Times are on the injected clock, which is the clock of `Event.timeStamp`. */
 export interface KeyPress {
@@ -68,6 +63,11 @@ export interface PlayerInputState {
     isAtEnd: () => boolean
     /** The choice shown has an option that backs out, `[cancel]`. */
     canCancel: () => boolean
+    /**
+     * A choice shows its options as buttons, a grid's tiles or cards, which the arrows move over: they never go back or
+     * on there. Not a street, walked along with them.
+     */
+    isChoiceShown: () => boolean
     /**
      * A walk, a street or a fight goes on, where a key pressed to back out would throw the player out of the game: the
      * action that leaves does nothing there. The leave button still leaves.
@@ -124,9 +124,8 @@ export interface WalkInputs {
 /** A choice picked on cards, `[choice: Target on foes]`, whose highlight the arrows move and Enter picks. */
 export interface CardTargetInputs {
     isShown: () => boolean
-    /** Whether a card offered has the keyboard focus. */
-    hasFocus: () => boolean
-    move: (direction: TargetDirection) => void
+    /** Moves the highlight, or the focus between the cards and the button backing out. */
+    move: (direction: Direction) => void
     pick: () => void
 }
 
@@ -179,12 +178,13 @@ export interface PlayerInput {
 
 /**
  * Whether a key did what it does where the story stands, nothing covering the stage: backing out of a choice, moving
- * over or picking a card, going into a street's building, or opening a walk's menu. A focused button keeps its Enter and Space.
+ * over or picking a card, an arrow at any other choice (whose menu or grid moves the focus itself), going into a
+ * street's building, or opening a walk's menu. A focused button keeps its Enter and Space.
  */
 function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress): boolean {
     const { bindings, state, commands, walk, targets } = dependencies
     const isPressingButton = press.focus === 'button' && BUTTON_KEYS.has(press.code)
-    const direction = TARGET_DIRECTIONS[press.code]
+    const direction = ARROW_DIRECTIONS[press.code]
     const placedAction = (place: 'choice' | 'walk') => actionForKey(bindings(), press.code, place)
     const act = (action: () => void) => {
         if (!press.isRepeat) {
@@ -197,12 +197,12 @@ function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress
         return act(commands.cancelChoice)
     }
 
-    // The arrows are the cards' alone: they move the highlight from the cards, or from nothing focused, and do nothing
-    // from another button, such as the one backing out.
     if (targets.isShown() && direction !== undefined) {
-        if (targets.hasFocus() || press.focus !== 'button') {
-            targets.move(direction)
-        }
+        targets.move(direction)
+        return true
+    }
+
+    if (state.isChoiceShown() && direction !== undefined) {
         return true
     }
 

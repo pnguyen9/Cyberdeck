@@ -4,7 +4,7 @@
 // the top of the stage, then along the top of a walk's framed view, clear of its message box and buttons, screen readers
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
 // to card, around the foe's picture on the stage too. The cards are one stop of the focus: Tab goes to the button backing
-// out, which hides the red rectangles and leaves the arrows idle, Shift+Tab back to the cards; with the keys shown, the
+// out, which hides the red rectangles and which the arrows reach too, Shift+Tab back to the cards; with the keys shown, the
 // button shows Escape, as the walk's Menu button shows E. The right button backs out (`[cancel]`). In the Cellar of
 // cellarGame.mjs, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
 // until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) says at once
@@ -88,12 +88,23 @@ async function foesInAWalk(page, url) {
         await foeCards(page),
         await page.evaluate(`document.querySelector('.viewport .target-mark') !== null`),
     ], [true, ['Rat A', 'Rat B', 'Bat'], false])
-    await page.press('ArrowLeft')
-    await page.press('ArrowRight')
+    await page.press('ArrowUp')
     await pause(300)
-    page.check('there, the arrows move nothing and go nowhere', [await shownStep(page), await focusedTarget(page)], ['CHOICE', null])
+    const reachedFromBackOut = await focusedTarget(page)
+
+    page.check('from there, the up arrow goes back to a card above, going nowhere else', [
+        await shownStep(page),
+        ['Rat A', 'Rat B', 'Bat'].includes(reachedFromBackOut),
+        (await foeCards(page)).filter(card => card.endsWith('◻')).length,
+    ], ['CHOICE', true, 1])
+    await page.press('ArrowDown')
+    page.check(
+        'and the down arrow reaches the button backing out again',
+        await page.evaluate(`document.activeElement?.classList.contains('cancel') === true`),
+        true,
+    )
     await page.press('Tab', { shift: true })
-    page.check('Shift+Tab comes back to the cards, on the card left', [await focusedTarget(page), await foeCards(page)], ['Bat', ['Rat A', 'Rat B', 'Bat ◻']])
+    page.check('Shift+Tab comes back to the cards, on the card left', await focusedTarget(page), reachedFromBackOut)
     await toggleKeys(page)
     page.check(
         'with the keys shown, the button backing out shows Escape',

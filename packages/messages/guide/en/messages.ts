@@ -105,7 +105,11 @@ export const messages: Messages = {
             },
             goBack: {
                 action: "Go back",
-                keys: "<kbd>←</kbd> or the mouse wheel up",
+                keys: "<kbd>←</kbd> (<kbd>Backspace</kbd> at a choice) or the mouse wheel up",
+            },
+            pick: {
+                action: "Pick an option",
+                keys: "The arrows, which move from option to option the way they stand on the screen, a button backing out included, then <kbd>Enter</kbd>; or a click",
             },
             log: {
                 action: "Read what came before",
@@ -548,7 +552,7 @@ export const messages: Messages = {
         },
         target: {
             heading: "Picking a target",
-            onCards: "A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked <code>[cancel]</code> backs out:",
+            onCards: "A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards, and the arrows reach that button as they reach a card. An option marked <code>[cancel]</code> backs out:",
             backOut: "It shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well (with the keys shown on the buttons, it shows <kbd>Esc</kbd>); a name such as Other move tells it from the menu’s own Back. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.",
             targetImage: "A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view.",
             targetCaption: "Picking a target: the arrows move the red rectangle from foe to foe, and Other move goes back to the moves.",

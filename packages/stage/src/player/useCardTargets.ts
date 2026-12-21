@@ -1,15 +1,13 @@
 import { normalizeName, type CardRow, type StoredChoice } from '@cyberdeck/core'
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
-import type { TargetDirection } from '../input/usePlayerInput'
+import { boxToward, type Box, type Direction } from '../input/arrowNavigation'
 import type { Scheduler } from '../ports/timers'
-import { wrappedIndex } from '../shared/wrappedIndex'
 import { useArming } from './useArming'
-import { besidePlace, type CardIdentity } from './partyCards'
+import type { CardIdentity } from './partyCards'
 
-/** A card a choice on cards offers: the card, the option naming it, and its place in its row, from 0. */
+/** A card a choice on cards offers: the card and the option naming it. */
 export interface CardTarget extends CardIdentity {
     optionId: string
-    place: number
 }
 
 /**
@@ -30,6 +28,14 @@ const NO_TARGETS: RowTargets = { keys: [], highlightedKey: null, isHighlightShow
  */
 type TargetsFocus = 'cards' | 'away' | 'none'
 
+/** The button backing out of a choice on cards, `[cancel]`, which the arrows reach as they reach the cards. */
+export interface BackOutButton {
+    /** Where it stands, in the unit of the cards' boxes. */
+    box: () => Box | null
+    hasFocus: () => boolean
+    focus: () => void
+}
+
 export interface CardTargetsDependencies {
     /** The choice shown, null at any other stop. */
     choice: () => StoredChoice | null
@@ -39,11 +45,10 @@ export interface CardTargetsDependencies {
     selectedIndex: (choice: StoredChoice) => number | null
     /** `, buttons stay`: the choice came back while the staging after the pick plays, and takes no pick yet. */
     isHeld: () => boolean
-    /**
-     * Whether a row's cards stand in two columns, the first half on the left, the rest on the right (`besidePlace`): the
-     * party's beside a framed view. Else they stand in a line.
-     */
-    isInColumns: (row: CardRow) => boolean
+    /** Where a card offered stands, by its key: null for one not drawn. */
+    cardBox: (key: string) => Box | null
+    /** The button backing out of the choice, null for none. */
+    backOut: () => BackOutButton | null
     choose: (optionId: string) => void
     /** Gives the keyboard focus to a card offered, by its key. */
     focusCard: (key: string) => void
@@ -57,8 +62,6 @@ export interface CardTargets {
     targets: ComputedRef<readonly CardTarget[]>
     /** The card the arrows stand on, which Enter picks: its `cardKey`. */
     highlightedKey: ComputedRef<string | null>
-    /** Whether a card offered has the keyboard focus, where the arrows move it from card to card. */
-    hasFocus: ComputedRef<boolean>
     /** What each row shows of the targets. */
     rowTargets: ComputedRef<Readonly<Record<CardRow, RowTargets>>>
     /**
@@ -71,12 +74,11 @@ export interface CardTargets {
     /** Whether the cards take picks yet: as options do, they wait a moment after appearing. */
     isArmed: Readonly<Ref<boolean>>
     /**
-     * Moves the highlight to the next card that way: along a line of cards, left or up to the one before and right or
-     * down to the one after, around from one end to the other; in two columns, up and down within the column, around
-     * from its last card to its first, and left or right to the nearest card of the other column. The card reached takes
-     * the focus.
+     * Moves the highlight to the next card that way, from the card highlighted, or from the button backing out while it
+     * has the focus, the way they stand on the screen (`boxToward`): the card reached takes the focus. The button
+     * backing out is reached the same way, taking the focus and hiding the highlight.
      */
-    move: (direction: TargetDirection) => void
+    move: (direction: Direction) => void
     /** Picks the card highlighted. */
     pick: () => void
     /** Picks a card clicked or tapped, by its key. */
@@ -85,34 +87,6 @@ export interface CardTargets {
     noteFocus: () => void
     /** A card lost the keyboard focus: `isToElement`, to another element (Tab to a button), else to the page itself. */
     noteBlur: (isToElement: boolean) => void
-}
-
-/** Along a line of cards, left and up go to the card before, right and down to the card after. */
-const LINE_STEPS: Readonly<Record<TargetDirection, number>> = { left: -1, up: -1, right: 1, down: 1 }
-
-/**
- * The index of the target that a move that way reaches from the one at `index`, among targets standing in two
- * columns, in a row of `count` cards: the same one when no other target lies that way.
- */
-export function columnMove(targets: readonly CardTarget[], count: number, index: number, direction: TargetDirection): number {
-    const placed = targets.map((target, targetIndex) => ({ targetIndex, ...besidePlace(target.place, count) }))
-    const here = placed[index]
-
-    if (here === undefined) {
-        return index
-    }
-
-    if (direction === 'up' || direction === 'down') {
-        const inColumn = placed.filter(target => target.column === here.column)
-
-        return inColumn[wrappedIndex(inColumn.indexOf(here), LINE_STEPS[direction], inColumn.length)]?.targetIndex ?? index
-    }
-    const distance = (target: typeof here) => Math.abs(target.line - here.line)
-    const nearest = placed
-        .filter(target => target.column !== here.column)
-        .reduce<typeof here | undefined>((best, target) => best === undefined || distance(target) < distance(best) ? target : best, undefined)
-
-    return nearest?.targetIndex ?? index
 }
 
 /**
@@ -132,10 +106,10 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
         }
         const options = choice.options.filter(option => option.cancel !== true)
 
-        return dependencies.cards(row.value).flatMap((card, place) => {
+        return dependencies.cards(row.value).flatMap(card => {
             const option = options.find(candidate => normalizeName(candidate.text) === normalizeName(card.name))
 
-            return option === undefined ? [] : [{ ...card, optionId: option.id, place }]
+            return option === undefined ? [] : [{ ...card, optionId: option.id }]
         })
     })
     const highlightedIndex = ref(0)
@@ -189,7 +163,6 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
         row,
         targets,
         highlightedKey,
-        hasFocus: computed(() => focus.value === 'cards'),
         rowTargets: computed(() => {
             const shown = { keys: targets.value.map(target => target.key), highlightedKey: highlightedKey.value, isHighlightShown: isHighlightShown.value }
 
@@ -200,14 +173,20 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
         isArmed,
         move: direction => {
             const count = targets.value.length
-            const index = Math.min(highlightedIndex.value, count - 1)
 
             if (count === 0) {
                 return
             }
-            highlightedIndex.value = row.value !== null && dependencies.isInColumns(row.value)
-                ? columnMove(targets.value, dependencies.cards(row.value).length, index, direction)
-                : wrappedIndex(index, LINE_STEPS[direction], count)
+            const backOut = dependencies.backOut()
+            const boxes = [...targets.value.map(target => dependencies.cardBox(target.key)), backOut?.box() ?? null]
+            const fromIndex = backOut?.hasFocus() === true ? count : Math.min(highlightedIndex.value, count - 1)
+            const reached = boxToward(boxes, fromIndex, direction)
+
+            if (reached === count) {
+                backOut?.focus()
+                return
+            }
+            highlightedIndex.value = reached
             focusHighlighted()
         },
         pick: () => choose(highlighted.value),

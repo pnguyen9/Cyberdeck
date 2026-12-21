@@ -53,6 +53,7 @@ function mountPlayer(lines: string[]) {
             partyRow: () => null,
             foesRow: () => null,
             endScreen: () => null,
+            choiceBackOut: () => null,
         },
     }
     let player: ReturnType<typeof usePlayer> | undefined

@@ -19,7 +19,7 @@ import { useSaves } from './useSaves'
 import { useOptionPicking } from './useOptionPicking'
 import { useCardTargets } from './useCardTargets'
 import { usePlaceHeading } from './usePlaceHeading'
-import { cardIdentity, partyPlace } from './partyCards'
+import { cardIdentity } from './partyCards'
 import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
 import { walkSound } from './walkSounds'
@@ -249,6 +249,8 @@ export function usePlayerGame(
         choose: playback.choose,
         isRemembering: () => settings.value.rememberOption,
     })
+    /** The row the choice shown is picked on. */
+    const targetsRow = () => playback.choice.value?.onCards === 'party' ? parts.partyRow() : parts.foesRow()
     const cardTargets = useCardTargets({
         choice: () => playback.choice.value,
         cards: row => {
@@ -258,9 +260,10 @@ export function usePlayerGame(
         },
         selectedIndex: rememberedOption.selectedIndexOf,
         isHeld: () => playback.isChoiceHeld.value,
-        isInColumns: row => row === 'party' && partyPlace(snapshot.value.stage, isViewFramed.value) === 'beside',
+        cardBox: key => targetsRow()?.cardBox(key) ?? null,
+        backOut: parts.choiceBackOut,
         choose: chooseOption,
-        focusCard: key => (playback.choice.value?.onCards === 'party' ? parts.partyRow() : parts.foesRow())?.focusCard(key),
+        focusCard: key => targetsRow()?.focusCard(key),
         scheduler,
     })
 

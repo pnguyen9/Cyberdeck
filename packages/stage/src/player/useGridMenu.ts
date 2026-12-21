@@ -3,7 +3,9 @@ import { computed, onScopeDispose, readonly, ref, type ComputedRef, type Ref } f
 import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import type { Messages } from '../i18n/messages'
+import { ARROW_DIRECTIONS, boxToward } from '../input/arrowNavigation'
 import type { KeyUse } from '../input/keyUse'
+import type { PlayerPagePort } from '../input/playerPage'
 import { gridGap, gridTileSize } from './gridLayout'
 
 export interface GridMenuDependencies {
@@ -19,6 +21,10 @@ export interface GridMenuDependencies {
     tileAt: (target: EventTarget | null) => number | null
     /** Gives the keyboard focus to a tile's button, once drawn. */
     focusTile: (number: number) => void
+    /** The keys pressed anywhere on the page: an arrow pressed away from the tiles brings the focus back to them. */
+    page: Pick<PlayerPagePort, 'listenToInputs'>
+    /** Whether the arrows are the grid's: no panel covers it. */
+    takesKeys: () => boolean
     pick: (number: number) => void
     mark: (number: number) => void
     /** The tiles' names: a tile's number, with its picture's name when it has one. */
@@ -57,7 +63,7 @@ export interface GridMenu {
     /** A tile got the focus, by the keyboard or the mouse. */
     onTileFocus: (number: number) => void
     /**
-     * The arrows move from tile to tile, Enter or Space picks, and the *Mark a tile* keys mark. Enter and Space
+     * The arrows move from tile to tile the way they stand (`boxToward`), Enter or Space picks, and the *Mark a tile* keys mark. Enter and Space
      * repeating, held down from the page before the grid, pick nothing.
      */
     pressKey: (press: GridKeyPress) => KeyUse
@@ -119,13 +125,18 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
         dependencies.focusTile(focused.value)
     }
 
-    function pressKey(press: GridKeyPress): KeyUse {
+    /** The tiles where the grid's columns and rows put them, a tile wide and high, for the arrows to move over. */
+    function tileBoxes() {
         const columns = grid().columns
-        const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }
-        const move = moves[press.key]
 
-        if (move !== undefined) {
-            moveFocusTo(focused.value + move)
+        return items().map((_item, index) => ({ left: index % columns, top: Math.floor(index / columns), width: 1, height: 1 }))
+    }
+
+    function pressKey(press: GridKeyPress): KeyUse {
+        const direction = ARROW_DIRECTIONS[press.code]
+
+        if (direction !== undefined) {
+            moveFocusTo(boxToward(tileBoxes(), focused.value - 1, direction) + 1)
         } else if (press.key === 'Enter' || press.key === ' ') {
             if (!press.isRepeat) {
                 dependencies.pick(focused.value)
@@ -138,6 +149,21 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
         // Escape goes on to the player's own keys.
         return press.key === 'Escape' ? 'used' : 'kept'
     }
+
+    // The tiles take their own keys while they have the focus. Elsewhere on the page, as after a click beside them, an
+    // arrow gives the focus back to the tile the keyboard was on.
+    onScopeDispose(dependencies.page.listenToInputs({
+        pressKey: press => {
+            const isArrow = ARROW_DIRECTIONS[press.code] !== undefined && dependencies.takesKeys()
+
+            if (isArrow) {
+                moveFocusTo(focused.value)
+            }
+            return isArrow
+        },
+        pressButton: () => false,
+        releaseButton: () => false,
+    }))
 
     function onTileButton(event: MouseEvent, number: number | null): boolean {
         // Android's menu event after a long press: the touch tracker marked already, on every device alike.

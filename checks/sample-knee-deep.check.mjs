@@ -18,6 +18,57 @@ const pick = (page, text) => page.evaluate(`[...document.querySelectorAll('.view
   .find(option => option.textContent.trim() === ${JSON.stringify(text)})
   .click()`)
 const hasGrid = page => page.evaluate(`!!document.querySelector('.viewport .grid-menu')`)
+/** The place of the tile with the focus among the grid's, -1 for none. */
+const focusedTile = page => page.evaluate(`[...document.querySelectorAll('.viewport .grid-menu .tile')].indexOf(document.activeElement)`)
+/** The text of the option with the focus, null for none. */
+const focusedOption = page => page.evaluate(`document.activeElement?.classList.contains('option') ? document.activeElement.textContent.trim() : null`)
+
+/** Presses keys one after the other, then waits for the focus to settle. */
+async function pressAll(page, keys) {
+    for (const key of keys) {
+        await page.press(key)
+    }
+    await pause(150)
+}
+
+/** At the first chests, the arrows move from chest to chest in every direction, going neither back nor on. */
+async function arrowsOverChests(page) {
+    await pause(600)
+    await page.screenshot('chests')
+    const first = await focusedTile(page)
+    const moves = []
+
+    for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+        await pressAll(page, [key])
+        moves.push(await focusedTile(page))
+    }
+    // A 3 × 3 grid: right, down, left and up come round to the chest they left, whichever it was.
+    const column = first % 3
+    const row = Math.floor(first / 3)
+    const right = row * 3 + (column + 1) % 3
+    const down = ((row + 1) % 3) * 3 + (column + 1) % 3
+
+    page.check('the arrows move from chest to chest in every direction, still at the chests', [moves, await hasGrid(page)], [
+        [right, down, down - (column + 1) % 3 + column, first],
+        true,
+    ])
+}
+
+/** At the first fight's moves, in a row below the stage, the left and right arrows go along the row, going nowhere else. */
+async function arrowsAlongMoves(page) {
+    await pause(600)
+    const first = await focusedOption(page)
+
+    await pressAll(page, ['ArrowRight'])
+    const second = await focusedOption(page)
+
+    await pressAll(page, ['ArrowLeft'])
+    page.check('the right and left arrows go along the moves and back, the fight still asking', [
+        first !== null && second !== null && second !== first,
+        await focusedOption(page),
+        (await options(page)).length > 0,
+    ], [true, first, true])
+}
 const gaugeLabels = page => page.evaluate(`[...document.querySelectorAll('.viewport .gauge .label')].map(label => label.textContent)`)
 
 async function untilOptions(page, limit = 30) {
@@ -128,8 +179,7 @@ export default async function check(page, { url }) {
 
         if (await hasGrid(page)) {
             if (!seen.grid) {
-                await pause(600)
-                await page.screenshot('chests')
+                await arrowsOverChests(page)
             }
             seen.grid = true
             await page.evaluate(`document.querySelectorAll('.viewport .grid-menu .tile')[${random(9)}].click()`)
@@ -148,7 +198,7 @@ export default async function check(page, { url }) {
             if (labels.length === 2) {
                 if (!seen.fight) {
                     page.check('a fight offers a swing of the weapon, named', offered.some(option => /^Swing your \S/.test(option)), true)
-                    await pause(600)
+                    await arrowsAlongMoves(page)
                     await page.screenshot('fight')
                 }
                 seen.fight = true

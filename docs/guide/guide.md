@@ -164,7 +164,8 @@ Capitals, spaces, hyphens and underscores don't matter. Dropping a new file repl
 | To | Press |
 |---|---|
 | Go on | <kbd>Space</kbd>, <kbd>Enter</kbd> or a click |
-| Go back | <kbd>←</kbd> or the mouse wheel up |
+| Go back | <kbd>←</kbd> (<kbd>Backspace</kbd> at a choice) or the mouse wheel up |
+| Pick an option | The arrows, which move from option to option the way they stand on the screen, a button backing out included, then <kbd>Enter</kbd>; or a click |
 | Read what came before | <kbd>L</kbd> (the log) |
 | Hide the text to see the picture | <kbd>H</kbd> or a right click |
 | Skip what you've already read | <kbd>S</kbd> |
@@ -1224,7 +1225,7 @@ Gauges, flashes, frames and overlays take `on Rat A`, and a shake `[shake: Rat A
 
 ### Picking a target
 
-A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked `[cancel]` backs out:
+A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards, and the arrows reach that button as they reach a card. An option marked `[cancel]` backs out:
 
 ```text
 [loop]

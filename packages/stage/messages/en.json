@@ -668,6 +668,8 @@
     "settings.markTileHelp": "“Mark a tile” is for game boards whose tiles can be marked, like flags in Minesweeper. On such a board, its keys and buttons mark the tile. Everywhere else, they do what they usually do.",
     "@settings.walkHelp": "On the controls: what the actions moving through a dungeon do.",
     "settings.walkHelp": "The actions “in a dungeon” move the party while it walks through one. During a walk, their keys move; everywhere else, they do what they usually do.",
+    "@settings.choiceKeysHelp": "On the controls: what the arrows do at a choice, where they move over its buttons, not going back or on.",
+    "settings.choiceKeysHelp": "At a choice, the arrows move from button to button, card to card or tile to tile the way they stand on the screen, the button backing out included, and Enter picks. There, ← and → don’t go back or on.",
     "@settings.cancelHelp": "On the controls: what the back-out action does; its name is settings.actions.cancelChoice.",
     "settings.cancelHelp": "“Back out of a choice” works at choices with an option that backs out, such as Back when picking a target. There, its keys and buttons pick that option; everywhere else, they do what they usually do.",
     "@settings.accessibilityHelp": "At the foot of the accessibility settings.",

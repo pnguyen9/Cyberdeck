@@ -58,9 +58,16 @@ export default async function check(page, { url }) {
     await page.press('ArrowLeft')
     await pause(500)
     page.check('going back returns to the choice', await shownStep(page), 'CHOICE')
+    await page.press('ArrowDown')
     await page.press('ArrowLeft')
     await pause(150)
-    page.check('the left arrow on the choice goes to the page before it', await startsWith('I read your letter'), true)
+    page.check('the arrows on the choice move over its options, going nowhere', [
+        await shownStep(page),
+        await page.evaluate(`document.activeElement?.classList.contains('option') === true`),
+    ], ['CHOICE', true])
+    await page.press('Backspace')
+    await pause(150)
+    page.check('Backspace on the choice goes to the page before it', await startsWith('I read your letter'), true)
     await page.screenshot('back-before-choice')
     await page.press(' ')
     await pause(600)

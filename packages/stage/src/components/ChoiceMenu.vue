@@ -5,7 +5,7 @@ import type { Bindings } from '../input/bindings'
 import { useActionKeys } from '../input/useKeyName'
 import type { Scheduler } from '../ports/timers'
 import { useFocusedElement } from '../app/focusedElement'
-import { focusAndReveal, stepFocus } from '../app/useDialogFocus'
+import { focusAndReveal } from '../app/useDialogFocus'
 import { useScrollEdges } from '../app/useScrollEdges'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { useChoiceMenu, type ChoiceTime } from '../player/useChoiceMenu'
@@ -28,6 +28,8 @@ const props = defineProps<{
     words: Messages['player']
     /** At a choice picked on cards, the move the card picked is for, which the prompt names: « Wren strikes ». Null for none. */
     move?: string | null
+    /** Whether the arrows are the menu's: false while a panel covers it. */
+    takesKeys: boolean
 }>()
 const emit = defineEmits<{ choose: [optionId: string] }>()
 
@@ -45,6 +47,9 @@ function onWheel(event: WheelEvent) {
 }
 
 const optionButtons = useTemplateRef<HTMLButtonElement[]>('optionButtons')
+const cancelButton = useTemplateRef<HTMLButtonElement>('cancelButton')
+/** The menu's buttons in order: the listed options, then the one backing out. */
+const buttons = () => [...optionButtons.value ?? [], ...cancelButton.value === null ? [] : [cancelButton.value]]
 const focusedElement = useFocusedElement()
 const { page } = usePlayerSurroundings()
 const choiceMenu = useChoiceMenu({
@@ -52,9 +57,11 @@ const choiceMenu = useChoiceMenu({
     time: () => props.time,
     scheduler: props.scheduler,
     page,
-    stepOptionFocus: move => stepFocus(optionButtons.value ?? [], focusedElement(), move),
+    buttonBoxes: () => buttons().map(button => button.getBoundingClientRect()),
+    focusedButton: () => buttons().findIndex(button => button === focusedElement()),
+    takesKeys: () => props.takesKeys,
     selectedIndex: () => props.selectedIndex ?? null,
-    focusOption: index => focusAndReveal(optionButtons.value?.[index], { focusVisible: true }),
+    focusOption: index => focusAndReveal(buttons()[index], { focusVisible: true }),
     choose: optionId => emit('choose', optionId),
     text: () => props.words,
     move: () => props.move ?? null,
@@ -66,6 +73,15 @@ const cancelKey = computed(() => props.showsKeys ? actionKeys.value.cancelChoice
 const { listedOptions, cancelOption, targetPrompt, isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, ariaLabelOf, choose } = choiceMenu
 
 onMounted(choiceMenu.start)
+
+defineExpose({
+    /** The button backing out, which the arrows reach from the cards at a choice picked on them: null while none is drawn. */
+    cancelButton: () => cancelButton.value === null ? null : {
+        box: () => cancelButton.value?.getBoundingClientRect() ?? null,
+        hasFocus: () => cancelButton.value !== null && focusedElement() === cancelButton.value,
+        focus: () => cancelButton.value?.focus({ focusVisible: true }),
+    },
+})
 </script>
 
 <template>
@@ -121,6 +137,7 @@ onMounted(choiceMenu.start)
         </p>
         <button
             v-if="cancelOption !== null"
+            ref="cancelButton"
             class="option cancel"
             role="menuitem"
             :aria-disabled="isHeld ? 'true' : undefined"

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { CardRow, StoredChoice } from '@cyberdeck/core'
 import { nextTick, ref } from 'vue'
+import type { Box } from '../src/input/arrowNavigation'
 import type { CardIdentity } from '../src/player/partyCards'
 import { useCardTargets } from '../src/player/useCardTargets'
 import { ARMING_DELAY_MILLISECONDS } from '../src/player/useArming'
@@ -17,6 +18,21 @@ const FOES: CardIdentity[] = [
 const PARTY: CardIdentity[] = [{ characterId: 'bryn', key: 'bryn', name: 'Bryn' }]
 /** A party of four beside a framed view: Wren and Bryn in the left column, Garran and Corin in the right. */
 const FOUR: CardIdentity[] = ['Wren', 'Bryn', 'Garran', 'Corin'].map(name => ({ characterId: name.toLowerCase(), key: name.toLowerCase(), name }))
+
+/**
+ * Where the cards stand: the foes in a line along the top, the party of four in two columns beside a framed view (Wren
+ * over Bryn on the left, Garran over Corin on the right), and the button backing out at the bottom, in the middle.
+ */
+const BOXES: Readonly<Record<string, Box>> = {
+    'rat/A': { left: 0, top: 0, width: 100, height: 140 },
+    'rat/B': { left: 120, top: 0, width: 100, height: 140 },
+    bat: { left: 240, top: 0, width: 100, height: 140 },
+    bryn: { left: 0, top: 160, width: 100, height: 140 },
+    wren: { left: 0, top: 0, width: 100, height: 140 },
+    garran: { left: 400, top: 0, width: 100, height: 140 },
+    corin: { left: 400, top: 160, width: 100, height: 140 },
+}
+const BACK_OUT_BOX: Box = { left: 150, top: 400, width: 100, height: 40 }
 
 /** `[choice: Target on foes]` with an option per text, and `Back [cancel]` last. */
 function targetChoice(texts: string[], onCards: CardRow = 'foes'): StoredChoice {
@@ -37,14 +53,26 @@ function targetsOver(choice: StoredChoice | null, selectedIndex: number | null =
     const isHeld = ref(false)
     const chosen: string[] = []
     const focused: string[] = []
+    const isBackOutFocused = ref(false)
     const targets = inScope(() => useCardTargets({
         choice: () => shownChoice.value,
         cards: row => row === 'foes' ? FOES : party,
         selectedIndex: () => selectedIndex,
         isHeld: () => isHeld.value,
-        isInColumns: row => row === 'party' && party === FOUR,
+        cardBox: key => BOXES[key] ?? null,
+        backOut: () => ({
+            box: () => BACK_OUT_BOX,
+            hasFocus: () => isBackOutFocused.value,
+            focus: () => {
+                isBackOutFocused.value = true
+                focused.push('back')
+            },
+        }),
         choose: optionId => chosen.push(optionId),
-        focusCard: key => focused.push(key),
+        focusCard: key => {
+            isBackOutFocused.value = false
+            focused.push(key)
+        },
         scheduler: timers.scheduler,
     }))
 
@@ -70,10 +98,19 @@ describe('the targets of a choice on cards', () => {
         expect(targets.highlightedKey.value).toBe('bat')
         expect(targets.targetedCharacterId.value).toBe('bat')
         targets.move('right')
-        targets.move('down')
+        targets.move('right')
         expect(targets.highlightedKey.value).toBe('rat/B')
-        targets.move('up')
+    })
+
+    it('reaches the button backing out going down, and comes back up to the card above it', () => {
+        const { targets, focused } = targetsOver(targetChoice(['Rat A', 'Rat B', 'Bat']))
+
+        targets.move('down')
+        expect(focused).toEqual(['back'])
         expect(targets.highlightedKey.value).toBe('rat/A')
+        targets.move('up')
+        expect(focused).toEqual(['back', 'rat/B'])
+        expect(targets.highlightedKey.value).toBe('rat/B')
     })
 
     it('shows the card targeted on its own sprite in the view, by its key', () => {
@@ -95,14 +132,14 @@ describe('the targets of a choice on cards', () => {
         expect(moves(['down', 'down', 'up', 'right', 'down', 'left', 'left'])).toEqual(['wren', 'bryn', 'wren', 'garran', 'corin', 'bryn', 'corin'])
     })
 
-    it('stays on a card with nothing that way, and goes to the nearest card across', () => {
+    it('goes from a card alone in its row or column to the nearest card that way, and stays with none', () => {
         const { targets } = targetsOver(targetChoice(['Wren', 'Bryn', 'Corin'], 'party'), 0, FOUR)
         const moves = (directions: ('left' | 'right' | 'up' | 'down')[]) => directions.map(direction => {
             targets.move(direction)
             return targets.highlightedKey.value
         })
 
-        expect(moves(['right', 'up', 'down', 'left', 'up'])).toEqual(['corin', 'corin', 'corin', 'bryn', 'wren'])
+        expect(moves(['right', 'up', 'left', 'up'])).toEqual(['corin', 'wren', 'wren', 'bryn'])
     })
 
     it('starts on the option the choice opens on', () => {
@@ -152,21 +189,21 @@ describe('the targets of a choice on cards', () => {
 
     it('hides the highlight while the focus is away on another button, and shows it again back on the cards or on nothing', async () => {
         const { targets, shownChoice } = targetsOver(targetChoice(['Rat A', 'Bat']))
-        const shown = () => [targets.hasFocus.value, targets.rowTargets.value.foes.isHighlightShown, targets.targetedCharacterId.value]
+        const shown = () => [targets.rowTargets.value.foes.isHighlightShown, targets.targetedCharacterId.value]
 
-        expect(shown()).toEqual([false, true, 'rat'])
+        expect(shown()).toEqual([true, 'rat'])
         targets.noteFocus()
-        expect(shown()).toEqual([true, true, 'rat'])
+        expect(shown()).toEqual([true, 'rat'])
         targets.noteBlur(true)
-        expect(shown()).toEqual([false, false, null])
+        expect(shown()).toEqual([false, null])
         expect(targets.rowTargets.value.foes.highlightedKey).toBe('rat/A')
         targets.noteFocus()
         targets.noteBlur(false)
-        expect(shown()).toEqual([false, true, 'rat'])
+        expect(shown()).toEqual([true, 'rat'])
         targets.noteBlur(true)
         shownChoice.value = targetChoice(['Bat'])
         await nextTick()
-        expect(shown()).toEqual([false, true, 'bat'])
+        expect(shown()).toEqual([true, 'bat'])
     })
     it('keeps the arrows on a card that holds the focus into the next choice on the same row', async () => {
         const { targets, timers, shownChoice, focused } = targetsOver(targetChoice(['Rat A', 'Bat']))
@@ -175,7 +212,7 @@ describe('the targets of a choice on cards', () => {
         targets.noteFocus()
         shownChoice.value = targetChoice(['Rat A', 'Rat B'])
         await nextTick()
-        expect(targets.hasFocus.value).toBe(true)
+        expect(targets.rowTargets.value.foes.isHighlightShown).toBe(true)
         targets.move('right')
         expect(focused.at(-1)).toBe('rat/B')
     })

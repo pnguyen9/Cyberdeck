@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
+import { ref } from 'vue'
 import { messagesIn } from '../src/i18n/messages'
 import { DEFAULT_BINDINGS, MOUSE_BUTTON } from '../src/input/bindings'
+import type { PageInputs } from '../src/input/playerPage'
 import { LONG_PRESS_MILLISECONDS } from '../src/input/touchGestures'
 import { createSwallowedClicks } from '../src/input/touchTracker'
 import { useGridMenu } from '../src/player/useGridMenu'
@@ -26,6 +28,8 @@ function menuOver(grid: StoredGrid, items: readonly string[] = ['', '', '', '', 
     const timers = createFakeTimers()
     const focusedTiles: number[] = []
     const told: string[] = []
+    const listening: PageInputs[] = []
+    const takesKeys = ref(true)
     const menu = inScope(() => useGridMenu({
         grid: () => grid,
         items: () => items,
@@ -35,12 +39,19 @@ function menuOver(grid: StoredGrid, items: readonly string[] = ['', '', '', '', 
         touchSurroundings: { scheduler: timers.scheduler, clicks: createSwallowedClicks(timers.clock) },
         tileAt: target => (target as unknown as { tile: number | null }).tile,
         focusTile: number => focusedTiles.push(number),
+        page: {
+            listenToInputs: inputs => {
+                listening.push(inputs)
+                return () => listening.splice(listening.indexOf(inputs), 1)
+            },
+        },
+        takesKeys: () => takesKeys.value,
         pick: number => told.push(`pick ${String(number)}`),
         mark: number => told.push(`mark ${String(number)}`),
         messages: () => messagesIn('en'),
     }))
 
-    return { timers, menu, focusedTiles, told }
+    return { timers, menu, focusedTiles, told, listening, takesKeys }
 }
 
 /** The fields of a mouse event the grid reads, landing between tiles unless told. */
@@ -71,18 +82,31 @@ describe('a grid\'s tiles', () => {
 })
 
 describe('the keyboard on a grid', () => {
-    it('moves from tile to tile with the arrows, staying on the grid, and keeps them from the story', () => {
+    it('moves from tile to tile with the arrows, around a row or a column at its end, and keeps them from the story', () => {
         const { menu, focusedTiles } = menuOver(gridOf())
+        const press = (code: string) => menu.pressKey({ key: code, code, isRepeat: false })
 
         menu.moveFocusTo(5)
-        expect(menu.pressKey({ key: 'ArrowUp', code: 'ArrowUp', isRepeat: false })).toBe('kept')
+        expect(press('ArrowUp')).toBe('kept')
         expect(menu.focused.value).toBe(2)
-        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft', isRepeat: false })
-        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft', isRepeat: false })
-        menu.pressKey({ key: 'ArrowLeft', code: 'ArrowLeft', isRepeat: false })
-        menu.pressKey({ key: 'ArrowDown', code: 'ArrowDown', isRepeat: false })
-        menu.pressKey({ key: 'ArrowDown', code: 'ArrowDown', isRepeat: false })
-        expect(focusedTiles).toEqual([5, 2, 1, 1, 1, 4, 6])
+
+        for (const code of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowDown', 'ArrowDown', 'ArrowRight']) {
+            press(code)
+        }
+        expect(focusedTiles).toEqual([5, 2, 1, 3, 2, 5, 2, 3])
+    })
+
+    it('brings the focus back to its tile with an arrow pressed away from the tiles, but under a panel, until the scope ends', () => {
+        const { menu, focusedTiles, listening, takesKeys } = menuOver(gridOf())
+        const press = (code: string) => listening[0]?.pressKey({ code, timeStamp: 0, isRepeat: false, isPlain: true, focus: 'other' })
+
+        menu.moveFocusTo(4)
+        expect([press('ArrowLeft'), press('Enter')]).toEqual([true, false])
+        takesKeys.value = false
+        expect(press('ArrowLeft')).toBe(false)
+        expect(focusedTiles).toEqual([4, 4])
+        stopScopes()
+        expect(listening).toEqual([])
     })
 
     it('picks with Enter or Space, and marks with F on a grid that marks', () => {

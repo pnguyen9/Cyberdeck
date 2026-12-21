@@ -72,6 +72,8 @@ defineExpose({
     focusCard(key: string) {
         targetButtons.get(key)?.focus({ preventScroll: true })
     },
+    /** Where a card offered stands on the screen, by its key: null when the row has none. */
+    cardBox: (key: string) => targetButtons.get(key)?.getBoundingClientRect() ?? null,
 })
 </script>
 

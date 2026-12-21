@@ -385,6 +385,7 @@ export const messages: Messages = {
         motionHelp: "Avec moins de mouvements, les images animées restent fixes, les images changent sans pivoter, l’écran ne tremble pas et les flashs sont adoucis.",
         markTileHelp: "« Marquer une case » sert sur les plateaux de jeu dont on peut marquer les cases, comme les drapeaux du démineur. Sur un tel plateau, les touches associées marquent la case ; partout ailleurs, elles gardent leur action habituelle.",
         walkHelp: "Les actions « dans un donjon » déplacent le groupe quand il en parcourt un. Pendant une exploration, leurs touches le déplacent ; partout ailleurs, elles gardent leur action habituelle.",
+        choiceKeysHelp: "Dans un choix, les flèches vont de bouton en bouton, de carte en carte ou de case en case selon leur place à l’écran, bouton de retour compris, et Entrée choisit. Là, ← et → ne reviennent pas en arrière et n’avancent pas.",
         cancelHelp: "« Revenir en arrière dans un choix » sert aux choix dont une option revient en arrière, comme Retour quand on choisit une cible. Là, ses touches et ses boutons choisissent cette option ; partout ailleurs, ils gardent leur action habituelle.",
         accessibilityHelp: "Un texte plus grand agrandit la zone de texte.",
         actions: {

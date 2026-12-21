@@ -24,6 +24,7 @@ import {
     composed,
     drawnFromFile,
     face,
+    focusedButton,
     hasOptions,
     hasTargets,
     isOnStreet,
@@ -359,6 +360,22 @@ async function putOnSabre(page, seen) {
         seen.pages.at(-1),
         'You set the lantern down and stop to catch your breath. Party level 1; wax pennies in the purse: 0.',
     )
+    await pause(600)
+    const campOpening = await focusedButton(page)
+    let reached = campOpening
+
+    for (let press = 0; press < 6 && reached?.[1] !== true; press++) {
+        await page.press('ArrowDown')
+        await pause(150)
+        reached = await focusedButton(page)
+    }
+    await page.press('ArrowUp')
+    await pause(150)
+    page.check('the camp opens on an option, the down arrow reaching Go on, the button backing out, and the up arrow an option again', [
+        campOpening?.[1],
+        reached,
+        (await focusedButton(page))?.[1],
+    ], [false, ['Go on', true], false])
     await clickOption(page, 'Change gear')
     await pause(400)
     await playOn(page, seen, hasTargets)

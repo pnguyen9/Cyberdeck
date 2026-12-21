@@ -190,6 +190,12 @@ export interface Messages {
                 /** Section 5, “Play it”: the table “To / Press”, its “Press” cell for the row of “Go back”. */
                 readonly keys: string
             }
+            readonly pick: {
+                /** Section 5, “Play it”: the table “To / Press”, its “To” cell for the row of “Pick an option”. */
+                readonly action: string
+                /** Section 5, “Play it”: the table “To / Press”, its “Press” cell for the row of “Pick an option”. */
+                readonly keys: string
+            }
             readonly log: {
                 /** Section 5, “Play it”: the table “To / Press”, its “To” cell for the row of “Read what came before”. */
                 readonly action: string
