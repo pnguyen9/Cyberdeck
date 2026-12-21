@@ -23,6 +23,76 @@
   party lifts as the count climbs toward 1. The map marks only the squares seen whole. A sight
   written as a number, `seeing 3 squares`, is unchanged. Needs Datajack 3.15; earlier players show the
   whole squares alone.
+- **Grammatical gender**: a value's words, or a character's name, end with its gender in the
+  language of the text, `Moth as la teigne (feminine)`, `[character: Bryn (feminine)]`: masculine,
+  feminine or neuter. A value without one takes the gender of the character it names, a foe's card
+  included, so the party and the foes are marked once, on their characters. `{Foe: vaincu | vaincue}`
+  shows the form agreeing with the value Foe holds, one form per gender in that order; a value with
+  no gender, or several that differ, take the first. Archives, the text written back and renames keep
+  them, and pages are cut for the widest form. A gender misspelt, `(féminin)`, is reported and read
+  as words; so is an agreement naming a counter or a name asked for, with more forms than genders or
+  an empty one. A game agreeing in gender is of story format 3.15, which needs Datajack 3.15: an
+  older Datajack says the game needs a newer one.
+- **A picture standing only while a condition holds**: `[at N: show Moth eggs only if Nest is not
+  Burnt]`, the condition right after the picture's name with no comma, keeps the picture in its
+  square only while the condition holds, read each time the view is drawn, near and far and in
+  what screen readers hear, so that a thing taken or destroyed leaves the view. An `only if` after
+  a comma still tells when the square's scene or line plays. Projects, archives and the text
+  written back keep it. Needs Datajack 3.15; earlier players keep the picture standing.
+- **Foes drawn larger**: `drawn twice as large`, or `drawn 1.5 times as large` (from 0.5 to 3),
+  last in a kind's stats, `[stats: Queen has HP 60, Speed 3, drawn twice as large]`, grows its
+  sprites standing in a walk's or a street's view, a boss towering over common foes: it takes as
+  many shares of the view's width as its size, the other foes making room. Saves' pictures draw it
+  the same. Needs Datajack 3.15; earlier players draw it at the usual size.
+- Every foe standing in a walk's or a street's view stays under the foes' cards along the top of
+  the view, where a tall picture reached behind them.
+- `[if: Aim is Rat A]` holds while `Aim` holds the card Rat A, picked on the cards or copied from a
+  decision that was, where it held only once `Aim` was set to a value named Rat A. Needs Datajack
+  3.15.
+- **A choice on cards keeps its question**: the page just before it, which asks it, stays in the
+  text box, options backing out passed over; where an option was picked since, such as a fight's
+  move, the prompt names it: "Wren strikes — pick one with the arrows and Enter, or click it." Over
+  a framed view the prompt stands over the view, the page keeping the message box. A member of the
+  party picked on the cards wears a green rectangle, a foe the red one.
+- The prompt under a choice on cards, and the cards' label for screen readers, speak the story's
+  language, as a walk's lines do, where they followed the interface's: a French story played under
+  an English interface showed the prompt in English.
+- **Pages end at a sentence end**: each page takes as much as fits, then ends at the last sentence
+  end on it; with none, once the page is half full, after a `;`, a `:` or a spaced dash, then after
+  a `,`, and otherwise at the last word that fits. A quotation (`« … »`, `“ … ”`) is broken inside
+  only where no such pause comes before it, and a closing guillemet stays with the sentence it
+  closes.
+- **Names on two lines**: a long name on a party's or a foe's card takes two lines, where it was cut
+  on one. A name longer still shows whole on the card under the pointer or highlighted by a choice
+  on cards, over its picture, never over its gauges or out of the screen; screen readers read it
+  once. The cards of a column beside a walk's view, and of a line of the Party screen, stand as tall
+  as each other.
+- Beside a walk's or a street's view, the left column holds the first half of the party and the
+  right one the rest, each read from the top, so that the party reads from left to right as on its
+  row and the Party screen, where its members went left and right in turn. A place no member fills
+  stays empty, where a card's back stood.
+- **Doors drawn open**: a door the party opens shows its doorway clear and the door swung back, and
+  the view goes on through it. A wall set draws them with its `open door` pieces
+  (`stone-open-door-front-1.png`), `open door front 0` being the doorway the party stands in; the
+  engine's sketch draws those it lacks. An author's drawn view gives way to the composed one once
+  the party opens a door straight ahead.
+- A picture standing in the party's own square is drawn close in front of it, and screen readers
+  hear it as here.
+- In a dungeon too dark to see (a sight of 0), the walls one square around the party are dimly drawn
+  under a dark veil closing in from the edges, where the view showed only the floor and the ceiling
+  running into a void; pictures standing in squares stay unseen.
+- The dungeon map is headed by the dungeon's name as players read it, in the story's language.
+
+### Cyberdeck
+- The Index's **Stats of foes** gives a kind drawn larger or smaller than usual a line after its
+  stats: "Size: twice the usual", "Size: 1.5 times the usual" (« Taille : le double de la
+  normale »).
+- The words after ` as ` keep their commas and non-breaking spaces, where the import dropped both:
+  a value's, `Ledger as the seals: white, green, gold`, and a character's; a name in the Journal,
+  `[shown: … as …]`, keeps its non-breaking spaces, a comma starting the next name.
+- An `only if` between commas on a square with no scene, line or way out to play under it changes
+  nothing, and the import says so; on a square showing a picture, it suggests
+  `show … only if …`.
 
 ### Samples
 - **The Candlewick Undercroft**: the candle keeps the near squares longest. Each step burns a share of
@@ -31,6 +101,39 @@
   warns; it goes out at step 110, against 67 before. A flare, a soot sprite's snuff and the careful
   silk bridge take a share too, about as many steps whether the candle is tall or short. Hesper puts
   one spare candle in an empty satchel, where she topped it up to two.
+- **The Candlewick Undercroft**: levels come slower, `Next XP` 15 times the level (225 experience to
+  level 6), so that they follow the floors: level 2 to 3 in the deep vaults, 3 to 5 in the halls, 4
+  to 6 in the hive, a fight giving one level at a time. The Wax Warden and the Moth Mother stand up
+  to Wren's flare; common foes are still dazzled. The grub's silk says whose move it takes, this
+  round's or the next, and names Garran only when he is about to cut that member free; Garran's
+  binding tells the HP it gives back, or that there was no wound left, or that the member is down.
+  A fight closes on the foe beaten last, in the singular, a boss falling first saying its own line
+  as it falls; the Moth Mother's fight ends with the hive falling quiet and a word from every
+  member, the Warden's with Garran's and Bryn's. Closing lines, the wax pennies found and wandering
+  foes' arrivals take two or three turns of phrase in turn. Garran's binding and the will-o'-wick's
+  lasting burn name the burning a member suffers, where they spoke of fire. The Moth Mother and the
+  Wax Warden are drawn twice as large.
+- **The Candlewick Undercroft** in French: the foes and the party are marked feminine or masculine,
+  and the lines agree with them where they worded around it (foes beaten, blinded, cornered and set
+  on fire, members bound, poisoned and set alight); foes' names take their article, « la teigne A ».
+- **The Candlewick Undercroft**: things stand in their squares, a sealed crate, a tallow vat, the
+  ledger's lectern, oil barrels, an old well, the hoist's cage, a nest of silk, the moth eggs, Pip's
+  bundle and more; the eggs, the lamp heap, the shrine candle and Pip's bundle leave the view once
+  used. The halls' furnace stands in its hall, the deep vaults show their stairs down at the
+  Warden's post, and opened doors show their doorways. Members bound in silk, foes dazzled and
+  beetles in their shell wear overlays of their own; the lane is drawn at dusk with its lamp dark,
+  and at dawn after the hive, its lamps lit again once Corin is back. The puzzle doors have their sounds: the
+  lock, the seals and the humming comb.
+- **The Candlewick Undercroft**: walking the floors again reads smoothly. The seal and comb doors
+  keep the party at the door after a wrong press and tell their intro once; the riddle door asks in
+  short after a wrong answer. The cold furnace speaks once per state, the nursery waits for oil, the
+  candle warns at a stub and when it goes out, camp's Look around has a line per floor, the ledger's
+  seals and the comb's tune go in the journal under Clues, and a heavy purse is pointed back to
+  Maud's.
+- **The Candlewick Undercroft**: the trapdoor shows bolted when the party tries it before seeing
+  Hesper, and the candle and spare candles are counted from her first candle on. The Moth Mother's
+  chamber is the hive's dead end, where three squares past her could not be reached, and the
+  sample's description counts the four floors.
 
 ## 3.14.1 — 2026-12-20
 
