@@ -5,14 +5,20 @@ import type { ClockCounters } from './clockCounters'
 import type { PlayerSnapshot } from './playerSnapshot'
 import type { ProfileChange } from './profileValues'
 import { withNameGiven, type PlaythroughValues } from './playthroughValues'
+import { inPartyOrder } from './partyOrder'
 
-/** A value changed by hand, by an author testing the story: what a playthrough holds, or what the profile has. */
+/**
+ * A value changed by hand, by an author testing the story: what a playthrough holds, or what the profile has; or the
+ * party's order, which the player sets in the party check.
+ */
 export type HeldChange =
     | { type: 'decision'; decisionId: string; valueIds: readonly string[] }
     | { type: 'counter'; counterId: string; units: number }
     | { type: 'name'; askedNameId: string; name: string }
     /** The party of the walk shown, put on a floor square, turned to face a way, or both, as `WalkPlay.place` does. */
     | { type: 'party'; square?: SquarePlace; facing?: WalkFacing }
+    /** The party in the order the player set, by character: shown at once, each party the story sets after following it. */
+    | { type: 'partyOrder'; characterIds: readonly string[] }
     | ProfileChange
 
 /**
@@ -37,5 +43,7 @@ export function withHeldChange(
             return clockCounters.gives(change.counterId) ? snapshot : values.withCount(snapshot, change.counterId, change.units)
         case 'name':
             return { ...snapshot, names: withNameGiven(snapshot.names, change.askedNameId, change.name) }
+        case 'partyOrder':
+            return inPartyOrder(snapshot, change.characterIds)
     }
 }

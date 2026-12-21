@@ -101,6 +101,7 @@ function isSavedGauge(gauge: unknown): boolean {
         && isAbsentOr(gauge.numbers, numbers => numbers === true)
         && isAbsentOr(gauge.label, isString)
         && isAbsentOr(gauge.on, isString)
+        && isAbsentOr(gauge.onParty, onParty => onParty === true)
 }
 
 function isSavedChoice(choice: unknown): boolean {

@@ -33,6 +33,7 @@ import { isQuestionNode, questionStep, within } from './questionSteps'
 import { gaugesShown, type ShownGauge } from './shownGauges'
 import type { WalkCommand, WalkOutcome } from './dungeonWalk'
 import { WalkPlay } from './walkPlay'
+import { inPartyOrder } from './partyOrder'
 import { pagesById, screenfulPagesOf } from './screenfulPages'
 
 export type { Cue } from './cues'
@@ -290,8 +291,9 @@ export class StoryRuntime {
         const previousStop = this.history.back(this.currentSnapshot)
 
         if (previousStop !== undefined) {
-            this.currentSnapshot = previousStop.snapshot
-            this.pageStartStage = previousStop.snapshot.stage
+            // The order the player set the party in is theirs, not the story's: going back keeps it.
+            this.currentSnapshot = inPartyOrder(previousStop.snapshot, this.currentSnapshot.stage.partyOrder)
+            this.pageStartStage = this.currentSnapshot.stage
             this.chapterIndex = previousStop.chapterIndex
             this.frames = previousStop.frames
             this.appliedInlineCommandCount = 0

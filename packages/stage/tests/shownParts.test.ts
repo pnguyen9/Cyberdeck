@@ -61,6 +61,7 @@ function partsOver() {
         grid: () => state.grid.value,
         askedField: () => state.askedField.value,
         gauges: () => state.gauges.value,
+        partyGauges: () => [],
         party: () => [{ characterId: 'bryn' } as unknown as PartyCard],
         partyPlace: () => 'top',
         foes: () => [{ characterId: 'rat', key: 'rat/A', name: 'Rat A' }, { characterId: 'bat', key: 'bat', name: 'Bat' }] as unknown as PartyCard[],

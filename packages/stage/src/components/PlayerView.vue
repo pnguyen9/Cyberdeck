@@ -68,7 +68,7 @@ const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
 const leaveButton = useTemplateRef<{ $el: HTMLElement }>('leaveButton')
-const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, scheduler, escapeKey } = usePlayer({
+const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, scheduler, escapeKey } = usePlayer({
     props,
     settings,
     outputs: { leave: () => emit('leave'), map: () => emit('map'), newGame: () => emit('newGame') },
@@ -116,8 +116,8 @@ const {
     interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom, leaveButtonClearance, framed,
 } = layout
 const {
-    gauges, party, checkedParty, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, keptPage, gridCaption, choice, isStreetShown, grid,
-    askedField, cardMove, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
+    gauges, party, checkedParty, partyGauges, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, keptPage, gridCaption, choice, isStreetShown,
+    grid, askedField, cardMove, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = shown
 /** What the choice menu shows, in either of its two places: null when no choice is shown. */
 const choiceMenu = computed(() => choice.value === null ? null : {
@@ -420,8 +420,10 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             <PartyPanel
                 v-if="openPanel === 'party'"
                 :cards="checkedParty"
+                :gauges="partyGauges"
                 :shows-keys="settings.showKeys"
                 @close="panels.close"
+                @reorder="orderParty"
             />
             <SaveLoadPanel
                 v-if="openPanel === 'save' || openPanel === 'load'"

@@ -13,8 +13,10 @@ export interface ShownGauge {
     numbers: { held: string; maximum: string } | null
     place: GaugePlace
     color: GaugeColor | null
-    /** The character on whose party or foe card the bar stands, null for one in a corner. */
+    /** The character on whose party or foe card the bar stands, null for one in a corner or in the party check. */
     characterId: string | null
+    /** The bar belongs to the whole party, `on the party`: it stands in the party check only. Since 3.16. */
+    onParty: boolean
     /** The letter of the foe's card it stands on, `on Rat A`: null for a card without one. */
     letter: string | null
 }
@@ -50,6 +52,7 @@ export function gaugesShown(stage: StageState, { values, held, counterNames, val
             color: look.color,
             characterId: look.characterId ?? null,
             letter: look.letter ?? null,
+            onParty: look.onParty === true,
         }
     })
 }

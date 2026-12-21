@@ -307,6 +307,9 @@ export function readAskNumber(
     return { counter: required(parts[1]).trim(), defaultAmount, decimals: decimalsWritten(required(parts[2])), minimum, maximum }
 }
 
+/** `on the party` after a gauge's looks: the bar belongs to the whole party, shown in the party check. */
+const ON_THE_PARTY = /^the\s+party$/i
+
 /** A gauge as written, or what is wrong with it: the maximum, a word not understood, or anything else. */
 export type GaugeReading =
     | { gauge: Omit<GaugeNode, 'type' | 'sourceLine'> }
@@ -314,8 +317,8 @@ export type GaugeReading =
 
 /**
  * `HP / {MaxHP} top right red numbers = {Name}`: a counter shown as a bar, out of a number or of what
- * another counter holds, in a corner of the stage (top left unless told) or on a party card (`on Bryn`,
- * after the other words), in a colour of its own or in those of health, with its numbers or not, named
+ * another counter holds, in a corner of the stage (top left unless told), on a party card (`on Bryn`,
+ * after the other words) or in the party check (`on the party`), in a colour of its own or in those of health, with its numbers or not, named
  * by the label after `=` or by the counter's own name. `HP none` takes the counter's bar away, `none`
  * every bar.
  */
@@ -356,7 +359,8 @@ export function readGauge(text: string): GaugeReading {
         return { problem: 'gaugeWord', subject: looks.unknownWord }
     }
     const { place, color, numbers } = looks
-    const on = onCharacter === null ? {} : { on: required(onCharacter[2]).trim() }
+    const onWhom = onCharacter === null ? null : required(onCharacter[2]).trim()
+    const on = onWhom === null ? {} : ON_THE_PARTY.test(onWhom) ? { onParty: true as const } : { on: onWhom }
 
     return { gauge: { counter, shown: { maximum, place, color, numbers, label, ...on } } }
 }

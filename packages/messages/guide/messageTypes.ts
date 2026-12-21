@@ -957,6 +957,10 @@ export interface Messages {
             readonly twoColumns: string
             /** Section 29, “Fights as scenes”, under “The party beside the view”: a paragraph following an example of story text, which stays in English. */
             readonly partyButton: string
+            /** Section 29, “Fights as scenes”, under “The party beside the view”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly partyGauge: string
+            /** Section 29, “Fights as scenes”, under “The party beside the view”: a paragraph following an example of story text, which stays in English. */
+            readonly partyOrder: string
         }
         /** The part of section 29, “Fights as scenes”, headed “A hit on one card”. */
         readonly hit: {

@@ -396,7 +396,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         return outcome
     }
 
-    /** A value an author changed by hand in the State panel, which the story reads from now on. */
+    /** A value an author changed by hand in the State panel, or the party's order the player set, which the story reads from now on. */
     function applyChange(change: HeldChange) {
         runtime.change(change)
         snapshot.value = runtime.snapshot

@@ -3,7 +3,8 @@
 // silk cocoon: freed from the moth guarding it, he joins as a fourth card, filling the right column, and in the room's
 // fight he strikes or throws lamp oil, the moth burning under flames. Then in French by another profile: Maud's wares
 // sold in French, and the foes' cards, the cards a target is picked on and the fight's lines naming the moth in French;
-// switched to English in the game's settings while walking, the menus speak English, the walk's lines stay French.
+// the party's level shown whole over the party check alone; switched to English in the game's settings while walking,
+// the menus speak English, the walk's lines stay French.
 import { addSample, createProfile, newProfile, openGame, pause, switchProfile } from './harness.mjs'
 import {
     BACK_TO_ROOM,
@@ -15,6 +16,7 @@ import {
     hasOptions,
     isOnStreet,
     options,
+    partyGaugeLabels,
     placeName,
     playOn,
     startPinned,
@@ -92,6 +94,7 @@ async function playInFrench(page, url) {
     await pause(400)
     await playOn(page, seen)
     page.check('in French, the place heading names the first floor in French', await placeName(page), 'Les caves')
+    await partyCheckInFrench(page)
     await walk(page, UNDERCROFT_ROUTE.slice(0, 7), seen)
     // Spaces of every kind read alike, the non-breaking ones before colons included.
     page.check(
@@ -103,6 +106,31 @@ async function playInFrench(page, url) {
         ]],
     )
     await switchToEnglishWhileWalking(page)
+}
+
+/** In French, the party check shows the party's level over the cards, whole, in a small window too; the walk shows it nowhere. */
+async function partyCheckInFrench(page) {
+    const onWalkCards = await page.evaluate(`[...document.querySelectorAll('.viewport .party .card')].some(card => card.textContent.includes('Niveau'))`)
+
+    await page.press('p')
+    await pause(500)
+    const labels = await partyGaugeLabels(page)
+
+    await page.screenshot('party-check-fr')
+    await page.setViewport(640, 400)
+    await pause(400)
+    const smallLabels = await partyGaugeLabels(page)
+
+    await page.screenshot('party-check-fr-640')
+    await page.resetViewport()
+    await pause(300)
+    await page.press('Escape')
+    await pause(400)
+    page.check(
+        'in French, the party\'s level shows whole over the party check, in a 640 × 400 window too, and on no card of the walk',
+        [labels, smallLabels, onWalkCards],
+        [[['Niveau 1', true]], [['Niveau 1', true]], false],
+    )
 }
 
 /**

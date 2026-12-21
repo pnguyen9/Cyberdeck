@@ -529,6 +529,8 @@ export const messages: Messages = {
             heading: "The party beside the view",
             twoColumns: "During a walk or a street, the cards stand in two columns either side of the framed view, the first half of the party on the left and the rest on the right, each read from the top, so the party keeps its order from left to right. For a lone explorer, or to leave the view on its own, hide them while walking:",
             partyButton: "The cards come back in the scenes between walks. During a walk, the <strong>Party</strong> button beside <strong>Map</strong>, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as <code>[check party]</code> does from a camp.",
+            partyGauge: "What the whole party shares, its experience say, belongs on no one card: a gauge written <code>on the party</code> shows over the cards of that full-screen view, and nowhere else.",
+            partyOrder: "There, the player may also set the party in another order: drag a card onto another's place, or press <kbd>Enter</kbd> on it, move it with the arrows and press <kbd>Enter</kbd> again (<kbd>Escape</kbd> puts it back). The cards beside the view and in fights follow that order, every <code>[party]</code> after keeps it, a member joining standing last, and saves keep it.",
         },
         hit: {
             heading: "A hit on one card",

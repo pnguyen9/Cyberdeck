@@ -101,6 +101,8 @@ export interface SavedGauge {
     label?: string
     /** The card the bar stands on, by name: a party member's, `Bryn`, or a foe's, `Rat A`. Since 3.13. */
     on?: string
+    /** The bar stands in the party check, `on the party`. Since 3.16. */
+    onParty?: true
 }
 
 const EXCERPT_LENGTH = 140
@@ -219,6 +221,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
                     ...(look.numbers ? { numbers: true as const } : {}),
                     ...(look.label === null ? {} : { label: look.label }),
                     ...(onCharacter === undefined ? {} : { on: onCharacter }),
+                    ...(look.onParty === true ? { onParty: true as const } : {}),
                 }]
             }) }),
         },
@@ -397,6 +400,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
                     numbers: saved.numbers === true,
                     label: saved.label ?? null,
                     ...onCharacter,
+                    ...(saved.onParty === true ? { onParty: true as const } : {}),
                 }
 
                 return [{ counterId: counter.id, look }]

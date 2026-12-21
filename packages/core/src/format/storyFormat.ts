@@ -11,6 +11,8 @@ import {
     type FontEntry,
     type Frames,
     type Framing,
+    type GaugeColor,
+    type GaugePlace,
     type Illustration,
     type InlineStageCommand,
     type MusicTrack,
@@ -30,7 +32,7 @@ export * from './shownToPlayers'
  * own, so a game's archive names the oldest format that holds the game (`playerFormatVersion`). A major
  * version changes the structure.
  */
-export const FORMAT_VERSION = '3.15'
+export const FORMAT_VERSION = '3.16'
 
 /**
  * True when this version of the code can read a document written in `version`: any version up to
@@ -772,18 +774,6 @@ export interface StoredAskCode {
     exact?: true
 }
 
-/** The corners of the stage a gauge stands in. Bars in the same corner stack. */
-export const GAUGE_PLACES = ['top left', 'top right', 'bottom left', 'bottom right'] as const
-export type GaugePlace = typeof GAUGE_PLACES[number]
-/** Where a gauge stands when its tag names no corner. */
-export const DEFAULT_GAUGE_PLACE: GaugePlace = 'top left'
-/**
- * A gauge's own colour. Without one, the gauge goes from green to gold to red as it empties, as
- * health does.
- */
-export const GAUGE_COLORS = ['green', 'blue', 'red', 'gold', 'purple', 'pink'] as const
-export type GaugeColor = typeof GAUGE_COLORS[number]
-
 /**
  * How a gauge shows: out of a number, in the counter's units, or out of what another counter holds.
  * A null `label` shows the counter's name.
@@ -802,6 +792,11 @@ export interface GaugeLook {
     characterId?: string
     letter?: string
     cardFrom?: string
+    /**
+     * `on the party`: the bar belongs to the whole party and stands in the party check only, `[check party]` or the
+     * Party button, neither in a corner nor on a card. Since 3.16.
+     */
+    onParty?: true
 }
 
 /**
