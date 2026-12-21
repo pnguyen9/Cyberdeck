@@ -134,6 +134,7 @@ function storeMark(mark: MarkSentence, storing: NodeStoring, wayOutValueId: (way
         ...(mark.door === undefined ? {} : { door: lockedUntil }),
         ...(mark.wayOut === undefined ? {} : { wayOutValueId: wayOutValueId(mark.wayOut) }),
         ...(mark.show === undefined ? {} : { showCharacterId: shownCharacter(mark.show, storing) }),
+        ...(mark.show === undefined || mark.showCondition === undefined ? {} : { showCondition: storeCondition(mark.showCondition, storing) }),
         ...(mark.onMap === undefined ? {} : { onMap: true }),
         ...(mark.observed === undefined ? {} : { observed: true }),
     }

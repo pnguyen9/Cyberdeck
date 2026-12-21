@@ -1029,6 +1029,12 @@ A statue, a barrel or a brazier can stand in a square, drawn as tall as the squa
 [at B: show brazier]
 ```
 
+A thing the party takes, burns or breaks should leave the view too. Write `only if` and a condition right after the picture's name, with no comma: the picture stands there only while the condition holds, checked each time the view is drawn, far off and up close, and in what screen readers hear. An `only if` after a comma still tells when the square's scene plays (Datajack 3.14.2; earlier players keep the picture standing):
+
+```text
+[at N: show Moth eggs only if Nest is not Burnt, play Moth nest, only if Nest is not Burnt]
+```
+
 ### The map
 
 During a walk, the **Map** button opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:

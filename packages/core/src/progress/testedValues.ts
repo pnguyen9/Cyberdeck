@@ -1,4 +1,4 @@
-import { dungeonsOf } from '../format/dungeons'
+import { conditionsOfMark, dungeonsOf } from '../format/dungeons'
 import { nameOf } from '../format/names'
 import type { StoredChoice, StoredDungeon, StoredNode, StoredWalk } from '../format/storyFormat'
 import { flattenStoredNodes, innerListsOf, testedIdsIn } from '../format/storyNodes'
@@ -100,8 +100,7 @@ function valueReads(story: PlayableStory): readonly ValueRead[] {
                         // A walk tests its marks' conditions, and leaving it gives the dungeon's decision a value.
                         const dungeon = dungeons.get(node.dungeonId)
 
-                        dungeon?.marks.forEach(mark => [mark.condition, mark.door?.lockedUntil].forEach(condition =>
-                            condition !== undefined && read(testedIdsIn(condition), node, given)))
+                        dungeon?.marks.flatMap(conditionsOfMark).forEach(condition => read(testedIdsIn(condition), node, given))
 
                         if (dungeon !== undefined) {
                             giveDecision(dungeon.decisionId, node)

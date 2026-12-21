@@ -246,6 +246,8 @@ export interface DungeonMark {
     wayOutValueId?: string
     /** `show barrel`: the character whose picture stands in the square, seen from afar and smaller with distance. */
     showCharacterId?: string
+    /** `show Moth eggs only if Nursery is not Burnt`: the picture stands in the square only while this holds. Since 3.14.2. */
+    showCondition?: StoredCondition
     /**
      * `"Something has been gnawing the candles."`: a line said in the box under the view as the party arrives, where
      * a scene would play, in place of one, by language code, as each language's text writes it.

@@ -147,7 +147,7 @@ export function filesAround(
 
         const around = { dungeon, party: move.state, sight }
 
-        return sceneFiles(walkScene(around, viewLayers(dungeon, move.state, sight), pictures))
+        return sceneFiles(walkScene(around, viewLayers(dungeon, move.state, sight, holds), pictures))
     })
 
     return [...new Set(files)]

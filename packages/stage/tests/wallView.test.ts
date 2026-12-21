@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredDungeon } from '@cyberdeck/core'
+import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredCondition, type StoredDungeon } from '@cyberdeck/core'
 import { composedLayers, walkScene, type WalkPictures } from '../src/player/walkScene'
 import { viewLayers, type ViewLayer } from '../src/player/wallView'
 import { slotSketch } from '../src/player/wallSketch'
@@ -30,9 +30,9 @@ const HALL = [
     '[walk: Hall from S facing north]',
 ]
 
-/** The hall's walk as the runtime reaches it, the candle burning as given. */
-function hallWalk(candle = 3) {
-    const story = storyFromText(HALL.map(line => line.replace('Candle = 3', `Candle = ${String(candle)}`)))
+/** The hall's walk as the runtime reaches it, the candle burning as given, its lines as `edit` writes them again. */
+function hallWalk(candle = 3, edit: (line: string) => string = line => line) {
+    const story = storyFromText(HALL.map(line => edit(line.replace('Candle = 3', `Candle = ${String(candle)}`))))
     const runtime = new StoryRuntime(story)
 
     runtime.start(0)
@@ -44,7 +44,7 @@ function hallWalk(candle = 3) {
     }
     const characterId = (name: string) => story.project.characters.find(character => character.name === name)?.id ?? ''
 
-    return { dungeon: step.dungeon, party, sight: step.sight, characterId }
+    return { dungeon: step.dungeon, party, sight: step.sight, characterId, runtime }
 }
 
 /** Each layer as the piece it shows, or `barrel at 1,0` for a picture standing `depth,lane`. */
@@ -89,6 +89,19 @@ describe('the layers of a composed view', () => {
         expect(named(viewLayers(dark.dungeon, dark.party, dark.sight), () => '')).toEqual(['left 0', 'right 0'])
         expect(walkScene(near, viewLayers(near.dungeon, near.party, near.sight), pictures(near.characterId('stone'), [], [])).isDark).toBe(false)
         expect(walkScene(dark, viewLayers(dark.dungeon, dark.party, dark.sight), pictures(dark.characterId('stone'), [], [])).isDark).toBe(true)
+    })
+
+    it('shows a picture standing only if a condition holds while it does, read each time the view is drawn', () => {
+        const onlyWhole = (line: string) => line === '[at B: show barrel]'
+            ? '[at B: show barrel only if Barrel is 1]'
+            : line.replace('[counter: Candle', '[counter: Barrel = 1]\n[counter: Candle')
+        const { dungeon, party, sight, runtime } = hallWalk(3, onlyWhole)
+        const barrels = (holds: (condition: StoredCondition) => boolean) =>
+            named(viewLayers(dungeon, party, sight, holds), () => 'barrel').filter(layer => layer.startsWith('barrel'))
+
+        expect(dungeon.marks.find(mark => mark.letter === 'B')?.showCondition).toBeDefined()
+        expect(barrels(condition => runtime.holds(condition))).toEqual(['barrel at 1,0'])
+        expect(barrels(() => false)).toEqual([])
     })
 
     it('stops the party’s lane at the first wall, which hides what lies behind it', () => {

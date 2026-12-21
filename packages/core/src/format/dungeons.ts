@@ -176,10 +176,14 @@ export function dungeonPictures(dungeon: StoredDungeon, characters: readonly Cha
     ]
 }
 
-/** What a dungeon's marks and every step test: a mark's condition, a door's lock, the condition a step plays under. */
+/** What a mark tests: the condition it plays under, its door's lock, and the one its picture stands under. */
+export function conditionsOfMark(mark: DungeonMark): StoredCondition[] {
+    return [mark.condition, mark.door?.lockedUntil, mark.showCondition].filter(condition => condition !== undefined)
+}
+
+/** What a dungeon's marks and every step test: each mark's conditions, the condition a step plays under. */
 export function markConditions(dungeon: StoredDungeon): StoredCondition[] {
-    return [...dungeon.marks.flatMap(mark => [mark.condition, mark.door?.lockedUntil]), dungeon.everyStep?.condition]
-        .filter(condition => condition !== undefined)
+    return [...dungeon.marks.flatMap(conditionsOfMark), dungeon.everyStep?.condition].filter(condition => condition !== undefined)
 }
 
 /** The project's sounds a dungeon plays in place of the engine's own, by the moment: `[step sound: footstep]`. */

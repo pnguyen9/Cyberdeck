@@ -42,6 +42,7 @@ export function checkDungeonReferences(
         }
         checkCondition(context, mark.condition, mark.sourceLine)
         checkCondition(context, mark.lockedUntil, mark.sourceLine)
+        checkCondition(context, mark.showCondition, mark.sourceLine)
     }
 }
 
