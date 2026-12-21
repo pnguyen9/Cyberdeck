@@ -5,8 +5,8 @@
 
 [style: Ending = gold, large, fade-in]
 
-[stats: Mother has HP 160, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
-[stats: Warden has HP 60, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 1]
+[stats: Mother has HP 160, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0, drawn twice as large]
+[stats: Warden has HP 60, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 1, drawn twice as large]
 [stats: Rat has HP 12, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
 [stats: Moth has HP 18, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
 [stats: Sprite has HP 10, Armour 0, Ghost 0, Fireproof 0, Burning 0, Dazzled 0, Spent 0, Shell 0, Wicks 0]
