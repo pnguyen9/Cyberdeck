@@ -996,7 +996,7 @@ export const messages: Messages = {
             elsewhere: (parameters) => "La décision « " + String(parameters.subject) + " » est déjà déclarée dans " + String(parameters.suggestion) + " : modifiez-la à cet endroit, ou commencez par la déplacer dans Définitions.",
         },
         invalidCounter: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Nom = 0, un nombre (0.00 pour compter en centièmes), ou le nom seul pour commencer à 0.",
-        invalidStats: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Rat has PV 12, Vitesse 4, l’ennemi, puis chaque statistique suivie de son nombre, aucune nommée deux fois.",
+        invalidStats: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Rat has PV 12, Vitesse 4, l’ennemi, puis chaque statistique suivie de son nombre, aucune nommée deux fois, et en dernier, au besoin, sa taille de 0,5 à 3 : drawn twice as large.",
         invalidAdd: {
             blank: "[add: …] attend le nom d’un compteur, suivi du nombre à ajouter s’il est différent de 1 : [add: Confiance 2], [add: Confiance -1].",
             written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Compteur 2, Compteur -1, ou le compteur seul pour ajouter 1.",

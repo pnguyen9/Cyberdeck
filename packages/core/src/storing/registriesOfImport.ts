@@ -66,6 +66,7 @@ function foeStatsOfImport(existing: readonly FoeStats[], result: ImportResult, s
             initial: unitsFromSaved(initial, { decimals }),
             ...(decimals === 0 ? {} : { decimals }),
         })),
+        ...(declaration.size === undefined ? {} : { size: declaration.size }),
     }))
 
     return [...existing.filter(stats => !declared.some(other => other.characterId === stats.characterId)), ...declared]

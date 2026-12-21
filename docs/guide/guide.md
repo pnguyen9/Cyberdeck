@@ -1275,3 +1275,9 @@ Each card counts in `HP of Rat A`, `Speed of Moth`, which start at their stats a
 Every tag aimed at a card takes the value instead of a name: `HP of {Aim}`, `on {Aim}` for a flash, a frame, an overlay or a gauge, `[shake: {Aim}]`, `[foes: remove {Aim}]`. Each reads the card the value holds as it plays, so the party's turns and the foes' can mix in one loop sorted by speed. `[if: Aim is Rat A]` tests which card it holds, and `[if: no foes are left]` ends the fight. The Index lists each kind's stats, and the suggestions in a tag offer the cards' counters wherever a counter goes.
 
 The next pick replaces the card in `Aim`. To keep it, say the foe a spell marked, copy it into another decision: `[set: Marked = {Aim}]` gives `Marked` the same card, and `HP of {Marked}` or `on {Marked}` aim at it until it is set again. Declare that decision with a value for the time it holds no card, `[decision: Marked = nobody]`; a counter or a place of a list cannot keep a card.
+
+During a walk, each foe also stands in the view, all at the same size. A boss stands out drawn larger: `drawn twice as large`, or `drawn 1.5 times as large` (from 0.5 to 3), after its stats. It takes as many shares of the view's width as its size, the other foes making room, and never stands taller than the view. Datajack 3.14.2 or later draws it so; earlier players, at the usual size:
+
+```text
+[stats: Queen has HP 60, Speed 3, drawn twice as large]
+```

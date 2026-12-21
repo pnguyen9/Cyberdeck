@@ -28,6 +28,8 @@ export interface StageCatalog {
     illustrationUrl: (illustrationId: string) => string | null
     /** The picture frame of the text box or the name plate, null when the game has none. */
     frameUrl: (frame: keyof Frames) => string | null
+    /** How many times as large a foe's sprite stands in a walk's or a street's view, `drawn twice as large`: 1 unless told. */
+    foeSize: (characterId: string) => number
     /** The colour of a character's name, `#rrggbb`, null for the plate's own. */
     nameColor: (characterId: string) => string | null
     /** The game's fonts that have a file, for the player to load before the CSS names them. */
@@ -74,6 +76,7 @@ export function createStageCatalog(story: PlayableStory): StageCatalog {
         illustrationName: illustrationId => illustrations.get(illustrationId)?.name ?? '',
         illustrationUrl: illustrationId => urlOf(illustrations.get(illustrationId)?.assetId),
         frameUrl: frame => urlOf(project.frames[frame]),
+        foeSize: characterId => project.foeStats?.find(stats => stats.characterId === characterId)?.size ?? 1,
         nameColor: characterId => characters.get(characterId)?.nameColor ?? null,
         fonts: project.fonts.flatMap(font => {
             const url = urlOf(font.assetId)

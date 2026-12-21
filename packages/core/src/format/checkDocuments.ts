@@ -12,6 +12,7 @@ import {
     type VideoClip,
     WALK_FACINGS,
     GAUGE_PLACES,
+    FOE_SIZES,
 } from './storyFormat'
 import { STYLE_PROPERTIES } from './textStyles'
 import { isRecord } from '../shared/jsonValues'
@@ -150,8 +151,12 @@ const dungeon: Check<StoredDungeon> = withOptional('named', byLanguage(string), 
     ))
 ))
 
-/** `[stats: Rat has HP 12, Speed 4]`: a character's stats, each a counter's name, number and decimals. */
-const foeStats = object({ characterId: string, stats: array(withDecimals(object({ name: string, initial: integer }))) })
+/** A foe's sprite size, `drawn twice as large`, within `FOE_SIZES`. */
+const foeSize: Check<number> = (value, path) =>
+    finiteNumber(value, path) >= FOE_SIZES.least && (value as number) <= FOE_SIZES.most ? (value as number) : fail(path, 'a foe\'s size')
+
+/** `[stats: Rat has HP 12, Speed 4, drawn twice as large]`: a character's stats, each a counter's name, number and decimals, and its sprites' size. */
+const foeStats = withOptional('size', foeSize, object({ characterId: string, stats: array(withDecimals(object({ name: string, initial: integer }))) }))
 
 export const checkProjectDocument: Check<ProjectDocument> = (value, path) => {
     const project = checkProjectFields(

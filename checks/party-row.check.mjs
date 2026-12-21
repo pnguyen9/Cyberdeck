@@ -247,7 +247,7 @@ async function besideTheView(page) {
     await advanceUntil(page, step => step !== 'Down into the hall.')
     await page.waitFor('.viewport .walk-frame')
     await pause(900)
-    page.check('in a walk, the cards stand in two columns beside the framed view, the first half of the party on the left, above the menu', await page.evaluate(`(() => {
+    const columns = await page.evaluate(`(() => {
     const box = selector => document.querySelector('.viewport ' + selector).getBoundingClientRect()
     const left = box('.party.beside.left')
     const right = box('.party.beside.right')
@@ -256,7 +256,13 @@ async function besideTheView(page) {
     const names = side => [...document.querySelectorAll('.viewport .party.beside.' + side + ' .card .plate')]
       .map(plate => plate.textContent.trim())
     return [left.right <= frame.left, right.left >= frame.right, Math.max(left.bottom, right.bottom) <= menu.top + 1, names('left'), names('right')]
-  })()`), [true, true, true, ['Bryn', 'Ash'], ['Wren', 'Kit']])
+  })()`)
+
+    page.check(
+        'in a walk, the cards stand in two columns beside the framed view, the first half of the party on the left, above the menu',
+        columns,
+        [true, true, true, ['Bryn', 'Ash'], ['Wren', 'Kit']],
+    )
     await page.screenshot('party-row-walk')
     await staysClear(page, 'in a walk', 'party-row-walk')
     await page.press('p')

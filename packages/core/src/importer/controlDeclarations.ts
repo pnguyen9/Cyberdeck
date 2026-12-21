@@ -1,7 +1,9 @@
 import { readListItems } from '../format/lists'
 import { normalizeName } from '../format/names'
+import { FOE_SIZES } from '../format/storyFormat'
 import { required } from '../shared/required'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
+import type { FoeStatsDeclaration } from './importTypes'
 import {
     asInTags,
     declarationKind,
@@ -115,23 +117,34 @@ function declareShown({ directive, text, line }: WrittenControl, context: Contro
     }
 }
 
+/** `drawn twice as large`, `drawn 1.5 times as large`, the last phrase of a `[stats]`: the size, or null for another phrase. */
+function readFoeSize(phrase: string): number | null {
+    const size = /^drawn\s+(twice|\d+(?:\.\d+)?\s+times)\s+as\s+large$/i.exec(phrase.trim())?.[1]
+
+    return size === undefined ? null : size.toLowerCase() === 'twice' ? 2 : Number.parseFloat(size)
+}
+
 /**
  * `[stats: Rat has HP 12, Speed 4]`: each stat a name and a number, written as a counter's, `Speed 1.50` counting in
- * hundredths. Null for anything else, or a stat named twice.
+ * hundredths, and last, perhaps, how large its sprites are drawn, `drawn twice as large` (`FOE_SIZES`). Null for
+ * anything else, a stat named twice or a size out of bounds.
  */
-export function readFoeStats(written: string): { character: string; stats: { name: string; initial: number; decimals: number }[] } | null {
+export function readFoeStats(written: string): Omit<FoeStatsDeclaration, 'sourceLine'> | null {
     const sentence = /^(.*\S)\s+has\s+(\S.*)$/i.exec(written.trim().replace(/\s+/g, ' '))
-    const stats = (sentence?.[2] ?? '').split(',').map(part => {
+    const parts = (sentence?.[2] ?? '').split(',')
+    const size = readFoeSize(parts.at(-1) ?? '')
+    const stats = (size === null ? parts : parts.slice(0, -1)).map(part => {
         const stat = /^(.*\S)\s+(-?\d+(?:\.\d+)?)$/.exec(part.trim())
         const initial = stat === null ? null : readAmount(stat[2] ?? '')
 
         return stat === null || initial === null ? null : { name: stat[1] ?? '', initial, decimals: decimalsWritten(stat[2] ?? '') }
     })
     const names = new Set(stats.map(stat => normalizeName(stat?.name ?? '')))
+    const isSizeOutOfBounds = size !== null && (size < FOE_SIZES.least || size > FOE_SIZES.most)
 
-    return sentence === null || stats.some(stat => stat === null) || names.size < stats.length
+    return sentence === null || stats.some(stat => stat === null) || names.size < stats.length || isSizeOutOfBounds
         ? null
-        : { character: sentence[1] ?? '', stats: stats.filter(stat => stat !== null) }
+        : { character: sentence[1] ?? '', stats: stats.filter(stat => stat !== null), ...(size === null || size === 1 ? {} : { size }) }
 }
 
 function declareStats({ directive, text, line }: WrittenControl, context: ControlContext) {

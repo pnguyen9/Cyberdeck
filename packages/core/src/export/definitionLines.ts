@@ -82,7 +82,10 @@ export function globalDefinitionLines(
         ...dungeonLines(project, documents, language),
         ...(project.foeStats ?? []).flatMap(stats => {
             const character = project.characters.find(candidate => candidate.id === stats.characterId)
-            const written = stats.stats.map(stat => `${stat.name} ${writtenAmount(stat.initial, stat)}`).join(', ')
+            const written = [
+                ...stats.stats.map(stat => `${stat.name} ${writtenAmount(stat.initial, stat)}`),
+                ...(stats.size === undefined ? [] : [stats.size === 2 ? 'drawn twice as large' : `drawn ${String(stats.size)} times as large`]),
+            ].join(', ')
 
             return character === undefined ? [] : [`[stats: ${character.name} has ${written}]`]
         }),

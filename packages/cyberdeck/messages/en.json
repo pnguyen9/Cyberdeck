@@ -1854,7 +1854,7 @@
     "@problem.invalidCounter": "A [counter: …] that cannot be read; {subject} is what the writer wrote.",
     "problem.invalidCounter": "“{subject}” should look like: Name = 0, a number (0.00 for one counting in hundredths), or the name alone to start at 0.",
     "@problem.invalidStats": "A [stats: …] that cannot be read; {subject} is what the writer wrote.",
-    "problem.invalidStats": "“{subject}” should look like: Rat has HP 12, Speed 4, the foe, then each stat with its number, no stat named twice.",
+    "problem.invalidStats": "“{subject}” should look like: Rat has HP 12, Speed 4, the foe, then each stat with its number, no stat named twice, and last, if wanted, its size from 0.5 to 3: drawn twice as large.",
     "@problem.invalidAdd": "[add: …] that cannot be read.",
     "@problem.invalidAdd.blank": "Nothing written after add.",
     "problem.invalidAdd.blank": "[add: …] needs the name of a counter, and an amount if not 1: [add: Trust 2], [add: Trust -1].",

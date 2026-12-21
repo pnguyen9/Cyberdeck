@@ -1008,6 +1008,8 @@ export interface Messages {
             readonly aimed: string
             /** How a card picked is kept in another decision, so that a later pick does not replace it. */
             readonly kept: string
+            /** Introduces a kind of foe drawn larger in a walk's view, a boss among common foes. */
+            readonly size: string
         }
     }
 }

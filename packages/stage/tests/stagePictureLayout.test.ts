@@ -4,13 +4,17 @@ import { coverColour, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, 
 import { coverStyle, musicHeardOf, musicUrlOf } from '../src/player/stageLayers'
 import { stagePictureLayout, stagePictureUrls, type ImageSize } from '../src/player/stagePictureLayout'
 
-/** Every asset has a file, `<id>.png`, but `missing`; characters are drawn facing left, `una` in upper body. */
+/**
+ * Every asset has a file, `<id>.png`, but `missing`; characters are drawn facing left, `una` in upper body; the foe
+ * `queen` is drawn twice as large.
+ */
 const catalog = {
     backgroundUrl: backgroundId => backgroundId === 'missing' ? null : `${backgroundId}.png`,
     expressionUrl: (_characterId, expressionId) => expressionId === 'missing' ? null : `${expressionId}.png`,
     illustrationUrl: illustrationId => illustrationId === 'missing' ? null : `${illustrationId}.png`,
     drawnFacing: () => 'left',
     framing: characterId => characterId === 'una' ? 'upperBody' : 'fullBody',
+    foeSize: characterId => characterId === 'queen' ? 2 : 1,
 } as Partial<StageCatalog> as StageCatalog
 
 function character(overrides: Partial<CharacterOnStage> = {}): CharacterOnStage {
@@ -210,6 +214,13 @@ describe('the foes standing in a walk\'s view, in the picture of the stage', () 
         'attack.png': { width: 400, height: 480 },
         'calm.png': { width: 10, height: 10 },
     }
+
+    it('stand grown by their size from their feet, a large foe alone no taller than a sprite of the usual size', () => {
+        const stage = { ...EMPTY_STAGE, foes: [{ characterId: 'queen', expressionId: 'attack' }] }
+        const steps = stagePictureLayout(stage, catalog, url => sizes[url] ?? null, () => undefined, true)
+
+        expect(steps.at(-1)).toEqual({ kind: 'image', url: 'attack.png', x: 560, y: 120, width: 800, height: 960, mirroredAround: null, filter: 'none' })
+    })
 
     it('stand each in its share of the width, fitted to a box shrunk for two, after the characters', () => {
         const stage = { ...EMPTY_STAGE, foes, characters: [character({ characterId: 'ada' })] }

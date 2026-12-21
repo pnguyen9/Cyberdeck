@@ -9,7 +9,7 @@ import { storyFromText } from '../runtime/storyFromText'
  * and a test of the foes left.
  */
 const FIGHT = [
-    '[stats: Rat has HP 12, Burning 0]',
+    '[stats: Rat has HP 12, Burning 0, drawn 1.5 times as large]',
     '[stats: Moth has HP 5, Burning 0.50]',
     '[decision: Kind = Rat | Moth]',
     '[decision: Marked = nobody]',

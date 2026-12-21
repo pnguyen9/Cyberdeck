@@ -153,6 +153,27 @@ describe('stats of foes', () => {
         expect(playerFormatVersion(story.project, story.chapters)).toBe('3.14')
     })
 
+    it('reads how large a kind of foe is drawn, last, and writes it back', () => {
+        const sized = storyFromText([
+            '[stats: Queen has HP 60, drawn twice as large]',
+            '[stats: Rat has HP 12, drawn 1.5 times as large]',
+            '[foes: Queen, Rat]',
+            'Two.',
+        ])
+        const text = exportText(sized.project, sized.chapters, { declareDecisions: true })
+
+        expect(sized.project.foeStats?.map(stats => stats.size)).toEqual([2, 1.5])
+        expect(text).toContain('[stats: Queen has HP 60, drawn twice as large]')
+        expect(text).toContain('[stats: Rat has HP 12, drawn 1.5 times as large]')
+        const usual = storyFromText(['[stats: Rat has HP 12, drawn 1 times as large]', '[foes: Rat]', 'One.'])
+
+        expect(usual.project.foeStats?.[0]?.size).toBeUndefined()
+        expect(problemsOf(['[stats: Rat has HP 12, drawn 5 times as large]', 'Text.']))
+            .toEqual([['error', 'invalidStats', 'Rat has HP 12, drawn 5 times as large']])
+        expect(problemsOf(['[stats: Rat has drawn twice as large, HP 12]', 'Text.']))
+            .toEqual([['error', 'invalidStats', 'Rat has drawn twice as large, HP 12']])
+    })
+
     it('reports stats it cannot read, and a counter of a card whose character has no such stat', () => {
         expect(problemsOf(['[stats: Rat has HP]', 'Text.'])).toEqual([['error', 'invalidStats', 'Rat has HP']])
         expect(problemsOf(['[stats: Rat has HP 12, HP 3]', 'Text.'])).toEqual([['error', 'invalidStats', 'Rat has HP 12, HP 3']])

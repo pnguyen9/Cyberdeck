@@ -342,7 +342,15 @@ export interface CardRef {
 export interface FoeStats {
     characterId: string
     stats: FoeStat[]
+    /**
+     * `drawn twice as large`, `drawn 1.5 times as large`: how many times as large each card's sprite stands in a walk's
+     * or a street's view as a foe of the usual size would, a boss towering over the others. 1 when absent. Since 3.14.2.
+     */
+    size?: number
 }
+
+/** The sizes a foe's sprite may be drawn at, `drawn … times as large`. */
+export const FOE_SIZES = { least: 0.5, most: 3 } as const
 
 /** `HP 12`: a counter each card gets, in its units, as a counter declared `HP = 12` counts. */
 export interface FoeStat {

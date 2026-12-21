@@ -911,7 +911,7 @@
     "problem.duplicateDecision.twice": "La décision «\u00a0{subject}\u00a0» est déclarée deux fois\u00a0: ne gardez qu’une déclaration.",
     "problem.duplicateDecision.elsewhere": "La décision «\u00a0{subject}\u00a0» est déjà déclarée dans {suggestion}\u00a0: modifiez-la à cet endroit, ou commencez par la déplacer dans Définitions.",
     "problem.invalidCounter": "«\u00a0{subject}\u00a0» doit s’écrire ainsi\u00a0: Nom = 0, un nombre (0.00 pour compter en centièmes), ou le nom seul pour commencer à 0.",
-    "problem.invalidStats": "«\u00a0{subject}\u00a0» doit s’écrire ainsi\u00a0: Rat has PV 12, Vitesse 4, l’ennemi, puis chaque statistique suivie de son nombre, aucune nommée deux fois.",
+    "problem.invalidStats": "«\u00a0{subject}\u00a0» doit s’écrire ainsi\u00a0: Rat has PV 12, Vitesse 4, l’ennemi, puis chaque statistique suivie de son nombre, aucune nommée deux fois, et en dernier, au besoin, sa taille de 0,5 à 3\u00a0: drawn twice as large.",
     "problem.invalidAdd.blank": "[add: …] attend le nom d’un compteur, suivi du nombre à ajouter s’il est différent de 1\u00a0: [add: Confiance 2], [add: Confiance -1].",
     "problem.invalidAdd.written": "«\u00a0{subject}\u00a0» doit s’écrire ainsi\u00a0: Compteur 2, Compteur -1, ou le compteur seul pour ajouter 1.",
     "problem.unknownCounter": "Aucun compteur ne s’appelle «\u00a0{subject}\u00a0»\u00a0: déclarez-le avec [counter: {subject}], ou utilisez directement [add: {subject}].",
