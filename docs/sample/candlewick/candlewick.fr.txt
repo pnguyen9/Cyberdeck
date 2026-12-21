@@ -24,6 +24,25 @@
 [decision: Ware = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu | Back]
 [shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Spare candles as Bougies de rechange, Wren wields as Arme de Wren, Wren wears as Armure de Wren, Bryn wields as Arme de Bryn, Bryn wears as Armure de Bryn, Garran wields as Arme de Garran, Garran wears as Armure de Garran, Corin wields as Arme de Corin, Corin wears as Armure de Corin, Gear as Équipement acheté]
 
+[character: Wax crate as Caisse scellée]
+[character: Wax drips as Coulures de cire]
+[character: Rotten boards as Planches pourries]
+[character: Tallow vat as Cuve de suif]
+[character: Lectern as Lutrin]
+[character: Drying rack as Séchoirs]
+[character: Mould bench as Établi aux moules]
+[character: Oil barrels as Tonneaux d’huile]
+[character: Old well as Vieux puits]
+[character: Wax scraps as Rognures de cire]
+[character: Iron cage as Cage de fer]
+[character: Candle niche as Niche à bougie]
+[character: Moth eggs as Œufs de teigne]
+[character: Silk nest as Nid de soie]
+[character: Great candle as Grand cierge]
+[character: Lamp heap as Tas de mèches]
+[character: Silk bundle as Ballot de soie]
+[character: Silk ropes as Cordes de soie]
+
 [dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right, named Les caves]
 # # # # # # # # #
 # U . . C . . . #
@@ -36,11 +55,11 @@
 # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
-[at C: play Sealed crate, once]
+[at C: play Sealed crate, once, show Wax crate]
 [at M: play Wax moth, only if Moth is not Beaten]
 [at E: play Old carving, once]
 [at L: play Silk cocoon, only if Lamplighter is not Freed]
-[at W: play Wax trail, when observed]
+[at W: play Wax trail, when observed, show Wax drips]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Undercroft foes, only if Danger is 1 and Safe steps < 0]
@@ -57,7 +76,7 @@
 # # # . . . # H #
 # # # # # # # # #
 [end]
-[at P: play Rotten floor, once]
+[at P: play Rotten floor, once, show Rotten boards]
 [at Q: play Warden stairs, show Downstairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
@@ -75,17 +94,17 @@
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
-[at V: play Dipping vat, once]
-[at T: play Tally ledger]
+[at V: play Dipping vat, once, show Tallow vat]
+[at T: play Tally ledger, show Lectern]
 [at F: play Rendering furnace, only if Furnace is not Lit, show Great furnace]
-[at M: play Drying racks, only if Racks is not Cleared]
-[at P: play Pewter moulds, once]
-[at W: play Oil cellar, once]
-[at E: play Echo well, when observed]
+[at M: play Drying racks, only if Racks is not Cleared, show Drying rack]
+[at P: play Pewter moulds, once, show Mould bench]
+[at W: play Oil cellar, once, show Oil barrels]
+[at E: play Echo well, when observed, show Old well]
 [at R: door, locked until Seals is Open, play Seal door, shown on the map]
-[at B: play Beetle larder, only if Larder is not Cleared]
-[at X: play Hoist cage, shown on the map]
-[at K: play Shrine candle, once]
+[at B: play Beetle larder, only if Larder is not Cleared, show Wax scraps]
+[at X: play Hoist cage, show Iron cage, shown on the map]
+[at K: play Shrine candle, once, show Candle niche]
 [at D: way out = Down, show Downstairs, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Halls foes, only if Danger is 1 and Safe steps < 0]
 
@@ -101,13 +120,13 @@
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
-[at N: play Nursery, once]
+[at N: play Nursery, once, show Moth eggs]
 [at E: play The hum]
-[at G: play Grub nest, only if Nest is not Cleared]
-[at W: play Weeping candle, once]
-[at L: play Lamp hoard, once]
-[at C: play Sleepy cocoon, once]
-[at B: play Silk bridge, once]
+[at G: play Grub nest, only if Nest is not Cleared, show Silk nest]
+[at W: play Weeping candle, once, show Great candle]
+[at L: play Lamp hoard, once, show Lamp heap]
+[at C: play Sleepy cocoon, once, show Silk bundle]
+[at B: play Silk bridge, once, show Silk ropes]
 [at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Hive foes, only if Danger is 1 and Safe steps < 0]
@@ -143,7 +162,7 @@ En bas, les flèches vous font avancer dans les caves, et la touche E ou le bout
 [else if: Visit is Inn]
 [play: At the inn]
 [else if: Quest is not Given]
-[bg: trapdoor]
+[bg: trapdoor-bolted]
 La trappe derrière la chandellerie est verrouillée. C’est Hesper qui garde la clé.
 [bg: lane]
 [else]
@@ -182,7 +201,7 @@ Vous remontez dans la ruelle des Mèches. L’air de la nuit est frais, après l
 [end]
 [end]
 [end]
-[bg: lane]
+[bg: lane-dawn]
 [music: lane]
 [play: Rest]
 Vous ressortez dans la ruelle des Mèches alors que le ciel pâlit. Derrière vous, les caves se taisent enfin.
@@ -204,6 +223,7 @@ Bryn pose le paquet qu’elle a porté tout le long de la remontée. Pip, la cha
 [if: Lamplighter is Freed]
 — Hesper : Et Corin ! On croyait que les caves t’avaient gardé pour de bon. Entrez, tous les quatre. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
 — Corin : Oh, je… merci. Seulement, les réverbères d’abord, je crois. Ensuite le petit déjeuner. Ensuite, enfin… encore les réverbères, sans doute.
+[bg: lane-dawn-lit]
 Le long de la ruelle, un à un, les réverbères se rallument.
 [else]
 — Hesper : Entrez, tous les trois. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
@@ -552,6 +572,7 @@ Wren regarde la bougie dans sa lanterne. Elle était grande quand Hesper l’a a
 [ask code: Riddle = bougie | une bougie | chandelle | une chandelle | cierge | un cierge]
 [end]
 [if: Riddle is right]
+[sound: lock]
 « Passez, alors, dit la porte, et gardez votre lumière près de vous. » Sa serrure tourne avec un lourd claquement.
 [else]
 [add: Riddle tries]
@@ -816,6 +837,7 @@ Une porte de carreaux verts, avec trois sceaux de cire alignés : un doré, un 
 > Non, je m’en charge = Try
 [end]
 [if: Seal tries > 2 and Offer is Help]
+[sound: seal]
 Bryn presse les sceaux l’un après l’autre : le blanc pour le suif, le vert pour le laurier, le doré pour la cire d’abeille.
 [set: Seals = Open]
 [else]
@@ -830,9 +852,11 @@ Bryn presse les sceaux l’un après l’autre : le blanc pour le suif, le vert
 [break]
 [else if: Seals pressed is 0 and Seal is White]
 [add: Seals pressed]
+[sound: seal]
 Le sceau blanc s’enfonce dans la porte avec un petit clic.
 [else if: Seals pressed is 1 and Seal is Green]
 [add: Seals pressed]
+[sound: seal]
 Le sceau vert s’enfonce à son tour, avec un autre clic.
 [else if: Seals pressed is 2 and Seal is Gold]
 [set: Seals = Open]
@@ -844,10 +868,12 @@ Le sceau vert s’enfonce à son tour, avec un autre clic.
 [end]
 [end]
 [if: Seals is Open]
+[sound: seal]
 Les sceaux se brisent l’un après l’autre, blanc, vert, doré, et la porte s’ouvre.
 [else if: Seal is Leave]
 Vous reculez. Les sceaux attendent.
 [else]
+[sound: clack]
 Les sceaux ressortent avec un bruit sourd. Ce n’était pas le bon ordre.
 [end]
 
@@ -1005,10 +1031,12 @@ Dom, di, di, dom…
 [end]
 [end]
 [if: Hum is Open]
+[sound: comb]
 Les rayons reprennent l’air, plus fort, et s’écartent comme un rideau.
 [else if: Note is Leave]
 Vous reculez. Les rayons continuent de bourdonner pour eux-mêmes.
 [else]
+[sound: buzz]
 Les rayons vrombissent, fâchés, puis se taisent. Ce n’était pas leur air.
 [end]
 
@@ -1594,6 +1622,7 @@ Les trois mèches du Gardien flamboient, et sa cire qui coulait reprend, dure :
 # Scene: Dazzle one
 [if: HP of {Aim} > 0]
 [set: Dazzled of {Aim} = 1]
+[play: Foe layer]
 [end]
 
 # Scene: Burn
@@ -1615,12 +1644,25 @@ Les trois mèches du Gardien flamboient, et sa cire qui coulait reprend, dure :
 [set: Damage = 2]
 [play: Hit foe]
 [if: Burning of {Aim} < 1]
-[overlay: none on {Aim}]
+[play: Foe layer]
 L’huile brûle encore sur {Aim} : 2 PV en moins, puis les flammes s’éteignent.
 [else]
 L’huile brûle encore sur {Aim} : 2 PV en moins.
 [end]
 [play: Foe falls]
+[end]
+
+# Scene: Foe layer
+[if: HP of {Aim} > 0]
+[if: Burning of {Aim} > 0]
+[overlay: flames on {Aim}]
+[else if: Dazzled of {Aim} is 1]
+[overlay: dazzle on {Aim}]
+[else if: Shell of {Aim} is 1]
+[overlay: shell on {Aim}]
+[else]
+[overlay: none on {Aim}]
+[end]
 [end]
 
 # Scene: Foe turn
@@ -1630,6 +1672,8 @@ La lumière aveugle encore {Acting}, qui trébuche et perd son tour.
 [else if: HP of {Acting} > 0]
 [play: Foe acts]
 [end]
+[set: Aim = {Acting}]
+[play: Foe layer]
 
 # Scene: Foe acts
 [if: Kind is Rat]
@@ -1892,6 +1936,7 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [else]
 [set: Corin bound = 1]
 [end]
+[play: Party layers]
 
 # Scene: Kindle target
 [if: Target is 1]
@@ -2211,6 +2256,8 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [set: Wren burning = 0]
 [wren: down]
 [overlay: none on Wren]
+[else if: Wren bound is 1]
+[overlay: silk on Wren]
 [else if: Wren burning > 0]
 [overlay: flames on Wren]
 [else if: Wren poison is 1]
@@ -2224,6 +2271,8 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [set: Bryn burning = 0]
 [bryn: down]
 [overlay: none on Bryn]
+[else if: Bryn bound is 1]
+[overlay: silk on Bryn]
 [else if: Bryn burning > 0]
 [overlay: flames on Bryn]
 [else if: Bryn poison is 1]
@@ -2237,6 +2286,8 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [set: Garran burning = 0]
 [garran: down]
 [overlay: none on Garran]
+[else if: Garran bound is 1]
+[overlay: silk on Garran]
 [else if: Garran burning > 0]
 [overlay: flames on Garran]
 [else if: Garran poison is 1]
@@ -2255,6 +2306,8 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [set: Corin burning = 0]
 [corin: down]
 [overlay: none on Corin]
+[else if: Corin bound is 1]
+[overlay: silk on Corin]
 [else if: Corin burning > 0]
 [overlay: flames on Corin]
 [else if: Corin poison is 1]

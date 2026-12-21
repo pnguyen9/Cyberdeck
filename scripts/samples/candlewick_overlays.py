@@ -1,7 +1,8 @@
 """The overlays of the Candlewick Undercroft, laid over a character's picture and scaled to it, drawn for
-`candlewick_assets.py`: flames licking up a burning foe (`flames.svg`) and a green haze of moth dust drifting over the
-poisoned (`haze.svg`). Both loop, SVG animations a browser plays in any picture, and leave the character seen through
-them.
+`candlewick_assets.py`: flames licking up a burning foe (`flames.svg`), a green haze of moth dust drifting over the
+poisoned (`haze.svg`), ropes of grub silk wound round a member who will lose a turn (`silk.svg`), white stars
+circling a foe dazzled by Wren's flare (`dazzle.svg`) and the gleaming dome of a tallow beetle's shut shell
+(`shell.svg`). Each loops, SVG animations a browser plays in any picture, and leaves the character seen through it.
 """
 from gradients import Defs, shine
 
@@ -66,3 +67,56 @@ def haze():
                       for across, down, rise, duration, delay in ((140, 640, 160, 2.2, 0), (260, 560, 140, 2.6, 0.7), (380, 680, 180, 2.0, 0.3),
                                                                   (500, 600, 150, 2.8, 1.1), (320, 460, 120, 2.4, 1.6)))
     return OVERLAY.format(defs.svg(), clouds + bubbles)
+
+
+def silk():
+    """Ropes of grey grub silk wound round a character's arms and body below the face, swaying a little, loose ends hanging."""
+    defs = Defs('silk-')
+    rope = defs.bands('rope', [(0, '#8a8478', 0.8), (0.5, '#f4f0e8', 0.9), (1, '#8a8478', 0.8)])
+    strand = '<path d="M30 610 Q320 560 610 520" stroke="#e8e2d6" stroke-width="8" fill="none" opacity="0.8"/>'
+    bands = ''.join(('<path d="M40 {0} Q320 {1} 600 {2} L600 {3} Q320 {4} 40 {5} Z" fill="{6}" stroke="#4a463e" stroke-width="4"/>'
+                     '<path d="M70 {7} Q320 {8} 570 {9}" stroke="#fff" stroke-width="3" fill="none" opacity="0.5"/>').format(
+        top, top + tilt, top - tilt, top - tilt + 46, top + tilt + 46, top + 46, rope, top + 18, top + tilt + 18, top - tilt + 18)
+        for top, tilt in ((560, 26), (640, -30), (722, 22)))
+    ends = ''.join('<path d="M{0} {1} q{2} 60 {3} 130" stroke="#d8d2c6" stroke-width="10" fill="none" stroke-linecap="round"/>'.format(
+        across, down, bend, bend / 3) for across, down, bend in ((60, 590, -30), (590, 650, 30)))
+    sway = ('<g><animateTransform attributeName="transform" type="rotate" values="0 320 450;1.5 320 450;0 320 450;-1.5 320 450;0 320 450" '
+            'dur="2.4s" repeatCount="indefinite"/>{0}</g>').format(strand + bands + ends)
+    return OVERLAY.format(defs.svg(), sway)
+
+
+def star(across, down, size, fill):
+    """A four-pointed star of light."""
+    return '<path d="M{0} {1} L{2} {3} L{4} {5} L{2} {6} L{0} {7} L{8} {6} L{9} {5} L{8} {3} Z" fill="{10}"/>'.format(
+        across, down - size, across + size * 0.22, down - size * 0.22, across + size, down, down + size * 0.22, down + size,
+        across - size * 0.22, across - size, fill)
+
+
+def dazzle():
+    """A white glare over a dazzled character, and stars of light circling its head, twinkling as they go."""
+    defs = Defs('dazzle-')
+    glare = defs.halo('glare', '#fffbe8', 0.75)
+    light = defs.radial('star', '#ffffff', '#ffe070', 0.5, 0.5, 0.6)
+    orbit = 'M110 230 A210 60 0 1 1 530 230 A210 60 0 1 1 110 230'
+    stars = ''.join(('<g><animateMotion path="{0}" dur="2.5s" begin="-{1}s" repeatCount="indefinite"/>'
+                     '<g><animate attributeName="opacity" values="1;0.35;1" dur="{2}s" repeatCount="indefinite"/>{3}</g></g>').format(
+        orbit, start, duration, star(0, 0, size, light)) for start, duration, size in ((0, 0.7, 46), (0.5, 0.9, 34), (1.0, 0.6, 42), (1.5, 0.8, 30), (2.0, 1.0, 38)))
+    ring = '<path d="{0}" fill="none" stroke="#fff4c0" stroke-width="6" stroke-dasharray="30 26" opacity="0.6"/>{1}'.format(orbit, stars)
+    flash = '<ellipse cx="320" cy="300" rx="320" ry="300" fill="{0}"><animate attributeName="opacity" values="0.9;0.5;0.9" dur="1.2s" repeatCount="indefinite"/></ellipse>'.format(glare)
+    return OVERLAY.format(defs.svg(), flash + ring)
+
+
+def shell():
+    """A dome of hard, polished tallow shut over a character, a gleam sweeping across it again and again."""
+    defs = Defs('shell-')
+    dome = defs.bands('dome', [(0, '#fff4c8', 0.4), (0.6, '#e0c070', 0.2), (1, '#a07a30', 0.35)])
+    gleam = defs.bands('gleam', [(0, '#fff', 0), (0.5, '#fff', 0.8), (1, '#fff', 0)], 1, 0)
+    outline = 'M30 790 Q30 320 320 320 Q610 320 610 790 Z'
+    body = ('<path d="{0}" fill="{1}" stroke="#c89a40" stroke-width="10" opacity="0.9"/>'
+            '<path d="M80 770 Q80 365 320 365" stroke="#fffbe8" stroke-width="10" fill="none" opacity="0.7" stroke-linecap="round"/>'
+            '<clipPath id="shell-inside"><path d="{0}"/></clipPath>'
+            '<g clip-path="url(#shell-inside)"><rect x="-200" y="200" width="160" height="640" fill="{2}" transform="skewX(-20)">'
+            '<animate attributeName="x" values="-200;760" dur="1.6s" repeatCount="indefinite"/></rect></g>').format(outline, dome, gleam)
+    rivets = ''.join('<circle cx="{0}" cy="{1}" r="12" fill="#fff0b0" stroke="#a07a30" stroke-width="4"/>'.format(across, down)
+                     for across, down in ((110, 560), (320, 380), (530, 560), (200, 430), (440, 430)))
+    return OVERLAY.format(defs.svg(), body + rivets)

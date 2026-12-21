@@ -167,11 +167,11 @@
 # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
-[at C: play Sealed crate, once]
+[at C: play Sealed crate, once, show Wax crate]
 [at M: play Wax moth, only if Moth is not Beaten]
 [at E: play Old carving, once]
 [at L: play Silk cocoon, only if Lamplighter is not Freed]
-[at W: play Wax trail, when observed]
+[at W: play Wax trail, when observed, show Wax drips]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
 [at D: way out = Down, show Downstairs, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 12, play Undercroft foes, only if Danger is 1 and Safe steps < 0]
@@ -188,7 +188,7 @@
 # # # . . . # H #
 # # # # # # # # #
 [end]
-[at P: play Rotten floor, once]
+[at P: play Rotten floor, once, show Rotten boards]
 [at Q: play Warden stairs, show Downstairs, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
@@ -206,17 +206,17 @@
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
-[at V: play Dipping vat, once]
-[at T: play Tally ledger]
+[at V: play Dipping vat, once, show Tallow vat]
+[at T: play Tally ledger, show Lectern]
 [at F: play Rendering furnace, only if Furnace is not Lit, show Great furnace]
-[at M: play Drying racks, only if Racks is not Cleared]
-[at P: play Pewter moulds, once]
-[at W: play Oil cellar, once]
-[at E: play Echo well, when observed]
+[at M: play Drying racks, only if Racks is not Cleared, show Drying rack]
+[at P: play Pewter moulds, once, show Mould bench]
+[at W: play Oil cellar, once, show Oil barrels]
+[at E: play Echo well, when observed, show Old well]
 [at R: door, locked until Seals is Open, play Seal door, shown on the map]
-[at B: play Beetle larder, only if Larder is not Cleared]
-[at X: play Hoist cage, shown on the map]
-[at K: play Shrine candle, once]
+[at B: play Beetle larder, only if Larder is not Cleared, show Wax scraps]
+[at X: play Hoist cage, show Iron cage, shown on the map]
+[at K: play Shrine candle, once, show Candle niche]
 [at D: way out = Down, show Downstairs, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 10, play Halls foes, only if Danger is 1 and Safe steps < 0]
 
@@ -232,13 +232,13 @@
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
-[at N: play Nursery, once]
+[at N: play Nursery, once, show Moth eggs]
 [at E: play The hum]
-[at G: play Grub nest, only if Nest is not Cleared]
-[at W: play Weeping candle, once]
-[at L: play Lamp hoard, once]
-[at C: play Sleepy cocoon, once]
-[at B: play Silk bridge, once]
+[at G: play Grub nest, only if Nest is not Cleared, show Silk nest]
+[at W: play Weeping candle, once, show Great candle]
+[at L: play Lamp hoard, once, show Lamp heap]
+[at C: play Sleepy cocoon, once, show Silk bundle]
+[at B: play Silk bridge, once, show Silk ropes]
 [at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
 [every step: add Candle -0.06, add Safe steps -1, set Danger = random 1 9, play Hive foes, only if Danger is 1 and Safe steps < 0]
@@ -274,7 +274,7 @@ Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fi
 [else if: Visit is Inn]
 [play: At the inn]
 [else if: Quest is not Given]
-[bg: trapdoor]
+[bg: trapdoor-bolted]
 The trapdoor behind the chandlery is bolted. Hesper keeps the key.
 [bg: lane]
 [else]
@@ -313,7 +313,7 @@ You climb back up into Candlewick Lane. The night air is cool after the cellars.
 [end]
 [end]
 [end]
-[bg: lane]
+[bg: lane-dawn]
 [music: lane]
 [play: Rest]
 You climb out into Candlewick Lane as the sky turns pale. Behind you, the cellars are quiet at last.
@@ -335,6 +335,7 @@ Bryn sets down the bundle she carried all the way up. Pip, the inn's cat, yawns,
 [if: Lamplighter is Freed]
 — Hesper: And Corin! We thought the cellars had you for good. Come in, all four of you. Breakfast is on the house, and so is every candle you will ever need.
 — Corin: Oh, I— thank you. Only, the lamps first, I think. Then breakfast. Then, well… the lamps again, probably.
+[bg: lane-dawn-lit]
 Down the lane, one by one, the lamps come back to life.
 [else]
 — Hesper: Come in, all three of you. Breakfast is on the house, and so is every candle you will ever need.
@@ -683,6 +684,7 @@ Wren looks at the candle in his lantern. It was tall when Hesper lit it. It is s
 [ask code: Riddle = candle | a candle | candles | taper | a taper]
 [end]
 [if: Riddle is right]
+[sound: lock]
 “Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.
 [else]
 [add: Riddle tries]
@@ -947,6 +949,7 @@ A door of green tile, with three wax seals set in a row: gold, white and green. 
 > No, I'll press them = Try
 [end]
 [if: Seal tries > 2 and Offer is Help]
+[sound: seal]
 Bryn presses the seals one after the other: white for the tallow, green for the bayberry, gold for the beeswax.
 [set: Seals = Open]
 [else]
@@ -961,9 +964,11 @@ Bryn presses the seals one after the other: white for the tallow, green for the 
 [break]
 [else if: Seals pressed is 0 and Seal is White]
 [add: Seals pressed]
+[sound: seal]
 The white seal sinks into the door with a soft click.
 [else if: Seals pressed is 1 and Seal is Green]
 [add: Seals pressed]
+[sound: seal]
 The green seal sinks in after it, with another click.
 [else if: Seals pressed is 2 and Seal is Gold]
 [set: Seals = Open]
@@ -975,10 +980,12 @@ The green seal sinks in after it, with another click.
 [end]
 [end]
 [if: Seals is Open]
+[sound: seal]
 The seals crack one after the other, white, green, gold, and the door swings open.
 [else if: Seal is Leave]
 You step back from the door. The seals wait.
 [else]
+[sound: clack]
 The seals pop back out with a dull clack. That was not the right order.
 [end]
 
@@ -1136,10 +1143,12 @@ Dum, dee, dee, dum…
 [end]
 [end]
 [if: Hum is Open]
+[sound: comb]
 The comb hums the tune back, louder, and parts like a curtain.
 [else if: Note is Leave]
 You step back. The comb goes on humming to itself.
 [else]
+[sound: buzz]
 The comb buzzes crossly and falls quiet. That was not its tune.
 [end]
 
@@ -1725,6 +1734,7 @@ The Warden's three wicks flare up, and its running wax sets hard again: 15 HP ba
 # Scene: Dazzle one
 [if: HP of {Aim} > 0]
 [set: Dazzled of {Aim} = 1]
+[play: Foe layer]
 [end]
 
 # Scene: Burn
@@ -1746,12 +1756,25 @@ The Warden's three wicks flare up, and its running wax sets hard again: 15 HP ba
 [set: Damage = 2]
 [play: Hit foe]
 [if: Burning of {Aim} < 1]
-[overlay: none on {Aim}]
+[play: Foe layer]
 The oil still burns on {Aim}: 2 damage, and the flames go out.
 [else]
 The oil still burns on {Aim}: 2 damage.
 [end]
 [play: Foe falls]
+[end]
+
+# Scene: Foe layer
+[if: HP of {Aim} > 0]
+[if: Burning of {Aim} > 0]
+[overlay: flames on {Aim}]
+[else if: Dazzled of {Aim} is 1]
+[overlay: dazzle on {Aim}]
+[else if: Shell of {Aim} is 1]
+[overlay: shell on {Aim}]
+[else]
+[overlay: none on {Aim}]
+[end]
 [end]
 
 # Scene: Foe turn
@@ -1761,6 +1784,8 @@ Blinded by the light, {Acting} stumbles, its turn lost.
 [else if: HP of {Acting} > 0]
 [play: Foe acts]
 [end]
+[set: Aim = {Acting}]
+[play: Foe layer]
 
 # Scene: Foe acts
 [if: Kind is Rat]
@@ -2023,6 +2048,7 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [else]
 [set: Corin bound = 1]
 [end]
+[play: Party layers]
 
 # Scene: Kindle target
 [if: Target is 1]
@@ -2342,6 +2368,8 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [set: Wren burning = 0]
 [wren: down]
 [overlay: none on Wren]
+[else if: Wren bound is 1]
+[overlay: silk on Wren]
 [else if: Wren burning > 0]
 [overlay: flames on Wren]
 [else if: Wren poison is 1]
@@ -2355,6 +2383,8 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [set: Bryn burning = 0]
 [bryn: down]
 [overlay: none on Bryn]
+[else if: Bryn bound is 1]
+[overlay: silk on Bryn]
 [else if: Bryn burning > 0]
 [overlay: flames on Bryn]
 [else if: Bryn poison is 1]
@@ -2368,6 +2398,8 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [set: Garran burning = 0]
 [garran: down]
 [overlay: none on Garran]
+[else if: Garran bound is 1]
+[overlay: silk on Garran]
 [else if: Garran burning > 0]
 [overlay: flames on Garran]
 [else if: Garran poison is 1]
@@ -2386,6 +2418,8 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [set: Corin burning = 0]
 [corin: down]
 [overlay: none on Corin]
+[else if: Corin bound is 1]
+[overlay: silk on Corin]
 [else if: Corin burning > 0]
 [overlay: flames on Corin]
 [else if: Corin poison is 1]

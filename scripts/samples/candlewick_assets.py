@@ -1,8 +1,10 @@
 """Makes the pictures and sounds of the Candlewick Undercroft sample, from code alone: python3 candlewick_assets.py <folder>.
 
-Above ground, Candlewick Lane at dusk (`lane.svg`) and its four buildings, one picture of `shopfront` per value of
+Above ground, Candlewick Lane at dusk, its lamp dark (`lane.svg`), and at dawn (`lane-dawn.svg`, `lane-dawn-lit.svg`
+once its lamp is lit again), and its four buildings, one picture of `shopfront` per value of
 the street (`shopfront-chandler.svg`, `shopfront-smithy.svg`, `shopfront-inn.svg`, `shopfront-door.svg`, the last
-also the background of the way down, under its own name, `trapdoor.svg`, since a file serves one name), and the
+also the background of the way down, under its own name, `trapdoor.svg`, since a file serves one name, and
+`trapdoor-bolted.svg` while Hesper keeps the key), and the
 three rooms the party walk into, the chandlery (`chandlery.svg`), Maud's smithy (`smithy.svg`, with its shopfront, drawn in
 `candlewick_smithy.py`) and the inn's taproom (`taproom.svg`). Below, four floors, each composed by the engine
 from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its backdrop
@@ -10,17 +12,21 @@ from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `br
 hive, as far as a fresh candle lights (four squares), their doors shut, opened (`brick-open-door-front-1.svg`) and the
 doorway the party stands in (`brick-open-door-front-0.svg`); the carved door that asks the riddle is a view drawn whole
 (`carved-door.svg`), and so are the stairs down to each floor (`stairs.svg` to the deep, `stairs-tile.svg` to the halls, `stairs-comb.svg` to the hive); the steps standing in the ways out, up (`upstairs.svg`) and down (`downstairs.svg`), are drawn in
-`candlewick_steps.py`, and the halls' cold furnace standing in its square (`great-furnace.svg`) in `candlewick_furnace.py`. A fight plays in the view of the floor it happens on.
+`candlewick_steps.py`, the halls' cold furnace standing in its square (`great-furnace.svg`) in `candlewick_furnace.py`, and the other
+curiosities standing in theirs (`tallow-vat.svg`, `lectern.svg`…) in `candlewick_curiosities.py`. A fight plays in the view of the floor it happens on.
 
 The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
 The foes breathe, flap and hover in a loop, SVG animations a browser plays in any picture (`rat.svg`, `moth.svg`,
 `mother.svg`, and the lower floors' foes drawn in `candlewick_foes.py`), and lunge in their `attack` pose. A bronze card frame goes around a foe (`border.svg`), a gold one
-around the member picking a move (`chosen.svg`); two overlays, drawn in `candlewick_overlays.py`, lick flames up a
-burning foe (`flames.svg`) and drift a green haze of moth dust over the poisoned (`haze.svg`). The
+around the member picking a move (`chosen.svg`); overlays, drawn in `candlewick_overlays.py`, lick flames up a
+burning foe (`flames.svg`), drift a green haze of moth dust over the poisoned (`haze.svg`), wind grub silk round a
+bound member (`silk.svg`), circle stars round a dazzled foe (`dazzle.svg`) and shut a gleaming dome over a beetle's
+shell (`shell.svg`). The
 sounds: a strike, the candle's flare, the shield raised and the chime of a remedy, then the foes' bite (`bite.ogg`),
 wing beat and sting (`sting.ogg`), heavy wing (`great-wing.ogg`) and dust storm (`dust.ogg`), and a party member hurt
-(`hurt.ogg`); the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
+(`hurt.ogg`); the puzzle doors' lock, seal click, wrong clack, buzz and humming comb (`lock.ogg`, `seal.ogg`,
+`clack.ogg`, `buzz.ogg`, `comb.ogg`); the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
 """
 import sys
 import zipfile
@@ -29,13 +35,14 @@ from pathlib import Path
 import numpy
 
 from candlewick_lane import candle, chandler, inn, lane, street, undercroft_door, window
-from candlewick_overlays import flames, haze
+from candlewick_overlays import dazzle, flames, haze, shell, silk
 from candlewick_people import foes, party
 from candlewick_smithy import smithy, smithy_front
 from candlewick_steps import stair_pictures
 from candlewick_walls import BRICK, COMB, FADE_FLOOR, FADE_STEP, KINDS, TILE, VAULT, backdrop, corridor, inner, line, piece_of
 from candlewick_foes import lower_foes
 from candlewick_furnace import furnace
+from candlewick_curiosities import curiosities
 from gradients import Defs, shine
 from dungeon_views import HEIGHT, WIDTH, along, candle_glow, front_corners, full_stage, glow_layer, polygon, section, shaded, wall_set
 from candlewick_music import PIECES
@@ -190,6 +197,31 @@ def sounds():
                                                             (0.1, 0.5 * tone(65, 0.6, 0.2, (1, 0.4)))]), 0.6),
         'dust.ogg': ogg_bytes('dust', sequence([(0, noise(1.4, 1800, 8000, 0.45, generator, attack=0.3)), (0, 0.6 * noise(1.2, 50, 350, 0.4, generator, attack=0.2))]), 0.5),
         'hurt.ogg': ogg_bytes('hurt', sequence([(0, tone(85, 0.3, 0.07, (1, 0.4, 0.1))), (0, noise(0.08, 120, 1200, 0.025, generator))]), 0.6),
+        **door_sounds(),
+    }
+
+
+def hum_note(frequency, duration):
+    """A note hummed by the wax comb: a soft, buzzing tone that swells and fades."""
+    return tone(frequency, duration, duration * 0.6, (1, 0.5, 0.35, 0.2, 0.12), attack=0.06)
+
+
+def door_sounds():
+    """
+    The puzzle doors': the riddle door's lock turning with a heavy clunk, a wax seal sinking in with a soft click, the
+    seals popping back with a dull clack, the comb's cross buzz, and the comb humming its five notes back as it parts.
+    """
+    generator = numpy.random.default_rng(29)
+    tune = [(index * 0.2, hum_note(frequency, 0.3)) for index, frequency in enumerate((220, 330, 330, 220, 330))]
+    return {
+        'lock.ogg': ogg_bytes('lock', sequence([(0, noise(0.12, 600, 3000, 0.04, generator)), (0.1, 0.5 * glide(180, 120, 0.25, 0.1)),
+                                                (0.32, tone(70, 0.4, 0.09, (1, 0.5, 0.2))), (0.32, noise(0.1, 80, 900, 0.03, generator)),
+                                                (0.5, noise(0.04, 2500, 7000, 0.01, generator))]), 0.6),
+        'seal.ogg': ogg_bytes('seal', sequence([(0, noise(0.06, 200, 1400, 0.025, generator, attack=0.01)), (0.04, tone(620, 0.12, 0.025, (1, 0.3)))]), 0.45),
+        'clack.ogg': ogg_bytes('clack', sequence([*((start, tone(150, 0.2, 0.04, (1, 0.6, 0.3))) for start in (0, 0.09)),
+                                                  *((start, noise(0.05, 400, 2500, 0.015, generator)) for start in (0, 0.09))]), 0.55),
+        'buzz.ogg': ogg_bytes('buzz', sequence([(0, numpy.tanh(4 * hum_note(110, 0.5))), (0, 0.6 * hum_note(116, 0.5))]), 0.35),
+        'comb.ogg': ogg_bytes('comb', sequence([*tune, (1.0, noise(0.9, 300, 2400, 0.35, generator, attack=0.25)), (1.0, 0.6 * hum_note(220, 1.0))]), 0.5),
     }
 
 
@@ -206,11 +238,14 @@ def main():
     files = {
         'cover.svg': cover(),
         'lane.svg': lane(),
+        'lane-dawn.svg': lane(dawn=True),
+        'lane-dawn-lit.svg': lane(dawn=True, lit=True),
         'shopfront-chandler.svg': chandler(),
         'shopfront-inn.svg': inn(),
         'shopfront-smithy.svg': smithy_front(street),
         'shopfront-door.svg': undercroft_door(),
         'trapdoor.svg': undercroft_door(),
+        'trapdoor-bolted.svg': undercroft_door(bolted=True),
         'chandlery.svg': chandlery(),
         'taproom.svg': taproom(),
         'smithy.svg': smithy(),
@@ -218,6 +253,7 @@ def main():
         **{name: picture for kind in KINDS for name, picture in wall_set(kind['name'], 4, piece_of(kind)).items()},
         'carved-door.svg': carved_door(),
         'great-furnace.svg': furnace(),
+        **curiosities(),
         'stairs.svg': stairs(VAULT, '#5c6470'),
         'stairs-tile.svg': stairs(TILE, '#6a5844'),
         'stairs-comb.svg': stairs(COMB, '#8a6a34'),
@@ -229,6 +265,9 @@ def main():
         'chosen.svg': frame('#d8a830', '#fff0a0', '#6a4a10'),
         'flames.svg': flames(),
         'haze.svg': haze(),
+        'silk.svg': silk(),
+        'dazzle.svg': dazzle(),
+        'shell.svg': shell(),
         **sounds(),
         **{'{0}.ogg'.format(name): tune_bytes(name, tune) for name, tune in PIECES.items()},
     }
