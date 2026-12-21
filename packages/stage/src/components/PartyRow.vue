@@ -12,8 +12,8 @@ import GaugeBar from './GaugeBar.vue'
  * bottom edge of the stage or along its top; or the party's, beside a framed view, in a column on the `side` given,
  * the places left empty showing `backs` cards' backs. Each card holds its character's picture, the frame and
  * overlay laid on it, beside its name plate and the gauges standing on it, small enough for the row to leave the
- * characters on the stage in view. A name too long for two lines shows whole over the card under the pointer and
- * the one highlighted. At a choice picked on its cards, those it offers take a click, and the one
+ * characters on the stage in view. A name too long for two lines shows whole, over the picture and the name but never
+ * the gauges, on the card under the pointer and the one highlighted. At a choice picked on its cards, those it offers take a click, and the one
  * highlighted shows a red rectangle while the focus is not away on another button. The cards offered are one stop of
  * the keyboard focus, the highlighted one standing for them all: the arrows move between them.
  */
@@ -190,7 +190,11 @@ defineExpose({
   right: var(--column-side);
 }
 
+/* A name shown whole spans the card inside its padding, over the picture. */
 .card {
+  --card-name-left: 8px;
+  --card-name-right: 12px;
+
   position: relative;
   display: flex;
   align-items: center;

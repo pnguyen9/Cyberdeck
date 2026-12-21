@@ -109,7 +109,12 @@ useDialogFocus(() => list.value)
   }
 }
 
+/* A name shown whole spans the card inside its padding. */
 .card {
+  --card-name-left: 20px;
+  --card-name-right: 20px;
+
+  position: relative;
   box-sizing: border-box;
   flex: 0 1 calc((100% - (var(--per-line) - 1) * var(--card-gap)) / var(--per-line));
   display: flex;
