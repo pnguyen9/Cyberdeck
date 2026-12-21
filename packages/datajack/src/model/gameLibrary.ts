@@ -18,9 +18,11 @@ import {
     countedEndingCount,
     writeInstalledGameArchive,
     type IdChanges,
+    carriedSceneIds,
 } from '@cyberdeck/core'
 import { gameNamesOf, type GameNames } from './gameNames'
 import { installedIdChanges } from './installedIdChanges'
+import { mergeManifests } from './mergeManifests'
 
 /**
  * Another tab or window of Datajack, from before the library changed shape, still holds it open: the
@@ -254,11 +256,12 @@ export class GameLibrary {
         const gameId = archive.manifest.project.id
         const storedManifest = await this.storage.readManifest(profileId, gameId)
         const installed = storedManifest == null ? null : checkGameManifest(storedManifest)
-        const { manifest, chapterIdsToWrite } = mergeManifests(installed, archive.manifest)
+        const { manifest, chapterIdsToWrite, sceneIdsToWrite } = mergeManifests(installed, archive.manifest)
         const isNewer = manifest.exportedAt === archive.manifest.exportedAt
         const idChanges = installed === null || !isNewer
             ? new Map<string, string>()
-            : await this.changedIds(installed, profileId, [...archive.chapters.filter(chapter => chapterIdsToWrite.has(chapter.id)), ...archive.scenes])
+            : await this.changedIds(installed, profileId, [...archive.chapters, ...archive.scenes].filter(document =>
+                chapterIdsToWrite.has(document.id) || sceneIdsToWrite.has(document.id)))
 
         /** Those found stored: another profile removing its last game using one may delete it meanwhile. */
         const foundStored: [string, Uint8Array<ArrayBuffer>][] = []
@@ -282,11 +285,8 @@ export class GameLibrary {
             await this.storage.writeChapter(profileId, gameId, chapter)
         }
 
-        // Every archive carries every scene. Those of the newer export are the ones its chapters play.
-        if (isNewer) {
-            for (const scene of archive.scenes) {
-                await this.storage.writeChapter(profileId, gameId, scene)
-            }
+        for (const scene of archive.scenes.filter(candidate => sceneIdsToWrite.has(candidate.id))) {
+            await this.storage.writeChapter(profileId, gameId, scene)
         }
         await this.storage.writeManifest(profileId, gameId, manifest)
 
@@ -413,7 +413,7 @@ async function readDocuments(manifest: GameManifest, readChapter: (chapterId: st
     }
     const scenes: ChapterDocument[] = []
 
-    for (const sceneId of manifest.project.sceneOrder) {
+    for (const sceneId of carriedSceneIds(manifest)) {
         scenes.push(...await read(sceneId, 'scene'))
     }
     return { chapters, scenes }
@@ -433,38 +433,4 @@ function checkedManifests(values: readonly unknown[]): GameManifest[] {
 /** Installed files are named by content, so that games sharing a file store it once. */
 function storedAssetFileName(file: { path: string; sha256: string }): string {
     return `${file.sha256}${file.path.slice(file.path.lastIndexOf('.'))}`
-}
-
-/**
- * The newer export, by date, brings the project, the release and the chapter list. Chapters it
- * includes replace the installed ones. An older archive only adds the chapters still missing.
- */
-function mergeManifests(
-    installed: GameManifest | null,
-    archive: GameManifest,
-): { manifest: GameManifest; chapterIdsToWrite: Set<string> } {
-    if (installed === null) {
-        return {
-            manifest: archive,
-            chapterIdsToWrite: new Set(archive.chapters.filter(chapter => chapter.included).map(chapter => chapter.id)),
-        }
-    }
-    const isNewer = archive.exportedAt >= installed.exportedAt
-    const base = isNewer ? archive : installed
-    const installedIds = new Set(installed.chapters.filter(chapter => chapter.included).map(chapter => chapter.id))
-    const archiveIds = archive.chapters.filter(chapter => chapter.included).map(chapter => chapter.id)
-    const chapterIdsToWrite = new Set(archiveIds.filter(chapterId =>
-        base.chapters.some(chapter => chapter.id === chapterId) && (isNewer || !installedIds.has(chapterId))))
-    const assetFiles = isNewer ? { ...installed.assetFiles, ...archive.assetFiles } : { ...archive.assetFiles, ...installed.assetFiles }
-
-    return {
-        manifest: {
-            ...base,
-            chapters: base.chapters.map(chapter => ({ ...chapter, included: installedIds.has(chapter.id) || chapterIdsToWrite.has(chapter.id) })),
-            assetFiles: Object.fromEntries(
-                Object.entries(assetFiles).filter(([assetId]) => base.project.assets.some(asset => asset.id === assetId)),
-            ),
-        },
-        chapterIdsToWrite,
-    }
 }

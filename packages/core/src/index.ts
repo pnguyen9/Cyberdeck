@@ -60,6 +60,7 @@ export {
     uncountedEndingIds,
     countedEndingCount,
     carriedSceneIds,
+    archiveFormatFor,
     type ArchivedAssetFile,
     type ArchivedChapter,
     type LeftOutChapters,
