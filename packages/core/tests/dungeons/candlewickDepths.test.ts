@@ -36,7 +36,7 @@ describe('the Candlewick Undercroft sample, played from the lane to its ending',
 
     it('fights the drying racks\' moth and two bats, each card taken away at 0 HP, and wins once no foes are left', () => {
         const start = run.pages.findIndex(page => page.text.startsWith('Something rustles in the drying racks'))
-        const won = run.pages.findIndex((page, index) => index > start && page.text.startsWith('The moth drops to the floor'))
+        const won = run.pages.findIndex((page, index) => index > start && /^(The moth drops to the floor|The ember bat fizzles out)/u.test(page.text))
         const fight = run.pages.slice(start + 1, won)
         const beaten = fight.filter(page => nameIn(page, BEATEN) !== null)
 

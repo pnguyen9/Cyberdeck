@@ -1,19 +1,27 @@
 // A story in two languages: written in English, a French text laid over it, chapters matched by their
 // place and the one not translated yet hollow; the language shown switched in the editor; the game
-// exported with both once complete, then played in French in Datajack, its ending named in French and counted in
-// English too.
-import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, showStory, shownStep } from './harness.mjs'
+// exported with both once complete, then played in French in Datajack, the prompt of its choice on cards in French
+// under an English interface, its ending named in French and counted in English too.
+import { advanceUntil, createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, showStory, shownStep } from './harness.mjs'
 
 const ENGLISH = `[import: story en]
 # The Letter
 The classroom was empty.
+[foes: Rat]
+[choice: Target on foes]
+> Rat = Rat
+[foes: none]
 # The Roof
 The wind was cold.
 [ending: The Empty Room]`
 
 const FRENCH = `[import: story fr]
 # La Lettre
-La salle était vide.`
+La salle était vide.
+[foes: Rat]
+[choice: Target on foes]
+> Rat = Rat
+[foes: none]`
 
 const FRENCH_ROOF = `[import: chapter fr]
 # Le Toit
@@ -165,10 +173,16 @@ export default async function check(page, { url, serve }) {
     await page.press('Escape')
     await pause(300)
 
-    for (let press = 0; press < 3; press++) {
-        await page.press(' ')
-        await pause(500)
-    }
+    await page.press(' ')
+    await pause(500)
+    page.check(
+        'a choice on cards prompts in the story’s language, the interface speaking English',
+        await page.evaluate(`document.querySelector('.viewport .target-prompt')?.textContent.trim()`),
+        'Choisissez avec les flèches et Entrée, ou d’un clic.',
+    )
+    await page.press('Enter')
+    await pause(500)
+    await advanceUntil(page, text => text.includes('La Chambre vide'), 6)
     page.check('its ending named in French', (await shownStep(page)).includes('La Chambre vide'), true)
 
     // The ending reached in French is reached in English too.

@@ -102,3 +102,45 @@ describe('a card picked copied into another decision', () => {
         expect(problemsOf(['[decision: Marked = nobody]', ...MARKED])).toEqual([])
     })
 })
+
+describe('a condition on the card a decision holds', () => {
+    const story = storyFromText([
+        '[stats: Rat has HP 12]',
+        '[stats: Moth has HP 18]',
+        '[decision: Aim = Rat | Rat A | Rat B | Moth | Run]',
+        '[decision: Marked = Rat | Rat A | Rat B | Moth]',
+        '[foes: Rat, Moth, Rat]',
+        'Three foes.',
+        '[loop]',
+        '[choice: Aim on foes]',
+        '> Run = Run [cancel]',
+        '[set: Marked = {Aim}]',
+        '[if: Marked is Rat A or Marked is Rat B]',
+        'A rat: {Marked}.',
+        '[else if: Aim is Moth and Marked is not Rat B]',
+        'The moth.',
+        '[end]',
+        '[foes: remove {Aim}]',
+        '[if: no foes are left]',
+        '[break]',
+        '[end]',
+        '[end]',
+        'Done.',
+    ])
+
+    it('holds for the value named like the card picked, as the decision holds it or a copy of it', () => {
+        const runtime = new StoryRuntime(story)
+
+        runtime.start(0)
+        playedTo(runtime, 'Three foes.')
+        runtime.next()
+        pick(runtime, 'Moth')
+        playedTo(runtime, 'The moth.')
+        runtime.next()
+        pick(runtime, 'Rat B')
+        playedTo(runtime, 'A rat: Rat B.')
+        runtime.next()
+        pick(runtime, 'Rat A')
+        playedTo(runtime, 'A rat: Rat A.')
+    })
+})

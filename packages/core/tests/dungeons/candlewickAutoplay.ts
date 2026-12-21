@@ -13,6 +13,8 @@ export interface PageSeen {
 /** What a whole run through the sample met, from the lane to its ending. */
 export interface Playthrough {
     pages: PageSeen[]
+    /** The text of every option offered at the choices met, its values filled in. */
+    options: string[]
     /** The floors walked, in the order the party first stood on each. */
     floors: string[]
     /** The name of the ending reached, null when the run stopped short of one. */
@@ -87,7 +89,7 @@ export function playThrough(seed: number, story: PlayableStory = candlewick(), f
 
 /** One run's state and the moves it makes at each stop. */
 class Run {
-    readonly seen: Omit<Playthrough, 'ending'> = { pages: [], floors: [] }
+    readonly seen: Omit<Playthrough, 'ending'> = { pages: [], options: [], floors: [] }
     private readonly valueNames: Map<string, string>
     private buildings = ['Chandler', 'Door']
     private lettersLeft: string[] = []
@@ -106,8 +108,10 @@ class Run {
         } else if (step.type === 'askCode') {
             this.runtime.answerCode('candle')
         } else if (step.type === 'choice' && step.choice.streetCharacterId !== undefined) {
+            this.noteOptions()
             this.pick(required(this.buildings.shift()))
         } else if (step.type === 'choice') {
+            this.noteOptions()
             this.pick(this.answer(this.story.project.decisions.find(decision => decision.id === step.choice.decisionId)?.name ?? ''))
         } else if (step.type === 'walk') {
             this.walk()
@@ -121,7 +125,7 @@ class Run {
         const { foes, layers } = this.runtime.snapshot.stage
         const nameOf = (characterId: string) => this.story.project.characters.find(character => character.id === characterId)?.name ?? characterId
         const aims = this.story.project.decisions.find(decision => decision.name === 'Aim')?.values ?? []
-        const shownName = (name: string) => aims.find(value => value.name === name)?.shownAs?.en ?? name
+        const shownName = (name: string) => aims.find(value => value.name === name)?.shownAs?.[this.story.project.locale] ?? name
         const named = foes.map(foe => ({
             name: shownName(foe.letter === undefined ? nameOf(foe.characterId) : `${nameOf(foe.characterId)} ${foe.letter}`),
             overlay: layers[foe.letter === undefined ? foe.characterId : `${foe.characterId}/${foe.letter}`]?.overlay,
@@ -130,6 +134,14 @@ class Run {
         return {
             foes: named.map(card => card.name),
             flames: named.filter(card => card.overlay !== undefined && nameOf(card.overlay.picture.characterId) === 'flames').map(card => card.name),
+        }
+    }
+
+    private noteOptions() {
+        const step = this.runtime.snapshot.step
+
+        if (step.type === 'choice') {
+            this.seen.options.push(...step.choice.options.map(option => this.runtime.withValues(option.text)))
         }
     }
 

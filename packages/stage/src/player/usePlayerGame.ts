@@ -47,7 +47,8 @@ export function usePlayerGame(
     const messages = useStageMessages()
     /**
      * The words the game writes among the story's own, in the game's language whoever plays it, so that a story never
-     * reads in two languages: the end screen, a walk's and a street's lines, the compass, the place heading and the log's lines.
+     * reads in two languages: the end screen, a walk's and a street's lines, the compass, the place heading, the log's lines
+     * and the prompt of a choice on cards.
      * The menus, the panels and the notices speak the player's language.
      */
     const gameLocale = computed(() => storyLocale(props.story.project))

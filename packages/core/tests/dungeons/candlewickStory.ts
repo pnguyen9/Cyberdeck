@@ -1,15 +1,70 @@
 import { readFileSync } from 'node:fs'
-import type { PlayableStory, StoryRuntime } from '../../src/index'
+import {
+    applyImport,
+    chapterIn,
+    countingEnvironment,
+    createProject,
+    previewImport,
+    projectIn,
+    withTextOf,
+    type ChapterDocument,
+    type Environment,
+    type PlayableStory,
+    type ProjectDocument,
+    type StoryRuntime,
+} from '../../src/index'
+import { englishStoryWords } from '../englishStoryWords'
 import { storyFromText } from '../runtime/storyFromText'
 
 /** The seed a game takes when `Math.random` gives 0.5, as the sample's check pins it before pressing Play. */
 export const CHECK_SEED = Math.floor(0.5 * 2 ** 32)
 
+/** Pages as wide as a whole paragraph, so that each page holds one. */
+const WIDE_PAGES = { lineWidth: 10_000, maxLines: 2, measureText: (text: string) => Array.from(text).length }
+
+const sampleText = (fileName: string) => readFileSync(new URL(`../../../../docs/sample/candlewick/${fileName}`, import.meta.url), 'utf8')
+
 /** The Candlewick Undercroft sample, read from its text. */
-export const candlewick = (): PlayableStory => storyFromText(
-    readFileSync(new URL('../../../../docs/sample/candlewick/candlewick.txt', import.meta.url), 'utf8').split('\n'),
-    { lineWidth: 10_000, maxLines: 2, measureText: text => Array.from(text).length },
-)
+export const candlewick = (): PlayableStory => storyFromText(sampleText('candlewick.txt').split('\n'), WIDE_PAGES)
+
+/** The sample as players read it in French: its English text, the French one laid over it, played in French. */
+export function candlewickInFrench(): PlayableStory {
+    const environment = countingEnvironment()
+    const english = importIn(sampleText('candlewick.txt'), createProject({ name: 'Candlewick', locale: 'en' }, environment), [], 'en', environment)
+    const both = importIn(sampleText('candlewick.fr.txt'), english.project, english.chapters, 'fr', environment)
+
+    return {
+        project: projectIn(both.project, 'fr'),
+        chapters: both.chapters.map(chapter => chapterIn(chapter, 'fr', both.project)),
+        assetUrls: new Map(),
+    }
+}
+
+/** Imports a text in a language as the editor does: its chapters laid over the stored ones in their places. */
+function importIn(text: string, project: ProjectDocument, stored: readonly ChapterDocument[], language: string, environment: Environment) {
+    const views = [...project.chapterOrder, ...project.sceneOrder].map(id =>
+        chapterIn(required(stored.find(chapter => chapter.id === id)), language, project))
+    const preview = previewImport(text, project, WIDE_PAGES, { language, scenes: views, places: { documents: views, words: englishStoryWords } })
+    const errors = preview.problems.filter(problem => problem.severity === 'error')
+
+    if (errors.length > 0) {
+        throw new Error(`The sample has problems: ${JSON.stringify(errors)}`)
+    }
+    const applied = applyImport(
+        preview,
+        project,
+        views.filter(view => project.chapterOrder.includes(view.id)),
+        { type: 'newChapters' },
+        { fileName: null },
+        environment,
+    )
+    const byId = new Map(stored.map(chapter => [chapter.id, chapter]))
+
+    for (const chapter of applied.chapters) {
+        byId.set(chapter.id, withTextOf(byId.get(chapter.id), chapter, applied.project))
+    }
+    return { project: applied.project, chapters: [...byId.values()] }
+}
 
 /** The names of the story's values, by their ids. */
 export const valueNamesOf = (story: PlayableStory) =>

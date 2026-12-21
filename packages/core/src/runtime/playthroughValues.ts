@@ -17,7 +17,8 @@ import { withoutEntry } from '../shared/omit'
 import { savedAmount, unitsFromText, wholeAmount, writtenAmount } from '../format/counterNumbers'
 import { required } from '../shared/required'
 import { drawFrom } from './chance'
-import { cardCounterOf, counterIdHeld, type FoeCountersProject } from '../format/foeCounters'
+import { cardCounterOf, cardOfValue, counterIdHeld, isCardValueId, type FoeCountersProject } from '../format/foeCounters'
+import { cardKey } from '../format/stageFormat'
 import type { NameState, PlayerSnapshot } from './playerSnapshot'
 
 /**
@@ -154,6 +155,17 @@ export class PlaythroughValues {
         return Object.hasOwn(held.decisions, decisionId) ? held.decisions[decisionId] ?? [] : []
     }
 
+    /**
+     * Whether a decision holds a value: the value itself, or the card picked on the cards that the value is named like,
+     * `Aim is Rat A` while `Aim` holds the card Rat A.
+     */
+    private holdsValue(held: PlaythroughHeld, decisionId: string, valueId: string): boolean {
+        const named = cardOfValue(this.foeCounters, decisionId, valueId)
+
+        return this.heldValues(held, decisionId).some(heldId => heldId === valueId || (named !== undefined && isCardValueId(heldId)
+            && cardKey(required(cardOfValue(this.foeCounters, decisionId, heldId))) === cardKey(named)))
+    }
+
     /** The name of the value a decision holds, its first for a decision holding several. */
     heldValueName(held: PlaythroughHeld, decisionId: string): string | undefined {
         const heldId = this.heldValues(held, decisionId)[0]
@@ -208,7 +220,7 @@ export class PlaythroughValues {
 
                 return compare(this.countOf(held, condition.counterId), condition.operator, condition.amount)
             case 'is':
-                return this.heldValues(held, condition.decisionId).includes(condition.valueId) !== condition.negated
+                return this.holdsValue(held, condition.decisionId, condition.valueId) !== condition.negated
             case 'listItem':
                 return (
                     (normalizeName(this.itemAt(held, condition.listId, condition.place)) === normalizeName(this.textOf(held, condition.value)))

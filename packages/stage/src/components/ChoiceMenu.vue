@@ -9,7 +9,7 @@ import { focusAndReveal, stepFocus } from '../app/useDialogFocus'
 import { useScrollEdges } from '../app/useScrollEdges'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { useChoiceMenu, type ChoiceTime } from '../player/useChoiceMenu'
-import { useStageMessages } from '../i18n/messages'
+import type { Messages } from '../i18n/messages'
 import StageKey from './StageKey.vue'
 
 const props = defineProps<{
@@ -24,8 +24,9 @@ const props = defineProps<{
     /** The player's inputs, and whether buttons show their keys: the button backing out then shows the key that presses it. */
     bindings: Bindings
     showsKeys: boolean
+    /** The words the menu writes among the story's options, such as the prompt under a choice on cards: in the story's language, like the options. */
+    words: Messages['player']
 }>()
-const messages = useStageMessages()
 const emit = defineEmits<{ choose: [optionId: string] }>()
 
 /**
@@ -53,7 +54,7 @@ const choiceMenu = useChoiceMenu({
     selectedIndex: () => props.selectedIndex ?? null,
     focusOption: index => focusAndReveal(optionButtons.value?.[index], { focusVisible: true }),
     choose: optionId => emit('choose', optionId),
-    text: () => messages.value.player,
+    text: () => props.words,
     isHeld: () => props.isHeld,
 })
 const actionKeys = useActionKeys(() => props.bindings)

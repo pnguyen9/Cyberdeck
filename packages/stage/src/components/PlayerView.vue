@@ -83,7 +83,7 @@ const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, s
     },
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
-const { messages, panels, notice, endingsLine } = game
+const { messages, storyMessages, panels, notice, endingsLine } = game
 const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption, hasMenu: hasWalkMenu, walking } = game.walk
 const { rowTargets, targetedCharacterId, targetedFoeKey } = game.cardTargets
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
@@ -126,6 +126,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
     isHeld: isChoiceHeld.value,
     bindings: bindings.value,
     showsKeys: settings.value.showKeys,
+    words: storyMessages.value.player,
 })
 </script>
 
@@ -283,6 +284,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :party-above="partyRoom.partyAbove"
                 :targets="rowTargets"
                 :foes-announcement="foesAnnouncement"
+                :targets-label="storyMessages.player.targetCards"
                 @pick="game.cardTargets.pickCard"
                 @focus="game.cardTargets.noteFocus"
                 @blur="game.cardTargets.noteBlur"
