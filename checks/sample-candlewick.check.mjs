@@ -104,6 +104,7 @@ export default async function check(page, { url, output }) {
 
     await playOn(page, seen, isOnStreet)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
+    page.check('no candle is counted before Hesper hands one over', await topLeftGauges(page), [])
     await page.screenshot('street')
     const buildings = []
 
@@ -121,6 +122,10 @@ export default async function check(page, { url, output }) {
     page.check('the chandler gives the quest and a candle', seen.pages.includes(
         'Something comes up from there at night and takes my wax. I want to know what. Take this candle, and come back safe.',
     ), true)
+    page.check('the candle and the spare candles are counted once Hesper hands them over', (await topLeftGauges(page)).map(([name]) => name), [
+        'Candle',
+        'Spares',
+    ])
     await face(page, 'The Lantern inn')
     await page.press('Enter')
     await pause(600)

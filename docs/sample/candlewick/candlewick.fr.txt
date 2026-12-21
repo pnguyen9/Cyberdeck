@@ -127,8 +127,6 @@
 [gauge: Bryn HP / {Bryn max} numbers on Bryn = PV]
 [gauge: Garran HP / {Garran max} numbers on Garran = PV]
 [gauge: XP / {Next XP} blue numbers on Wren = Niveau {Level}]
-[gauge: Candle / 4 top left gold = Bougie]
-[gauge: Spare candles / 6 top left gold numbers = Réserve]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
 Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
 En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier. Le groupe partage un même niveau, affiché sur la carte de Wren.
@@ -291,6 +289,8 @@ Vous remontez les marches de cire molle jusqu’aux salles de trempage.
 — Hesper : De retour pour une bougie ? Tenez. Elle brûle plus vite qu’on ne le croit.
 [else]
 [set: Quest = Given]
+[gauge: Candle / 4 top left gold = Bougie]
+[gauge: Spare candles / 6 top left gold numbers = Réserve]
 — Hesper : Il y a une trappe derrière la boutique. Les caves de ma grand-mère courent sous toute la ruelle, et plus bas que personne ne s’en souvient.
 — Hesper : La nuit, quelque chose en remonte et emporte ma cire. Je veux savoir quoi. Prenez cette bougie, et revenez sains et saufs.
 — Hesper : Et si vous croisez Corin là-dessous, ramenez-le. C’est notre allumeur de réverbères : il les allume par en dessous, en passant par ces caves, et il n’est pas remonté depuis une semaine.
