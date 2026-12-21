@@ -134,8 +134,10 @@ describe('the Candlewick Undercroft sample', () => {
             'The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.',
             '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
             'The Warden\'s wicks go out one by one, and it settles into a heap of old candles with a long, waxy sigh.',
-            'Behind where it stood, narrow steps go down into the warm.',
+            'Down and down, into air that grows warm, to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers\' workshop.',
         ]))
+        // The steps behind the Warden are told of once, on the way down.
+        expect(played.pages.filter(page => page.includes('steps go down'))).toEqual([])
         // The Warden and the soot sprite at its feet: a choice per member and round.
         expect(played.moves).toBeGreaterThan(9)
         // The candle burns with every step, and the party sees less and less far.
@@ -148,12 +150,12 @@ describe('the Candlewick Undercroft sample', () => {
             backgroundOf('There\'s a trapdoor behind the shop'),
             backgroundOf('You lift the trapdoor'),
             backgroundOf('The stairs wind down'),
-            backgroundOf('Behind the Warden\'s post'),
+            backgroundOf('Down and down'),
         ]).toEqual(['chandlery', 'trapdoor', 'stairs', 'stairs-tile'])
         // A fight won plays the victory once, over the moth's last lines; the floor's own music comes back for the walk.
         const musicOf = (start: string) => [...played.music ?? []].find(([text]) => text.startsWith(start))?.[1]
 
-        expect([musicOf('The moth drops to the floor'), musicOf('“I am tall'), musicOf('The stairs wind down'), musicOf('Behind the Warden\'s post')])
+        expect([musicOf('The moth drops to the floor'), musicOf('“I am tall'), musicOf('The stairs wind down'), musicOf('Down and down')])
             .toEqual(['victory once', 'undercroft', 'deep', 'halls'])
     })
 
@@ -162,6 +164,7 @@ describe('the Candlewick Undercroft sample', () => {
         const runtime = new StoryRuntime(story)
         const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, codes: ['wax', 'wick', 'lantern'], answers: { Offer: ['Help'] } }
         const riddle = '“I am tall when I am young, and short when I am old,” the door says. “What am I?”'
+        const askedAgain = 'The carved face opens its wooden eyes again. “Tall when young, short when old,” it says. “Well?”'
         const hint = 'Wren looks at the candle in his lantern. It was tall when Hesper lit it. It is shorter now.'
         const opened = '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.'
 
@@ -177,12 +180,14 @@ describe('the Candlewick Undercroft sample', () => {
             }
         }
 
-        // Each bump into the shut door asks the riddle again.
+        // Each bump into the shut door asks the riddle again, in short after the first time.
         for (let bump = 0; bump < 3; bump++) {
             runtime.walk('forward')
             playOn(runtime, played)
         }
-        const asked = played.pages.flatMap((page, index) => page === riddle ? [index] : [])
+        const asked = played.pages.flatMap((page, index) => page === riddle || page === askedAgain ? [index] : [])
+
+        expect(asked.map(index => played.pages[index] === riddle)).toEqual([true, false, false, false])
         const hintedAfter = asked.map(index => played.pages[index + 1] === hint)
 
         expect(hintedAfter).toEqual([false, false, true, true])
@@ -229,13 +234,12 @@ describe('the Candlewick Undercroft sample', () => {
             'Before Bryn\'s blade touches the silk, a wax moth drops from the ceiling and spreads its wings over its catch.',
             'Corin joins the party, weak from his days in the silk: 12 of 20 HP.',
             'He carries three flasks of lamp oil; Hesper will fill them again.',
-            'Behind where it stood, narrow steps go down into the warm.',
+            'Down and down, into air that grows warm, to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers\' workshop.',
         ]))
         expect(played.answers).toEqual({ Cocoon: [], Fitting: [], Ware: [], Camp: [], Outfit: [] })
         expect(played.pages).toEqual(expect.arrayContaining([
             'The night-watch sabre, then. Wear it in before you trust it.',
-            'What each wears: Wren, wick knife (strike +0) and canvas apron (armour 0); Bryn, watch sword (strike +0) and watch tabard (armour 0); '
-            + 'Garran, old war-axe (strike +0) and old gambeson (armour 0). Pick whose gear to change.',
+            'Pick whose gear to change, to see their weapon and armour.',
             'Bryn\'s gear: watch sword, strike +0; watch tabard, armour 0.',
             'Bryn is fitted out: night-watch sabre.',
         ]))
@@ -499,7 +503,7 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         expect(runtime.openWalkMenu()).toBe(true)
         readOn(runtime, pages)
         expect(pages.at(-1)).toBe(
-            'You set the lantern down and stop to catch your breath. Party level 1; wax pennies in the purse: 25. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
+            'You set the lantern down and stop to catch your breath. Party level 1; wax pennies in the purse: 25.',
         )
         pick('Party')
         readOn(runtime, pages)

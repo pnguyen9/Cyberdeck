@@ -1,5 +1,7 @@
-"""Candlewick Lane at dusk and its shopfronts, drawn for `candlewick_assets.py`: the lane (`lane.svg`), the chandlery's
-front (`shopfront-chandler.svg`), the Lantern inn (`shopfront-inn.svg`) and the way down (`shopfront-door.svg`).
+"""Candlewick Lane and its shopfronts, drawn for `candlewick_assets.py`: the lane at dusk, its lamp dark as the moths
+left it (`lane.svg`), the lane at dawn as the party climbs out (`lane-dawn.svg`) and once the lamplighter has lit its lamp
+again (`lane-dawn-lit.svg`), the chandlery's front (`shopfront-chandler.svg`), the Lantern inn (`shopfront-inn.svg`) and
+the way down (`shopfront-door.svg`), bolted until Hesper hands over the key (`trapdoor-bolted.svg`).
 
 `street(body)` lays a building on the lane's sky and cobbles; the smithy's front, drawn in `candlewick_smithy.py`,
 stands on it too. A building's `body` carries its own gradients, named with a prefix apart from the street's.
@@ -20,6 +22,15 @@ def lane_sky(defs):
     haze = defs.halo('moon-haze', '#f4ecd0', 0.35)
     return ('<rect width="{0}" height="{1}" fill="{2}"/><circle cx="1320" cy="130" r="130" fill="{3}"/>'
             '<circle cx="1320" cy="130" r="46" fill="{4}"/>').format(WIDTH, HEIGHT, dusk, haze, moon)
+
+
+def dawn_sky(defs):
+    """The sky at first light: pale blue above, warming to gold behind the rooftops, the moon fading into it."""
+    dawn = defs.bands('dawn', [(0, '#4a6a9a'), (0.45, '#9ab0c8'), (0.75, '#f0c8a0'), (1, '#ffd890')])
+    moon = defs.radial('dawn-moon', '#ffffff', '#e8e4dc', 0.4, 0.35, 0.7)
+    sun = defs.halo('sunrise', '#fff0b0', 0.8)
+    return ('<rect width="{0}" height="{1}" fill="{2}"/><ellipse cx="560" cy="460" rx="700" ry="320" fill="{3}"/>'
+            '<circle cx="1320" cy="130" r="46" fill="{4}" opacity="0.45"/>').format(WIDTH, HEIGHT, dawn, sun, moon)
 
 
 def cobbles(defs):
@@ -69,11 +80,15 @@ def house(defs, index, left, width, height, roof):
             + rows + window(defs, left + 50, top + 80, 90, 110, index % 2 == 0) + window(defs, left + width - 140, top + 80, 90, 110, True))
 
 
-def lamp_post(defs, across):
-    """An iron lamp post, its lantern lit and its glow wide on the dusk."""
+def lamp_post(defs, across, lit=True):
+    """An iron lamp post, its lantern lit and its glow wide on the dusk, or dark, its cold glass catching the sky."""
     post = defs.linear('post', '#5a5e66', '#141416', 1, 0)
-    glass = defs.radial('lamp-glass', '#fffbe0', '#f0a040', 0.5, 0.55, 0.7)
-    glow = defs.halo('lamp-glow', CANDLE, 0.7)
+    if lit:
+        glass = defs.radial('lamp-glass', '#fffbe0', '#f0a040', 0.5, 0.55, 0.7)
+        glow = defs.halo('lamp-glow', CANDLE, 0.7)
+    else:
+        glass = defs.radial('dark-lamp-glass', '#6a6a80', '#16141c', 0.4, 0.3, 0.8)
+        glow = 'none'
     return ('<circle cx="{0}" cy="410" r="220" fill="{1}"/>'
             '<rect x="{2}" y="420" width="16" height="340" fill="{3}"/><rect x="{4}" y="740" width="44" height="20" rx="4" fill="{3}"/>'
             '<rect x="{5}" y="380" width="60" height="60" rx="4" fill="{6}" stroke="#1d1d1d" stroke-width="8"/>'
@@ -81,13 +96,16 @@ def lamp_post(defs, across):
         across, glow, across - 8, post, across - 22, across - 30, glass, across - 38, shine(across - 14, 396, 6, 12, 0, 0.6))
 
 
-def lane():
-    """Candlewick Lane at dusk: timber houses leaning over the cobbles, their windows lit, a lamp post."""
+def lane(dawn=False, lit=False):
+    """
+    Candlewick Lane: timber houses leaning over the cobbles, their windows lit, a lamp post. At dusk unless `dawn`, its
+    lamp dark unless `lit`.
+    """
     defs = Defs('lane-')
-    sky = lane_sky(defs)
+    sky = dawn_sky(defs) if dawn else lane_sky(defs)
     houses = ''.join(house(defs, index, left, width, height, roof) for index, (left, width, height, roof) in enumerate(
         ((0, 330, 420, '#6a3a2e'), (330, 300, 470, '#54405a'), (630, 360, 440, '#7a4430'), (990, 290, 490, '#545040'), (1280, 320, 430, '#6a3a2e'))))
-    road, lamp = cobbles(defs), lamp_post(defs, 1188)
+    road, lamp = cobbles(defs), lamp_post(defs, 1188, lit)
     return full_stage(defs.svg() + sky + houses + road + lamp)
 
 
@@ -150,8 +168,30 @@ def inn():
                   + spill + lantern)
 
 
-def undercroft_door():
-    """The way down: a low stone arch behind the chandlery, its steps sinking into the dark, a bolted trapdoor raised."""
+def bolted_hatch(defs):
+    """The trapdoor shut over the steps in the arch, an iron bar across it held by a padlock."""
+    planks = defs.bands('shut-planks', [(0, '#3a2412'), (0.5, '#7a5030'), (1, '#3a2412')], 1, 0)
+    iron = defs.linear('bar', '#8a9098', '#1d1d1d')
+    brass = defs.radial('padlock', '#fff0c0', '#8a6a2a', 0.35, 0.3, 0.8)
+    hatch = '<polygon points="610,760 990,760 950,560 650,560" fill="{0}" stroke="#24150a" stroke-width="10"/>'.format(planks)
+    seams = ''.join('<line x1="{0}" y1="760" x2="{1}" y2="560" stroke="#24150a" stroke-width="6"/>'.format(foot, head)
+                    for foot, head in ((737, 750), (863, 850)))
+    bands = ''.join('<polygon points="{0},{1} {2},{1} {3},{4} {5},{4}" fill="{6}"/>'.format(left_foot, top, right_foot, right_head, top + 18, left_head, iron)
+                    for left_foot, right_foot, left_head, right_head, top in ((636, 964, 638, 962, 590), (624, 976, 626, 974, 700)))
+    bar = ('<rect x="560" y="636" width="480" height="30" rx="6" fill="{0}" stroke="#0e0e10" stroke-width="5"/>'
+           '<rect x="570" y="626" width="40" height="50" rx="4" fill="#2a2c30"/><rect x="990" y="626" width="40" height="50" rx="4" fill="#2a2c30"/>').format(iron)
+    padlock = ('<path d="M770 680 L770 650 Q800 610 830 650 L830 680" stroke="#4a4e56" stroke-width="12" fill="none"/>'
+               '<rect x="750" y="672" width="100" height="84" rx="12" fill="{0}" stroke="#3a2a10" stroke-width="6"/>'
+               '<circle cx="800" cy="704" r="10" fill="#2a1a08"/><rect x="795" y="708" width="10" height="26" fill="#2a1a08"/>{1}').format(
+        brass, shine(772, 690, 12, 7, -25, 0.6))
+    return hatch + seams + bands + bar + padlock
+
+
+def undercroft_door(bolted=False):
+    """
+    The way down: a low stone arch behind the chandlery, its steps sinking into the dark, a trapdoor raised; or, while
+    `bolted`, the trapdoor shut over the steps, barred and padlocked.
+    """
     defs = Defs('way-down-')
     stone = defs.radial('stone', '#8a847c', '#3e3a36', 0.35, 0.3, 0.8)
     dark = defs.radial('arch', '#1a1612', '#050403', 0.5, 0.2, 0.8)
@@ -164,8 +204,11 @@ def undercroft_door():
         640 + index * 14, 560 + index * 50, 320 - index * 28, step, 1 - index * 0.22) for index in range(4))
     wall = ('<defs><clipPath id="way-down-wall"><rect x="300" y="290" width="1000" height="470"/></clipPath></defs>'
             '<rect x="300" y="290" width="1000" height="470" fill="#2a2724"/><g clip-path="url(#way-down-wall)">{0}</g>').format(stones)
-    return street(defs.svg() + wall
-                  + '<path d="M600 760 L600 520 Q800 360 1000 520 L1000 760 Z" fill="{0}" stroke="#2a2724" stroke-width="14"/>'.format(dark) + steps
+    arch = '<path d="M600 760 L600 520 Q800 360 1000 520 L1000 760 Z" fill="{0}" stroke="#2a2724" stroke-width="14"/>'.format(dark)
+    if bolted:
+        hatch = bolted_hatch(defs)
+        return street(defs.svg() + wall + arch + hatch)
+    return street(defs.svg() + wall + arch + steps
                   + '<polygon points="1000,520 1130,430 1130,700 1000,760" fill="{0}" stroke="#24150a" stroke-width="8"/>'.format(trapdoor)
                   + '<polygon points="1000,560 1130,480 1130,500 1000,580" fill="{0}"/>'.format(iron)
                   + '<polygon points="1000,700 1130,640 1130,660 1000,720" fill="{0}"/>'.format(iron)
