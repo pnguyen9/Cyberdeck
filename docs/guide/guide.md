@@ -1143,7 +1143,7 @@ The row runs along the bottom of the stage, under the text box, or along the top
 
 ### The party beside the view
 
-During a walk or a street, the cards stand in two columns either side of the framed view, the first member on the left, the second on the right, two to a column; the empty places show a card's back. For a lone explorer, or to leave the view on its own, hide them while walking:
+During a walk or a street, the cards stand in two columns either side of the framed view, the first half of the party on the left and the rest on the right, each read from the top, so the party keeps its order from left to right. For a lone explorer, or to leave the view on its own, hide them while walking:
 
 ```text
 [party: Wren, hidden while walking]

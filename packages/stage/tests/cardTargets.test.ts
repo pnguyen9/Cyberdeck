@@ -15,7 +15,7 @@ const FOES: CardIdentity[] = [
     { characterId: 'bat', key: 'bat', name: 'Bat' },
 ]
 const PARTY: CardIdentity[] = [{ characterId: 'bryn', key: 'bryn', name: 'Bryn' }]
-/** A party of four beside a framed view: Wren and Garran in the left column, Bryn and Corin in the right. */
+/** A party of four beside a framed view: Wren and Bryn in the left column, Garran and Corin in the right. */
 const FOUR: CardIdentity[] = ['Wren', 'Bryn', 'Garran', 'Corin'].map(name => ({ characterId: name.toLowerCase(), key: name.toLowerCase(), name }))
 
 /** `[choice: Target on foes]` with an option per text, and `Back [cancel]` last. */
@@ -92,17 +92,17 @@ describe('the targets of a choice on cards', () => {
         })
 
         expect(targets.highlightedKey.value).toBe('bryn')
-        expect(moves(['down', 'down', 'up', 'left', 'down', 'right', 'right'])).toEqual(['corin', 'bryn', 'corin', 'garran', 'wren', 'bryn', 'wren'])
+        expect(moves(['down', 'down', 'up', 'right', 'down', 'left', 'left'])).toEqual(['wren', 'bryn', 'wren', 'garran', 'corin', 'bryn', 'corin'])
     })
 
     it('stays on a card with nothing that way, and goes to the nearest card across', () => {
-        const { targets } = targetsOver(targetChoice(['Wren', 'Garran', 'Corin'], 'party'), 0, FOUR)
+        const { targets } = targetsOver(targetChoice(['Wren', 'Bryn', 'Corin'], 'party'), 0, FOUR)
         const moves = (directions: ('left' | 'right' | 'up' | 'down')[]) => directions.map(direction => {
             targets.move(direction)
             return targets.highlightedKey.value
         })
 
-        expect(moves(['right', 'up', 'down', 'left', 'up'])).toEqual(['corin', 'corin', 'corin', 'garran', 'wren'])
+        expect(moves(['right', 'up', 'down', 'left', 'up'])).toEqual(['corin', 'corin', 'corin', 'bryn', 'wren'])
     })
 
     it('starts on the option the choice opens on', () => {

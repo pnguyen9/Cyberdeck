@@ -367,7 +367,7 @@ async function putOnSabre(page, seen) {
         'then each member\'s gear is told and changed, the member picked on the cards',
         // The line, long, may be read over several pages.
         [seen.pages.join(' ').includes(GEAR_TOLD), await targets(page)],
-        [true, ['Wren ◻', 'Garran', 'Bryn']],
+        [true, ['Wren ◻', 'Bryn', 'Garran']],
     )
     await page.screenshot('camp-outfit')
     await page.evaluate(`document.querySelector('.viewport .party .card .target[aria-label="Bryn"]').click()`)

@@ -521,7 +521,7 @@ export const messages: Messages = {
         },
         besideView: {
             heading: "The party beside the view",
-            twoColumns: "During a walk or a street, the cards stand in two columns either side of the framed view, the first member on the left, the second on the right, two to a column; the empty places show a card's back. For a lone explorer, or to leave the view on its own, hide them while walking:",
+            twoColumns: "During a walk or a street, the cards stand in two columns either side of the framed view, the first half of the party on the left and the rest on the right, each read from the top, so the party keeps its order from left to right. For a lone explorer, or to leave the view on its own, hide them while walking:",
             partyButton: "The cards come back in the scenes between walks. During a walk, the <strong>Party</strong> button beside <strong>Map</strong>, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as <code>[check party]</code> does from a camp.",
         },
         hit: {

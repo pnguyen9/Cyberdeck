@@ -60,7 +60,7 @@ Aimed.`
  * short, whether the whole name shows, and if so whether it stays clear of every gauge of the card and inside the
  * screen, and the card's height.
  */
-const cardNames = (page, row) => page.evaluate(`[...document.querySelectorAll('.viewport ${row} .card:not(.card-back)')].map(card => {
+const cardNames = (page, row) => page.evaluate(`[...document.querySelectorAll('.viewport ${row} .card')].map(card => {
   const plate = card.querySelector('.plate')
   const clamped = plate.querySelector('.clamped')
   const lineHeight = parseFloat(getComputedStyle(clamped).lineHeight)
@@ -108,7 +108,7 @@ export default async function check(page, { url }) {
     page.check('beside the walk\'s view, a name too long for two lines is cut short, its column\'s cards as tall', [
         party.map(card => [card.name, card.lines, card.cut, card.whole]),
         heights(party),
-    ], [[['Bryn', 1, false, false], [LONG_NAME, 2, true, false]], 1])
+    ], [[['Garran', 1, false, false], [LONG_NAME, 2, true, false]], 1])
     page.check(
         'the cards of both columns are as wide as their column, short names or long',
         await page.evaluate(`[...document.querySelectorAll('.viewport .party.beside')].flatMap(column =>

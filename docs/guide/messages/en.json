@@ -804,7 +804,7 @@
     "@fights.besideView.heading": "The heading of this part of the section.",
     "fights.besideView.heading": "The party beside the view",
     "@fights.besideView.twoColumns": "Section 29, “Fights as scenes”, under “The party beside the view”: a paragraph leading into the example of story text below it, which stays in English.",
-    "fights.besideView.twoColumns": "During a walk or a street, the cards stand in two columns either side of the framed view, the first member on the left, the second on the right, two to a column; the empty places show a card's back. For a lone explorer, or to leave the view on its own, hide them while walking:",
+    "fights.besideView.twoColumns": "During a walk or a street, the cards stand in two columns either side of the framed view, the first half of the party on the left and the rest on the right, each read from the top, so the party keeps its order from left to right. For a lone explorer, or to leave the view on its own, hide them while walking:",
     "@fights.besideView.partyButton": "Section 29, “Fights as scenes”, under “The party beside the view”: a paragraph following an example of story text, which stays in English.",
     "fights.besideView.partyButton": "The cards come back in the scenes between walks. During a walk, the <strong>Party</strong> button beside <strong>Map</strong>, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as <code>[check party]</code> does from a camp.",
     "@fights.hit": "The part of section 29, “Fights as scenes”, headed “A hit on one card”.",

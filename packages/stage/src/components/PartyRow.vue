@@ -9,22 +9,21 @@ import GaugeBar from './GaugeBar.vue'
 
 /**
  * The party's cards, `[party]`, or the foes', `[foes]`, in a row where `place` puts it: over a framed view, along the
- * bottom edge of the stage or along its top; or the party's, beside a framed view, in a column on the `side` given,
- * the places left empty showing `backs` cards' backs. Each card holds its character's picture, the frame and
- * overlay laid on it, beside its name plate and the gauges standing on it, small enough for the row to leave the
- * characters on the stage in view. A name too long for two lines shows whole, over the picture and the name but never
- * the gauges, on the card under the pointer and the one highlighted. At a choice picked on its cards, those it offers take a click, and the one
- * highlighted shows a red rectangle while the focus is not away on another button. The cards offered are one stop of
- * the keyboard focus, the highlighted one standing for them all: the arrows move between them.
+ * bottom edge of the stage or along its top; or the party's, beside a framed view, in a column on the `side` given.
+ * Each card holds its character's picture, the frame and overlay laid on it, beside its name plate and the gauges
+ * standing on it, small enough for the row to leave the characters on the stage in view. A name too long for two lines
+ * shows whole, over the picture and the name but never the gauges, on the card under the pointer and the one
+ * highlighted. At a choice picked on its cards, those it offers take a click, and the one highlighted shows a red
+ * rectangle while the focus is not away on another button. The cards offered are one stop of the keyboard focus, the
+ * highlighted one standing for them all: the arrows move between them.
  */
 withDefaults(defineProps<{
     cards: readonly PartyCard[]
     place: PartyPlace | FoesPlace
     /** How far below its place along the top the row stands: the foes' stand under the party's there. */
     above?: number
-    /** Beside a framed view, the column's side, and how many cards' backs fill its empty places. */
+    /** Beside a framed view, the column's side. */
     side?: 'left' | 'right' | null
-    backs?: number
     /** The cards a choice is picked on, by key, the one highlighted, and whether its red rectangle shows. */
     targetKeys?: readonly string[]
     highlightedKey?: string | null
@@ -33,7 +32,7 @@ withDefaults(defineProps<{
     targetsLabel?: string
     /** Told to screen readers as it changes, such as the foes present. */
     announcement?: string
-}>(), { above: 0, side: null, backs: 0, targetKeys: () => [], highlightedKey: null, isHighlightShown: false, targetsLabel: '', announcement: '' })
+}>(), { above: 0, side: null, targetKeys: () => [], highlightedKey: null, isHighlightShown: false, targetsLabel: '', announcement: '' })
 /** `blur`: whether the focus went to another element; false when the page itself took it. */
 const emit = defineEmits<{ pick: [key: string]; focus: []; blur: [isToElement: boolean] }>()
 
@@ -119,12 +118,6 @@ defineExpose({
             </div>
         </li>
         <li
-            v-for="back in backs"
-            :key="`back-${back}`"
-            class="card card-back"
-            aria-hidden="true"
-        />
-        <li
             class="announcement"
             aria-live="polite"
         >
@@ -208,21 +201,6 @@ defineExpose({
   background: rgb(8 10 16 / 0.88);
   box-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
   color: #f2f4f8;
-}
-
-/*
- * An empty place in a column: a card face down, as high as a member's, its back a quiet lattice inside a gilt
- * border, a small medallion in the middle.
- */
-.card.card-back {
-  min-height: 84px;
-  border-color: rgb(214 170 110 / 0.5);
-  background:
-    radial-gradient(circle, rgb(214 170 110 / 0.3) 0 7px, transparent 8px 13px, rgb(214 170 110 / 0.18) 14px 15px, transparent 16px),
-    repeating-linear-gradient(45deg, rgb(214 170 110 / 0.09) 0 2px, transparent 2px 14px),
-    repeating-linear-gradient(-45deg, rgb(214 170 110 / 0.09) 0 2px, transparent 2px 14px),
-    #1b130d;
-  box-shadow: inset 0 0 0 6px #120c08, inset 0 0 0 8px rgb(214 170 110 / 0.3), 0 8px 20px rgb(0 0 0 / 0.5);
 }
 
 /* The card a choice on cards highlights: a red rectangle around it, as around the foe's picture on the stage. */
