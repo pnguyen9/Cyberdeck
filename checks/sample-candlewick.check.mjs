@@ -346,9 +346,8 @@ async function buySabre(page, seen) {
     await playOn(page, seen, isOnStreet)
 }
 
-/** What each member wears, told at camp before picking whose gear to change. */
-const GEAR_TOLD = 'What each wears: Wren, wick knife (strike +0) and canvas apron (armour 0); Bryn, watch sword (strike +0) and watch tabard (armour 0); '
-    + 'Garran, old war-axe (strike +0) and old gambeson (armour 0). Pick whose gear to change.'
+/** Told at camp before picking whose gear to change: the gear of the member picked is told next. */
+const GEAR_TOLD = 'Pick whose gear to change, to see their weapon and armour.'
 
 /** The first camp: Change gear, Bryn picked on the cards and the sabre she bought put on, then a look around. */
 async function putOnSabre(page, seen) {
@@ -357,17 +356,16 @@ async function putOnSabre(page, seen) {
     await playOn(page, seen, hasOptions)
     page.check(
         'the camp tells the level and the purse',
-        seen.pages.slice(-2).join(' '),
-        'You set the lantern down and stop to catch your breath. Party level 1; wax pennies in the purse: 0. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
+        seen.pages.at(-1),
+        'You set the lantern down and stop to catch your breath. Party level 1; wax pennies in the purse: 0.',
     )
     await clickOption(page, 'Change gear')
     await pause(400)
     await playOn(page, seen, hasTargets)
     page.check(
         'then each member\'s gear is told and changed, the member picked on the cards',
-        // The line, long, may be read over several pages.
-        [seen.pages.join(' ').includes(GEAR_TOLD), await targets(page)],
-        [true, ['Wren ◻', 'Bryn', 'Garran']],
+        [seen.pages.at(-1), await targets(page)],
+        [GEAR_TOLD, ['Wren ◻', 'Bryn', 'Garran']],
     )
     await page.screenshot('camp-outfit')
     await page.evaluate(`document.querySelector('.viewport .party .card .target[aria-label="Bryn"]').click()`)
@@ -392,7 +390,7 @@ async function putOnSabre(page, seen) {
     await clickOption(page, 'Look around')
     await playOn(page, seen, hasOptions)
     page.check('looking around says what is found at once, then the camp\'s menu comes back', [seen.pages.at(-1), (await options(page)).at(-1)], [
-        'Nothing here but dust and old wax.', 'Go on',
+        'Nothing here but brick dust and drips of old wax.', 'Go on',
     ])
     await clickOption(page, 'Go on')
     await playOn(page, seen)
