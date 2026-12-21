@@ -124,8 +124,8 @@ class TextImporter {
     private controlContextOf(): ControlContext {
         return {
             result: this.result,
-            addProblem: (severity, code, line, subject) => {
-                this.addProblem(severity, code, line, subject)
+            addProblem: (severity, code, line, subject, suggestion) => {
+                this.addProblem(severity, code, line, subject, suggestion)
             },
             addNode: node => {
                 this.addNode(node)
@@ -558,8 +558,14 @@ class TextImporter {
         parsedLine.inlineDirectives = parsedLine.inlineDirectives.filter(directive => !isControlDirective(directive))
     }
 
-    private addProblem(severity: ImportProblem['severity'], code: ImportProblem['code'], line: number, subject?: string) {
-        this.result.problems.push(subject === undefined ? { severity, code, line } : { severity, code, line, subject })
+    private addProblem(severity: ImportProblem['severity'], code: ImportProblem['code'], line: number, subject?: string, suggestion?: string) {
+        this.result.problems.push({
+            severity,
+            code,
+            line,
+            ...(subject === undefined ? {} : { subject }),
+            ...(suggestion === undefined ? {} : { suggestion }),
+        })
     }
 }
 

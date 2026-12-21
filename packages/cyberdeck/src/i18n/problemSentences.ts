@@ -28,6 +28,15 @@ interface TwiceOrElsewhere {
     readonly elsewhere: (parameters: { readonly subject: string; readonly suggestion: string }) => string
 }
 
+/** A mark's `only if` that changes nothing, worded with the picture the square shows when it shows one. */
+interface PictureOrAlone {
+    readonly picture: (parameters: { readonly subject: string; readonly suggestion: string }) => string
+    readonly alone: (parameters: { readonly subject: string }) => string
+}
+
+const pictureOrAlone = (message: PictureOrAlone, { subject, suggestion }: ProblemWords) =>
+    suggestion === '' ? message.alone({ subject }) : message.picture({ subject, suggestion })
+
 const blankOrWritten = (message: BlankOrWritten, { subject }: ProblemWords) => subject === '' ? message.blank : message.written({ subject })
 
 const twiceOrElsewhere = (message: TwiceOrElsewhere, { subject, suggestion }: ProblemWords) =>
@@ -66,6 +75,7 @@ const SHAPED = {
     invalidTake: (text, words) => blankOrWritten(text.invalidTake, words),
     invalidSort: (text, words) => blankOrWritten(text.invalidSort, words),
     invalidMark: (text, words) => blankOrWritten(text.invalidMark, words),
+    markConditionUnused: (text, words) => pictureOrAlone(text.markConditionUnused, words),
     invalidWalk: (text, words) => blankOrWritten(text.invalidWalk, words),
     invalidView: (text, words) => blankOrWritten(text.invalidView, words),
     invalidEveryStep: (text, words) => blankOrWritten(text.invalidEveryStep, words),

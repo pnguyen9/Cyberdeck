@@ -252,7 +252,22 @@ function describeMark({ directive, line }: WrittenControl, context: ControlConte
         }
     }
     warnOfLongPlaceName(parts.named, line, context)
+    warnOfUnusedCondition(sentence, parts, line, context)
     dungeon.marks.push({ sourceLine: line, letter: directive.mark, ...parts })
+}
+
+/**
+ * An `only if` between commas on a mark with no scene, line or way out for it to tell when they play is reported, and
+ * kept: it changes nothing. Its subject is the condition as written, its suggestion the picture the mark shows, which
+ * `show barrel only if …`, with no comma, would make stand only while the condition holds.
+ */
+function warnOfUnusedCondition(sentence: string, parts: MarkParts, line: number, context: ControlContext) {
+    const governs = parts.play !== undefined || parts.line !== undefined || parts.wayOut !== undefined
+    const written = sentencePhrases(sentence).map(phrase => /^only\s+if\s+(\S.*)$/i.exec(phrase)?.[1]).find(condition => condition !== undefined)
+
+    if (!governs && written !== undefined) {
+        context.addProblem('warning', 'markConditionUnused', line, written, parts.show)
+    }
 }
 
 /** `, menu Camp` at the end of a walk: the scene its Menu button plays. */

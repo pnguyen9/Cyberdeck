@@ -124,6 +124,18 @@ describe('a picture standing in a square only if a condition holds', () => {
         expect(problemsOf([...map, '[at B: show barrel only if Barrel is]'])).toEqual(['5 invalidCondition Barrel is'])
         expect(problemsOf([...map, '[at B: show barrel only if Lid is Open]'])).toEqual(['5 unknownDecision Lid'])
     })
+
+    it('warns of an only if between commas on a square with nothing for it to tell, suggesting the picture’s own', () => {
+        const warningsOf = (mark: string) => importText(['[dungeon: Cave]', '# S B D #', '[end]', '[at D: way out = Out]', mark].join('\n'), {
+            layout: monospaceLayout,
+            locale: 'en',
+        }).problems.filter(problem => problem.severity === 'warning').map(({ code, subject, suggestion }) => [code, subject, suggestion])
+
+        expect(warningsOf('[at B: show barrel, only if Lid is Open]')).toEqual([['markConditionUnused', 'Lid is Open', 'barrel']])
+        expect(warningsOf('[at B: named The pantry, only if Lid is Open]')).toEqual([['markConditionUnused', 'Lid is Open', undefined]])
+        expect(warningsOf('[at B: show barrel, "It creaks.", only if Lid is Open]')).toEqual([])
+        expect(warningsOf('[at B: show barrel only if Lid is Open]')).toEqual([])
+    })
 })
 
 describe('the pieces of a wall set', () => {

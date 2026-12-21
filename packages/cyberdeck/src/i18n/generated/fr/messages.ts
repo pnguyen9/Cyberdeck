@@ -1118,6 +1118,10 @@ export const messages: Messages = {
             blank: "[at] attend une lettre de la carte, puis ce que ses cases contiennent : [at R: play Rats, once].",
             written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : R: play Rats, once, soit une lettre majuscule dessinée sur la carte, puis ce que ses cases contiennent, en parties séparées par des virgules : play et une scène, ou une phrase entre guillemets, \"Quelque chose ronge les bougies.\" (once pour une seule fois), door (locked until et une condition), way out = une valeur, show et une image, shown on the map, named et le nom du lieu à partir de cette case, only if et une condition, when observed après une scène ou une phrase qui ne se joue que quand le groupe observe la case.",
         },
+        markConditionUnused: {
+            picture: (parameters) => "« only if " + String(parameters.subject) + " » ne change rien : entre virgules, il dit quand la scène, la phrase ou la sortie de la case se joue, et cette case n’en a pas. Pour que l’image ne s’y tienne que tant que la condition est vraie, écrivez-la après le nom de l’image, sans virgule : show " + String(parameters.suggestion) + " only if " + String(parameters.subject) + ".",
+            alone: (parameters) => "« only if " + String(parameters.subject) + " » ne change rien : il dit quand la scène, la phrase ou la sortie de la case se joue, et cette case n’en a pas.",
+        },
         markWithoutDungeon: "Une phrase [at …] se place sous un donjon : écrivez-la après le [end] de la carte qu’elle décrit.",
         markNotDrawn: (parameters) => "Aucune case de la carte n’est dessinée avec « " + String(parameters.subject) + " » : dessinez la lettre là où elle doit être, ou retirez cette phrase.",
         markSaidTwice: (parameters) => "La lettre « " + String(parameters.subject) + " » est déjà décrite plus haut : dites tout ce que ses cases contiennent dans une seule phrase [at " + String(parameters.subject) + ": …], en parties séparées par des virgules.",

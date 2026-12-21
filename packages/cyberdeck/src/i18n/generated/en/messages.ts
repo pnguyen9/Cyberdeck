@@ -1118,6 +1118,10 @@ export const messages: Messages = {
             blank: "[at] needs a letter of the map, then what its squares hold: [at R: play Rats, once].",
             written: (parameters) => "“" + String(parameters.subject) + "” should look like: R: play Rats, once, a capital letter drawn on the map, then what its squares hold, between commas: play and a scene, or a line between quotation marks, \"Something gnaws the candles.\" (once for one time only), door (locked until and a condition), way out = a value, show and a picture, shown on the map, named and the place’s name from that square on, only if and a condition, when observed after a scene or a line that plays only when the party observes the square.",
         },
+        markConditionUnused: {
+            picture: (parameters) => "“only if " + String(parameters.subject) + "” changes nothing: between commas, it tells when the square’s scene, line or way out plays, and this square has none. For the picture to stand only while it holds, write it after the picture’s name, with no comma: show " + String(parameters.suggestion) + " only if " + String(parameters.subject) + ".",
+            alone: (parameters) => "“only if " + String(parameters.subject) + "” changes nothing: it tells when the square’s scene, line or way out plays, and this square has none.",
+        },
         markWithoutDungeon: "An [at …] sentence belongs under a dungeon: write it after the [end] of the map it describes.",
         markNotDrawn: (parameters) => "No square of the map is drawn with “" + String(parameters.subject) + "”: draw the letter where it belongs, or take this sentence out.",
         markSaidTwice: (parameters) => "“" + String(parameters.subject) + "” is already described above: say everything its squares hold in one [at " + String(parameters.subject) + ": …] sentence, between commas.",

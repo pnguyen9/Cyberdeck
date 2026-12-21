@@ -26,7 +26,7 @@ export type OpenBlock = ConditionNode | LoopNode
 export interface ControlContext {
     /** What the import has read so far: declarations go straight into it. */
     readonly result: ImportResult
-    addProblem(severity: ImportProblem['severity'], code: ImportProblem['code'], line: number, subject?: string): void
+    addProblem(severity: ImportProblem['severity'], code: ImportProblem['code'], line: number, subject?: string, suggestion?: string): void
     /** Adds a node where the text is: in the innermost open block, else in the current chapter. */
     addNode(node: StoryNode): void
     /** Adds a node below the stage directives written above it, which become a stage node first. */

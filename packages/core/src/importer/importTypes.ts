@@ -524,6 +524,7 @@ export type ImportProblemCode =
     | 'invalidDungeon'
     | 'invalidMapCorner'
     | 'placeNameTooLong'
+    | 'markConditionUnused'
     | 'invalidDungeonPhrase'
     | 'dungeonSentenceWithoutDungeon'
     | 'dungeonSentenceTwice'

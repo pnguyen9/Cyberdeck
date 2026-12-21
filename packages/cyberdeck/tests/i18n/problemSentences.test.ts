@@ -43,6 +43,13 @@ describe.each(locales)('problem messages in %s', (locale) => {
         expect(sentence(code, { subject: 'Trust', suggestion: 'Chapter 2' })).toBe(text[code].elsewhere({ subject: 'Trust', suggestion: 'Chapter 2' }))
     })
 
+    it('word a mark’s only if that changes nothing, suggesting the picture’s own when the square shows one', () => {
+        expect(sentence('markConditionUnused', { subject: 'Lid is Open' })).toBe(text.markConditionUnused.alone({ subject: 'Lid is Open' }))
+        expect(sentence('markConditionUnused', { subject: 'Lid is Open', suggestion: 'barrel' }))
+            .toBe(text.markConditionUnused.picture({ subject: 'Lid is Open', suggestion: 'barrel' }))
+        expect(sentence('markConditionUnused', { subject: 'Lid is Open', suggestion: 'barrel' })).toContain('show barrel only if Lid is Open')
+    })
+
     it('word a line of dialogue with no speaker apart from one whose speaker says nothing', () => {
         expect(sentence('emptyDialogue')).toBe(text.emptyDialogue.blank)
         expect(sentence('emptyDialogue', { subject: 'Marie' })).toBe(text.emptyDialogue.written({ subject: 'Marie' }))
