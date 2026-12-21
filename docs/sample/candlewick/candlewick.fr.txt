@@ -98,7 +98,7 @@
 # # # . # # # . # N #
 # C . . . B # . # # #
 # . # # # # # # # # #
-# . . . R . Q . . . #
+# . . . R . Q # # # #
 # # # # # # # # # # #
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]

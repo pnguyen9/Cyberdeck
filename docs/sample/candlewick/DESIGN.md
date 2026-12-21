@@ -96,15 +96,15 @@ honey-gold cells, doorways hung with curtains of grey silk, the air warm and sti
 # # # # # # # # # # #
 # G . . . # # U S . #
 # . # # . # # # # . #
-# W . L . . . . . . #
+# W . L . . E . . . #
 # # # . # # # . # N #
-# C . . . B # E # # #
+# C . . . B # . # # #
 # . # # # # # # # # #
-# . . . R . Q . . . #
+# . . . R . Q # # # #
 # # # # # # # # # # #
 ```
 
-38 open squares, 32 before the comb door.
+35 open squares, 32 before the comb door; the Moth Mother's chamber is the floor's dead end.
 
 | Mark | What happens |
 |---|---|

@@ -68,12 +68,12 @@ export const SAMPLES: readonly SampleSource[] = [
         name: 'The Candlewick Undercroft',
         translations: ['fr'],
         description:
-      'A dungeon crawl in the old style: three adventurers and a lost lamplighter to find, a street of shops above, two floors of cellars below walked square by square by the light of a candle that burns down, a riddle door, and fights in which each picks a move and the quickest acts first.',
+      'A dungeon crawl in the old style: three adventurers and a lost lamplighter to find, a street of shops above, four floors of cellars below walked square by square by the light of a candle that burns down and spare candles lit at camp, riddle doors, and fights against one to three foes in which each picks a move and the quickest acts first.',
         inLanguages: {
             fr: {
                 name: 'Les Caves de la ruelle des Mèches',
                 description:
-          'Une exploration de donjon à l’ancienne\u00a0: trois aventuriers et un allumeur de réverbères perdu à retrouver, une ruelle de boutiques en haut, deux étages de caves en bas, parcourus case par case à la lueur d’une bougie qui se consume, une porte à énigme, et des combats où chacun choisit son action et où le plus rapide agit le premier.',
+          'Une exploration de donjon à l’ancienne\u00a0: trois aventuriers et un allumeur de réverbères perdu à retrouver, une ruelle de boutiques en haut, quatre étages de caves en bas, parcourus case par case à la lueur d’une bougie qui se consume et de bougies de rechange allumées au camp, des portes à énigme, et des combats contre un à trois ennemis où chacun choisit son action et où le plus rapide agit le premier.',
             },
         },
     },
