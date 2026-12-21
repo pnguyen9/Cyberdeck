@@ -79,14 +79,16 @@ describe('the layers of a composed view', () => {
         ])
     })
 
-    it('sees only as far as the counter says: one square, then nothing in the dark', () => {
+    it('sees only as far as the counter says: one square, and in the dark the walls within reach, dimly', () => {
         const near = hallWalk(1)
 
         expect(near.sight).toBe(1)
         expect(named(viewLayers(near.dungeon, near.party, near.sight), () => '')).toEqual(['left 0', 'right 0'])
         const dark = hallWalk(0)
 
-        expect(viewLayers(dark.dungeon, dark.party, dark.sight)).toEqual([])
+        expect(named(viewLayers(dark.dungeon, dark.party, dark.sight), () => '')).toEqual(['left 0', 'right 0'])
+        expect(walkScene(near, viewLayers(near.dungeon, near.party, near.sight), pictures(near.characterId('stone'), [], [])).isDark).toBe(false)
+        expect(walkScene(dark, viewLayers(dark.dungeon, dark.party, dark.sight), pictures(dark.characterId('stone'), [], [])).isDark).toBe(true)
     })
 
     it('stops the party’s lane at the first wall, which hides what lies behind it', () => {
@@ -119,7 +121,7 @@ describe('doors opened and the party’s own square', () => {
         const layers = named(viewLayers(dungeon, { ...party, square: { column: 4, row: 4 } }, sight), barrelNamed(characterId('barrel')))
 
         expect(layers.at(-1)).toBe('barrel at 0,0')
-        expect(viewLayers(dungeon, { ...party, square: { column: 4, row: 4 } }, 0)).toEqual([])
+        expect(named(viewLayers(dungeon, { ...party, square: { column: 4, row: 4 } }, 0), barrelNamed(characterId('barrel')))).not.toContain('barrel at 0,0')
     })
 
     it('shows the doorway the party stands in when it faces the way through, and not when it faces the rock beside', () => {

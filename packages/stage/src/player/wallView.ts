@@ -74,6 +74,9 @@ function openBeside(kindAt: (depth: number, lane: number) => SquareSight, lane: 
     return depth - 1
 }
 
+/** How far the party still makes out the walls around it in the dark, at a sight of 0: within reach of a hand. */
+const DARK_REACH = 1
+
 /**
  * The layers of the view from where the party stands, the farthest first: at each depth, the walls along the lanes
  * beside the party's (in a room), the walls along the party's lane and the pictures standing in that row of
@@ -81,9 +84,11 @@ function openBeside(kindAt: (depth: number, lane: number) => SquareSight, lane: 
  * `sight` squares on, walls facing it as far as that; its own lane stops at the first wall or closed door, which hides
  * what lies behind, while a door it opened shows its open doorway and what lies beyond. A wall along a lane beside the
  * party's is seen while that lane is open all the way from the party to it. Standing in a doorway, facing the way
- * through it, the party sees the doorway around it last of all.
+ * through it, the party sees the doorway around it last of all. In the dark, at a sight of 0, it still makes out the
+ * walls close around it, `DARK_REACH` squares on, which the view draws dimly, and no picture standing anywhere.
  */
-export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, sight: number): ViewLayer[] {
+export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, seen: number): ViewLayer[] {
+    const sight = Math.max(seen, DARK_REACH)
     const { kindAt, wallAt, shownAt } = viewReader(dungeon, party)
     const openReach = new Map([-1, 1].map(lane => [lane, openBeside(kindAt, lane, sight)]))
     let reach = sight
@@ -114,7 +119,7 @@ export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, sight: num
             }
         }
 
-        if (depth < sight) {
+        if (depth < seen) {
             for (const lane of lanes.filter(candidate => Math.abs(candidate) <= 1)) {
                 const characterId = kindAt(depth, lane) === 'open' ? shownAt(depth, lane) : null
 

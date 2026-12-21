@@ -995,7 +995,7 @@ A cold draught bends the flame low.
 [add: Candle -1]
 ```
 
-The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Only whole squares count: at 0, or 0.4 for a counter with decimals, it is too dark to see, and the map marks only the squares the party stands on. What the party could not see stays off its map.
+The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Only whole squares count: at 0, or 0.4 for a counter with decimals, it is too dark to see: the view sinks into the dark, only the walls within reach dimly made out, and the map marks only the squares the party stands on. What the party could not see stays off its map.
 
 ### Walls drawn from pieces
 
