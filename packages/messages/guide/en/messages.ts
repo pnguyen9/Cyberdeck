@@ -461,6 +461,7 @@ export const messages: Messages = {
                 front: "The wall straight in front of the party; <code>front 2</code> to <code>front 5</code> stand one square further each",
                 left: "The wall along the left of the party's own square; <code>left 1</code> to <code>left 4</code> run on ahead",
                 door: "A closed door where <code>front 2</code> stands",
+                openDoor: "The same door once the party has opened it: the wall with its doorway left clear, the door swung back; <code>open door front 0</code> is the doorway the party stands in",
                 backdrop: "The floor and ceiling, behind everything",
             },
             mirrored: "A right-hand piece is the left one mirrored, unless you draw it too, and a piece you leave out is drawn by the engine in the colours of stone: start with a few and add more as the dungeon needs them. <code>front left</code>, <code>front far left</code> and <code>far left</code> give the walls one or two lanes aside, for rooms wider than a corridor.",
@@ -468,11 +469,11 @@ export const messages: Messages = {
         viewByHand: {
             heading: "A view drawn by hand",
             oneView: "Some places deserve a picture of their own: the gate at the entrance, a carved altar. Name the view from that square, facing that way, and give it a file like any background:",
-            everyOther: "Every other square and facing keeps its composed view, so you draw only the views that matter.",
+            everyOther: "Every other square and facing keeps its composed view, so you draw only the views that matter. A drawn view shows its doors as you drew them, shut: once the party opens a door straight ahead, that square and facing show the composed view, the door open.",
         },
         standing: {
             heading: "Things standing in squares",
-            showPicture: "A statue, a barrel or a brazier can stand in a square, drawn as tall as the square right ahead and smaller farther off, the party walking past it. <code>show</code> names a character, whose picture, here <code>brazier.png</code>, stands there:",
+            showPicture: "A statue, a barrel or a brazier can stand in a square, drawn as tall as the square right ahead and smaller farther off, the party walking past it and seeing past it, and close in front of the party on the square it stands on. Draw it on a full-stage transparent picture, filling the passage no more than the thing would: the floor showing around it tells players they can walk on. <code>show</code> names a character, whose picture, here <code>brazier.png</code>, stands there:",
         },
         theMap: {
             heading: "The map",

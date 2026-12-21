@@ -112,7 +112,7 @@ function sightWords(
         .reverse()
         .map(layer => messages.walkStanding({
             name: pictures.characterName(layer.characterId),
-            side: layer.lane < 0 ? 'left' : layer.lane > 0 ? 'right' : 'ahead',
+            side: layer.lane < 0 ? 'left' : layer.lane > 0 ? 'right' : layer.depth === 0 ? 'here' : 'ahead',
             distance: layer.depth,
         }))
 

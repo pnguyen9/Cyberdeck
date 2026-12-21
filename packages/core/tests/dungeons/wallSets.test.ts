@@ -13,7 +13,7 @@ import {
     unusedNames,
     wallPieceName,
 } from '../../src/index'
-import { dungeonSight, isWallPieceName, MAXIMUM_SIGHT } from '../../src/format/wallSets'
+import { dungeonSight, isWallPieceName, MAXIMUM_SIGHT, OWN_DOORWAY } from '../../src/format/wallSets'
 import { isSquareSeen } from '../../src/runtime/dungeonWalk'
 import { required } from '../../src/shared/required'
 import { monospaceLayout } from '../monospaceLayout'
@@ -96,11 +96,14 @@ describe('wall sets and sight, read and written', () => {
 
 describe('the pieces of a wall set', () => {
     it('are named by face, lane and depth, a door before them, the right ones mirroring the left', () => {
-        expect(wallPieceName({ face: 'front', depth: 2, lane: 0, isDoor: false })).toBe('front 2')
-        expect(wallPieceName({ face: 'front', depth: 1, lane: -1, isDoor: true })).toBe('door front left 1')
-        expect(wallPieceName({ face: 'front', depth: 3, lane: 2, isDoor: false })).toBe('front far right 3')
-        expect(wallPieceName({ face: 'side', depth: 0, lane: -1, isDoor: false })).toBe('left 0')
-        expect(wallPieceName({ face: 'side', depth: 1, lane: 2, isDoor: true })).toBe('door far right 1')
+        expect(wallPieceName({ face: 'front', depth: 2, lane: 0, door: 'none' })).toBe('front 2')
+        expect(wallPieceName({ face: 'front', depth: 1, lane: -1, door: 'closed' })).toBe('door front left 1')
+        expect(wallPieceName({ face: 'front', depth: 3, lane: 2, door: 'none' })).toBe('front far right 3')
+        expect(wallPieceName({ face: 'side', depth: 0, lane: -1, door: 'none' })).toBe('left 0')
+        expect(wallPieceName({ face: 'side', depth: 1, lane: 2, door: 'closed' })).toBe('door far right 1')
+        expect(wallPieceName({ face: 'front', depth: 2, lane: 0, door: 'open' })).toBe('open door front 2')
+        expect(wallPieceName(OWN_DOORWAY)).toBe('open door front 0')
+        expect(mirroredPieceName('open door left 1')).toBe('open door right 1')
         expect(mirroredPieceName('door front far left 2')).toBe('door front far right 2')
         expect(mirroredPieceName('far left 3')).toBe('far right 3')
         expect(mirroredPieceName('right 1')).toBe('left 1')
@@ -110,8 +113,10 @@ describe('the pieces of a wall set', () => {
     it('are those a view may hold, as far as the farthest sight', () => {
         expect(['backdrop', 'Front-Left_2', 'door left 0', `front ${String(MAXIMUM_SIGHT)}`, 'far-left-1', 'door far right 4'].map(isWallPieceName))
             .toEqual([true, true, true, true, true, true])
+        expect(['open-door-front-0', 'open door front left 1', 'Open-Door-Left-0'].map(isWallPieceName)).toEqual([true, true, true])
         expect(['front 0', 'front far left 1', `left ${String(MAXIMUM_SIGHT)}`, 'ceiling', 'far left 0', `far left ${String(MAXIMUM_SIGHT)}`]
             .map(isWallPieceName)).toEqual([false, false, false, false, false, false])
+        expect(['door front 0', 'open door front left 0', 'open door 1'].map(isWallPieceName)).toEqual([false, false, false])
     })
 
     it('go to the wall set by their file names, a piece the set does not hold yet added to it, and the game carries them', () => {

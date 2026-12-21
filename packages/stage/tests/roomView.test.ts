@@ -107,9 +107,9 @@ describe('a 3 × 3 room', () => {
 
 describe('the sketch of a side wall one lane further out', () => {
     it('runs from the right edge of the wall facing the party at its near edge to that of the next one on', () => {
-        const [nearFront] = slotSketch({ face: 'front', depth: 2, lane: -2, isDoor: false }, 'front far left 2')
-        const [farFront] = slotSketch({ face: 'front', depth: 3, lane: -2, isDoor: false }, 'front far left 3')
-        const [side] = slotSketch({ face: 'side', depth: 2, lane: -2, isDoor: false }, 'far left 2')
+        const [nearFront] = slotSketch({ face: 'front', depth: 2, lane: -2, door: 'none' }, 'front far left 2')
+        const [farFront] = slotSketch({ face: 'front', depth: 3, lane: -2, door: 'none' }, 'front far left 3')
+        const [side] = slotSketch({ face: 'side', depth: 2, lane: -2, door: 'none' }, 'far left 2')
         const rightEdge = (shape: SketchShape | undefined) => shape?.points.split(' ')[1]?.split(',')[0]
         const sideEdges = side?.points.split(' ').map(point => point.split(',')[0])
 

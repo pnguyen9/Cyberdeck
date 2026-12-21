@@ -1,11 +1,14 @@
 import {
     dungeonSquare,
     marksByLetter,
+    OWN_DOORWAY,
+    squarePlaceText,
     squareSight,
     squareToward,
     turnedFacing,
     VIEW_LANES,
     type DungeonWalkState,
+    type SlotDoor,
     type SquarePlace,
     type SquareSight,
     type StoredDungeon,
@@ -23,7 +26,10 @@ export type ViewLayer =
 /** The party's place and what it opened, as a view reads them. */
 export type PartyPlace = Pick<DungeonWalkState, 'square' | 'facing' | 'opened'>
 
-/** What stands at each place of the view, by depth (squares on) and lane (negative to the left), and the mark there. */
+/**
+ * What stands at each place of the view, by depth (squares on) and lane (negative to the left): what the party sees
+ * there, the wall it draws (a door shut or opened) and the picture standing there.
+ */
 export function viewReader(dungeon: StoredDungeon, party: PartyPlace) {
     const marks = marksByLetter(dungeon)
     const opened = new Set(party.opened ?? [])
@@ -32,9 +38,19 @@ export function viewReader(dungeon: StoredDungeon, party: PartyPlace) {
     const placeAt = (depth: number, lane: number): SquarePlace =>
         squareToward(squareToward(party.square, party.facing, depth), lane < 0 ? leftFacing : rightFacing, Math.abs(lane))
     const squareAt = (depth: number, lane: number) => dungeonSquare(dungeon, placeAt(depth, lane), marks)
+    const kindAt = (depth: number, lane: number): SquareSight => squareSight(dungeon, placeAt(depth, lane), opened, marks)
 
     return {
-        kindAt: (depth: number, lane: number): SquareSight => squareSight(dungeon, placeAt(depth, lane), opened, marks),
+        kindAt,
+        /** The wall drawn at a place: rock, a shut door, or a door the party opened, seen through; null for open floor. */
+        wallAt: (depth: number, lane: number): SlotDoor | null => {
+            const kind = kindAt(depth, lane)
+
+            if (kind !== 'open') {
+                return kind === 'door' ? 'closed' : 'none'
+            }
+            return squareAt(depth, lane).kind === 'door' && opened.has(squarePlaceText(placeAt(depth, lane))) ? 'open' : null
+        },
         shownAt: (depth: number, lane: number): string | null => {
             const square = squareAt(depth, lane)
 
@@ -61,12 +77,14 @@ function openBeside(kindAt: (depth: number, lane: number) => SquareSight, lane: 
 /**
  * The layers of the view from where the party stands, the farthest first: at each depth, the walls along the lanes
  * beside the party's (in a room), the walls along the party's lane and the pictures standing in that row of
- * squares, then the walls facing the party at the row's near edge. The party sees `sight` squares on, walls facing it
- * as far as that; its own lane stops at the first wall or closed door, which hides what lies behind. A wall along a
- * lane beside the party's is seen while that lane is open all the way from the party to it.
+ * squares, the party's own square's included, then the walls facing the party at the row's near edge. The party sees
+ * `sight` squares on, walls facing it as far as that; its own lane stops at the first wall or closed door, which hides
+ * what lies behind, while a door it opened shows its open doorway and what lies beyond. A wall along a lane beside the
+ * party's is seen while that lane is open all the way from the party to it. Standing in a doorway, facing the way
+ * through it, the party sees the doorway around it last of all.
  */
 export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, sight: number): ViewLayer[] {
-    const { kindAt, shownAt } = viewReader(dungeon, party)
+    const { kindAt, wallAt, shownAt } = viewReader(dungeon, party)
     const openReach = new Map([-1, 1].map(lane => [lane, openBeside(kindAt, lane, sight)]))
     let reach = sight
 
@@ -79,24 +97,24 @@ export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, sight: num
         const lanes = lanesOuterFirst(depth).filter(lane => lane !== 0 || depth <= reach)
 
         for (const lane of [-1, 1].filter(beside => depth >= 1 && depth <= (openReach.get(beside) ?? 0))) {
-            const kind = kindAt(depth, 2 * lane)
+            const door = wallAt(depth, 2 * lane)
 
-            if (kind !== 'open') {
-                layers.push({ type: 'piece', slot: { face: 'side', depth, lane: 2 * lane, isDoor: kind === 'door' } })
+            if (door !== null) {
+                layers.push({ type: 'piece', slot: { face: 'side', depth, lane: 2 * lane, door } })
             }
         }
 
         if (depth < reach) {
             for (const lane of [-1, 1]) {
-                const kind = kindAt(depth, lane)
+                const door = wallAt(depth, lane)
 
-                if (kind !== 'open') {
-                    layers.push({ type: 'piece', slot: { face: 'side', depth, lane, isDoor: kind === 'door' } })
+                if (door !== null) {
+                    layers.push({ type: 'piece', slot: { face: 'side', depth, lane, door } })
                 }
             }
         }
 
-        if (depth >= 1 && depth < sight) {
+        if (depth < sight) {
             for (const lane of lanes.filter(candidate => Math.abs(candidate) <= 1)) {
                 const characterId = kindAt(depth, lane) === 'open' ? shownAt(depth, lane) : null
 
@@ -107,12 +125,14 @@ export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, sight: num
         }
 
         for (const lane of depth >= 1 ? lanes : []) {
-            const kind = kindAt(depth, lane)
+            const door = wallAt(depth, lane)
 
-            if (kind !== 'open') {
-                layers.push({ type: 'piece', slot: { face: 'front', depth, lane, isDoor: kind === 'door' } })
+            if (door !== null) {
+                layers.push({ type: 'piece', slot: { face: 'front', depth, lane, door } })
             }
         }
     }
-    return layers
+    const standsInDoorway = sight > 0 && wallAt(0, 0) === 'open' && kindAt(1, 0) !== 'wall'
+
+    return standsInDoorway ? [...layers, { type: 'piece', slot: OWN_DOORWAY }] : layers
 }
