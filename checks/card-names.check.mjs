@@ -1,11 +1,14 @@
 // Long names on the party's and the foes' cards, in the smallest window the desktop applications allow (640 × 400):
 // a name wraps on up to two lines, cut short with an ellipsis past them, every card of a row, and of a column beside
-// a walk's view, as tall as the others. The whole name shows over the card under the pointer, and over the card a
-// choice on foes highlights; screen readers read it whole on the card and on the button picking it, never twice. The
-// Party key's full-screen cards keep the same heights on a line.
+// a walk's view, as tall as the others. A name cut short shows whole on the card under the pointer, and on the card a
+// choice on foes highlights, in the name's own box reaching over the picture: never over a gauge of the card nor out
+// of the screen, however long the name, a name of any length on a row along the top included. Screen readers read it
+// whole on the card and on the button picking it, never twice. The Party key's full-screen cards keep the same
+// heights on a line.
 import { advanceUntil, createProjectWithStory, pause } from './harness.mjs'
 
 const LONG_NAME = 'Corin, allumeur de la ruche de cire et des voûtes profondes'
+const ABSURD_NAME = 'Ash, ' + 'gardienne des mèches oubliées et des cierges éteints, '.repeat(6) + 'enfin'
 
 const STORY = `[character: Corin as ${LONG_NAME}]
 [character: Bat as Chauve-souris de braise]
@@ -35,27 +38,43 @@ Out of the dark.
 
 const TARGET_STORY = `[character: Bat as Chauve-souris de braise]
 [character: Moth as ${LONG_NAME}]
-[party: Bryn]
-[foes: Bat, Moth]
+[character: Wick as ${ABSURD_NAME}]
+[character: Ash as ${ABSURD_NAME}]
+[stats: Bat has HP 9]
+[stats: Moth has HP 18]
+[stats: Wick has HP 14]
+[counter: Ash HP = 20]
+[party: Bryn, Ash at the top]
+[gauge: Ash HP / 30 numbers on Ash = PV]
+[foes: Bat, Moth, Wick]
+[gauge: HP of Bat / 9 numbers on Bat = PV]
+[gauge: HP of Moth / 18 numbers on Moth = PV]
+[gauge: HP of Wick / 14 numbers on Wick = PV]
 Two shapes in the dark.
 [choice: Aim on foes]
 > Back = Back [cancel]
 Aimed.`
 
 /**
- * Each card of a row, in the page's order: its name as written, how many lines it takes, whether the whole name shows
- * over the card, and the card's height.
+ * Each card of a row, in the page's order: its name as written, how many lines it takes, whether the two lines cut it
+ * short, whether the whole name shows, and if so whether it stays clear of every gauge of the card and inside the
+ * screen, and the card's height.
  */
 const cardNames = (page, row) => page.evaluate(`[...document.querySelectorAll('.viewport ${row} .card:not(.card-back)')].map(card => {
   const plate = card.querySelector('.plate')
   const clamped = plate.querySelector('.clamped')
   const lineHeight = parseFloat(getComputedStyle(clamped).lineHeight)
-  // In layout pixels, which the stage's scale leaves alone.
+  const whole = card.querySelector('.whole-name')?.getBoundingClientRect() ?? null
+  const screen = document.querySelector('.viewport .screen').getBoundingClientRect()
+  const overlaps = other => whole.left < other.right && other.left < whole.right && whole.top < other.bottom && other.top < whole.bottom
+  // Lines and heights in layout pixels, which the stage's scale leaves alone.
   return {
     name: clamped.textContent.trim(),
     lines: Math.round(clamped.offsetHeight / lineHeight),
     cut: clamped.scrollHeight > clamped.clientHeight + 1,
-    whole: getComputedStyle(plate, '::after').visibility === 'visible',
+    whole: whole !== null,
+    clear: whole === null || ([...card.querySelectorAll('.gauge')].every(gauge => !overlaps(gauge.getBoundingClientRect()))
+      && whole.top >= screen.top && whole.bottom <= screen.bottom && whole.left >= screen.left && whole.right <= screen.right),
     height: card.offsetHeight,
   }
 })`)
@@ -79,9 +98,6 @@ export default async function check(page, { url }) {
         ['Scarabée de suif', 1, false],
     ])
     page.check('every card of the foes\' row is as tall as the others', heights(foes), 1)
-    page.check('screen readers hear the names whole, once each', await page.evaluate(
-        `getComputedStyle(document.querySelector('.viewport .party.foes .plate'), '::after').content`,
-    ), '"Chauve-souris de braise A" / ""')
     await page.screenshot('card-names-row')
 
     await page.press(' ')
@@ -97,7 +113,11 @@ export default async function check(page, { url }) {
 
     await page.hover('.viewport .party.beside.right .card:nth-child(2) .plate')
     await pause(300)
-    page.check('the pointer on its card shows the whole name over it', (await cardNames(page, '.party.beside.right')).map(card => card.whole), [false, true])
+    page.check(
+        'the pointer on its card shows the whole name, clear of its gauge',
+        (await cardNames(page, '.party.beside.right')).map(card => [card.whole, card.clear]),
+        [[false, true], [true, true]],
+    )
     await page.screenshot('card-names-hover')
     await page.hover('.viewport .walk-frame')
     await pause(300)
@@ -127,15 +147,32 @@ async function targetChoice(page, url) {
     await advanceUntil(page, step => step === 'CHOICE')
     await pause(900)
     page.check(
-        'the first card highlighted shows its name whole, the long name on the other is cut short',
+        'the first card highlighted, its short name needs nothing more; the longer names are cut short',
         (await cardNames(page, '.party.foes')).map(card => [card.whole, card.cut]),
-        [[true, false], [false, true]],
+        [[false, false], [false, true], [false, true]],
     )
     await page.press('ArrowRight')
     await pause(200)
-    page.check('highlighted, its card shows the whole name, which its button tells screen readers', [
-        (await cardNames(page, '.party.foes')).map(card => card.whole),
+    page.check('highlighted, a card shows the whole name clear of its gauge; screen readers hear it once, from its button', [
+        (await cardNames(page, '.party.foes')).map(card => [card.whole, card.clear]),
         await page.evaluate(`document.activeElement?.getAttribute('aria-label')`),
-    ], [[false, true], LONG_NAME])
+        await page.evaluate(`getComputedStyle(document.querySelector('.viewport .whole-name'), '::before').content`),
+    ], [[[false, true], [true, true], [false, true]], LONG_NAME, JSON.stringify(LONG_NAME) + ' / ""'])
     await page.screenshot('card-names-target')
+    await page.press('ArrowRight')
+    await pause(200)
+    page.check(
+        'a name of any length shows clear of the gauge, inside the screen',
+        (await cardNames(page, '.party.foes')).map(card => [card.whole, card.clear]),
+        [[false, true], [false, true], [true, true]],
+    )
+    await page.screenshot('card-names-absurd')
+    await page.hover('.viewport .party.top:not(.foes) .card:nth-child(2) .plate')
+    await pause(300)
+    page.check(
+        'on the party\'s row along the top, the pointer on a name of any length shows it clear of the gauge, inside the screen',
+        (await cardNames(page, '.party.top:not(.foes)')).map(card => [card.whole, card.clear]),
+        [[false, true], [true, true]],
+    )
+    await page.screenshot('card-names-top-row')
 }
