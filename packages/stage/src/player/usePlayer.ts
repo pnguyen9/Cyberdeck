@@ -19,6 +19,7 @@ import { usePlayerLayout } from './usePlayerLayout'
 import { useShownParts } from './useShownParts'
 import { foesPlace, partyPlace, rowCards, type FoesPlace, type PartyPlace } from './partyCards'
 import { listText } from '../i18n/listText'
+import { gaugeRow } from './gaugeLayout'
 
 /** Where the party's and the foes' rows stand, null for a row not shown, and whether a framed view shows. */
 interface RowPlaces {
@@ -49,7 +50,7 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
         settings: () => settings.value,
         isChoiceBelow: () => game.playback.choice.value !== null && (game.playback.choice.value.below === true || places.isViewFramed()),
         isMenuFolded: () => controls.menuFolding.isMenuFolded.value,
-        hasGauges: () => game.gauges.value.length > 0,
+        hasGauges: () => game.gauges.value.some(gauge => !gauge.onParty),
         grid: () => game.grid.value?.grid ?? null,
         partyPlace: places.party,
         foesPlace: places.foes,
@@ -104,6 +105,7 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
         grid: () => game.grid.value,
         askedField: () => game.askedField.value,
         gauges: () => game.gauges.value,
+        partyGauges: () => game.gauges.value.filter(gauge => gauge.onParty).map(gauge => gaugeRow(gauge, game.messages.value.player)),
         party: () => cardsOf('party'),
         partyPlace: places.party,
         foes: () => cardsOf('foes'),
@@ -147,6 +149,14 @@ export function usePlayer(options: PlayerOptions) {
         }),
     }
 
+    /** Sets the party in the order the player chose in the party check, by character: shown at once, and autosaved as a move is. */
+    function orderParty(characterIds: readonly string[]) {
+        game.playback.applyChange({ type: 'partyOrder', characterIds })
+        game.saves.autosave()
+    }
+
     onMounted(game.session.start)
-    return { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, scheduler: surroundings.scheduler, escapeKey: useKeyName('Escape') }
+    return {
+        game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, scheduler: surroundings.scheduler, escapeKey: useKeyName('Escape'),
+    }
 }

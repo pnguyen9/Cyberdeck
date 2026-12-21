@@ -21,6 +21,8 @@ export interface SavedLayers {
 /** The party's and the foes' cards and the pictures laid on characters, as a save writes them. Since 3.13. */
 export interface SavedCharacterLayers {
     party?: SavedPicture[]
+    /** The order the player set the party in, by character name. Since 3.16. */
+    partyOrder?: string[]
     /** The party's row runs along the top edge, `[party: … at the top]`. */
     partyAtTop?: true
     /** The party's cards are hidden beside a walk's or a street's view, `[party: …, hidden while walking]`. */
@@ -31,7 +33,7 @@ export interface SavedCharacterLayers {
     foes?: (SavedPicture & { letter?: string })[]
 }
 
-type CardsOnStage = Pick<StageState, 'party' | 'partyAtTop' | 'partyHiddenWhileWalking' | 'layers' | 'foes'>
+type CardsOnStage = Pick<StageState, 'party' | 'partyOrder' | 'partyAtTop' | 'partyHiddenWhileWalking' | 'layers' | 'foes'>
 
 /** Far more cards or characters than a stage shows: a save holding more is refused. */
 const MAXIMUM_SAVED_ENTRIES = 100
@@ -72,6 +74,7 @@ function savedFoes(project: ProjectDocument, foes: readonly FoeOnStage[]): NonNu
 /** The cards and the layers of a stage, by names, each left out when there is none. Characters missing from the story are left out. */
 export function savedCharacterLayers(project: ProjectDocument, stage: CardsOnStage): SavedCharacterLayers {
     const party = stage.party.flatMap(member => pictureNames(project, member) ?? [])
+    const partyOrder = (stage.partyOrder ?? []).flatMap(characterId => project.characters.find(character => character.id === characterId)?.name ?? [])
     const foes = savedFoes(project, stage.foes)
     const layers = Object.entries(stage.layers).flatMap(([key, onCharacter]) => {
         const name = nameOfCardKey(project, key, stage.foes)
@@ -82,6 +85,7 @@ export function savedCharacterLayers(project: ProjectDocument, stage: CardsOnSta
 
     return {
         ...(party.length === 0 ? {} : { party }),
+        ...(partyOrder.length === 0 ? {} : { partyOrder }),
         ...(party.length > 0 && stage.partyAtTop ? { partyAtTop: true as const } : {}),
         ...(party.length > 0 && stage.partyHiddenWhileWalking ? { partyHiddenWhileWalking: true as const } : {}),
         ...(layers.length === 0 ? {} : { layers: Object.fromEntries(layers) }),
@@ -112,8 +116,11 @@ export function characterLayersFromSave(project: ProjectDocument, saved: SavedCh
             }
         }
     }
+    const partyOrder = saved.partyOrder?.flatMap(name => project.characters.find(character => normalizeName(character.name) === normalizeName(name))?.id ?? [])
+
     return {
         party: (saved.party ?? []).flatMap(member => pictureFromSave(project, member) ?? []),
+        ...(partyOrder === undefined ? {} : { partyOrder }),
         partyAtTop: saved.partyAtTop === true,
         partyHiddenWhileWalking: saved.partyHiddenWhileWalking === true,
         layers: layers satisfies LayersByCharacter,
@@ -142,12 +149,13 @@ function isSavedFoe(foe: unknown): boolean {
 
 /** Whether a saved stage's cards and layers are as a save writes them. */
 export function isSavedCharacterLayers(stage: Record<string, unknown>): boolean {
-    const { party, partyAtTop, partyHiddenWhileWalking, layers, foes } = stage
+    const { party, partyOrder, partyAtTop, partyHiddenWhileWalking, layers, foes } = stage
 
     return (partyAtTop === undefined || partyAtTop === true)
         && (partyHiddenWhileWalking === undefined || partyHiddenWhileWalking === true)
         && (foes === undefined || (Array.isArray(foes) && foes.length <= MAXIMUM_SAVED_ENTRIES && foes.every(isSavedFoe)))
         && (party === undefined || (Array.isArray(party) && party.length <= MAXIMUM_SAVED_ENTRIES && party.every(isSavedPicture)))
+        && (partyOrder === undefined || (Array.isArray(partyOrder) && partyOrder.length <= MAXIMUM_SAVED_ENTRIES && partyOrder.every(isString)))
         && (layers === undefined || (isRecord(layers) && Object.keys(layers).length <= MAXIMUM_SAVED_ENTRIES
             && Object.values(layers).every(isSavedLayers)))
 }

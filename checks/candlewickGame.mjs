@@ -345,18 +345,36 @@ export async function walk(page, route, seen, shots = {}) {
     }
 }
 
-/** Once the party has levelled up, the Party key once: Wren's card shows the experience gauge under the level reached. */
+/** The labels of the party's own gauges in the party check, each with whether it shows whole, uncropped. */
+export const partyGaugeLabels = page => page.evaluate(`[...document.querySelectorAll('.viewport [role=dialog] .party-gauges .label')]
+  .map(label => [label.textContent.trim(), label.scrollWidth <= label.clientWidth])`)
+
+/**
+ * Once the party has levelled up, the Party key once: the party check shows the party's experience under the level
+ * reached, whole in a small window too, and no card nor corner shows it.
+ */
 export async function lookAtLevel(page, seen) {
     if (seen.levelCard !== null || !seen.pages.some(text => text?.startsWith('Level 2!')) || !await isWalking(page)) {
         return
     }
+    const isOnNoCard = () => page.evaluate(`![...document.querySelectorAll('.viewport .party .card, .viewport .gauges .corner')]
+  .some(element => element.textContent.includes('Level'))`)
+
     await page.press('p')
     await pause(500)
-    seen.levelCard = await page.evaluate(`[...document.querySelectorAll('.viewport [role=dialog][aria-label="Party"] .card')]
-  .find(card => card.querySelector('.plate').textContent.trim() === 'Wren')?.textContent.includes('Level 2') === true`)
+    const labels = await partyGaugeLabels(page)
+
     await page.screenshot('party-check-level')
+    await page.setViewport(640, 400)
+    await pause(400)
+    const smallLabels = await partyGaugeLabels(page)
+
+    await page.screenshot('party-check-level-640')
+    await page.resetViewport()
+    await pause(300)
     await page.press('Escape')
     await pause(400)
+    seen.levelCard = JSON.stringify([labels, smallLabels]) === JSON.stringify([[['Level 2', true]], [['Level 2', true]]]) && await isOnNoCard()
 }
 
 /** Writes the pages read to the check's output, one a line, to compare one run's draws with another's. */

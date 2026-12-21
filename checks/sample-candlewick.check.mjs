@@ -11,7 +11,7 @@
 // riddle, answered `candle`, and opens; the stairs lead to the second floor and the Wax Warden, then to the dipping
 // halls, their seal door pressed in the ledger's order, and to the wax hive, its comb humming the tune of its door, where
 // a spare candle is lit at camp. The moths beaten leave wax pennies and experience, and the party reaches level 2, its
-// experience shown on Wren's card. Corin and the French game are sample-candlewick-corin's.
+// experience shown in the party check and on no card. Corin and the French game are sample-candlewick-corin's.
 import { addSample, createProfile, openGame, pause, shownStep } from './harness.mjs'
 import { isWalking } from './walking.mjs'
 import {
@@ -59,7 +59,7 @@ const HIVE_ROUTE = ['ArrowUp', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowRight',
 
 /**
  * The pages photographed as they are read, by their first words: the stairs' own picture, the riddle's quotation marks,
- * the party's cards in a haze, the level reached on Wren's card, its line written out whole.
+ * the party's cards in a haze, the level reached, its line written out whole.
  */
 const PAGE_SHOTS = [
     ['The stairs wind down', 'stairs'], ['“I am tall', 'riddle'], ['The Moth Mother beats her great wings', 'poisoned'], ['Level 2!', 'level-up', 2500],
@@ -221,7 +221,7 @@ export default async function check(page, { url, output }) {
         [seen.targetsMet.has('Warden ◻,Sprite'), seen.beaten.filter(([text]) => /^(Warden|Sprite) is beaten/u.test(text)).slice(-2)],
         [true, [['Warden is beaten.', ['Sprite']], ['Sprite is beaten.', []]]],
     )
-    page.check('the moths beaten leave wax pennies and experience, and bring the party to level 2, its gains told, shown on Wren\'s card', [
+    page.check('the moths beaten leave wax pennies and experience, and bring the party to level 2, its gains told, shown in the party check alone', [
         seen.pages.some(text => /^Stuck in the wax left behind: \d wax pennies, stamped with the chandlers' mark\. 9 experience\.$/u.test(text)),
         // The line, long, may be read over two pages.
         seen.pages.join(' ').includes(

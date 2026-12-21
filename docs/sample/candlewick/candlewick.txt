@@ -263,10 +263,10 @@
 [gauge: Wren HP / {Wren max} numbers on Wren = HP]
 [gauge: Bryn HP / {Bryn max} numbers on Bryn = HP]
 [gauge: Garran HP / {Garran max} numbers on Garran = HP]
-[gauge: XP / {Next XP} blue numbers on Wren = Level {Level}]
+[gauge: XP / {Next XP} blue numbers on the party = Level {Level}]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
 Tonight, Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield. Garran, the retired sergeant who trained her, brings his war-axe and an old soldier's field kit.
-Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first. The party shares one level, shown on Wren's card.
+Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first. The party shares one level, which the Party button shows.
 [loop]
 [choice: Visit as a street of shopfront]
 > Hesper's chandlery = Chandler
@@ -2892,7 +2892,7 @@ Level {Level}! Max HP: Wren {Wren max} (+3), Bryn {Bryn max} (+5), Garran {Garra
 [end]
 [if: Level is 6]
 [set: XP = {Next XP}]
-[gauge: XP / {Next XP} blue on Wren = Level {Level}]
+[gauge: XP / {Next XP} blue on the party = Level {Level}]
 [end]
 
 # Scene: Party fallen
