@@ -1183,7 +1183,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 > {Picking} frappe = Strike
 > Wren ravive la bougie (coûte un peu de lumière) = Flare [if: Picker is 1 and Candle > 1]
 > Bryn protège les autres = Guard [if: Picker is 2]
-> Garran panse une blessure (et arrête poison, feu et soie) = Bind [if: Picker is 3]
+> Garran panse une blessure (et arrête poison, brûlure et soie) = Bind [if: Picker is 3]
 > Corin lance de l’huile à lampe sur les ennemis (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
 [choice: Aim on foes]
@@ -1422,7 +1422,7 @@ Bryn frappe {Aim}, {Bryn wields} au poing : {Damage} PV en moins.
 [add: Damage {Might}]
 [sound: chime]
 [play: Mend one]
-Garran ouvre sa vieille trousse et panse {Mended}, vite et serré : {Damage} PV de plus, et plus de poison, de feu ni de soie.
+Garran ouvre sa vieille trousse et panse {Mended}, vite et serré : {Damage} PV de plus, et plus de poison, de brûlure ni de soie.
 [garran: normal]
 [else]
 [garran: attack]
@@ -1538,8 +1538,30 @@ Le coup traverse {Aim} comme de la fumée. La lumière de Wren l’empêcherait 
 [overlay: none on {Aim}]
 [frame: none on {Aim}]
 [gauge: HP of {Aim} none]
+[play: Note last kind]
 [foes: remove {Aim}]
 {Aim} est hors de combat.
+[end]
+
+# Scene: Note last kind
+[if: Aim is Rat or Aim is Rat A or Aim is Rat B]
+[set: Last kind = Rat]
+[else if: Aim is Moth or Aim is Moth A or Aim is Moth B]
+[set: Last kind = Moth]
+[else if: Aim is Sprite or Aim is Sprite A or Aim is Sprite B]
+[set: Last kind = Sprite]
+[else if: Aim is Bat or Aim is Bat A or Aim is Bat B or Aim is Bat C]
+[set: Last kind = Bat]
+[else if: Aim is Beetle or Aim is Beetle A or Aim is Beetle B]
+[set: Last kind = Beetle]
+[else if: Aim is Grub or Aim is Grub A or Aim is Grub B]
+[set: Last kind = Grub]
+[else if: Aim is Wick]
+[set: Last kind = Wick]
+[else if: Aim is Warden]
+[set: Last kind = Warden]
+[else]
+[set: Last kind = Mother]
 [end]
 
 # Scene: Relight
@@ -1958,7 +1980,7 @@ La poussière brûle dans la gorge des empoisonnés : 1 PV en moins chacun. La
 [if: Poisoned > 0]
 [sound: hurt]
 [play: Party layers]
-Le feu du follet colle encore à ceux qu’il a pris : 2 PV en moins chacun.
+Ceux que le follet a enflammés brûlent encore : 2 PV en moins chacun.
 [play: Check fight]
 [end]
 
@@ -2258,24 +2280,25 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [play: Clear ailments]
 [play: Party layers]
 [play: Clear foe marks]
+[if: Last kind is Rat]
+Le rat couine et file dans une fente du mur. La voie est libre.
+[else if: Last kind is Moth]
+La teigne tombe au sol, et ses ailes s’effritent en poussière. Garran en époussette les dernières traces sur vos manches.
+[else if: Last kind is Sprite]
+Le lutin de suie se dissipe en une traînée de suie inoffensive sur le sol.
+[else if: Last kind is Bat]
+La chauve-souris de braise grésille et s’éteint comme une étincelle sous la pluie.
+[else if: Last kind is Beetle]
+Le scarabée roule sur le dos, agite les pattes, puis ne bouge plus.
+[else if: Last kind is Grub]
+La larve se roule en jolie boule grise et s’endort.
+[else if: Last kind is Wick]
+Le feu follet rétrécit en une étincelle bleue, et s’éteint.
+[end]
 [if: Boss is 1 and First kind is Mother]
 La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
 [else if: Boss is 1]
 Les mèches du Gardien s’éteignent une à une, et il s’affaisse en un tas de vieilles bougies avec un long soupir cireux.
-[else if: First kind is Rat]
-Le rat couine et file dans une fente du mur. La voie est libre.
-[else if: First kind is Moth]
-La teigne tombe au sol, et ses ailes s’effritent en poussière. Garran en époussette les dernières traces sur vos manches.
-[else if: First kind is Sprite]
-Les lutins de suie se dissipent en traînées de suie inoffensives sur le sol.
-[else if: First kind is Bat]
-Les chauves-souris de braise grésillent et s’éteignent comme des étincelles sous la pluie.
-[else if: First kind is Beetle]
-Le scarabée roule sur le dos, agite les pattes, puis ne bouge plus.
-[else if: First kind is Grub]
-Les larves se roulent en jolies boules grises et s’endorment.
-[else]
-Le feu follet rétrécit en une étincelle bleue, et s’éteint.
 [end]
 [play: Spoils]
 

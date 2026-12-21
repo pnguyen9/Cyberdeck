@@ -23,6 +23,7 @@
 [decision: First kind = Mother | Warden | Rat | Moth | Sprite | Bat | Beetle | Grub | Wick]
 [decision: Second kind = Mother | Warden | Rat | Moth | Sprite | Bat | Beetle | Grub | Wick]
 [decision: Third kind = Mother | Warden | Rat | Moth | Sprite | Bat | Beetle | Grub | Wick]
+[decision: Last kind = Mother | Warden | Rat | Moth | Sprite | Bat | Beetle | Grub | Wick]
 [decision: First foe = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
 [decision: Second foe = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
 [decision: Third foe = Mother | Warden | Rat | Rat A | Rat B | Moth | Moth A | Moth B | Sprite | Sprite A | Sprite B | Bat | Bat A | Bat B | Bat C | Beetle | Beetle A | Beetle B | Grub | Grub A | Grub B | Wick]
@@ -1313,7 +1314,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 > {Picking} strikes = Strike
 > Wren flares the candle (burns some light) = Flare [if: Picker is 1 and Candle > 1]
 > Bryn shields the others = Guard [if: Picker is 2]
-> Garran binds a wound (stops poison, fire and silk) = Bind [if: Picker is 3]
+> Garran binds a wound (stops poison, burning and silk) = Bind [if: Picker is 3]
 > Corin throws lamp oil over the foes ({Oil} left) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
 [choice: Aim on foes]
@@ -1552,7 +1553,7 @@ Bryn swings her {Bryn wields} at {Aim}: {Damage} damage.
 [add: Damage {Might}]
 [sound: chime]
 [play: Mend one]
-Garran opens his old field kit and binds up {Mended}, quick and tight: {Damage} HP back, and no more poison, fire or silk.
+Garran opens his old field kit and binds up {Mended}, quick and tight: {Damage} HP back, and no more poison, burning or silk.
 [garran: normal]
 [else]
 [garran: attack]
@@ -1668,8 +1669,30 @@ The blow passes right through {Aim}, as if through smoke. Wren's flare would pin
 [overlay: none on {Aim}]
 [frame: none on {Aim}]
 [gauge: HP of {Aim} none]
+[play: Note last kind]
 [foes: remove {Aim}]
 {Aim} is beaten.
+[end]
+
+# Scene: Note last kind
+[if: Aim is Rat or Aim is Rat A or Aim is Rat B]
+[set: Last kind = Rat]
+[else if: Aim is Moth or Aim is Moth A or Aim is Moth B]
+[set: Last kind = Moth]
+[else if: Aim is Sprite or Aim is Sprite A or Aim is Sprite B]
+[set: Last kind = Sprite]
+[else if: Aim is Bat or Aim is Bat A or Aim is Bat B or Aim is Bat C]
+[set: Last kind = Bat]
+[else if: Aim is Beetle or Aim is Beetle A or Aim is Beetle B]
+[set: Last kind = Beetle]
+[else if: Aim is Grub or Aim is Grub A or Aim is Grub B]
+[set: Last kind = Grub]
+[else if: Aim is Wick]
+[set: Last kind = Wick]
+[else if: Aim is Warden]
+[set: Last kind = Warden]
+[else]
+[set: Last kind = Mother]
 [end]
 
 # Scene: Relight
@@ -2088,7 +2111,7 @@ The dust burns in the lungs of the poisoned: 1 damage each. Garran's field kit c
 [if: Poisoned > 0]
 [sound: hurt]
 [play: Party layers]
-The wick's fire still clings to those it caught: 2 damage each.
+Those the wick set alight are still burning: 2 damage each.
 [play: Check fight]
 [end]
 
@@ -2388,24 +2411,25 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [play: Clear ailments]
 [play: Party layers]
 [play: Clear foe marks]
+[if: Last kind is Rat]
+The rat squeals and bolts into a crack in the wall. The way is clear.
+[else if: Last kind is Moth]
+The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.
+[else if: Last kind is Sprite]
+The soot sprite puffs apart into a harmless smudge on the floor.
+[else if: Last kind is Bat]
+The ember bat fizzles out like a spark in the rain.
+[else if: Last kind is Beetle]
+The beetle rolls onto its back, legs waving, and goes still.
+[else if: Last kind is Grub]
+The grub curls up into a tidy grey ball and falls asleep.
+[else if: Last kind is Wick]
+The will-o'-wick shrinks to a blue spark, and winks out.
+[end]
 [if: Boss is 1 and First kind is Mother]
 The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.
 [else if: Boss is 1]
 The Warden's wicks go out one by one, and it settles into a heap of old candles with a long, waxy sigh.
-[else if: First kind is Rat]
-The rat squeals and bolts into a crack in the wall. The way is clear.
-[else if: First kind is Moth]
-The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.
-[else if: First kind is Sprite]
-The soot sprites puff apart into harmless smudges on the floor.
-[else if: First kind is Bat]
-The ember bats fizzle out like sparks in the rain.
-[else if: First kind is Beetle]
-The beetle rolls onto its back, legs waving, and goes still.
-[else if: First kind is Grub]
-The grubs curl up into tidy grey balls and fall asleep.
-[else]
-The will-o'-wick shrinks to a blue spark, and winks out.
 [end]
 [play: Spoils]
 
