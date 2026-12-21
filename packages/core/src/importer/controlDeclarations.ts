@@ -4,6 +4,7 @@ import { required } from '../shared/required'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import {
     asInTags,
+    asWrittenWords,
     declarationKind,
     decimalsWritten,
     readAmount,
@@ -11,12 +12,13 @@ import {
     readCounterDeclaration,
     readDecisionDeclaration,
     readShownAs,
+    readWrittenDecisionValues,
     SHOWN_DIRECTIVES,
 } from './readControl'
 
 function declareDecision(written: WrittenControl, context: ControlContext) {
     const { directive, text, line } = written
-    const declaration = readDecisionDeclaration(text)
+    const declaration = readDecisionDeclaration(directive.written ?? text)
     const { multiple, lasting } = required(declarationKind(directive.name))
 
     if (declaration === null) {
@@ -36,7 +38,9 @@ function declareDecision(written: WrittenControl, context: ControlContext) {
  * at all.
  */
 function reportCommasInValues({ directive, line }: WrittenControl, context: ControlContext) {
-    for (const value of readDecisionDeclaration(directive.written ?? '')?.values.filter(written => written.includes(',')) ?? []) {
+    const values = readWrittenDecisionValues(directive.written ?? '')?.values.map(value => value.name) ?? []
+
+    for (const value of values.filter(name => name.includes(','))) {
         const suggestion = asInTags(value)
 
         if (suggestion !== '') {
@@ -74,7 +78,7 @@ function declareList({ text, line }: WrittenControl, context: ControlContext) {
  */
 function declareCharacter({ directive, text, line }: WrittenControl, context: ControlContext) {
     const assignment = readAssignment(text)
-    const named = assignment === null ? readShownAs((directive.written ?? text).replace(/\s+/g, ' ')) : null
+    const named = assignment === null ? readShownAs(asWrittenWords(directive.written ?? text)) : null
 
     if (named?.shownAs !== undefined && named.name !== '') {
         context.result.characterNames = [
@@ -101,7 +105,7 @@ function declareCharacter({ directive, text, line }: WrittenControl, context: Co
 function declareShown({ directive, text, line }: WrittenControl, context: ControlContext) {
     const read = (directive.written ?? text)
         .split(',')
-        .map(name => readShownAs(name.replace(/\s+/g, ' ')))
+        .map(name => readShownAs(asWrittenWords(name)))
         .filter(name => name.name !== '')
     const shownAs = Object.fromEntries(read.flatMap(name => name.shownAs === undefined ? [] : [[name.name, name.shownAs]]))
 

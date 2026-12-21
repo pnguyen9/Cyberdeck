@@ -118,6 +118,14 @@ export function asInTags(text: string): string {
     return text.replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
+/**
+ * Words players read, as written: runs of spaces, tabs and line breaks become one space, while commas and
+ * non-breaking spaces stay, so that `as l’horloge\u00a0: midi, minuit` keeps its French spacing and its comma.
+ */
+export function asWrittenWords(text: string): string {
+    return text.replace(/[^\S\u00a0\u202f]+/g, ' ').trim()
+}
+
 /** ` as `, between a name and the words players read for it in the text's language: `Rat as le rat`. */
 const SHOWN_AS = /\s+as\s+/i
 
@@ -130,19 +138,30 @@ export function readShownAs(written: string): { name: string; shownAs?: string }
 }
 
 /**
+ * `Confession = Accept | Refuse | Ignore`, as written → the values' names as written, each with the words players read
+ * for it when the text gives some (`Rat as le rat`). Null when the decision's name or its values are missing.
+ */
+export function readWrittenDecisionValues(written: string): { name: string; values: { name: string; shownAs?: string }[] } | null {
+    const assignment = readAssignment(written)
+
+    return assignment === null ? null : { name: assignment.name, values: assignment.value.split('|').map(readShownAs) }
+}
+
+/**
  * `Confession = Accept | Refuse | Ignore` → name and values. Null when either is missing. A value may give the words
  * players read for it in the text's language, `Foe = Rat as le rat | Moth as la teigne`: `shownAs`, by value.
+ * Names are read as tags read them, commas taken for spaces; the words after ` as ` run to the next `|` or the end
+ * and keep their commas and non-breaking spaces (`asWrittenWords`), since only `|` ends them.
  */
-export function readDecisionDeclaration(text: string): { name: string; values: string[]; shownAs: Record<string, string> } | null {
-    const assignment = readAssignment(text)
+export function readDecisionDeclaration(written: string): { name: string; values: string[]; shownAs: Record<string, string> } | null {
+    const declaration = readWrittenDecisionValues(written)
+    const read = (declaration?.values ?? [])
+        .map(value => ({ name: asInTags(value.name), shownAs: value.shownAs === undefined ? '' : asWrittenWords(value.shownAs) }))
+        .filter(value => value.name !== '')
+    const shownAs = Object.fromEntries(read.flatMap(value => value.shownAs === '' ? [] : [[value.name, value.shownAs]]))
+    const name = asInTags(declaration?.name ?? '')
 
-    if (assignment === null) {
-        return null
-    }
-    const read = assignment.value.split('|').map(readShownAs).filter(value => value.name !== '')
-    const shownAs = Object.fromEntries(read.flatMap(value => value.shownAs === undefined ? [] : [[value.name, value.shownAs]]))
-
-    return read.length === 0 ? null : { name: assignment.name, values: read.map(value => value.name), shownAs }
+    return name === '' || read.length === 0 ? null : { name, values: read.map(value => value.name), shownAs }
 }
 
 /** A number as written in a tag: `3`, `-1`, `+2`, and with a point for decimals, `0.50`. */

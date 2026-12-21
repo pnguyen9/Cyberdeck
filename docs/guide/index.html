@@ -436,7 +436,7 @@ The wind on the rooftop was cold.</pre>
 [set: Clues = Letter]
 …
 [unset: Clues = Key]</pre>
-<p><code>[set]</code> gives a value without asking the player. <code>[unset]</code> takes it away (the key was lost), and <code>[unset: Clues]</code> takes them all away. A value can't contain a comma: tags read it as a space, so <code>Yes, please</code> becomes <code>Yes please</code>, and the import warns you.</p>
+<p><code>[set]</code> gives a value without asking the player. <code>[unset]</code> takes it away (the key was lost), and <code>[unset: Clues]</code> takes them all away. A value can't contain a comma: tags read it as a space, so <code>Yes, please</code> becomes <code>Yes please</code>, and the import warns you. The words a value shows as keep theirs (section 26): <code>[decision: Clue = Ledger as the seals: white, green, gold]</code>.</p>
 <p>What the story counts, such as affection, money or the rounds of a fight, is a <strong>counter</strong>. <code>[add]</code> adds 1, or the number after the name, and a condition compares it with a number:</p>
 <pre>[add: Affection]
 …

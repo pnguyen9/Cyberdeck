@@ -162,7 +162,7 @@ function readDirective(content: string): Directive | null {
     const directive = { name, arguments: argumentsPart.split(/[\s,]+/).filter(argument => argument !== '') }
 
     // Arguments drop commas, which separate names and belong to sentences. Decisions keep them as written
-    // too: their values lose their commas, which the import points out.
+    // too: their values lose their commas, which the import points out, and the words players read keep theirs.
     return AS_WRITTEN_DIRECTIVES.has(name) || declarationKind(name)?.kind === 'decision'
         ? { ...directive, written: argumentsPart.trim() }
         : directive

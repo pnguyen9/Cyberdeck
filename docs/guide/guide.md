@@ -308,7 +308,7 @@ A decision normally holds one value, each new one replacing the last. To collect
 [unset: Clues = Key]
 ```
 
-`[set]` gives a value without asking the player. `[unset]` takes it away (the key was lost), and `[unset: Clues]` takes them all away. A value can't contain a comma: tags read it as a space, so `Yes, please` becomes `Yes please`, and the import warns you.
+`[set]` gives a value without asking the player. `[unset]` takes it away (the key was lost), and `[unset: Clues]` takes them all away. A value can't contain a comma: tags read it as a space, so `Yes, please` becomes `Yes please`, and the import warns you. The words a value shows as keep theirs (section 26): `[decision: Clue = Ledger as the seals: white, green, gold]`.
 
 What the story counts, such as affection, money or the rounds of a fight, is a **counter**. `[add]` adds 1, or the number after the name, and a condition compares it with a number:
 
