@@ -196,8 +196,8 @@ describe('the stats of foes in the index', () => {
 
         expect(indexTab.foeStats.value).toEqual({
             entries: [
-                { key: expect.any(String) as string, name: 'Rat', statsText: 'HP starts at 12 and Speed starts at 1.50' },
-                { key: expect.any(String) as string, name: 'Moth', statsText: 'Wings starts at 2' },
+                { key: expect.any(String) as string, name: 'Rat', statsText: 'HP starts at 12 and Speed starts at 1.50', sizeText: null },
+                { key: expect.any(String) as string, name: 'Moth', statsText: 'Wings starts at 2', sizeText: null },
             ],
             example: 'HP of Rat A',
             emptyText: null,
@@ -207,19 +207,20 @@ describe('the stats of foes in the index', () => {
         expect(indexTab.foeStats.value?.isOpen).toBe(true)
     })
 
-    it('ends a kind\'s stats with its size when not the usual one, as the story words it, in each language', async () => {
+    it('gives a kind\'s size apart from its stats when not the usual one, in each language', async () => {
         const sized = (size: string) => FIGHT.replace('[stats: Moth has Wings 2]', `[stats: Moth has Wings 2, ${size}]`)
         const statsOfMoth = async (size: string, language?: 'fr') => {
             const { indexTab } = await indexTabOver(sized(size), language)
+            const moth = indexTab.foeStats.value?.entries.find(entry => entry.name === 'Moth')
 
-            return indexTab.foeStats.value?.entries.find(entry => entry.name === 'Moth')?.statsText
+            return [moth?.statsText, moth?.sizeText]
         }
 
-        expect(await statsOfMoth('drawn twice as large')).toBe('Wings starts at 2 and drawn twice as large')
-        expect(await statsOfMoth('drawn 1.5 times as large')).toBe('Wings starts at 2 and drawn 1.5 times as large')
-        expect(await statsOfMoth('drawn 1 times as large')).toBe('Wings starts at 2')
-        expect(await statsOfMoth('drawn twice as large', 'fr')).toBe('Wings commence à 2 et dessin deux fois plus grand')
-        expect(await statsOfMoth('drawn 0.5 times as large', 'fr')).toBe('Wings commence à 2 et dessin à 0,5 fois la taille habituelle')
+        expect(await statsOfMoth('drawn twice as large')).toEqual(['Wings starts at 2', 'Size: twice the usual'])
+        expect(await statsOfMoth('drawn 1.5 times as large')).toEqual(['Wings starts at 2', 'Size: 1.5 times the usual'])
+        expect(await statsOfMoth('drawn 1 times as large')).toEqual(['Wings starts at 2', null])
+        expect(await statsOfMoth('drawn twice as large', 'fr')).toEqual(['Wings commence à 2', 'Taille\u00a0: le double de la normale'])
+        expect(await statsOfMoth('drawn 0.5 times as large', 'fr')).toEqual(['Wings commence à 2', 'Taille\u00a0: 0,5 fois la normale'])
     })
 
     it('finds a kind by its name or a stat\'s, and steps aside while one kind of name is shown alone', async () => {

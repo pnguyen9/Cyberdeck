@@ -129,7 +129,7 @@ export default async function check(page, { url }) {
         [
             'Stats of foes · 1',
             'Each card of these foes has its own counter for each stat, named after the stat and the card, such as HP of Rat A: the story changes and tests it like any counter.',
-            'Rat HP starts at 12, Speed starts at 4 and drawn 1.5 times as large',
+            'Rat HP starts at 12 and Speed starts at 4 Size: 1.5 times the usual',
         ],
     )
     await page.screenshot('foe-stats')

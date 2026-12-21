@@ -32,6 +32,10 @@ const intro = computed(() => styledMessage(text.value.foeStatsIntro, { example: 
             >
                 <strong>{{ entry.name }}</strong>
                 <span class="muted">{{ entry.statsText }}</span>
+                <span
+                    v-if="entry.sizeText !== null"
+                    class="muted"
+                >{{ entry.sizeText }}</span>
             </li>
         </ul>
     </FoldedSection>
