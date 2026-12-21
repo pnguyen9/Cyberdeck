@@ -453,7 +453,7 @@ export const messages: Messages = {
         candle: {
             heading: "Seeing far, or by a candle",
             sightThree: "The party sees 3 squares ahead unless the dungeon says otherwise: <code>seeing 2 squares</code> for a narrow, gloomy place, up to 5. A counter can set it, so a candle burning low shows less and less:",
-            readEachTime: "The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Only whole squares count: at 0, or 0.4 for a counter with decimals, it is too dark to see: the view sinks into the dark, only the walls within reach dimly made out, and the map marks only the squares the party stands on. What the party could not see stays off its map.",
+            readEachTime: "The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Its whole part is how many squares the party sees, and what is left over lights the square after them dimly: at 2.4, two squares are lit and the third shows at four tenths of its light, so a candle burning a little each step dims the view step by step. Below 1, it is too dark to see past the party’s own square: at 0 the view sinks into the dark, only the walls within reach dimly made out, and the dark lifts as the count climbs toward 1. The map marks only the squares seen whole, at 0 only the squares the party stands on. What the party could not see stays off its map.",
         },
         wallPieces: {
             heading: "Walls drawn from pieces",

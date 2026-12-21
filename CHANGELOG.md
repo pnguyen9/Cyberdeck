@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.15.0 — unreleased
+
+### Both applications
+- **Sight that fades**: a dungeon seeing as far as a counter with decimals, `seeing {Candle} squares`,
+  lights the square past its whole squares by what is left over: at 2.4, two squares are lit and the
+  third is drawn at four tenths of its light, so a candle burning down dims the view step by step
+  where it dropped a whole square at once. The whole part is taken as before, decimals dropped, so a
+  story lights the squares it always has, plus the dim one after them; below 1, the dark around the
+  party lifts as the count climbs toward 1. The map marks only the squares seen whole. A sight
+  written as a number, `seeing 3 squares`, is unchanged. Needs Datajack 3.15; earlier players show the
+  whole squares alone.
+
 ## 3.14.1 — 2026-12-20
 
 ### Both applications
