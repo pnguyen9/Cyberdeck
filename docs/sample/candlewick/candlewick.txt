@@ -1672,6 +1672,11 @@ The blow passes right through {Aim}, as if through smoke. Wren's flare would pin
 [play: Note last kind]
 [foes: remove {Aim}]
 {Aim} is beaten.
+[if: Last kind is Mother and foes are left]
+The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.
+[else if: Last kind is Warden and foes are left]
+The Warden's wicks go out one by one, and it settles into a heap of old candles with a long, waxy sigh.
+[end]
 [end]
 
 # Scene: Note last kind
@@ -2411,7 +2416,11 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [play: Clear ailments]
 [play: Party layers]
 [play: Clear foe marks]
-[if: Last kind is Rat]
+[if: Last kind is Mother]
+The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.
+[else if: Last kind is Warden]
+The Warden's wicks go out one by one, and it settles into a heap of old candles with a long, waxy sigh.
+[else if: Last kind is Rat]
 The rat squeals and bolts into a crack in the wall. The way is clear.
 [else if: Last kind is Moth]
 The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.
@@ -2425,11 +2434,6 @@ The beetle rolls onto its back, legs waving, and goes still.
 The grub curls up into a tidy grey ball and falls asleep.
 [else if: Last kind is Wick]
 The will-o'-wick shrinks to a blue spark, and winks out.
-[end]
-[if: Boss is 1 and First kind is Mother]
-The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.
-[else if: Boss is 1]
-The Warden's wicks go out one by one, and it settles into a heap of old candles with a long, waxy sigh.
 [end]
 [play: Spoils]
 

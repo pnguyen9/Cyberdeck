@@ -1541,6 +1541,11 @@ Le coup traverse {Aim} comme de la fumée. La lumière de Wren l’empêcherait 
 [play: Note last kind]
 [foes: remove {Aim}]
 {Aim} est hors de combat.
+[if: Last kind is Mother and foes are left]
+La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
+[else if: Last kind is Warden and foes are left]
+Les mèches du Gardien s’éteignent une à une, et il s’affaisse en un tas de vieilles bougies avec un long soupir cireux.
+[end]
 [end]
 
 # Scene: Note last kind
@@ -2280,7 +2285,11 @@ Ce que chacun porte : Wren, {Wren wields} (frappe +{Wren edge}) et {Wren wears}
 [play: Clear ailments]
 [play: Party layers]
 [play: Clear foe marks]
-[if: Last kind is Rat]
+[if: Last kind is Mother]
+La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
+[else if: Last kind is Warden]
+Les mèches du Gardien s’éteignent une à une, et il s’affaisse en un tas de vieilles bougies avec un long soupir cireux.
+[else if: Last kind is Rat]
 Le rat couine et file dans une fente du mur. La voie est libre.
 [else if: Last kind is Moth]
 La teigne tombe au sol, et ses ailes s’effritent en poussière. Garran en époussette les dernières traces sur vos manches.
@@ -2294,11 +2303,6 @@ Le scarabée roule sur le dos, agite les pattes, puis ne bouge plus.
 La larve se roule en jolie boule grise et s’endort.
 [else if: Last kind is Wick]
 Le feu follet rétrécit en une étincelle bleue, et s’éteint.
-[end]
-[if: Boss is 1 and First kind is Mother]
-La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
-[else if: Boss is 1]
-Les mèches du Gardien s’éteignent une à une, et il s’affaisse en un tas de vieilles bougies avec un long soupir cireux.
 [end]
 [play: Spoils]
 

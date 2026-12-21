@@ -55,17 +55,24 @@ const FRENCH: FightWords = {
 /** Runs the careful party wins: one that falls is carried back to the inn, where the autoplay has no way on. */
 const SEEDS = [1, 2, 3, 4, 6]
 
-/** A fight won, as the pages read it: the kind of the first card of its row, of the foe beaten last, and of its first closing line. */
+/** A fight won, as the pages read it: the kind of the first card of its row, of the foe beaten last, and of its closing line. */
 interface FightEnd {
     first: string
     beatenLast: string
     closing: string
 }
 
-/** The fights won along the pages, each read from its first card to its closing line. */
-function fightEnds(pages: readonly PageSeen[], words: FightWords): FightEnd[] {
+/** A boss's line read while other foes still stand: the boss it speaks of, and the kind beaten on the page before. */
+interface BossFall {
+    boss: string
+    beatenBefore: string
+}
+
+/** The fights won along the pages, each read from its first card to its closing line, and the bosses' lines read before. */
+function fightsRead(pages: readonly PageSeen[], words: FightWords): { ends: FightEnd[], bossFalls: BossFall[] } {
     const kindOf = (name: string) => words.kinds[name.replace(/ [ABC]$/u, '')] ?? `unknown ${name}`
     const ends: FightEnd[] = []
+    const bossFalls: BossFall[] = []
     let first = ''
     let beatenLast = ''
 
@@ -73,20 +80,20 @@ function fightEnds(pages: readonly PageSeen[], words: FightWords): FightEnd[] {
         if (first === '' && page.foes.length > 0) {
             first = kindOf(page.foes[0] ?? '')
         }
-        const beaten = words.beaten.exec(page.text)?.[1]
-
-        if (beaten !== undefined) {
-            beatenLast = kindOf(beaten)
-        }
         const closing = Object.entries(words.endings).find(([, line]) => page.text.startsWith(line))?.[0]
 
-        // A boss's line follows the closing line of a fight whose boss fell before the last foe.
-        if (closing !== undefined && first !== '') {
+        // The closing line comes once the row is cleared; a boss's line read while foes stand is its fall.
+        if (closing !== undefined && page.foes.length > 0) {
+            bossFalls.push({ boss: closing, beatenBefore: beatenLast })
+        } else if (closing !== undefined && first !== '') {
             ends.push({ first, beatenLast, closing })
             first = ''
         }
+        const beaten = words.beaten.exec(page.text)?.[1]
+
+        beatenLast = beaten === undefined ? '' : kindOf(beaten)
     }
-    return ends
+    return { ends, bossFalls }
 }
 
 describe.each([
@@ -94,15 +101,19 @@ describe.each([
     ['French', candlewickInFrench, FRENCH],
 ] as const)('the end of a fight in %s', (_language: string, story: () => PlayableStory, words: FightWords) => {
     const runs = SEEDS.map(seed => playThrough(seed, story()))
-    const ends = runs.flatMap(run => fightEnds(run.pages, words))
+    const read = runs.map(run => fightsRead(run.pages, words))
+    const ends = read.flatMap(fights => fights.ends)
+    const bossFalls = read.flatMap(fights => fights.bossFalls)
 
-    it('speaks of the foe beaten last, whichever card the row began with', () => {
+    it('closes on the foe beaten last, whichever card the row began with', () => {
         expect(ends.length).toBeGreaterThan(20)
         expect(ends.filter(end => end.closing !== end.beatenLast)).toEqual([])
         expect(ends.some(end => end.first !== end.beatenLast)).toBe(true)
     })
 
-    it('closes the boss fight on the Moth Mother\'s own line, whichever foe falls last', () => {
+    it('says a boss\'s own line as it falls when other foes still stand, so every run reads the Moth Mother\'s', () => {
+        expect(bossFalls.length).toBeGreaterThan(0)
+        expect(bossFalls.filter(fall => !['Mother', 'Warden'].includes(fall.boss) || fall.beatenBefore !== fall.boss)).toEqual([])
         expect(runs.filter(run => !run.pages.some(page => page.text.startsWith(words.endings.Mother ?? '')))).toEqual([])
     })
 })

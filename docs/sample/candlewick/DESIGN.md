@@ -229,7 +229,7 @@ Found while writing the story and playing it through (the core test's seeded run
 - **Foes in a fight:** up to three cards. Each card's stats carry what its kind does (`Armour`, `Ghost`,
   `Fireproof`, `Wicks`) and what it goes through (`Burning`, `Dazzled`, `Spent`, `Shell`); the story keeps each place
   in the row in `First foe`, `Second foe`, `Third foe` with its kind, and each member's target as the place it names.
-  The kind of the foe beaten last, `Last kind`, picks the line that ends the fight; a boss's own line follows it.
+  The kind of the foe beaten last, `Last kind`, picks the line that ends the fight; a boss beaten while other foes stand has its own line as it falls.
 - **A member bound in silk** skips picking a move and loses the turn; Garran's bind cuts it, and also puts out the
   burning a will-o'-wick sets on its target.
 
