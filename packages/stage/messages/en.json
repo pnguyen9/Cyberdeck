@@ -432,6 +432,8 @@
     "player.cancel": "Cancel",
     "@player.targetPrompt": "Under the view at a choice picked on the cards of the party or the foes, `[choice: Target on foes]`, whose cards are its options: how to pick one.",
     "player.targetPrompt": "Pick one with the arrows and Enter, or click it.",
+    "@player.targetPromptForMove": "The same, after an option picked just before the choice on cards, its text as `move` (« Wren strikes »): what the card picked is for.",
+    "player.targetPromptForMove": "{move} — pick one with the arrows and Enter, or click it.",
     "@player.settings": "The menu button opening the settings.",
     "player.settings": "Settings",
     "@player.autosaveSlot": "The name of the autosave, among the slots.",

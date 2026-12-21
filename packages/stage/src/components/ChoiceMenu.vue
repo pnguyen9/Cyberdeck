@@ -26,6 +26,8 @@ const props = defineProps<{
     showsKeys: boolean
     /** The words the menu writes among the story's options, such as the prompt under a choice on cards: in the story's language, like the options. */
     words: Messages['player']
+    /** At a choice picked on cards, the move the card picked is for, which the prompt names: « Wren strikes ». Null for none. */
+    move?: string | null
 }>()
 const emit = defineEmits<{ choose: [optionId: string] }>()
 
@@ -55,6 +57,7 @@ const choiceMenu = useChoiceMenu({
     focusOption: index => focusAndReveal(optionButtons.value?.[index], { focusVisible: true }),
     choose: optionId => emit('choose', optionId),
     text: () => props.words,
+    move: () => props.move ?? null,
     isHeld: () => props.isHeld,
 })
 const actionKeys = useActionKeys(() => props.bindings)
@@ -229,6 +232,11 @@ onMounted(choiceMenu.start)
 .choice-menu.on-cards {
   align-content: end;
   pointer-events: none;
+}
+
+/* Over a framed view, its button backing out clear of the frame's lower edge. */
+.choice-menu.on-cards:not(.below) {
+  padding-bottom: 32px;
 }
 
 .on-cards .option.cancel {

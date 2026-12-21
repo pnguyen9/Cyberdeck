@@ -1209,7 +1209,7 @@ Gauges, flashes, frames and overlays take `on Rat A`, and a shake `[shake: Rat A
 
 ### Picking a target
 
-A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a red rectangle from card to card, and Enter or a click picks one. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked `[cancel]` backs out:
+A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick one…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked `[cancel]` backs out:
 
 ```text
 [loop]

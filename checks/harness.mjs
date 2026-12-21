@@ -729,7 +729,9 @@ export async function installGame(page, archivePath) {
 
 /** What the player shows: the text of the page, `CHOICE` for options, the end screen's text, or `NONE`. */
 export function shownStep(page) {
+    // A choice on cards keeps the page asking it in the text box.
     return page.evaluate(`document.querySelector('.viewport .end-screen')?.innerText
+    ?? (document.querySelector('.viewport .choice-menu.on-cards') ? 'CHOICE' : null)
     ?? document.querySelector('.viewport .text')?.textContent
     ?? (document.querySelector('.viewport .option') ? 'CHOICE' : 'NONE')`)
 }

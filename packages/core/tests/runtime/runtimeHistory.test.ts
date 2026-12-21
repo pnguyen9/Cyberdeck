@@ -122,7 +122,7 @@ describe('RuntimeHistory', () => {
 
         expect(history.backlog()).toEqual([
             { type: 'page', page: pageOf('first'), stopIndex: 0 },
-            { type: 'choice', choice: door, optionText: 'Go right', stopIndex: 1 },
+            { type: 'choice', choice: door, optionText: 'Go right', isCancel: false, stopIndex: 1 },
             { type: 'page', page: pageOf('second'), stopIndex: 2 },
         ])
     })

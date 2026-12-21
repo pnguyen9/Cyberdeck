@@ -14,7 +14,7 @@ import GaugeBar from './GaugeBar.vue'
  * overlay laid on it, beside its name plate and the gauges standing on it, small enough for the row to leave the
  * characters on the stage in view. A name too long for two lines shows whole, over the picture and the name but never
  * the gauges, on the card under the pointer and the one highlighted. At a choice picked on its cards, those it offers take a click, and the one
- * highlighted shows a red rectangle while the focus is not away on another button. The cards offered are one stop of
+ * highlighted shows a rectangle, red on a foe and green on a member, while the focus is not away on another button. The cards offered are one stop of
  * the keyboard focus, the highlighted one standing for them all: the arrows move between them.
  */
 withDefaults(defineProps<{
@@ -25,7 +25,7 @@ withDefaults(defineProps<{
     /** Beside a framed view, the column's side, and how many cards' backs fill its empty places. */
     side?: 'left' | 'right' | null
     backs?: number
-    /** The cards a choice is picked on, by key, the one highlighted, and whether its red rectangle shows. */
+    /** The cards a choice is picked on, by key, the one highlighted, and whether its rectangle shows. */
     targetKeys?: readonly string[]
     highlightedKey?: string | null
     isHighlightShown?: boolean
@@ -224,10 +224,17 @@ defineExpose({
   box-shadow: inset 0 0 0 6px #120c08, inset 0 0 0 8px rgb(214 170 110 / 0.3), 0 8px 20px rgb(0 0 0 / 0.5);
 }
 
-/* The card a choice on cards highlights: a red rectangle around it, as around the foe's picture on the stage. */
+/*
+ * The card a choice on cards highlights: on a foe, a red rectangle around it, as around the foe's picture on the stage;
+ * on a member of the party, picked for gear or a heal, a green one, apart from the gold of a frame.
+ */
 .card.targeted {
-  outline: 5px solid #ff3b3b;
+  outline: 5px solid #6fdc8c;
   outline-offset: 3px;
+}
+
+.foes .card.targeted {
+  outline-color: #ff3b3b;
 }
 
 /* The whole card takes the click that picks it. */

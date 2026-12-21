@@ -6,12 +6,13 @@ import TextBox from './TextBox.vue'
 
 /**
  * The text box as the story stands: the page being read; the page before a code asked, kept whole while the player
- * types the answer; or a grid's caption, kept while the grid waits. Each without the mark to go on but the page read.
+ * types the answer, or the one asking a choice picked on cards; or a grid's caption, kept while the grid waits. Each
+ * without the mark to go on but the page read.
  * Nothing while none shows.
  */
 defineProps<{
     page: StoredPage | null
-    codePage: StoredPage | null
+    keptPage: StoredPage | null
     gridCaption: string | null
     speaker: string | null
     visibleLength: number
@@ -52,10 +53,10 @@ defineProps<{
         :plate-color="plateColor"
     />
     <TextBox
-        v-else-if="codePage !== null"
+        v-else-if="keptPage !== null"
         :speaker="speaker"
-        :text="codePage.text"
-        :visible-length="codePage.text.length"
+        :text="keptPage.text"
+        :visible-length="keptPage.text.length"
         :is-complete="false"
         :styles="styles"
         :speaker-x="speakerX"

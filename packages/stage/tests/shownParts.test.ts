@@ -32,7 +32,8 @@ function partsOver() {
         isHudShown: ref(true),
         openPanel: ref<PlayerPanel>('none'),
         page: shallowRef<StoredPage | null>(PAGE),
-        codePage: shallowRef<StoredPage | null>(null),
+        keptPage: shallowRef<StoredPage | null>(null),
+        cardMove: ref<string | null>(null),
         visibleLength: ref(3),
         errorMessage: ref<string | null>(null),
         fullScreenPages: shallowRef<FullScreenPage[] | null>(null),
@@ -49,7 +50,8 @@ function partsOver() {
         isHudShown: () => state.isHudShown.value,
         openPanel: () => state.openPanel.value,
         page: () => state.page.value,
-        codePage: () => state.codePage.value,
+        keptPage: () => state.keptPage.value,
+        cardMove: () => state.cardMove.value,
         visibleLength: () => state.visibleLength.value,
         errorMessage: () => state.errorMessage.value,
         fullScreenPages: () => state.fullScreenPages.value,
@@ -83,6 +85,16 @@ describe('the parts of the player shown', () => {
         expect([parts.party.value, parts.checkedParty.value.length]).toEqual([[], 1])
     })
 
+    it('leave a choice on cards under a framed view over the view while the page asking it keeps the message box\'s place', () => {
+        const { state, parts } = partsOver()
+
+        state.choice.value = { id: 'choice', options: [], onCards: 'party' } as unknown as ShownChoice
+        state.isViewFramed.value = true
+        expect(parts.choice.value?.below).toBe(true)
+        state.keptPage.value = PAGE
+        expect(parts.choice.value?.below).toBeUndefined()
+    })
+
     it('draw a choice shown as a street apart from the menu of options, with the HUD', () => {
         const { state, parts } = partsOver()
 
@@ -98,9 +110,9 @@ describe('the parts of the player shown', () => {
 
         state.choice.value = { id: 'choice', options: [] } as unknown as ShownChoice
         state.askedField.value = { label: 'Vault door' } as unknown as AskedField
-        state.codePage.value = PAGE
+        state.keptPage.value = PAGE
         expect(parts.page.value).toBe(PAGE)
-        expect(parts.codePage.value).toBe(PAGE)
+        expect(parts.keptPage.value).toBe(PAGE)
         expect(parts.askedField.value?.label).toBe('Vault door')
         expect(parts.choice.value?.id).toBe('choice')
         expect(parts.gauges.value).toHaveLength(1)
@@ -112,7 +124,7 @@ describe('the parts of the player shown', () => {
         expect(parts.foes.value).toEqual([])
         expect(parts.foesAnnouncement.value).toBe('')
         expect(parts.page.value).toBeNull()
-        expect(parts.codePage.value).toBeNull()
+        expect(parts.keptPage.value).toBeNull()
         expect(parts.choice.value).toBeNull()
         expect(parts.askedField.value).toBeNull()
         expect(parts.gauges.value).toEqual([])

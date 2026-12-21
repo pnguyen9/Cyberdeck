@@ -250,6 +250,7 @@ export const messages: Messages = {
         confirmNewGameToBeContinued: "Start a new game? It replaces your autosave, where the story goes on once its next chapters are installed. Your save slots stay as they are.",
         cancel: "Cancel",
         targetPrompt: "Pick one with the arrows and Enter, or click it.",
+        targetPromptForMove: (parameters) => String(parameters.move) + " — pick one with the arrows and Enter, or click it.",
         settings: "Settings",
         autosaveSlot: "Autosave",
         slot: (parameters) => "Slot " + String(parameters.slot),

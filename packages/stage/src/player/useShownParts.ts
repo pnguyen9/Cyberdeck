@@ -16,7 +16,8 @@ export interface ShownPartsDependencies {
     isHudShown: () => boolean
     openPanel: () => PlayerPanel
     page: () => StoredPage | null
-    codePage: () => StoredPage | null
+    keptPage: () => StoredPage | null
+    cardMove: () => string | null
     visibleLength: () => number
     errorMessage: () => string | null
     fullScreenPages: () => FullScreenPage[] | null
@@ -76,8 +77,10 @@ export interface ShownParts {
     fullScreenText: ComputedRef<ShownFullScreenText | null>
     /** The page in the text box, null while the HUD is hidden. */
     page: ComputedRef<StoredPage | null>
-    /** The page read before a code is asked, kept in the text box while the player types: see `PlayerScreen.codePage`. */
-    codePage: ComputedRef<StoredPage | null>
+    /** The page read before a code is asked or a choice on cards, kept in the text box meanwhile: see `PlayerScreen.keptPage`. */
+    keptPage: ComputedRef<StoredPage | null>
+    /** The move a choice on cards is picked for, which its prompt names: see `PlayerScreen.cardMove`. */
+    cardMove: ComputedRef<string | null>
     /** A grid's caption, kept in the text box while the grid waits. */
     gridCaption: ComputedRef<string | null>
     /** A choice shown as a menu of options: a street is drawn apart. */
@@ -121,12 +124,18 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
                 : { pages, visibleLength: dependencies.page() === null ? Number.POSITIVE_INFINITY : dependencies.visibleLength() }
         }),
         page: inHud(dependencies.page),
-        codePage: inHud(dependencies.codePage),
+        keptPage: inHud(dependencies.keptPage),
+        cardMove: inHud(dependencies.cardMove),
         gridCaption: computed(() => grid.value?.grid.caption ?? null),
         choice: inHud(() => {
             const choice = dependencies.isStreet() ? null : dependencies.choice()
 
-            return choice !== null && dependencies.isViewFramed() && choice.below !== true ? { ...choice, below: true as const } : choice
+            // A choice on cards shows only how to pick one: over the view, when the page asking it keeps the message box's place.
+            const isOverView = choice?.onCards !== undefined && dependencies.keptPage() !== null
+
+            return choice !== null && dependencies.isViewFramed() && choice.below !== true && !isOverView
+                ? { ...choice, below: true as const }
+                : choice
         }),
         isStreetShown: computed(() => isHudShown() && dependencies.isStreet()),
         grid: computed(() => grid.value === null
