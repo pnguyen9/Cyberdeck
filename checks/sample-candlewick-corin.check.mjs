@@ -178,7 +178,7 @@ async function freeCorin(page, url) {
     page.check(
         'in the room\'s fight, Corin strikes with his pole or throws lamp oil',
         freeing.corinOptions,
-        ['Corin strikes', 'Corin throws lamp oil over the foes (3 left)'],
+        ['Corin strikes', 'Corin throws lamp oil (3 left)'],
     )
     page.check('Corin\'s oil sets the moth alight, flames laid on its card', freeing.burning, ['Moth'])
 }

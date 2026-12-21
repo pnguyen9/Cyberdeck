@@ -96,12 +96,24 @@ describe('export tab', () => {
         expect(texts()).toEqual(['The game carries the 2 scenes too (Intro and Rats).', null])
         exportTab.setIncluded(String(two), false)
         expect(texts()).toEqual([
-            'The game carries 1 of the 2 scenes, the one the chapters ticked play (Intro).',
+            'The game carries 1 of the 2 scenes, the one played by the chapters ticked (Intro).',
             'The dungeon Cellar stays out of the game: no chapter ticked walks it.',
         ])
         exportTab.setIncluded(String(two), true)
         exportTab.setIncluded(String(one), false)
         expect(texts()).toEqual(['The game leaves the 2 scenes out: no chapter ticked plays them.', null])
+    })
+
+    it('counts the scenes the game carries, without their titles, past five', async () => {
+        const played = ['A', 'B', 'C', 'D', 'E', 'F']
+        const chapters = ['# One', ...played.map(title => `[play: ${title}]`), 'Hello.', '# Two', '[play: G]', 'Bye.']
+        const scenes = [...played, 'G'].flatMap(title => [`# Scene: ${title}`, 'Hi.'])
+        const { exportTab } = await exportTabOver([...chapters, ...scenes].join('\n'))
+        const two = exportTab.chapterChoices.value[1]?.id
+
+        expect(exportTab.scenesText.value).toBe('The game carries all 7 scenes too.')
+        exportTab.setIncluded(String(two), false)
+        expect(exportTab.scenesText.value).toBe('The game carries 6 of the 7 scenes, those played by the chapters ticked.')
     })
 
     it('holds the export while no chapter is ticked or the release is empty', async () => {

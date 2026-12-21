@@ -11,6 +11,9 @@ import type { Messages } from '../i18n/messages'
 /** What players may see of the chapters left out: their titles, how many there are, or nothing. */
 export const LEFT_OUT_CHOICES: readonly LeftOutChapters[] = ['named', 'counted', 'hidden']
 
+/** The most scenes the note on what the game carries names: past it, the note only counts them. */
+const SCENES_LISTED_AT_MOST = 5
+
 export interface ExportTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'chapters' | 'scenes' | 'everyText' | 'language' | 'act'> {
     /** The date the game is exported on. */
     now: EditorClock
@@ -54,12 +57,21 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         const count = scenes.value.length
         const carried = scenes.value.filter(scene => shipped.value.sceneIds.includes(scene.id))
         const titles = listText(carried.map(scene => scene.title ?? ''), locale())
+        const isListed = carried.length <= SCENES_LISTED_AT_MOST
 
         if (count === 0) {
             return null
         }
-        return carried.length === count ? messages().everyScene({ count, titles })
-            : carried.length === 0 ? messages().noSceneReached({ count }) : messages().scenesReached({ carried: carried.length, count, titles })
+
+        if (carried.length === 0) {
+            return messages().noSceneReached({ count })
+        }
+
+        if (carried.length === count) {
+            return isListed ? messages().everyScene({ count, titles }) : messages().everySceneCounted({ count })
+        }
+        return isListed ? messages().scenesReached({ carried: carried.length, count, titles })
+            : messages().scenesReachedCounted({ carried: carried.length, count })
     })
     const dungeonsText = computed(() => {
         const leftOut = dungeonsOf(project.value).filter(dungeon => !shipped.value.dungeonIds.includes(dungeon.id))

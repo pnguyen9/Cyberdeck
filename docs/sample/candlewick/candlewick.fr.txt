@@ -1358,8 +1358,8 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 > {Picking} frappe = Strike
 > Wren ravive la bougie (coûte un peu de lumière) = Flare [if: Picker is 1 and Candle > 1]
 > Bryn protège les autres = Guard [if: Picker is 2]
-> Garran panse une blessure (et arrête poison, brûlure et soie) = Bind [if: Picker is 3]
-> Corin lance de l’huile à lampe sur les ennemis (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]
+> Garran panse une blessure = Bind [if: Picker is 3]
+> Corin lance de l’huile à lampe (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
 [choice: Aim on foes]
 > Autre action = Back [cancel]
@@ -1640,7 +1640,7 @@ Garran abat sa {Garran wields} sur {Aim} : {Damage} PV en moins.
 [corin: attack]
 [add: Oil -1]
 [sound: flare]
-Corin lance bien haut un flacon d’huile à lampe au-dessus des ennemis, et le flacon s’embrase en retombant.
+Corin lance bien haut un flacon d’huile à lampe, qui s’embrase en retombant.
 [set: Aim = {First foe}]
 [play: Oil one]
 [if: Slots > 1]
@@ -2730,7 +2730,7 @@ Collés dans la cire restée à terre : {Loot} sous de cire, frappés du sceau 
 [set: Danger = 20]
 [else if: Kind is Bat]
 [add: Gained 3]
-[set: Danger = random 1 3]
+[set: Danger = random 2 3]
 [else if: Kind is Beetle]
 [add: Gained 10]
 [set: Danger = random 5 8]

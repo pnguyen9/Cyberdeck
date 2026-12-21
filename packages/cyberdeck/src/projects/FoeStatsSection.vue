@@ -34,7 +34,7 @@ const intro = computed(() => styledMessage(text.value.foeStatsIntro, { example: 
                 <span class="muted">{{ entry.statsText }}</span>
                 <span
                     v-if="entry.sizeText !== null"
-                    class="muted"
+                    class="muted size"
                 >{{ entry.sizeText }}</span>
             </li>
         </ul>
@@ -54,6 +54,11 @@ const intro = computed(() => styledMessage(text.value.foeStatsIntro, { example: 
 .kinds li {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0 8px;
+}
+
+/* The size stands on a line of its own, under the stats. */
+.kinds .size {
+  flex-basis: 100%;
 }
 </style>

@@ -32,7 +32,7 @@ export default async function check(page, { url, serve }) {
         await page.evaluate(`[...document.querySelector('.export .chapters').closest('fieldset').querySelectorAll('p.muted')]
             .map(paragraph => paragraph.textContent.trim())`),
         [
-            'The game carries 1 of the 121 scenes, the one the chapters ticked play (Heavy purse).',
+            'The game carries 1 of the 121 scenes, the one played by the chapters ticked (Heavy purse).',
             'The dungeons Undercroft, Deep, Halls and Hive stay out of the game: no chapter ticked walks them.',
         ],
     )

@@ -81,6 +81,18 @@ const releaseField = computed({ get: () => release.value, set: editRelease })
                 >
                 {{ chapter.title }}
             </label>
+            <p
+                v-if="scenesText !== null"
+                class="muted carried"
+            >
+                {{ scenesText }}
+            </p>
+            <p
+                v-if="dungeonsText !== null"
+                class="muted carried"
+            >
+                {{ dungeonsText }}
+            </p>
             <div
                 v-if="isLeavingOut"
                 class="left-out"
@@ -102,18 +114,6 @@ const releaseField = computed({ get: () => release.value, set: editRelease })
                     {{ text.leftOut[choice] }}
                 </label>
             </div>
-            <p
-                v-if="scenesText !== null"
-                class="muted"
-            >
-                {{ scenesText }}
-            </p>
-            <p
-                v-if="dungeonsText !== null"
-                class="muted"
-            >
-                {{ dungeonsText }}
-            </p>
         </fieldset>
         <fieldset
             v-if="languageChoices.length > 1"
@@ -229,6 +229,10 @@ legend {
   gap: 8px;
   align-items: center;
   padding: 2px 0;
+}
+
+.carried {
+  margin-top: 6px;
 }
 
 .left-out {

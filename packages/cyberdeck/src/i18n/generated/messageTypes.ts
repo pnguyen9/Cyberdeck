@@ -1473,8 +1473,12 @@ export interface Messages {
         }
         /** Under the chapters, when the game carries every scene: the scenes, listed; {count} counts them. */
         readonly everyScene: (parameters: { readonly count: number; readonly titles: string | number }) => string
+        /** Under the chapters, when the game carries every scene and they are too many to list; {count} counts them. */
+        readonly everySceneCounted: (parameters: { readonly count: number }) => string
         /** Under the chapters, when some are left out: the scenes the chapters ticked play, listed; {carried} counts them, {count} counts every scene of the story. */
         readonly scenesReached: (parameters: { readonly carried: number; readonly count: string | number; readonly titles: string | number }) => string
+        /** Under the chapters, when some are left out and the scenes the chapters ticked play are too many to list; {carried} counts them, {count} counts every scene of the story. */
+        readonly scenesReachedCounted: (parameters: { readonly carried: number; readonly count: string | number }) => string
         /** Under the chapters, when the chapters ticked play no scene; {count} counts every scene of the story. */
         readonly noSceneReached: (parameters: { readonly count: number }) => string
         /** Under the chapters, when the chapters ticked walk none of some dungeons: their names, listed; {count} counts them. */

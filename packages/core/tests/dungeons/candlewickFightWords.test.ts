@@ -176,6 +176,6 @@ describe('the sample played in French', () => {
         expect(lines.filter(listsAilments).filter(line => /\bfeu\b/u.test(line))).toEqual([])
         expect(lines.filter(listsAilments).every(line => line.includes('brûlure'))).toBe(true)
         expect(lines.filter(line => line.includes('feu du follet'))).toEqual([])
-        expect(shown).toContain('Garran panse une blessure (et arrête poison, brûlure et soie)')
+        expect(shown).toContain('Garran panse une blessure')
     })
 })
