@@ -5,7 +5,7 @@ import { withValueChosen } from '../format/valueTags'
 import { scaleOf } from '../format/counterNumbers'
 import { isRightCode } from '../format/codes'
 import { valuesReader, type HeldValues } from './storyValues'
-import { chaptersInOrder, scenesOf, type PlayableStory } from './playableStory'
+import { chaptersInOrder, leadsOutOfGame, scenesOf, type PlayableStory } from './playableStory'
 import {
     applyStageCommand,
     createStageContext,
@@ -549,7 +549,7 @@ export class StoryRuntime {
         for (let silentNodeCount = 0; silentNodeCount < MAXIMUM_SILENT_NODES; silentNodeCount++) {
             const node = this.nextNode()
 
-            if (node === 'end') {
+            if (node === 'end' || (node !== undefined && leadsOutOfGame(node, this.project, this.scenes))) {
                 this.setStep({ type: 'end', endingId: null })
                 return
             }
