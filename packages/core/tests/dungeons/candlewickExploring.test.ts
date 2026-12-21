@@ -139,7 +139,7 @@ describe('the Candlewick Undercroft sample’s places, walked again', () => {
         setCounter(run.runtime, run.story, 'Safe steps', 200)
 
         // Back and forth between the first two squares, each move a step.
-        for (let stepIndex = 1; run.counter('Candle') > 0; stepIndex++) {
+        for (let stepIndex = 1; (run.counter('Candle') ?? 0) > 0; stepIndex++) {
             run.runtime.walk(stepIndex % 2 === 1 ? 'forward' : 'back')
             warnedAt = run.read().some(line => line.includes('down to a stub')) ? stepIndex : warnedAt
             const step = run.runtime.snapshot.step
