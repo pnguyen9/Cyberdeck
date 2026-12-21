@@ -17,6 +17,8 @@ export interface Playthrough {
     options: string[]
     /** The floors walked, in the order the party first stood on each. */
     floors: string[]
+    /** The party's level on each floor walked: as it first stood there, and as it last walked there. */
+    levels: Record<string, { first: number, last: number }>
     /** The name of the ending reached, null when the run stopped short of one. */
     ending: string | null
 }
@@ -65,10 +67,11 @@ const MOST_STOPS = 60_000
 
 /**
  * Plays the sample from the lane to the Moth Mother, as a careful party would: the chandlery, then straight down,
- * heading for each floor's places in turn by the shortest way; a member strikes the first foe offered, Corin throws
- * his oil at two foes or more, Garran binds the wounds of the most hurt when someone is low, and camp lights a spare
- * candle when the light runs low and shares salve when the party is badly hurt. At each door opened by presses, it
- * first presses wrong as many times as `fumbles` says, then lets a member work it out when one offers.
+ * heading for each floor's places in turn by the shortest way; a member strikes the first foe offered (beside the Moth
+ * Mother, her grubs first), Corin throws his oil at two foes or more, Garran binds the wounds of the most hurt when
+ * someone is low, and camp lights a spare candle when the light runs low and shares salve when the party is badly hurt.
+ * At each door opened by presses, it first presses wrong as many times as `fumbles` says, then lets a member work it
+ * out when one offers.
  */
 export function playThrough(seed: number, story: PlayableStory = candlewick(), fumbles = 0): Playthrough {
     const runtime = new StoryRuntime(story)
@@ -89,7 +92,7 @@ export function playThrough(seed: number, story: PlayableStory = candlewick(), f
 
 /** One run's state and the moves it makes at each stop. */
 class Run {
-    readonly seen: Omit<Playthrough, 'ending'> = { pages: [], options: [], floors: [] }
+    readonly seen: Omit<Playthrough, 'ending'> = { pages: [], options: [], floors: [], levels: {} }
     private readonly valueNames: Map<string, string>
     private buildings = ['Chandler', 'Door']
     private lettersLeft: string[] = []
@@ -171,6 +174,10 @@ class Run {
             return this.inFight(offered)
         }
 
+        if (decision === 'Aim') {
+            return this.aim(offered)
+        }
+
         if (['Purchase', 'Fitting', 'Ware', 'Outfit'].includes(decision)) {
             return required(offered.at(-1))
         }
@@ -209,6 +216,15 @@ class Run {
         return required(offered[0])
     }
 
+    /** Strikes the first foe of the row, but beside the Moth Mother clears her grubs first, from the end of the row. */
+    private aim(offered: string[]) {
+        const foes = offered.filter(name => name !== 'Back')
+        const mother = this.story.project.characters.find(character => character.name === 'Mother')?.id
+        const facesMother = this.runtime.snapshot.stage.foes.some(foe => foe.characterId === mother)
+
+        return required(facesMother ? foes.at(-1) : foes[0])
+    }
+
     private walk() {
         const step = this.runtime.snapshot.step
 
@@ -220,6 +236,9 @@ class Run {
         if (!this.seen.floors.includes(dungeon.name)) {
             this.seen.floors.push(dungeon.name)
         }
+        const level = this.count('Level')
+
+        this.seen.levels[dungeon.name] = { first: this.seen.levels[dungeon.name]?.first ?? level, last: level }
 
         if (this.floor !== dungeon.name) {
             this.floor = dungeon.name

@@ -95,11 +95,11 @@ async function playInFrench(page, url) {
     await walk(page, UNDERCROFT_ROUTE.slice(0, 7), seen)
     // Spaces of every kind read alike, the non-breaking ones before colons included.
     page.check(
-        'in French, the moth\'s card, the card its target is picked on and the fight\'s lines name it in French',
-        [seen.foeCards, seen.picks[1]?.targets, seen.pages.filter(text => / Teigne[ ,:]/u.test(text)).slice(0, 2).map(text => text.replace(/\s/gu, ' '))],
+        'in French, the moth\'s card, the card its target is picked on and the fight\'s lines name it in French, its article in the lines',
+        [seen.foeCards, seen.picks[1]?.targets, seen.pages.filter(text => / la teigne[ ,:]/u.test(text)).slice(0, 2).map(text => text.replace(/\s/gu, ' '))],
         [['Teigne'], ['Teigne ◻'], [
-            'Wren se fend sur Teigne, couteau à mèches au poing : 5 PV en moins.',
-            'Bryn frappe Teigne, épée du guet au poing : 6 PV en moins.',
+            'Wren se fend sur la teigne, couteau à mèches au poing : 5 PV en moins.',
+            'Bryn frappe la teigne, épée du guet au poing : 6 PV en moins.',
         ]],
     )
     await switchToEnglishWhileWalking(page)

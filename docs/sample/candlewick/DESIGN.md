@@ -172,9 +172,9 @@ are likely to have there (floor 1 level 1–2, floor 2 level 2–3, floor 3 leve
 | 3 | bat, bat, bat · beetle · beetle, sprite · moth, bat | `M` moth, bat, bat · `B` beetle, beetle |
 | 4 | grub, grub · wick · wick, grub · beetle, wick · moth, moth, grub | `G` grub, grub, wick · `B` beetle (if hurried) · `Q` Moth Mother, grub, grub |
 
-**Levels.** With four floors the party reaches the level cap of 5 on floor 3. Raise it to 6 (`Level >= 6`, the
-same `Next XP` rule: 30 for the last level), so floor 4's fights still pay. At level 6 the party has Might 5 and
-max HP Wren 33, Bryn 55, Garran 48, Corin 35.
+**Levels.** With four floors the party reaches the level cap of 5 on floor 3. Raise it to 6 (`Level >= 6`), with
+`Next XP` growing so that the levels follow the floors (see below), and floor 4's fights still pay. At level 6 the party
+has Might 5 and max HP Wren 33, Bryn 55, Garran 48, Corin 35.
 
 **The Mother.** At level 5–6 with the smithy's better gear the party deals about 50 a round: 160 (+30) and two
 grubs that bind make five or six rounds, with a storm every third turn, enough to need a salve jar or two.
@@ -223,14 +223,33 @@ Found while writing the story and playing it through (the core test's seeded run
   white, green, gold for the ledger's waxes, and the hum `dum dee dee dum dee`. The floor 1 riddle stays a typed word
   (`candle`, French `bougie`); after two wrong answers Wren looks at the candle in his lantern. After three wrong tries
   at any door, a member offers to work it out.
-- **Wren's flare dazzles every foe**, each losing its next turn, since foes come in groups now. The Moth Mother acts
-  once a round, her two grubs beside her; her dust storm takes 3.
+- **Wren's flare dazzles every common foe**, each losing its next turn, since foes come in groups now. The bosses, the
+  Wax Warden and the Moth Mother, stand up to it: the Warden has three flames of its own, and the Mother drinks the light
+  in. The Moth Mother acts once a round, her two grubs beside her; her dust storm takes 3.
 - **The Warden leaves no spare candle.** With it, a straight run finished with five spares unlit; without it, the
   found candles are the vat's, the shrine's (if taken) and the hoard's.
 - **Foes in a fight:** up to three cards. Each card's stats carry what its kind does (`Armour`, `Ghost`,
   `Fireproof`, `Wicks`) and what it goes through (`Burning`, `Dazzled`, `Spent`, `Shell`); the story keeps each place
   in the row in `First foe`, `Second foe`, `Third foe` with its kind, and each member's target as the place it names.
   The kind of the foe beaten last, `Last kind`, picks the line that ends the fight; a boss beaten while other foes stand has its own line as it falls.
+- **A member bound in silk** loses one move: the one picked this round when its turn is still to come, else the next
+  (it skips picking it). The grub's line says which. Garran's bind cuts the silk, and also puts out the burning a
+  will-o'-wick sets on its target, but Garran acts last: the line names him only when he is about to bind that member
+  this round, after the member's move is played. A member's move is marked `Done` once played (`Wren action = Done`),
+  which is how the line knows.
+- **Garran's bind tells what it heals**: the HP it gives back, never past the member's maximum, or that there was no
+  wound left, or that the member is down.
+- **Levels: `Next XP` is 15 times the level** (15, 30, 45, 60, 75: 225 experience from level 1 to 6). A fight gives
+  one level at a time, the Warden's included. Once at level 6 the line of wax pennies after a fight no longer counts
+  experience.
+- **Bosses end on a victory of their own.** The Warden: Garran and Bryn's words over it. The Moth Mother: no wax pennies
+  counted, the hive falling quiet and a word from every member before the walk ends.
+- **The fights' lines change.** The line closing a fight (by the kind beaten last), the wax pennies found after it and
+  each wandering foe's arrival have two or three turns of phrase, taken in turn as fights are won (`Told`, 1 to 3), so
+  no fight reads like the one before.
+- **French foe names take their article** in the fights' lines (« la teigne A », « le rat »), from the French words of
+  `Acting` (capitalised, starting its lines) and `Aim`; a foe picked on its card is turned back into `Aim`'s own value
+  (`Name aim`) so that it reads so too. No line makes a participle agree with a member or a foe it cannot know.
 - **Walking the floors again.** The doors pressed as choices keep the party at the door after a wrong press, the
   presses offered again at once, and tell their intro in full only the first time; the riddle door asks in short after a
   wrong answer. The cold furnace speaks once per state, and the nursery waits for oil (`Nursery = Later`) instead of
@@ -245,7 +264,8 @@ Found while writing the story and playing it through (the core test's seeded run
 - **A member bound in silk** skips picking a move and loses the turn; Garran's bind cuts it, and also puts out the
   burning a will-o'-wick sets on its target.
 
-Seeded runs of a party that frees Corin, buys gear when it can, camps for salve and candles and takes the straight
-way through every floor (about 125 steps): all won, at level 6, the party's health at its lowest between 25 and 45 %,
-the Moth Mother beaten in 7 to 12 rounds, two spare candles lit and four left. A party that wanders twice as far
-lights about four.
+Seeded runs of a party that frees Corin, camps for salve and candles, takes the straight way through every floor (about
+125 steps) and clears the Moth Mother's grubs before her (the core tests' autoplay): over 30 seeds, level 2–3 on the
+deep vaults, 3–5 in the halls (mostly 3–4) and 4–6 in the hive, mostly 5 when it meets the Moth Mother; a party that
+wanders reaches 6 there. Buying no gear and never going back to the inn, 2 runs in 30 fall to the Moth Mother. Two
+spare candles lit and four left; a party that wanders twice as far lights about four.
