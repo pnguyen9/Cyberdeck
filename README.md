@@ -105,7 +105,7 @@ a new notion gets its word here before it gets code.
 | Scene | Pages of no chapter, `# Scene: Name`, played where `[play]` names it, after which the story goes on. | `PlayNode` |
 | Paragraph | One line of the text imported. | |
 | Page | What the text box shows at once: a paragraph, or part of one too long for the box. | `StoredPage` |
-| Cutting (pagination) | Splitting a paragraph into pages: between sentences, then after punctuation, then between words. | `paginate`, `PageLayout` (the box) |
+| Cutting (pagination) | Splitting a paragraph into pages: at a sentence end where one fits, then after punctuation, then between words. | `paginate`, `PageLayout` (the box) |
 | Narration | Text nobody speaks. | |
 | Dialogue | Text a speaker says: a dash, a name, a colon. | |
 | Speaker | The character named by a line of dialogue, shown on the name plate. | |
@@ -855,8 +855,10 @@ motion see at once. `docs/guide/examples/falling/` makes a character fall that w
 made by `scripts/examples/falling_assets.py`; so does Knee-Deep's hero, who also springs back up. Browsers without `ImageDecoder` show the file as it is.
 The browser checks run in Chrome; those exporting `firefox = true` run in a headless Firefox too.
 
-A paragraph longer than the textbox is cut into several pages: between sentences first, then
-after `,` `;` `:` or a spaced dash, then between words as a last resort.
+A paragraph longer than the textbox is cut into several pages. Each page takes as much as fits, then
+ends at the last sentence end on it; with none, once the page is half full, after a `;` `:` or spaced
+dash, then after a `,`, and otherwise at the last word that fits. A quotation (`« … »`, `“ … ”`) is
+broken inside only where no such pause comes before it.
 
 ## Editing (Cyberdeck)
 
