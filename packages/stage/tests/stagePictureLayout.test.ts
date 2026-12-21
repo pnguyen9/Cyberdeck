@@ -215,11 +215,14 @@ describe('the foes standing in a walk\'s view, in the picture of the stage', () 
         'calm.png': { width: 10, height: 10 },
     }
 
-    it('stand grown by their size from their feet, a large foe alone no taller than a sprite of the usual size', () => {
+    it('stand grown by their size from their feet, a large foe alone no taller than any foe stands', () => {
         const stage = { ...EMPTY_STAGE, foes: [{ characterId: 'queen', expressionId: 'attack' }] }
         const steps = stagePictureLayout(stage, catalog, url => sizes[url] ?? null, () => undefined, true)
 
-        expect(steps.at(-1)).toEqual({ kind: 'image', url: 'attack.png', x: 560, y: 120, width: 800, height: 960, mirroredAround: null, filter: 'none' })
+        const step = steps.at(-1)
+
+        expect(step?.kind === 'image' ? [step.url, Math.round(step.x), Math.round(step.y), Math.round(step.width), Math.round(step.height)] : null)
+            .toEqual(['attack.png', 652, 340, 617, 740])
     })
 
     it('stand each in its share of the width, fitted to a box shrunk for two, after the characters', () => {

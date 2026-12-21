@@ -29,10 +29,10 @@ describe('the foes standing in the view', () => {
         expect(foeSprites(EMPTY_STAGE, true, USUAL)).toEqual([])
     })
 
-    it('stand alone at the middle, at the largest size a sprite is drawn', () => {
+    it('stand alone at the middle, at the largest size a sprite is drawn, clear of the cards along the top', () => {
         const [rat] = foeSprites({ ...EMPTY_STAGE, foes: [{ characterId: 'rat', expressionId: 'idle' }] }, true, USUAL)
 
-        expect(rat).toEqual({ key: 'rat', card: { characterId: 'rat' }, expressionId: 'idle', x: 50, maximum: { width: 800, height: 960 }, size: 1 })
+        expect(rat).toEqual({ key: 'rat', card: { characterId: 'rat' }, expressionId: 'idle', x: 50, maximum: { width: 800, height: 740 }, size: 1 })
     })
 
     it('each card its own sprite, in the row\'s order, with the picture its card shows', () => {
@@ -55,11 +55,11 @@ describe('the foes standing in the view', () => {
             expect(edges[0]?.[0]).toBeGreaterThanOrEqual(0)
             expect(edges.at(-1)?.[1]).toBeLessThanOrEqual(1920)
             edges.slice(1).forEach((edge, index) => expect(edge[0]).toBeGreaterThan(edges[index]?.[1] ?? Infinity))
-            expect(sprites[0]?.maximum.height).toBeCloseTo((sprites[0]?.maximum.width ?? 0) * 960 / 800)
+            expect(sprites[0]?.maximum.height).toBeCloseTo(Math.min(740, (sprites[0]?.maximum.width ?? 0) * 960 / 800))
         }
     })
 
-    it('give a large foe shares of the width by its size, its box grown by it, never taller than a sprite of the usual size', () => {
+    it('give a large foe shares of the width by its size, its box grown by it, no taller once grown than any foe stands', () => {
         const foes: StageState['foes'] = [
             { characterId: 'grub', expressionId: 'idle', letter: 'A' },
             { characterId: 'mother', expressionId: 'idle' },
@@ -77,7 +77,7 @@ describe('the foes standing in the view', () => {
 
         const [alone] = foeSprites({ ...EMPTY_STAGE, foes: [{ characterId: 'mother', expressionId: 'idle' }] }, true, () => 2)
 
-        expect((alone?.maximum.height ?? 0) * 2).toBeLessThanOrEqual(960)
+        expect((alone?.maximum.height ?? 0) * 2).toBeCloseTo(740)
     })
 
     it('leave out the cards of a character the story brought onto the stage', () => {

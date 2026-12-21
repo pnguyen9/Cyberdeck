@@ -1276,7 +1276,7 @@ Every tag aimed at a card takes the value instead of a name: `HP of {Aim}`, `on 
 
 The next pick replaces the card in `Aim`. To keep it, say the foe a spell marked, copy it into another decision: `[set: Marked = {Aim}]` gives `Marked` the same card, and `HP of {Marked}` or `on {Marked}` aim at it until it is set again. Declare that decision with a value for the time it holds no card, `[decision: Marked = nobody]`; a counter or a place of a list cannot keep a card.
 
-During a walk, each foe also stands in the view, all at the same size. A boss stands out drawn larger: `drawn twice as large`, or `drawn 1.5 times as large` (from 0.5 to 3), after its stats. It takes as many shares of the view's width as its size, the other foes making room, and never stands taller than the view. Datajack 3.14.2 or later draws it so; earlier players, at the usual size:
+During a walk, each foe also stands in the view, all at the same size. A boss stands out drawn larger: `drawn twice as large`, or `drawn 1.5 times as large` (from 0.5 to 3), after its stats. It takes as many shares of the view's width as its size, the other foes making room, and stays clear of the foes' cards along the top of the view. Datajack 3.14.2 or later draws it so; earlier players, at the usual size:
 
 ```text
 [stats: Queen has HP 60, Speed 3, drawn twice as large]

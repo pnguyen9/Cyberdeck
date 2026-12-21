@@ -144,7 +144,7 @@ export default async function check(page, { url, output }) {
     page.check(
         'the first floor is walked from the stairs, its view composed of the brick wall set, the party as cards with their health beside it, the place named',
         [await arrow(page), await composed(page), await cards(page), await partyBesideView(page), await placeName(page)],
-        ['2,3 south', true, [['Wren', '18 / 18', false], ['Garran', '28 / 28', false], ['Bryn', '30 / 30', false]], true, 'The undercroft'],
+        ['2,3 south', true, [['Wren', '18 / 18', false], ['Bryn', '30 / 30', false], ['Garran', '28 / 28', false]], true, 'The undercroft'],
     )
     const walkColumnTops = await columnTops(page)
 

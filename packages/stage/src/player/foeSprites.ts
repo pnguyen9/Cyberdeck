@@ -4,7 +4,7 @@
  * sharing the width by their sizes: a foe of the usual size takes one share, a boss `drawn twice as large` two, with
  * half a share kept at either side, so that n foes of the usual size stand at (i + 1) / (n + 1) of the width. Each
  * fits a box that shrinks as more share the width, grown by its size, so that none overlaps another, passes the frame
- * or stands taller than a sprite of the usual size may. A character the story brought onto the stage with `[enter]`
+ * or reaches up behind the foes' cards along the top of the view. A character the story brought onto the stage with `[enter]`
  * stands there already, and draws no sprite for its cards.
  */
 
@@ -22,7 +22,7 @@ export interface FoeSprite {
     x: number
     /**
      * The box its picture fits in, in stage pixels, before `size` grows it: the largest a sprite is drawn, shrunk when
-     * several share the view, and for a large foe, no taller than a sprite of the usual size once grown.
+     * several share the view, and no taller than `FOE_TALLEST` once grown.
      */
     maximum: { width: number; height: number }
     /** How many times as large its picture is drawn, fitted to `maximum`, grown from its feet: `drawn twice as large`. */
@@ -31,6 +31,9 @@ export interface FoeSprite {
 
 /** Kept between two sprites side by side, so that pictures filling their boxes still do not touch. */
 const FOE_SPRITE_GAP = 32
+
+/** The tallest a foe stands, grown or not, in stage pixels: under the foes' cards along the top of the view. */
+const FOE_TALLEST = 740
 
 /** How far the box of a foe of the usual size shrinks for one share of the width: 1 while it has the room. */
 function shrinkFor(share: number): number {
@@ -62,7 +65,7 @@ export function foeSprites(stage: Pick<StageState, 'foes' | 'characters'>, inVie
             card,
             expressionId: foe.expressionId,
             x: middle,
-            maximum: { width: SPRITE_MAXIMUM.width * shrink, height: Math.min(SPRITE_MAXIMUM.height * shrink, SPRITE_MAXIMUM.height / size) },
+            maximum: { width: SPRITE_MAXIMUM.width * shrink, height: Math.min(SPRITE_MAXIMUM.height * shrink, FOE_TALLEST / size) },
             size,
         }
     })
