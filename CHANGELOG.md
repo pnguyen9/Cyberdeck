@@ -23,6 +23,8 @@
 - On a grid (Knee-Deep's treasure chests), the arrows go round at the end of a row or column, and
   bring the focus back to the tiles after a click beside them. While a panel is open over a choice
   or a grid, the arrows stay with the panel.
+- In Datajack's library, the arrow keys move between games the way they do in every other grid: round
+  from the end of a row or a column.
 - **A foe's picture takes the click as its card**: at a choice on the foes' cards, clicking a foe's
   picture on the stage, or its figure in a walk's or a street's view, picks that foe, as clicking
   its card does. The pointer over a card offered, or over its foe's picture, shows the rectangle on
