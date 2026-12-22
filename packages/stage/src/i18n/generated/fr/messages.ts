@@ -245,7 +245,7 @@ export const messages: Messages = {
         close: "Fermer",
         map: "Carte",
         party: "Groupe",
-        partyOrderHint: "Pour changer l’ordre, glissez une carte sur une autre, ou touchez-la, puis la place où la mettre. Au clavier : Entrée sur une carte, puis les flèches.",
+        partyOrderHint: "Glissez une carte sur une autre, ou touchez-la, puis sa nouvelle place. Au clavier : Entrée sur une carte, puis les flèches.",
         partyMemberLifted: (parameters) => "Carte de " + String(parameters.name) + " soulevée, place " + String(parameters.place) + " sur " + String(parameters.count) + ". Touchez ou cliquez la place où la mettre, ou déplacez-la avec les flèches et posez-la avec Entrée. Échap la remet à sa place.",
         partyMemberMoved: (parameters) => String(parameters.name) + ", place " + String(parameters.place) + " sur " + String(parameters.count) + ".",
         partyMemberDropped: (parameters) => "Carte de " + String(parameters.name) + " posée, place " + String(parameters.place) + " sur " + String(parameters.count) + ".",

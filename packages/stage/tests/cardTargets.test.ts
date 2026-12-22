@@ -96,7 +96,7 @@ describe('the targets of a choice on cards', () => {
         expect(targets.highlightedKey.value).toBe('rat/A')
         targets.move('left')
         expect(targets.highlightedKey.value).toBe('bat')
-        expect(targets.pictureTargets.value.markedCharacterIds).toEqual(['bat'])
+        expect(targets.pictureTargets.value.markedCharacterId).toBe('bat')
         targets.move('right')
         targets.move('right')
         expect(targets.highlightedKey.value).toBe('rat/B')
@@ -117,8 +117,8 @@ describe('the targets of a choice on cards', () => {
         const { targets } = targetsOver(targetChoice(['Rat A', 'Rat B', 'Bat']))
 
         targets.move('right')
-        expect(targets.pictureTargets.value.markedKeys).toEqual(['rat/B'])
-        expect(targets.pictureTargets.value.markedCharacterIds).toEqual(['rat'])
+        expect(targets.pictureTargets.value.markedKey).toBe('rat/B')
+        expect(targets.pictureTargets.value.markedCharacterId).toBe('rat')
     })
 
     it('moves up and down within a column of the party beside the view, and left or right to the other column', () => {
@@ -165,6 +165,9 @@ describe('the targets of a choice on cards', () => {
         expect(chosen).toEqual(['Bat', 'Rat A'])
     })
 
+})
+
+describe('the foes\' pictures and the pointer at a choice on cards', () => {
     it('offers the foes\' pictures as their cards, a shared picture standing for the card highlighted', () => {
         const { targets } = targetsOver(targetChoice(['Rat A', 'Rat B', 'Bat']))
 
@@ -184,40 +187,60 @@ describe('the targets of a choice on cards', () => {
         expect(chosen).toEqual(['Bat'])
     })
 
-    it('marks the card and the picture under the pointer beside the one highlighted, and forgets it at the next choice', async () => {
-        const { targets, shownChoice } = targetsOver(targetChoice(['Rat A', 'Rat B', 'Bat']))
+    it('moves the highlight to the card or the picture under the pointer, one card marked, and Enter picks it', async () => {
+        const { targets, timers, chosen, focused } = targetsOver(targetChoice(['Rat A', 'Rat B', 'Bat']))
+
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        targets.noteFocus()
+        targets.point('bat')
+        expect(targets.highlightedKey.value).toBe('bat')
+        expect(focused.at(-1)).toBe('bat')
+        expect(targets.pictureTargets.value).toMatchObject({ markedKey: 'bat', markedCharacterId: 'bat' })
+        targets.point(null)
+        targets.move('left')
+        expect(targets.pictureTargets.value.markedKey).toBe('rat/B')
+        targets.point(targets.pictureTargets.value.characterKeys.bat ?? null)
+        targets.pick()
+        expect(chosen).toEqual(['Bat'])
+    })
+
+    it('with the focus away, shows the highlight only while the pointer is on its card, and leaves the focus there', () => {
+        const { targets, focused } = targetsOver(targetChoice(['Rat A', 'Bat']))
+
+        targets.noteBlur(true)
+        targets.point('bat')
+        expect(targets.rowTargets.value.foes).toMatchObject({ highlightedKey: 'bat', isHighlightShown: true })
+        expect(focused).toEqual([])
+        targets.point(null)
+        expect(targets.rowTargets.value.foes.isHighlightShown).toBe(false)
+        expect(targets.pictureTargets.value.markedKey).toBeNull()
+    })
+
+    it('moves the highlight to no card pointed at that the choice does not offer, and forgets the pointer at the next choice', async () => {
+        const { targets, shownChoice } = targetsOver(targetChoice(['Rat A', 'Rat B']))
 
         targets.point('bat')
-        expect(targets.rowTargets.value.foes.pointedKey).toBe('bat')
-        expect(targets.pictureTargets.value.markedKeys).toEqual(['rat/A', 'bat'])
-        expect(targets.pictureTargets.value.markedCharacterIds).toEqual(['rat', 'bat'])
+        expect(targets.highlightedKey.value).toBe('rat/A')
         targets.noteBlur(true)
-        expect(targets.pictureTargets.value.markedKeys).toEqual(['bat'])
-        targets.point(null)
-        expect(targets.pictureTargets.value.markedKeys).toEqual([])
         targets.point('rat/B')
         shownChoice.value = targetChoice(['Rat B'])
         await nextTick()
-        expect(targets.rowTargets.value.foes.pointedKey).toBeNull()
+        targets.noteBlur(true)
+        expect(targets.rowTargets.value.foes.isHighlightShown).toBe(false)
     })
 
-    it('marks no card pointed at that the choice does not offer', () => {
-        const { targets } = targetsOver(targetChoice(['Rat A']))
+})
 
-        targets.point('bat')
-        expect(targets.rowTargets.value.foes.pointedKey).toBeNull()
-        expect(targets.pictureTargets.value.markedKeys).toEqual(['rat/A'])
-    })
-
+describe('the targets of a choice on cards and the keyboard focus', () => {
     it('targets the party on its cards, without a picture on the stage', () => {
         const { targets } = targetsOver(targetChoice(['Bryn'], 'party'))
 
         expect(targets.highlightedKey.value).toBe('bryn')
         expect(targets.rowTargets.value).toEqual({
-            party: { keys: ['bryn'], highlightedKey: 'bryn', isHighlightShown: true, pointedKey: null },
-            foes: { keys: [], highlightedKey: null, isHighlightShown: false, pointedKey: null },
+            party: { keys: ['bryn'], highlightedKey: 'bryn', isHighlightShown: true },
+            foes: { keys: [], highlightedKey: null, isHighlightShown: false },
         })
-        expect(targets.pictureTargets.value).toEqual({ keys: [], characterKeys: {}, markedKeys: [], markedCharacterIds: [] })
+        expect(targets.pictureTargets.value).toEqual({ keys: [], characterKeys: {}, markedKey: null, markedCharacterId: null })
     })
 
     it('focuses the highlighted card as the cards take picks, and the card each arrow reaches', async () => {
@@ -232,7 +255,7 @@ describe('the targets of a choice on cards', () => {
 
     it('hides the highlight while the focus is away on another button, and shows it again back on the cards or on nothing', async () => {
         const { targets, shownChoice } = targetsOver(targetChoice(['Rat A', 'Bat']))
-        const shown = () => [targets.rowTargets.value.foes.isHighlightShown, targets.pictureTargets.value.markedCharacterIds[0] ?? null]
+        const shown = () => [targets.rowTargets.value.foes.isHighlightShown, targets.pictureTargets.value.markedCharacterId]
 
         expect(shown()).toEqual([true, 'rat'])
         targets.noteFocus()

@@ -16,8 +16,9 @@ import OverlayPanel from './OverlayPanel.vue'
  * under the gauges of the whole party, `on the party`, until the player closes them. Opened by the Party button during
  * a walk, its key, or `[check party]`. A card dragged onto another takes its place, with the mouse, a finger or a pen,
  * the card following the pointer; a card tapped or clicked is lifted, then dropped in the place of the next one tapped;
- * with the keyboard, Enter lifts the card focused, the arrows move it the way the cards stand and Enter sets it down. A finger on a card drags
- * it at once, the page not scrolling under it: the cards fit the screen, which has nothing else to scroll.
+ * with the keyboard, Enter lifts the card focused, the arrows move it the way the cards stand and Enter sets it down. A
+ * finger drags a card once it moves sideways, then anywhere; moving up or down first, it scrolls the cards when they
+ * overflow a small screen.
  *
  * `showsKeys`: the close button shows its key, as the player's settings ask.
  */
@@ -63,7 +64,7 @@ const order = usePartyOrder({
     messages: () => messages.value.player,
 })
 const { focusedKey, liftedKey, dropKey, draggedStyle, announcement } = order
-const placeOf = (event: PointerEvent) => ({ pointerId: event.pointerId, x: event.clientX, y: event.clientY })
+const placeOf = (event: PointerEvent) => ({ pointerId: event.pointerId, x: event.clientX, y: event.clientY, isTouch: event.pointerType === 'touch' })
 
 useDialogFocus(() => list.value)
 </script>
@@ -158,12 +159,15 @@ useDialogFocus(() => list.value)
   --overlay-background: rgb(5 7 12 / 0.94);
 }
 
-/* How to change the order, small under the heading. */
+/* How to change the order, under the heading, on two lines where one is too short. */
 .hint {
-  margin: -12px 0 16px;
+  margin: -12px auto 16px;
+  max-width: 1200px;
   color: #c8d2e0;
-  font-size: calc(26px * var(--text-scale, 1));
+  font-size: calc(30px * var(--text-scale, 1));
+  line-height: 1.3;
   text-align: center;
+  text-wrap: balance;
 }
 
 /* The gauges of the whole party, above its cards, as wide as two of them. */
@@ -247,12 +251,12 @@ useDialogFocus(() => list.value)
 }
 
 /*
- * A card that may be moved shows it, and takes a finger's drag for itself, the page neither scrolling nor selecting
- * text under it.
+ * A card that may be moved shows it, and takes a finger's sideways drag for itself, the page neither scrolling nor
+ * selecting text under it; a finger moving up or down scrolls the cards.
  */
 .card.movable {
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
 }
 

@@ -3,7 +3,7 @@ import { computed, onScopeDispose, readonly, ref, type ComputedRef, type Ref } f
 import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import type { Messages } from '../i18n/messages'
-import { ARROW_DIRECTIONS, boxToward } from '../input/arrowNavigation'
+import { ARROW_DIRECTIONS, boxToward, gridBoxes } from '../input/arrowNavigation'
 import type { KeyUse } from '../input/keyUse'
 import type { PlayerPagePort } from '../input/playerPage'
 import { gridGap, gridTileSize } from './gridLayout'
@@ -125,18 +125,11 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
         dependencies.focusTile(focused.value)
     }
 
-    /** The tiles where the grid's columns and rows put them, a tile wide and high, for the arrows to move over. */
-    function tileBoxes() {
-        const columns = grid().columns
-
-        return items().map((_item, index) => ({ left: index % columns, top: Math.floor(index / columns), width: 1, height: 1 }))
-    }
-
     function pressKey(press: GridKeyPress): KeyUse {
         const direction = ARROW_DIRECTIONS[press.code]
 
         if (direction !== undefined) {
-            moveFocusTo(boxToward(tileBoxes(), focused.value - 1, direction) + 1)
+            moveFocusTo(boxToward(gridBoxes(items().length, grid().columns), focused.value - 1, direction) + 1)
         } else if (press.key === 'Enter' || press.key === ' ') {
             if (!press.isRepeat) {
                 dependencies.pick(focused.value)

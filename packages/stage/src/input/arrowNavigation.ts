@@ -12,6 +12,16 @@ export interface Box {
     height: number
 }
 
+/** Where each of `count` items stands in a grid of `columns` to a row, in cells of it: one unit wide and high. */
+export function gridBoxes(count: number, columns: number): Box[] {
+    return Array.from({ length: count }, (_item, itemIndex) => ({
+        left: itemIndex % columns,
+        top: Math.floor(itemIndex / columns),
+        width: 1,
+        height: 1,
+    }))
+}
+
 /** A box seen along a direction: its extent along the way the arrow goes, and across it. */
 interface Extents {
     alongStart: number

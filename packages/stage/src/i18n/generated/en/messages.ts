@@ -245,7 +245,7 @@ export const messages: Messages = {
         close: "Close",
         map: "Map",
         party: "Party",
-        partyOrderHint: "To change the order, drag a card onto another, or tap it, then the place it goes. With the keys: Enter on a card, then the arrows.",
+        partyOrderHint: "Drag a card onto another, or tap it, then its new place. Keys: Enter on a card, then the arrows.",
         partyMemberLifted: (parameters) => String(parameters.name) + " lifted, place " + String(parameters.place) + " of " + String(parameters.count) + ". Tap or click the place it goes, or move it with the arrows and set it down with Enter. Escape puts it back.",
         partyMemberMoved: (parameters) => String(parameters.name) + ", place " + String(parameters.place) + " of " + String(parameters.count) + ".",
         partyMemberDropped: (parameters) => String(parameters.name) + " set down, place " + String(parameters.place) + " of " + String(parameters.count) + ".",

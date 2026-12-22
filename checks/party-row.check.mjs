@@ -7,7 +7,8 @@
 // the menu, the message box and the corner gauge at 100 %, 150 % and on a phone, and the Party key shows them full
 // screen until Escape: four cards on one line, each name and gauge inside the screen, whatever the window and the
 // interface's size. A gauge `on the party` shows over the checked cards alone; there, Enter, the arrows and a drag set
-// the party in another order, as a finger's drag and taps and the mouse's drag do, which the columns beside the view follow.
+// the party in another order, as a finger's drag and taps and the mouse's drag do, which the columns beside the view follow;
+// on a phone held upright at 150 %, where the cards overflow, a finger moving up scrolls them and one moving sideways drags.
 import { advanceUntil, createProjectWithStory, pause, shownStep } from './harness.mjs'
 
 const STORY = `[dungeon: Hall]
@@ -287,6 +288,7 @@ async function besideTheView(page) {
     await page.screenshot('party-check')
     await partyCheckFits(page)
     await reordered(page)
+    await scrolledUnderFinger(page)
     await page.press('Escape')
     await pause(400)
     page.check('Escape closes it, back to the walk', await page.evaluate(`[
@@ -295,7 +297,7 @@ async function besideTheView(page) {
 ]`), [false, true])
     page.check('the columns beside the view follow the order set', await page.evaluate(`['left', 'right'].map(side => [
   ...document.querySelectorAll('.viewport .party.beside.' + side + ' .card .plate'),
-].map(plate => plate.textContent.trim()))`), [['Bryn', 'Kit'], ['Wren', 'Ash']])
+].map(plate => plate.textContent.trim()))`), [['Kit', 'Wren'], ['Bryn', 'Ash']])
     await page.screenshot('party-row-reordered')
 }
 
@@ -371,4 +373,39 @@ async function reordered(page) {
     await mouseDrag(page, await checkedCardMiddle(page, 'Bryn'), await checkedCardMiddle(page, 'Kit'))
     page.check('the mouse drags a card onto another\'s place too', await checkedNames(page), ['Bryn', 'Kit', 'Wren', 'Ash'])
     await page.screenshot('party-check-reordered')
+}
+
+/**
+ * On a phone held upright, the interface at 150 %, the checked cards overflow the screen: a finger moving up scrolls them,
+ * moving no card, and a finger moving sideways first still drags one onto another's place.
+ */
+async function scrolledUnderFinger(page) {
+    await page.press('Escape')
+    await pause(400)
+    await chooseInterfaceSize(page, '150%')
+    await page.setViewport(390, 844, 2)
+    await page.press('p')
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+    await pause(500)
+    page.check('on a phone held upright, the interface at 150 %, the checked cards overflow the screen', (await checkedCards(page)).scrolls, true)
+    const scrolled = () => page.evaluate(`document.querySelector('.viewport [role=dialog] .cards').scrollTop`)
+    const kit = await checkedCardMiddle(page, 'Kit')
+
+    await finger(page, kit, { x: kit.x, y: kit.y - 120 })
+    page.check('a finger moving up scrolls the cards, moving none', [await checkedNames(page), await scrolled() > 0], [
+        ['Bryn', 'Kit', 'Wren', 'Ash'], true,
+    ])
+    await page.screenshot('party-check-phone')
+    const bryn = await checkedCardMiddle(page, 'Bryn')
+    const wren = await checkedCardMiddle(page, 'Wren')
+
+    await finger(page, bryn, { x: wren.x, y: bryn.y })
+    page.check('a finger moving sideways still drags a card there', await checkedNames(page), ['Kit', 'Wren', 'Bryn', 'Ash'])
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+    await page.resetViewport()
+    await page.press('Escape')
+    await pause(400)
+    await chooseInterfaceSize(page, '100%')
+    await page.press('p')
+    await pause(500)
 }

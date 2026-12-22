@@ -54,8 +54,9 @@ function partyOrderIn(columns: number, characterIds: readonly string[]) {
     const names = () => cards.value.map(shown => shown.key)
     const press = (key: string, isRepeat = false) => order.pressKey({ key, isRepeat })
     const pointer = (pointerId: number, pointX: number, pointY = 50) => ({ pointerId, x: pointX, y: pointY })
+    const finger = (pointerId: number, pointX: number, pointY = 50) => ({ ...pointer(pointerId, pointX, pointY), isTouch: true })
 
-    return { order, names, press, focused, pointer }
+    return { order, names, press, focused, pointer, finger }
 }
 
 describe('the party set in order in the party check', () => {
@@ -197,5 +198,33 @@ describe('the party set in order in the party check', () => {
         expect(names()).toEqual(['bryn', 'wren', 'garran'])
         order.onCardClick('wren')
         expect(names()).toEqual(['wren', 'bryn', 'garran'])
+    })
+
+    it('leaves a finger moving up or down first to scroll the cards, a card lifted before staying lifted', () => {
+        const { order, names, finger } = partyOrderOf('wren', 'bryn', 'garran')
+
+        order.onCardClick('wren')
+        order.pointerDown(finger(1, 150))
+        order.pointerMove(finger(1, 152, 90))
+        order.pointerMove(finger(1, 250, 90))
+        order.pointerUp(finger(1, 250, 90))
+        order.pointerCancel(1)
+        expect([names(), order.liftedKey.value, order.dropKey.value]).toEqual([['wren', 'bryn', 'garran'], 'wren', null])
+        order.onCardClick('garran')
+        expect(names()).toEqual(['bryn', 'garran', 'wren'])
+    })
+
+    it('drags a card with a finger moving sideways first, then anywhere, and with a mouse moving up or down', () => {
+        const { order, names, finger, pointer } = partyOrderIn(2, ['wren', 'bryn', 'garran', 'corin'])
+
+        order.pointerDown(finger(1, 50))
+        order.pointerMove(finger(1, 70, 55))
+        expect(order.liftedKey.value).toBe('wren')
+        order.pointerMove(finger(1, 150, 90))
+        order.pointerUp(finger(1, 150, 90))
+        expect(names()).toEqual(['bryn', 'wren', 'garran', 'corin'])
+        order.pointerDown(pointer(2, 50))
+        order.pointerMove(pointer(2, 52, 90))
+        expect(order.liftedKey.value).toBe('bryn')
     })
 })

@@ -74,14 +74,3 @@ export function steppedIndex(count: number, focusedIndex: number, move: FocusSte
 
     return wraps ? (wantedIndex + count) % count : Math.min(Math.max(wantedIndex, 0), count - 1)
 }
-
-/**
- * Moves the keyboard focus along a list, such as the arrow keys through a menu's options or a log's
- * lines, from `focused`, the element that has it, as `steppedIndex` says.
- */
-export function stepFocus(elements: readonly HTMLElement[], focused: HTMLElement | null, move: FocusStep): void {
-    if (elements.length === 0) {
-        return
-    }
-    focusAndReveal(elements[steppedIndex(elements.length, elements.findIndex(element => element === focused), move)])
-}

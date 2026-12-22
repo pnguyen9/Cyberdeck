@@ -1,4 +1,4 @@
-import { ARROW_DIRECTIONS, boxToward, type Box } from '@cyberdeck/stage/arrowNavigation'
+import { ARROW_DIRECTIONS, boxToward, gridBoxes } from '@cyberdeck/stage/arrowNavigation'
 
 /**
  * The card a key moves to in the library's grid of `count` cards, laid out in rows of `columns`:
@@ -9,7 +9,7 @@ export function movedCardIndex(key: string, index: number, count: number, column
     const direction = ARROW_DIRECTIONS[key]
 
     if (direction !== undefined) {
-        return boxToward(cardBoxes(count, columns), index, direction)
+        return boxToward(gridBoxes(count, columns), index, direction)
     }
 
     switch (key) {
@@ -20,14 +20,4 @@ export function movedCardIndex(key: string, index: number, count: number, column
         default:
             return null
     }
-}
-
-/** Where each card stands, in cells of the grid: one unit wide and high, `columns` to a row. */
-function cardBoxes(count: number, columns: number): Box[] {
-    return Array.from({ length: count }, (_card, cardIndex) => ({
-        left: cardIndex % columns,
-        top: Math.floor(cardIndex / columns),
-        width: 1,
-        height: 1,
-    }))
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boxToward, type Box, type Direction } from '../src/input/arrowNavigation'
+import { boxToward, gridBoxes, type Box, type Direction } from '../src/input/arrowNavigation'
 
 const box = (left: number, top: number, width = 100, height = 40): Box => ({ left, top, width, height })
 
@@ -85,5 +85,11 @@ describe('the arrows over boxes not drawn', () => {
     it('never reach them, and stay put from one', () => {
         expect(boxToward([box(0, 0), null, box(240, 0)], 0, 'right')).toBe(2)
         expect(boxToward([null, box(120, 0)], 0, 'right')).toBe(0)
+    })
+})
+
+describe('the boxes of a grid', () => {
+    it('sets each item in its cell, a row after another', () => {
+        expect(gridBoxes(5, 2)).toEqual([box(0, 0, 1, 1), box(1, 0, 1, 1), box(0, 1, 1, 1), box(1, 1, 1, 1), box(0, 2, 1, 1)])
     })
 })

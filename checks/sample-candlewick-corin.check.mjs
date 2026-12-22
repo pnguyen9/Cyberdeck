@@ -110,6 +110,11 @@ async function playInFrench(page, url) {
         seen.confirm,
         ['Lancer le tour', 'Wren frappe la teigne', 'Bryn frappe la teigne', 'Garran frappe la teigne', 'Revenir à Garran'],
     )
+    page.check(
+        'in a short wide window and a small one, the round\'s moves fit below the view, the button backing out whole under them',
+        seen.confirmShown,
+        [{ fits: true, cancelInside: true }, { fits: true, cancelInside: true }],
+    )
     await switchToEnglishWhileWalking(page)
 }
 

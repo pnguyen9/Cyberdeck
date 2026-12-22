@@ -319,6 +319,33 @@ export async function playOn(page, seen, isReached = isWalking) {
  * Answers the options shown: a pressed door's next press made, a shop's or the camp's left, the cocoon's first noted, a
  * fight's move picked as `pickMove` does, the first picks and the held buttons recorded.
  */
+/**
+ * In a short wide window and a small one, whether the round's moves listed below the view fit their place without
+ * scrolling and the button backing out stands whole inside the menu, unmasked: photographed in each.
+ */
+async function confirmShownInSmallWindows(page, suffix) {
+    const shown = []
+
+    for (const [width, height] of [[1280, 633], [640, 400]]) {
+        await page.setViewport(width, height)
+        await pause(400)
+        shown.push(await page.evaluate(`(() => {
+    const menu = document.querySelector('.viewport .choice-menu')
+    const options = menu.querySelector('.options')
+    const box = menu.getBoundingClientRect()
+    const cancel = menu.querySelector('.option.cancel').getBoundingClientRect()
+    return {
+      fits: options.scrollHeight <= options.clientHeight + 1,
+      cancelInside: cancel.top >= box.top - 1 && cancel.bottom <= box.bottom + 1 && !options.contains(menu.querySelector('.option.cancel')),
+    }
+  })()`))
+        await page.screenshot(`fight-confirm-${String(width)}${suffix}`)
+    }
+    await page.resetViewport()
+    await pause(400)
+    return shown
+}
+
 export async function answerOptions(page, seen, offered) {
     const door = PRESSED_DOORS.find(presses => presses.every(press => offered.includes(press)))
 
@@ -358,6 +385,7 @@ export async function answerOptions(page, seen, offered) {
             await pause(300)
             seen.confirm = offered
             await page.screenshot(`fight-confirm${seen.shotSuffix ?? ''}`)
+            seen.confirmShown = await confirmShownInSmallWindows(page, seen.shotSuffix ?? '')
             await arrowsToConfirmBack(page)
         }
 

@@ -5,6 +5,7 @@ import type { PictureTargets } from '../player/useCardTargets'
 import type { FoeSpriteShown } from '../player/useStageView'
 import StagePicture from './StagePicture.vue'
 import CharacterLayers from './CharacterLayers.vue'
+import PictureTarget from './PictureTarget.vue'
 
 /**
  * The foes' cards standing as sprites in a walk's or a street's view, on its floor: each fades in as its card enters
@@ -14,7 +15,7 @@ import CharacterLayers from './CharacterLayers.vue'
  */
 defineProps<{
     foes: readonly FoeSpriteShown[]
-    /** The cards offered at a choice on cards, and those whose sprites a red rectangle surrounds. */
+    /** The cards offered at a choice on cards, and the one whose sprite a red rectangle surrounds. */
     targets: PictureTargets
 }>()
 /** `pick`: a sprite offered was clicked, by its card's key; `point`: the pointer came over one, or left it (null). */
@@ -72,21 +73,12 @@ defineExpose({
                         <span class="label">{{ foe.placeholderLabel }}</span>
                         {{ foe.initial }}
                     </div>
-                    <div
-                        v-if="targets.markedKeys.includes(foe.key)"
-                        class="target-mark"
-                        :style="foe.targetStyle"
-                    />
-                    <button
-                        v-if="targets.keys.includes(foe.key)"
-                        class="target"
-                        :style="foe.targetStyle"
-                        tabindex="-1"
-                        aria-hidden="true"
-                        @mousedown.prevent
-                        @click.stop="emit('pick', foe.key)"
-                        @pointerenter="emit('point', foe.key)"
-                        @pointerleave="emit('point', null)"
+                    <PictureTarget
+                        :target-key="targets.keys.includes(foe.key) ? foe.key : null"
+                        :is-marked="targets.markedKey === foe.key"
+                        :box-style="foe.targetStyle"
+                        @pick="emit('pick', $event)"
+                        @point="emit('point', $event)"
                     />
                 </CharacterLayers>
             </div>
@@ -122,24 +114,6 @@ defineExpose({
   display: block;
   max-width: var(--foe-width);
   max-height: var(--foe-height);
-}
-
-/* The foe a choice on cards highlights: a red rectangle around its drawing. */
-.target-mark {
-  position: absolute;
-  box-sizing: border-box;
-  border: 6px solid #ff3b3b;
-  border-radius: 6px;
-}
-
-/* The click on a sprite offered, over its drawing: the screen readers and the keyboard pick on the cards. */
-.target {
-  position: absolute;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  pointer-events: auto;
 }
 
 /* A plain picture standing in for a sprite without a file, its label at the top. */

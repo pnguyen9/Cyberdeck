@@ -194,6 +194,11 @@ export default async function check(page, { url, output }) {
         seen.confirm,
         ['Start the round', 'Wren strikes Moth', 'Bryn shields the others', 'Garran strikes Moth', 'Back to Garran'],
     )
+    page.check(
+        'in a short wide window and a small one, the round\'s moves fit below the view, the button backing out whole under them',
+        seen.confirmShown,
+        [{ fits: true, cancelInside: true }, { fits: true, cancelInside: true }],
+    )
     page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)
     page.check('the red rectangle around the targeted moth\'s card stands inside the view', seen.markInside, true)
     page.check('the moth stands in the view too, as a sprite on its floor', seen.loneSprite, { keys: ['characters-moth'], standing: true })

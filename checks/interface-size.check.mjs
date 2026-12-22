@@ -132,7 +132,7 @@ export default async function check(page, { url }) {
         [true, true],
     )
     page.check('every option is within reach', await page.evaluate(`(() => {
-    const menu = document.querySelector('.viewport .choice-menu')
+    const menu = document.querySelector('.viewport .choice-menu .options')
     menu.scrollTop = menu.scrollHeight
     const last = [...menu.querySelectorAll('.option')].at(-1).getBoundingClientRect()
     return last.bottom <= menu.getBoundingClientRect().bottom + 1 && last.right <= menu.getBoundingClientRect().right

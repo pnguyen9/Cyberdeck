@@ -1,8 +1,12 @@
-/** A pointer's press, move or release, in the window's pixels: a mouse, a finger or a pen alike. */
+/**
+ * A pointer's press, move or release, in the window's pixels: a mouse, a finger or a pen alike. `isTouch`: a finger,
+ * whose press only drags once it moves mostly sideways, a move mostly up or down scrolling the list instead.
+ */
 export interface PointerPlace {
     pointerId: number
     x: number
     y: number
+    isTouch?: boolean
 }
 
 /**
@@ -35,18 +39,19 @@ export interface PointerDrag {
 /**
  * Follows one pointer pressed on an item of a list, through the moves that drag it, to the item it is let go of over.
  * A press that never moves past the threshold is no drag but a tap of the item, told as it is let go of, so that a
- * browser sending no click after a touch taps all the same. Plain logic, without a page: the list hands it the
+ * browser sending no click after a touch taps all the same. A finger starting mostly up or down is left to scroll the
+ * list, so that the items may both scroll under a finger and be dragged by it. Plain logic, without a page: the list hands it the
  * pointer's places and says which item stands where.
  */
 export function createPointerDrag<Key>(handlers: PointerDragHandlers<Key>, threshold = DRAG_THRESHOLD): PointerDrag {
-    let press: { pointerId: number; x: number; y: number; key: Key; isDragging: boolean } | null = null
+    let press: { pointerId: number; x: number; y: number; key: Key; isDragging: boolean; isTouch: boolean } | null = null
 
     return {
-        down: ({ pointerId, x, y }) => {
+        down: ({ pointerId, x, y, isTouch = false }) => {
             const key = press === null ? handlers.itemAt(x, y) : null
 
             if (key !== null) {
-                press = { pointerId, x, y, key, isDragging: false }
+                press = { pointerId, x, y, key, isDragging: false, isTouch }
             }
             return key !== null
         },
@@ -56,6 +61,12 @@ export function createPointerDrag<Key>(handlers: PointerDragHandlers<Key>, thres
             }
 
             if (!press.isDragging && Math.hypot(x - press.x, y - press.y) < threshold) {
+                return null
+            }
+
+            if (!press.isDragging && press.isTouch && Math.abs(y - press.y) > Math.abs(x - press.x)) {
+                // The finger scrolls the list: the press is neither a drag nor a tap.
+                press = null
                 return null
             }
 

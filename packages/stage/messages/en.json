@@ -423,7 +423,7 @@
     "@player.party": "The menu button showing the party's cards full screen during a walk, and the heading of that panel.",
     "player.party": "Party",
     "@player.partyOrderHint": "Under the heading of the party's cards shown full screen: how to change the party's order.",
-    "player.partyOrderHint": "To change the order, drag a card onto another, or tap it, then the place it goes. With the keys: Enter on a card, then the arrows.",
+    "player.partyOrderHint": "Drag a card onto another, or tap it, then its new place. Keys: Enter on a card, then the arrows.",
     "@player.partyMemberLifted": "Told to screen readers as a party card is lifted to be moved, with Enter, a tap or a click; {name} is the member, {place} its place, {count} the party's size.",
     "player.partyMemberLifted": "{name} lifted, place {place} of {count}. Tap or click the place it goes, or move it with the arrows and set it down with Enter. Escape puts it back.",
     "@player.partyMemberMoved": "Told to screen readers as a lifted party card moves; {name} is the member, {place} its new place, {count} the party's size.",

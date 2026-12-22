@@ -30,7 +30,7 @@ export default async function check(page, { url }) {
     const layout = `(() => {
     const viewport = document.querySelector('.viewport').getBoundingClientRect()
     const buttons = document.querySelector('.viewport .quick-menu').getBoundingClientRect()
-    const menu = document.querySelector('.viewport .choice-menu').getBoundingClientRect()
+    const menu = document.querySelector('.viewport .choice-menu .options').getBoundingClientRect()
     const options = [...document.querySelectorAll('.viewport .option')].map(option => option.getBoundingClientRect())
     return {
       count: options.length,
@@ -59,7 +59,7 @@ export default async function check(page, { url }) {
         [
             twelve.count,
             twelve.shown < 12,
-            await page.evaluate(`document.querySelector('.viewport .choice-menu').classList.contains('more-below')`),
+            await page.evaluate(`document.querySelector('.viewport .choice-menu .options').classList.contains('more-below')`),
         ],
         [12, true, true],
     )
@@ -67,13 +67,13 @@ export default async function check(page, { url }) {
 
     // Scrolled down, the wheel upwards over the list scrolls it back rather than going back a page.
     await page.evaluate(`(() => {
-    const menu = document.querySelector('.viewport .choice-menu')
+    const menu = document.querySelector('.viewport .choice-menu .options')
     menu.scrollTop = menu.scrollHeight
     menu.dispatchEvent(new Event('scroll'))
   })()`)
     await pause(300)
     await page.evaluate(
-        `document.querySelector('.viewport .choice-menu').dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true }))`,
+        `document.querySelector('.viewport .choice-menu .options').dispatchEvent(new WheelEvent('wheel', { deltaY: -120, bubbles: true }))`,
     )
     await pause(400)
     page.check(
@@ -85,7 +85,7 @@ export default async function check(page, { url }) {
     await page.press('ArrowUp')
     await pause(400)
     page.check('the keyboard reaches the last option, brought into view', await page.evaluate(`(() => {
-    const menu = document.querySelector('.viewport .choice-menu').getBoundingClientRect()
+    const menu = document.querySelector('.viewport .choice-menu .options').getBoundingClientRect()
     const focused = document.activeElement.getBoundingClientRect()
     return [document.activeElement.textContent.trim(), focused.bottom <= menu.bottom + 1]
   })()`), ['Option number 12', true])

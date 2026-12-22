@@ -32,12 +32,12 @@ export default async function check(page, { url }) {
     await pause(400)
     page.check(
         'ten options overflow the menu',
-        await page.evaluate(`(() => { const menu = document.querySelector('.choice-menu'); return menu.scrollHeight > menu.clientHeight })()`),
+        await page.evaluate(`(() => { const menu = document.querySelector('.choice-menu .options'); return menu.scrollHeight > menu.clientHeight })()`),
         true,
     )
     page.check(
         "the stage's scrollbar keeps its cyan",
-        await page.evaluate(scrollbarOf('.choice-menu')),
+        await page.evaluate(scrollbarOf('.choice-menu .options')),
         'color(srgb 0.470588 0.862745 1 / 0.4) rgba(0, 0, 0, 0)',
     )
     await page.screenshot('choice-menu')

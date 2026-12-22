@@ -5,6 +5,7 @@ import type { Scheduler } from '../ports/timers'
 import StagePicture from './StagePicture.vue'
 import CharacterLayers from './CharacterLayers.vue'
 import FoeSprites from './FoeSprites.vue'
+import PictureTarget from './PictureTarget.vue'
 import { usePictureSurroundings } from '../player/pictureSurroundings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
@@ -18,7 +19,7 @@ const props = defineProps<{
     scheduler: Scheduler
     /**
      * The foes a choice on cards offers, whose pictures on the stage and sprites standing in the view take a click, and
-     * those a red rectangle surrounds.
+     * the one a red rectangle surrounds.
      */
     pictureTargets: PictureTargets
     /** Whether a walk's or a street's framed view shows: the foes' cards stand in it as sprites. */
@@ -147,21 +148,12 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                                 {{ character.initial }}<span class="facing">{{ character.facingArrow }}</span>
                             </div>
                         </template>
-                        <div
-                            v-if="pictureTargets.markedCharacterIds.includes(character.characterId)"
-                            class="target-mark"
-                            :style="character.targetStyle"
-                        />
-                        <button
-                            v-if="character.characterId in pictureTargets.characterKeys"
-                            class="target"
-                            :style="character.targetStyle"
-                            tabindex="-1"
-                            aria-hidden="true"
-                            @mousedown.prevent
-                            @click.stop="emit('pick', pictureTargets.characterKeys[character.characterId] ?? '')"
-                            @pointerenter="emit('point', pictureTargets.characterKeys[character.characterId] ?? null)"
-                            @pointerleave="emit('point', null)"
+                        <PictureTarget
+                            :target-key="pictureTargets.characterKeys[character.characterId] ?? null"
+                            :is-marked="pictureTargets.markedCharacterId === character.characterId"
+                            :box-style="character.targetStyle"
+                            @pick="emit('pick', $event)"
+                            @point="emit('point', $event)"
                         />
                     </CharacterLayers>
                 </div>
@@ -277,25 +269,6 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
   width: auto;
   max-width: none;
   max-height: none;
-}
-
-/* The foe a choice on cards highlights: a red rectangle around its drawing and its frame, inside its picture's box. */
-.target-mark {
-  position: absolute;
-  box-sizing: border-box;
-  border: 6px solid #ff3b3b;
-  border-radius: 6px;
-  pointer-events: none;
-}
-
-/* The click on a foe's picture offered, over its drawing: the screen readers and the keyboard pick on the cards. */
-.target {
-  position: absolute;
-  padding: 0;
-  border: none;
-  background: none;
-  cursor: pointer;
-  pointer-events: auto;
 }
 
 /* A picture turning over: narrowing to its edge, then widening as the new one. */

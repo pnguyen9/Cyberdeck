@@ -204,7 +204,7 @@
     "player.close": "Fermer",
     "player.map": "Carte",
     "player.party": "Groupe",
-    "player.partyOrderHint": "Pour changer l’ordre, glissez une carte sur une autre, ou touchez-la, puis la place où la mettre. Au clavier\u00a0: Entrée sur une carte, puis les flèches.",
+    "player.partyOrderHint": "Glissez une carte sur une autre, ou touchez-la, puis sa nouvelle place. Au clavier\u00a0: Entrée sur une carte, puis les flèches.",
     "player.partyMemberLifted": "Carte de {name} soulevée, place {place} sur {count}. Touchez ou cliquez la place où la mettre, ou déplacez-la avec les flèches et posez-la avec Entrée. Échap la remet à sa place.",
     "player.partyMemberMoved": "{name}, place {place} sur {count}.",
     "player.partyMemberDropped": "Carte de {name} posée, place {place} sur {count}.",

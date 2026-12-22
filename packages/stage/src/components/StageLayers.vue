@@ -26,7 +26,7 @@ const props = defineProps<{
     /** The interface's scale, which the scene undoes to keep the stage at its size. */
     interfaceScale: number
     musicVolume: number
-    /** The foes a choice on cards offers, whose pictures take a click, and those a red rectangle surrounds. */
+    /** The foes a choice on cards offers, whose pictures take a click, and the one a red rectangle surrounds. */
     pictureTargets: PictureTargets
     /** The framed view's window the scene is drawn in, during a walk or a street. Null for the whole stage. */
     viewWindow?: ViewWindow | null

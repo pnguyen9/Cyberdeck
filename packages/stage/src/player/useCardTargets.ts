@@ -11,18 +11,16 @@ export interface CardTarget extends CardIdentity {
 }
 
 /**
- * What a row of cards shows of the targets: the keys of the cards offered, the one the arrows stand on, which takes the
- * focus when Tab comes back to the cards, and whether its highlight shows. None outside its choice.
+ * What a row of cards shows of the targets: the keys of the cards offered, the one the arrows or the pointer stand on,
+ * which takes the focus when Tab comes back to the cards, and whether its highlight shows. None outside its choice.
  */
 export interface RowTargets {
     keys: readonly string[]
     highlightedKey: string | null
     isHighlightShown: boolean
-    /** The card offered under the pointer, on the row or on its picture, which shows the rectangle too. */
-    pointedKey: string | null
 }
 
-const NO_TARGETS: RowTargets = { keys: [], highlightedKey: null, isHighlightShown: false, pointedKey: null }
+const NO_TARGETS: RowTargets = { keys: [], highlightedKey: null, isHighlightShown: false }
 
 /**
  * What the foes' pictures show of the targets, at a choice on the foes' cards: each picture of a foe offered takes a
@@ -36,13 +34,13 @@ export interface PictureTargets {
      * character, else the first of its cards, two rats sharing one picture.
      */
     characterKeys: Readonly<Record<string, string>>
-    /** The cards whose sprites show the rectangle: the one highlighted while its highlight shows, and the one pointed at. */
-    markedKeys: readonly string[]
-    /** The characters whose pictures on the stage show the rectangle, for the same cards. */
-    markedCharacterIds: readonly string[]
+    /** The card whose sprite shows the rectangle: the one highlighted while its highlight shows, null for none. */
+    markedKey: string | null
+    /** The character whose picture on the stage shows the rectangle, for the same card. */
+    markedCharacterId: string | null
 }
 
-const NO_PICTURES: PictureTargets = { keys: [], characterKeys: {}, markedKeys: [], markedCharacterIds: [] }
+const NO_PICTURES: PictureTargets = { keys: [], characterKeys: {}, markedKey: null, markedCharacterId: null }
 
 /**
  * Where the keyboard focus stands at a choice on cards: on one of its cards, away on another button (the one backing
@@ -82,7 +80,7 @@ export interface CardTargets {
     row: ComputedRef<CardRow | null>
     /** The cards offered, in the row's order, each with the option naming it. */
     targets: ComputedRef<readonly CardTarget[]>
-    /** The card the arrows stand on, which Enter picks: its `cardKey`. */
+    /** The card the arrows or the pointer stand on, which Enter picks: its `cardKey`. */
     highlightedKey: ComputedRef<string | null>
     /** What each row shows of the targets. */
     rowTargets: ComputedRef<Readonly<Record<CardRow, RowTargets>>>
@@ -100,7 +98,11 @@ export interface CardTargets {
     pick: () => void
     /** Picks a card clicked or tapped, or its foe's picture, by the card's key. */
     pickCard: (key: string) => void
-    /** The pointer came over a card offered or its foe's picture, by the card's key, or left it: null. */
+    /**
+     * The pointer came over a card offered or its foe's picture, by the card's key, or left it: null. The card pointed at
+     * takes the highlight, and the keyboard focus while the cards hold it, one card marked whichever moved last; with the
+     * focus away, its highlight shows only while the pointer stays on it.
+     */
     point: (key: string | null) => void
     /** A card took the keyboard focus. */
     noteFocus: () => void
@@ -108,28 +110,22 @@ export interface CardTargets {
     noteBlur: (isToElement: boolean) => void
 }
 
-/**
- * The foes' pictures for the targets offered: the card highlighted marks its picture while its highlight shows, and the
- * card pointed at marks its own.
- */
-export function picturesOf(
-    targets: readonly CardTarget[],
-    marks: { highlighted: CardTarget | null; isHighlightShown: boolean; pointedKey: string | null },
-): PictureTargets {
+/** The foes' pictures for the targets offered: the card highlighted marks its picture while its highlight shows. */
+export function picturesOf(targets: readonly CardTarget[], highlighted: CardTarget | null, isHighlightShown: boolean): PictureTargets {
     const characterKeys: Record<string, string> = {}
 
     for (const target of targets) {
-        if (!(target.characterId in characterKeys) || target.key === marks.highlighted?.key) {
+        if (!(target.characterId in characterKeys) || target.key === highlighted?.key) {
             characterKeys[target.characterId] = target.key
         }
     }
-    const marked = targets.filter(target => (marks.isHighlightShown && target.key === marks.highlighted?.key) || target.key === marks.pointedKey)
+    const marked = isHighlightShown ? highlighted : null
 
     return {
         keys: targets.map(target => target.key),
         characterKeys,
-        markedKeys: marked.map(target => target.key),
-        markedCharacterIds: [...new Set(marked.map(target => target.characterId))],
+        markedKey: marked?.key ?? null,
+        markedCharacterId: marked?.characterId ?? null,
     }
 }
 
@@ -198,14 +194,10 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
     }
 
     const highlightedKey = computed(() => highlighted.value?.key ?? null)
-    const isHighlightShown = computed(() => focus.value !== 'away')
-    // A card that left the row, or is not offered, under the pointer marks nothing.
-    const offeredPointedKey = computed(() => (targets.value.some(target => target.key === pointedKey.value) ? pointedKey.value : null))
-    const pictureTargets = computed((): PictureTargets => row.value === 'foes' ? picturesOf(targets.value, {
-        highlighted: highlighted.value,
-        isHighlightShown: isHighlightShown.value,
-        pointedKey: offeredPointedKey.value,
-    }) : NO_PICTURES)
+    const isHighlightShown = computed(() => focus.value !== 'away' || (pointedKey.value !== null && pointedKey.value === highlightedKey.value))
+    const pictureTargets = computed((): PictureTargets => row.value === 'foes'
+        ? picturesOf(targets.value, highlighted.value, isHighlightShown.value)
+        : NO_PICTURES)
 
     function focusHighlighted() {
         if (highlightedKey.value !== null) {
@@ -222,7 +214,6 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
                 keys: targets.value.map(target => target.key),
                 highlightedKey: highlightedKey.value,
                 isHighlightShown: isHighlightShown.value,
-                pointedKey: offeredPointedKey.value,
             }
 
             return { party: row.value === 'party' ? shown : NO_TARGETS, foes: row.value === 'foes' ? shown : NO_TARGETS }
@@ -250,7 +241,18 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
         pick: () => choose(highlighted.value),
         pickCard: key => choose(targets.value.find(target => target.key === key)),
         point: key => {
-            pointedKey.value = key
+            const index = targets.value.findIndex(target => target.key === key)
+
+            // A card that left the row, or is not offered, under the pointer marks nothing.
+            pointedKey.value = index === -1 ? null : key
+
+            if (index !== -1 && index !== highlightedIndex.value) {
+                highlightedIndex.value = index
+
+                if (focus.value === 'cards') {
+                    focusHighlighted()
+                }
+            }
         },
         noteFocus: () => {
             focus.value = 'cards'
