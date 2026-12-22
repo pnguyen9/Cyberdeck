@@ -136,6 +136,18 @@ async function arrowsToBackOut(page) {
     ], [['Other move', true], true])
 }
 
+/** At the round's moves listed for confirmation, the down arrow reaches the button backing out under the list. */
+async function arrowsToConfirmBack(page) {
+    let reached = await focusedButton(page)
+
+    for (let press = 0; press < 8 && reached?.[1] !== true; press++) {
+        await page.press('ArrowDown')
+        await pause(150)
+        reached = await focusedButton(page)
+    }
+    page.check('at the round\'s moves listed, the down arrow reaches the button backing out', reached?.[1], true)
+}
+
 /** Clicks the option of that text. */
 export async function clickOption(page, text) {
     await page.clickButton(text, '.viewport .option')
@@ -346,6 +358,7 @@ export async function answerOptions(page, seen, offered) {
             await pause(300)
             seen.confirm = offered
             await page.screenshot(`fight-confirm${seen.shotSuffix ?? ''}`)
+            await arrowsToConfirmBack(page)
         }
 
         if (seen.picks.length < 3) {
