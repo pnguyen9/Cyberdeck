@@ -20,9 +20,12 @@ function card(characterId: string): PartyCard {
     }
 }
 
+/** How wide each card stands on a line, in the window's pixels, from the left edge: the card at 150 is the second. */
+const CARD_WIDTH = 100
+
 /**
- * The party's cards as the stage would show them, following each order set, and the card focused last. They stand in
- * one line, or with `columns`, in lines of that many cards.
+ * The party's cards as the stage would show them, side by side on one line, drawn at half size, following each order
+ * set, and the card focused last. For the arrows, they stand in lines of `columns` cards, all on one line unless told.
  */
 function partyOrderOf(...characterIds: string[]) {
     return partyOrderIn(characterIds.length, characterIds)
@@ -31,24 +34,28 @@ function partyOrderOf(...characterIds: string[]) {
 function partyOrderIn(columns: number, characterIds: readonly string[]) {
     const cards = shallowRef(characterIds.map(card))
     const focused: string[] = []
+    const keyAt = (pointX: number) => cards.value[Math.floor(pointX / CARD_WIDTH)]?.key ?? null
     const order = usePartyOrder({
         cards: () => cards.value,
         reorder: ordered => {
             cards.value = ordered.map(characterId => card(characterId))
         },
         focusCard: key => focused.push(key),
+        cardAt: (pointX, pointY, except) => (pointY < 0 || pointY > CARD_WIDTH || keyAt(pointX) === except ? null : keyAt(pointX)),
+        scale: () => 0.5,
         cardBoxes: () => cards.value.map((_shown, place) => ({
-            left: (place % columns) * 120,
+            left: (place % columns) * CARD_WIDTH,
             top: Math.floor(place / columns) * 200,
-            width: 100,
+            width: CARD_WIDTH,
             height: 180,
         })),
         messages: () => messagesIn('en').player,
     })
     const names = () => cards.value.map(shown => shown.key)
     const press = (key: string, isRepeat = false) => order.pressKey({ key, isRepeat })
+    const pointer = (pointerId: number, pointX: number, pointY = 50) => ({ pointerId, x: pointX, y: pointY })
 
-    return { order, names, press, focused }
+    return { order, names, press, focused, pointer }
 }
 
 describe('the party set in order in the party check', () => {
@@ -68,26 +75,6 @@ describe('the party set in order in the party check', () => {
         expect(press('Tab')).toBe('unused')
     })
 
-    it('lifts the card focused with Enter, moves it with the arrows, sets it down with Enter, told to screen readers', () => {
-        const { order, names, press } = partyOrderOf('wren', 'bryn', 'garran', 'corin')
-
-        order.onCardFocus('garran')
-        press('Enter')
-        expect(order.liftedKey.value).toBe('garran')
-        expect(order.announcement.value).toBe('Garran lifted, place 3 of 4. The arrows move it, Enter sets it down, Escape puts it back.')
-        press('ArrowUp')
-        press('ArrowLeft')
-        press('ArrowLeft')
-        expect(names()).toEqual(['garran', 'wren', 'bryn', 'corin'])
-        expect(order.announcement.value).toBe('Garran, place 1 of 4.')
-        expect(order.focusedKey.value).toBe('garran')
-        press(' ')
-        expect(order.liftedKey.value).toBeNull()
-        expect(order.announcement.value).toBe('Garran set down, place 1 of 4.')
-        press('ArrowRight')
-        expect(order.focusedKey.value).toBe('wren')
-    })
-
     it('moves up and down to the card above or below as the cards wrap over lines, a card lifted taking its place', () => {
         const { order, names, press } = partyOrderIn(2, ['wren', 'bryn', 'garran', 'corin'])
 
@@ -99,6 +86,26 @@ describe('the party set in order in the party check', () => {
         expect(names()).toEqual(['wren', 'corin', 'bryn', 'garran'])
         press('ArrowLeft')
         expect(names()).toEqual(['corin', 'wren', 'bryn', 'garran'])
+    })
+
+    it('lifts the card focused with Enter, moves it with the arrows, sets it down with Enter, told to screen readers', () => {
+        const { order, names, press } = partyOrderOf('wren', 'bryn', 'garran', 'corin')
+
+        order.onCardFocus('garran')
+        press('Enter')
+        expect(order.liftedKey.value).toBe('garran')
+        expect(order.announcement.value).toMatch(/^Garran lifted, place 3 of 4\. /u)
+        press('ArrowUp')
+        press('ArrowLeft')
+        press('ArrowLeft')
+        expect(names()).toEqual(['garran', 'wren', 'bryn', 'corin'])
+        expect(order.announcement.value).toBe('Garran, place 1 of 4.')
+        expect(order.focusedKey.value).toBe('garran')
+        press(' ')
+        expect(order.liftedKey.value).toBeNull()
+        expect(order.announcement.value).toBe('Garran set down, place 1 of 4.')
+        press('ArrowRight')
+        expect(order.focusedKey.value).toBe('wren')
     })
 
     it('puts a card lifted back where it was with Escape, which closes nothing then', () => {
@@ -122,44 +129,73 @@ describe('the party set in order in the party check', () => {
         expect(order.liftedKey.value).toBeNull()
     })
 
-    it('drops a card dragged in the place of the card it lands on, the others making room', () => {
-        const { order, names } = partyOrderOf('wren', 'bryn', 'garran', 'corin')
-        const carried: string[] = []
+    it('drags a card with any pointer onto another card\'s place, the card following it, told to screen readers', () => {
+        const { order, names, pointer } = partyOrderOf('wren', 'bryn', 'garran', 'corin')
 
-        order.dragStart('corin', { setData: (_format, data) => carried.push(data) })
-        expect(carried).toEqual(['Corin'])
-        order.dragOver('corin')
-        expect(order.dropKey.value).toBeNull()
-        order.dragOver('bryn')
-        expect(order.dropKey.value).toBe('bryn')
-        order.drop('bryn')
-        expect(names()).toEqual(['wren', 'corin', 'bryn', 'garran'])
+        order.pointerDown(pointer(1, 350))
+        order.pointerMove(pointer(1, 345))
         expect(order.liftedKey.value).toBeNull()
-        expect(order.dropKey.value).toBeNull()
-
-        order.dragStart('wren', null)
-        order.drop('garran')
-        expect(names()).toEqual(['corin', 'bryn', 'garran', 'wren'])
+        order.pointerMove(pointer(1, 250))
+        expect(order.liftedKey.value).toBe('corin')
+        expect(order.dropKey.value).toBe('garran')
+        order.pointerMove(pointer(2, 50))
+        order.pointerMove(pointer(1, 150, 60))
+        expect(order.dropKey.value).toBe('bryn')
+        expect(order.draggedStyle.value).toEqual({ transform: 'translate(-400px, 20px)' })
+        order.pointerUp(pointer(1, 150, 60))
+        expect(names()).toEqual(['wren', 'corin', 'bryn', 'garran'])
+        expect([order.liftedKey.value, order.dropKey.value, order.draggedStyle.value]).toEqual([null, null, {}])
+        expect(order.announcement.value).toBe('Corin set down, place 2 of 4.')
+        order.onCardClick('bryn')
+        expect(order.liftedKey.value).toBeNull()
     })
 
-    it('sets no order for a drag that ends where it began', () => {
-        const { order, names } = partyOrderOf('wren', 'bryn')
-        let orders = 0
-        const watched = usePartyOrder({
-            cards: () => [card('wren'), card('bryn')],
-            reorder: () => { orders++ },
-            focusCard: () => undefined,
-            cardBoxes: () => [],
-            messages: () => messagesIn('en').player,
-        })
+    it('puts a card dragged back where it was, let go of between cards or taken away by the browser', () => {
+        const { order, names, pointer } = partyOrderOf('wren', 'bryn', 'garran')
 
-        watched.dragStart('wren', null)
-        watched.drop('wren')
-        watched.dragStart('bryn', null)
-        watched.dragEnd()
-        expect(orders).toBe(0)
-        expect(watched.liftedKey.value).toBeNull()
-        expect(names()).toEqual(['wren', 'bryn'])
-        expect(order.announcement.value).toBe('')
+        order.pointerDown(pointer(1, 50))
+        order.pointerMove(pointer(1, 150))
+        order.pointerUp(pointer(1, 150, 300))
+        expect(names()).toEqual(['wren', 'bryn', 'garran'])
+        expect(order.announcement.value).toBe('Wren put back, place 1 of 3.')
+        order.pointerDown(pointer(2, 150))
+        order.pointerMove(pointer(2, 250))
+        order.pointerCancel(2)
+        expect([names(), order.liftedKey.value]).toEqual([['wren', 'bryn', 'garran'], null])
+    })
+
+    it('lifts a card tapped or clicked, drops it in the place of the next one tapped, puts it back tapped again', () => {
+        const { order, names, pointer } = partyOrderOf('wren', 'bryn', 'garran', 'corin')
+        const tap = (key: string, pointX: number) => {
+            order.pointerDown(pointer(1, pointX))
+            order.pointerMove(pointer(1, pointX + 3))
+            order.pointerUp(pointer(1, pointX + 3))
+            order.onCardClick(key)
+        }
+
+        tap('garran', 250)
+        expect(order.liftedKey.value).toBe('garran')
+        expect(order.announcement.value).toBe(
+            'Garran lifted, place 3 of 4. Tap or click the place it goes, or move it with the arrows and set it down with Enter. Escape puts it back.',
+        )
+        tap('wren', 50)
+        expect(names()).toEqual(['garran', 'wren', 'bryn', 'corin'])
+        expect(order.liftedKey.value).toBeNull()
+        tap('corin', 350)
+        tap('corin', 350)
+        expect([names(), order.liftedKey.value, order.announcement.value]).toEqual([
+            ['garran', 'wren', 'bryn', 'corin'], null, 'Corin put back, place 4 of 4.',
+        ])
+    })
+
+    it('puts a card lifted by a tap and moved with the arrows back where it was, tapped again', () => {
+        const { order, names, press } = partyOrderOf('wren', 'bryn', 'garran')
+
+        order.onCardClick('wren')
+        order.onCardFocus('wren')
+        press('ArrowRight')
+        expect(names()).toEqual(['bryn', 'wren', 'garran'])
+        order.onCardClick('wren')
+        expect(names()).toEqual(['wren', 'bryn', 'garran'])
     })
 })

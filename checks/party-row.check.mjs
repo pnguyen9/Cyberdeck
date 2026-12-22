@@ -7,7 +7,7 @@
 // the menu, the message box and the corner gauge at 100 %, 150 % and on a phone, and the Party key shows them full
 // screen until Escape: four cards on one line, each name and gauge inside the screen, whatever the window and the
 // interface's size. A gauge `on the party` shows over the checked cards alone; there, Enter, the arrows and a drag set
-// the party in another order, which the columns beside the view follow.
+// the party in another order, as a finger's drag and taps and the mouse's drag do, which the columns beside the view follow.
 import { advanceUntil, createProjectWithStory, pause, shownStep } from './harness.mjs'
 
 const STORY = `[dungeon: Hall]
@@ -295,15 +295,53 @@ async function besideTheView(page) {
 ]`), [false, true])
     page.check('the columns beside the view follow the order set', await page.evaluate(`['left', 'right'].map(side => [
   ...document.querySelectorAll('.viewport .party.beside.' + side + ' .card .plate'),
-].map(plate => plate.textContent.trim()))`), [['Kit', 'Ash'], ['Bryn', 'Wren']])
+].map(plate => plate.textContent.trim()))`), [['Bryn', 'Kit'], ['Wren', 'Ash']])
     await page.screenshot('party-row-reordered')
 }
 
 const checkedNames = page => page.evaluate(`[...document.querySelectorAll('.viewport [role=dialog] .card .plate')].map(plate => plate.textContent.trim())`)
 
+/** The middle of a checked card, by its name, in the page's pixels. */
+const checkedCardMiddle = (page, name) => page.evaluate(`(() => {
+    const card = [...document.querySelectorAll('.viewport [role=dialog] .card')]
+      .find(candidate => candidate.querySelector('.plate').textContent.trim() === ${JSON.stringify(name)})
+    const box = card.getBoundingClientRect()
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+  })()`)
+
+/** A finger down on one point, moved along to another in a few steps unless it stays, and lifted. */
+async function finger(page, from, to = from) {
+    await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from.x, y: from.y, id: 1 }] })
+
+    for (let step = 1; step <= (to === from ? 0 : 6); step++) {
+        await pause(16)
+        const point = { x: from.x + (to.x - from.x) * step / 6, y: from.y + (to.y - from.y) * step / 6, id: 1 }
+
+        await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] })
+    }
+    await pause(40)
+    await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await pause(400)
+}
+
+/** The mouse pressed on one point, moved to another in a few steps, and let go of. */
+async function mouseDrag(page, from, to) {
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: from.x, y: from.y, button: 'none', clickCount: 0 })
+    await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: from.x, y: from.y, button: 'left', clickCount: 1 })
+
+    for (let step = 1; step <= 6; step++) {
+        const point = { x: from.x + (to.x - from.x) * step / 6, y: from.y + (to.y - from.y) * step / 6 }
+
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point, button: 'left', buttons: 1, clickCount: 0 })
+    }
+    await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: to.x, y: to.y, button: 'left', clickCount: 1 })
+    await pause(400)
+}
+
 /**
- * In the party check, Enter lifts the card focused, an arrow moves it and Enter sets it down, Escape then still closing
- * nothing but the lift; a card dragged onto another takes its place.
+ * In the party check, Enter lifts the card focused, an arrow moves it and Enter sets it down; on a touch screen, a
+ * finger drags a card onto another's place, the page not scrolling, and a tap lifts a card that a second tap drops in
+ * the place of the card tapped; the mouse drags a card too.
  */
 async function reordered(page) {
     await page.press('ArrowRight')
@@ -313,17 +351,24 @@ async function reordered(page) {
     page.check('Enter lifts the card focused and an arrow moves it one place on', await checkedNames(page), ['Ash', 'Bryn', 'Wren', 'Kit'])
     await page.press('Enter')
     await pause(200)
-    await page.evaluate(`(() => {
-    const cards = [...document.querySelectorAll('.viewport [role=dialog] .card')]
-    const named = name => cards.find(card => card.querySelector('.plate').textContent.trim() === name)
-    const dataTransfer = new DataTransfer()
-    const fire = (card, type) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }))
-    fire(named('Kit'), 'dragstart')
-    fire(named('Ash'), 'dragover')
-    fire(named('Ash'), 'drop')
-    fire(named('Kit'), 'dragend')
-  })()`)
-    await pause(300)
-    page.check('a card dragged onto another takes its place', await checkedNames(page), ['Kit', 'Ash', 'Bryn', 'Wren'])
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
+    const scrolled = () => page.evaluate(`document.querySelector('.viewport [role=dialog] .cards').scrollTop`)
+
+    await finger(page, await checkedCardMiddle(page, 'Kit'), await checkedCardMiddle(page, 'Ash'))
+    page.check('a finger drags a card onto another\'s place, the list not scrolling', [await checkedNames(page), await scrolled()], [
+        ['Kit', 'Ash', 'Bryn', 'Wren'], 0,
+    ])
+    await finger(page, await checkedCardMiddle(page, 'Wren'))
+    page.check(
+        'a tap lifts a card',
+        await page.evaluate(`document.querySelector('.viewport [role=dialog] .card.lifted .plate')?.textContent.trim() ?? null`),
+        'Wren',
+    )
+    await page.screenshot('party-check-lifted')
+    await finger(page, await checkedCardMiddle(page, 'Ash'))
+    page.check('a second tap drops it in the place of the card tapped', await checkedNames(page), ['Kit', 'Wren', 'Ash', 'Bryn'])
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+    await mouseDrag(page, await checkedCardMiddle(page, 'Bryn'), await checkedCardMiddle(page, 'Kit'))
+    page.check('the mouse drags a card onto another\'s place too', await checkedNames(page), ['Bryn', 'Kit', 'Wren', 'Ash'])
     await page.screenshot('party-check-reordered')
 }
