@@ -168,13 +168,60 @@ describe('the Candlewick Undercroft sample', () => {
         expect(offered()).toEqual(['Strike', 'Flare'])
         pick('Strike')
         pick('Moth')
-        expect(offered()).toEqual(['Strike', 'Guard'])
+        expect(offered()).toEqual(['Strike', 'Guard', 'Back'])
         pick('Guard')
-        expect(offered()).toEqual(['Strike', 'Bind'])
+        expect(offered()).toEqual(['Strike', 'Bind', 'Back'])
         pick('Bind')
         expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Back'])
     })
 
+})
+
+describe('the Candlewick Undercroft sample’s round confirmed', () => {
+    it('goes back from one member\'s move to the one before, and asks to confirm the round before it starts', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const { offered, pick } = chooser(runtime, story)
+        const shown = () => (runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options : []).map(option => runtime.withValues(option.text))
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 })
+        UNDERCROFT_ROUTE.slice(0, 7).forEach(command => runtime.walk(command))
+        readOn(runtime, [])
+        pick('Strike')
+        pick('Moth')
+        pick('Guard')
+        expect(shown().at(-1)).toBe('Back to Bryn')
+        pick('Back')
+        expect(offered()).toEqual(['Strike', 'Guard', 'Back'])
+        expect(shown().at(-1)).toBe('Back to Wren')
+        pick('Back')
+        expect(offered()).toEqual(['Strike', 'Flare'])
+        pick('Flare')
+        pick('Strike')
+        pick('Moth')
+        pick('Bind')
+        pick('Wren')
+        expect(shown()).toEqual(['Start the round', 'Wren flares the candle', 'Bryn strikes Moth', 'Garran binds Wren', 'Back to Garran'])
+        pick('Bryn')
+        expect(offered()).toEqual(['Strike', 'Guard', 'Back'])
+        expect(shown().at(-1)).toBe('Back to the round\'s moves')
+        pick('Back')
+        expect(shown().slice(0, 3)).toEqual(['Start the round', 'Wren flares the candle', 'Bryn strikes Moth'])
+        pick('Bryn')
+        pick('Guard')
+        expect(shown().slice(0, 4)).toEqual(['Start the round', 'Wren flares the candle', 'Bryn shields the others', 'Garran binds Wren'])
+        pick('Back')
+        expect(offered()).toEqual(['Strike', 'Bind', 'Back'])
+        pick('Strike')
+        pick('Moth')
+        expect(shown().at(3)).toBe('Garran strikes Moth')
+        pick('Fight')
+        const pages: string[] = []
+
+        readOn(runtime, pages)
+        expect(pages[0]).toMatch(/^Before anyone else can move, Bryn plants her shield/u)
+    })
 })
 
 describe('the Candlewick Undercroft sample’s ways out, levels and guard', () => {
@@ -267,7 +314,7 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
             UNDERCROFT_ROUTE.slice(0, 7).forEach(command => runtime.walk(command))
             readOn(runtime, [])
 
-            for (const move of ['Strike', 'Rat', ...brynMove, 'Strike', 'Rat']) {
+            for (const move of ['Strike', 'Rat', ...brynMove, 'Strike', 'Rat', 'Fight']) {
                 pick(move)
             }
             readOn(runtime, pages)

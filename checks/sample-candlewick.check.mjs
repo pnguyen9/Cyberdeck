@@ -98,7 +98,7 @@ export default async function check(page, { url, output }) {
     await page.waitFor('.viewport .text')
     await pause(600)
     const seen = {
-        pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null,
+        pages: [], picks: [], confirm: null, held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null,
         corinOptions: null, targetsMet: new Set(), pageShots: PAGE_SHOTS, levelCard: null, beaten: [], loneSprite: null, pairSprites: null,
         pairBeaten: null,
     }
@@ -186,8 +186,13 @@ export default async function check(page, { url, output }) {
         [
             { options: ['Wren strikes', 'Wren flares the candle (burns some light)'], targets: [], framed: ['Wren'] },
             { options: ['Other move'], targets: ['Moth ◻'], framed: ['Wren'] },
-            { options: ['Bryn strikes', 'Bryn shields the others'], targets: [], framed: ['Bryn'] },
+            { options: ['Bryn strikes', 'Bryn shields the others', 'Back to Wren'], targets: [], framed: ['Bryn'] },
         ],
+    )
+    page.check(
+        'once every member has picked, the round\'s moves are listed to start it or go back to one, Escape going back to the last',
+        seen.confirm,
+        ['Start the round', 'Wren strikes Moth', 'Bryn shields the others', 'Garran strikes Moth', 'Back to Garran'],
     )
     page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)
     page.check('the red rectangle around the targeted moth\'s card stands inside the view', seen.markInside, true)

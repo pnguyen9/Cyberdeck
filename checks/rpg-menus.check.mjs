@@ -3,14 +3,15 @@
 // `[foes: Rat, Rat, Bat]` draws the foes' cards, the rats lettered A and B, along
 // the top of the stage, then along the top of a walk's framed view, clear of its message box and buttons, screen readers
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
-// to card, around the foe's picture on the stage too. The cards are one stop of the focus: Tab goes to the button backing
-// out, which hides the red rectangles and which the arrows reach too, Shift+Tab back to the cards; with the keys shown, the
+// to card, around the foe's picture on the stage too, which a click picks as its card. The cards are one stop of the
+// focus: Tab goes to the button backing out, which hides the red rectangles and which the arrows reach too, Shift+Tab back
+// to the cards; with the keys shown, the
 // button shows Escape, as the walk's Menu button shows E. The right button backs out (`[cancel]`). In the Cellar of
 // cellarGame.mjs, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
 // until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) says at once
 // the apple store's line marked `when observed`, or the otherwise line elsewhere, then the camp's menu comes back; the rats' fight picks Attack, then
 // a rat on its card: Escape backs out to the actions, Attack selected again, and Enter or a click on a card picks the
-// rat, which leaves the row.
+// rat, which leaves the row; the rat standing in the view takes the pointer and the click as its card does.
 import { previewCellar } from './cellarGame.mjs'
 import { advanceUntil, createProjectWithStory, pause, pickOption, shownStep } from './harness.mjs'
 import { isWalking, placeParty, untilWalking } from './walking.mjs'
@@ -22,14 +23,19 @@ const STORY = `[dungeon: Hall]
 [end]
 [party: Bryn, Ash]
 [foes: Rat, Rat, Bat]
-[enter: Bat center]
+[enter: Bat left]
 A bat hangs from the beam, two rats below it.
 [choice: Target on foes]
 > Rat A = Rat A
 > Bat = Bat
 > Back = Back [cancel]
-[exit: Bat]
 Picked: {Target}.
+[choice: Target on foes]
+> Rat A = Rat A
+> Bat = Bat
+> Back = Back [cancel]
+Picked again: {Target}.
+[exit: Bat]
 [walk: Hall from S facing east]`
 
 /** The cards of the foes' row: each name, and whether the red rectangle surrounds it. */
@@ -117,6 +123,11 @@ async function foesInAWalk(page, url) {
   .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }))`)
     await pause(600)
     page.check('the right button backs out', await shownStep(page), 'Picked: Back.')
+    await advanceUntil(page, step => step === 'CHOICE')
+    await pause(900)
+    await page.clickAt('.viewport .character .target')
+    await pause(600)
+    page.check('a click on the bat\'s picture on the stage picks it, as its card', await shownStep(page), 'Picked again: Bat.')
     await untilWalking(page)
     await pause(900)
     page.check('in a walk, the foes stand along the top of the framed view, clear of its message box and buttons', await page.evaluate(`(() => {
@@ -237,6 +248,21 @@ async function cellarCampAndRats(page, url, output) {
     await page.evaluate(`document.querySelector('.viewport .party.foes .target[aria-label="Rat B"]').click()`)
     await pause(600)
     page.check('a click on a card picks it', [await shownStep(page), await foeCards(page)], ['Your boot catches Rat B. It squeals and flees.', ['Rat A']])
+    await advanceUntil(page, step => step === 'CHOICE')
+    await pause(900)
+    await pickOption(page, 'Attack')
+    await pause(900)
+    await page.press('Tab')
+    await page.hover('.viewport .foe-sprite .target')
+    await pause(200)
+    page.check('the pointer over a rat standing in the view marks it and its card, the focus away on the button backing out', [
+        await foeCards(page),
+        await page.evaluate(`document.querySelectorAll('.viewport .foe-sprite .target-mark').length`),
+    ], [['Rat A ◻'], 1])
+    await page.screenshot('rpg-target-sprite')
+    await page.clickAt('.viewport .foe-sprite .target')
+    await pause(600)
+    page.check('a click on the rat standing in the view picks it, as its card', await shownStep(page), 'Your boot catches Rat A. It squeals and flees.')
 }
 
 const SEVERAL_FOES = `[stats: Rat has HP 6]
