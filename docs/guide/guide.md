@@ -1262,17 +1262,17 @@ It shows as a small button apart, which Escape, the right button and a two-finge
 
 ### Going back before the round
 
-When each member picks a move in turn, let the player change their mind before the round starts. From the second member on, an option marked `[cancel]` among the moves goes back to the member before. Once every move is picked, a last choice lists them, each option going back to that member’s pick, beside one starting the round:
+When each member picks a move in turn, let the player change their mind before the round starts. From the second member on, an option marked `[cancel]` among the moves goes back to the member before. Once every move is picked, a last choice lists them under one starting the round, first so that Enter starts it. Each move reads as a change: it reopens that member’s pick alone, and the list comes back once the move is picked again. The `[cancel]` option still steps back to the member before, as on every pick, so Escape keeps walking back one member at a time:
 
 ```text
 [choice: Plan below]
 > Start the round = Fight
-> Wren {Wren action} {Wren aim} = Wren [if: Wren action is not Done]
-> Bryn {Bryn action} {Bryn aim} = Bryn [if: Bryn action is not Done]
+> Change Wren: {Wren action} {Wren aim} = Wren [if: Wren action is not Done]
+> Change Bryn: {Bryn action} {Bryn aim} = Bryn [if: Bryn action is not Done]
 > Back to Bryn = Back [cancel]
 ```
 
-The values’ names give the options their words: with `[decision: Wren action = Strike as strikes | Flare as flares]`, the option reads “Wren strikes Rat A”. Keep a member’s move in its decisions only once it is picked whole, target included, so that backing out of a target leaves the move picked before. The Candlewick Undercroft does so in its scenes Pick actions and Confirm moves.
+The values’ names give the options their words: with `[decision: Wren action = Strike as strikes | Flare as flares]`, the option reads “Change Wren: strikes Rat A”. Keep a member’s move in its decisions only once it is picked whole, target included, so that backing out of a target leaves the move picked before. The Candlewick Undercroft does so in its scenes Pick actions and Confirm moves.
 
 ### Several foes, each with its own counters
 

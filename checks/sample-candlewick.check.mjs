@@ -190,9 +190,9 @@ export default async function check(page, { url, output }) {
         ],
     )
     page.check(
-        'once every member has picked, the round\'s moves are listed to start it or go back to one, Escape going back to the last',
+        'once every member has picked, the round\'s moves are listed to start it or change one, Escape stepping back to the last member',
         seen.confirm,
-        ['Start the round', 'Wren strikes Moth', 'Bryn shields the others', 'Garran strikes Moth', 'Back to Garran'],
+        ['Start the round', 'Change Wren: strikes Moth', 'Change Bryn: shields the others', 'Change Garran: strikes Moth', 'Back to Garran'],
     )
     page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)
     page.check('the red rectangle around the targeted moth\'s card stands inside the view', seen.markInside, true)
