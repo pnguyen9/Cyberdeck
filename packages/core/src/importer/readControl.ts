@@ -127,6 +127,16 @@ export function asWrittenWords(text: string): string {
     return text.replace(/[^\S\u00a0\u202f]+/g, ' ').trim()
 }
 
+/**
+ * The name an ask tag fills and the name its field shows, `Riddle as Énigme`: the name is read whole, ` as ` and all,
+ * when `isWholeName` knows it as one, `Same as before`.
+ */
+function readAskedName(written: string, isWholeName: (name: string) => boolean): { name: string; shownAs?: string } {
+    const read = readShownAs(written)
+
+    return read.shownAs !== undefined && isWholeName(written.trim()) ? { name: written.trim() } : read
+}
+
 /** ` as `, between a name and the words players read for it in the text's language: `Rat as le rat`. */
 const SHOWN_AS = /\s+as\s+/i
 
@@ -283,10 +293,12 @@ function boundWritten(written: string): AskBound | null {
 /**
  * `Bet = 10, from 1 to {Money}` → the counter, the number proposed with the decimals it is written with,
  * and the two bounds, each a number or a `{Counter}`. Either bound may be left out, or both. `Bet as Mise = 10`
- * gives the field the name players read, `shownAs`. Null for anything else.
+ * gives the field the name players read, `shownAs`, unless `isWholeName` knows `Bet as Mise` as a counter. Null for
+ * anything else.
  */
 export function readAskNumber(
     text: string,
+    isWholeName: (name: string) => boolean = () => false,
 ): { counter: string; shownAs?: string; defaultAmount: number; decimals: number; minimum: AskBound | null; maximum: AskBound | null } | null {
     const bound = String.raw`([+-]?\d+(?:\.\d+)?|\{[^{}]+\})`
     const pattern = new RegExp(String.raw`^(.+?)\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(?:,\s*(?:from\s+${bound})?\s*(?:to\s+${bound})?)?$`, 'i')
@@ -304,7 +316,7 @@ export function readAskNumber(
     if (defaultAmount === null || minimum === undefined || maximum === undefined) {
         return null
     }
-    const { name, shownAs } = readShownAs(required(parts[1]))
+    const { name, shownAs } = readAskedName(required(parts[1]), isWholeName)
 
     return { counter: name, ...(shownAs === undefined ? {} : { shownAs }), defaultAmount, decimals: decimalsWritten(required(parts[2])), minimum, maximum }
 }
@@ -482,13 +494,17 @@ function readDecisionAndLayout(
 /**
  * `Vault door = swordfish | sword fish`, `, exact` at the end → the decision, the answers taken as right
  * as written, and whether they must match exactly. `Riddle as Énigme = …` gives the field the name players read,
- * `shownAs`. Null when no decision is named; the answers may be none.
+ * `shownAs`, unless `isWholeName` knows `Riddle as Énigme` as a decision. Null when no decision is named; the answers
+ * may be none.
  */
-export function readAskCode(written: string): { decision: string; shownAs?: string; answers: string[]; exact: boolean } | null {
+export function readAskCode(
+    written: string,
+    isWholeName: (name: string) => boolean = () => false,
+): { decision: string; shownAs?: string; answers: string[]; exact: boolean } | null {
     const exactEnd = /,\s*exact\s*$/i.exec(written)
     const asked = exactEnd === null ? written : written.slice(0, exactEnd.index)
     const equalsIndex = asked.indexOf('=')
-    const { name: decision, shownAs } = readShownAs(equalsIndex === -1 ? asked : asked.slice(0, equalsIndex))
+    const { name: decision, shownAs } = readAskedName(equalsIndex === -1 ? asked : asked.slice(0, equalsIndex), isWholeName)
     const answers = equalsIndex === -1 ? [] : asked.slice(equalsIndex + 1).split('|').map(answer => answer.trim()).filter(answer => answer !== '')
 
     return decision === '' ? null : { decision, ...(shownAs === undefined ? {} : { shownAs }), answers, exact: exactEnd !== null }

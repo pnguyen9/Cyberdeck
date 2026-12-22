@@ -1,12 +1,15 @@
 # Changelog
 
-## 3.16.1 — unreleased
+## 3.16.1 — 2026-12-22
 
 ### Both applications
 - **A translated name on the box where players type a code or a number**: `[ask code: Riddle as Énigme
   = bougie]` and `[ask number: Bet as Mise = 10]` show *Énigme* and *Mise* on the field and in the
   log, while conditions still test `Riddle` and `Bet`, so progress is shared between languages. Without
   `as`, the field shows the decision's or counter's name, as before; an older Datajack does the same.
+- A decision or counter whose own name holds ` as `, `Same as before`, stays whole in `[ask code]` and
+  `[ask number]` when the story declares it so. Cyberdeck refuses to rename a decision to such a name,
+  which a code asked for would read as a name and a field's name.
 
 ### Samples
 - The Candlewick Undercroft in French names its riddle *Énigme*, not *Riddle*.

@@ -343,22 +343,22 @@ const STORY_NODES: { [Type in StoredNode['type']]: NodeCheck<Type> } = {
             label: nullable(string),
         })))))),
     }),
-    askNumber: object({
+    askNumber: withOptional('shownAs', string, object({
         type: oneOf('askNumber'),
         id: string,
         counterId: string,
         defaultAmount: integer,
         minimum: nullable(askBound),
         maximum: nullable(askBound),
-    }),
-    askCode: withFlag('exact', object({
+    })),
+    askCode: withOptional('shownAs', string, withFlag('exact', object({
         type: oneOf('askCode'),
         id: string,
         decisionId: string,
         rightValueId: string,
         wrongValueId: string,
         answers: array(string),
-    })),
+    }))),
     walk: withOptional('menuSceneId', string, withOptional(
         'from',
         object({ letter: string, facing: oneOf(...WALK_FACINGS) }),

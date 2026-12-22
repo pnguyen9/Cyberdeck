@@ -146,6 +146,7 @@ describe('names refused', () => {
         }
         expect(renameProblem(project, { kind: 'decision', id: mood.id }, 'Hope is Fear')).toEqual({ code: 'invalid' })
         expect(renameProblem(project, sad, 'Sad as triste')).toEqual({ code: 'invalid' })
+        expect(renameProblem(project, { kind: 'decision', id: mood.id }, 'Same as before')).toEqual({ code: 'invalid' })
     })
 
     it('refuses a name another counter, decision, list, asked name or the clock bears', () => {

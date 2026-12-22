@@ -49,8 +49,19 @@ function namesRead(result: ImportResult, kind: 'counter' | 'decision' | 'value')
 }
 
 /**
+ * Whether a decision's name reads back whole from a code asked with nothing declaring it, as the text written back
+ * gives it: `Same as before` would read as `Same`, its field showing `before`.
+ */
+function readsAsAskedCode(name: string): boolean {
+    const result = importText(`[ask code: ${name} = ${PROBE_VALUE}]`, { layout: PROBE_LAYOUT, locale: 'en' })
+    const asked = flattenNodes(result.chapters.flatMap(chapter => chapter.nodes)).find(node => node.type === 'askCode')
+
+    return asked?.decision === name && asked.shownAs === undefined
+}
+
+/**
  * Whether a name reads back as written wherever the story's tags would write it: a declaration, a `[set]` or an
- * `[add]`, a condition, and a counter's or a decision's `{…}`. `Trust = 2`, `Gold]` or `Go{ld` would not.
+ * `[add]`, a condition, a counter's or a decision's `{…}`, and a code asked. `Trust = 2`, `Gold]` or `Go{ld` would not.
  */
 export function nameReadsAs(kind: 'counter' | 'decision' | 'value', name: string): boolean {
     const result = importText(probeText(kind, name), { layout: PROBE_LAYOUT, locale: 'en' })
@@ -58,4 +69,5 @@ export function nameReadsAs(kind: 'counter' | 'decision' | 'value', name: string
     const isShownWhole = kind === 'value' || placeholdersAsWritten(`{${name}}`).join() === name
 
     return isShownWhole && !result.problems.some(problem => problem.severity === 'error') && read.length >= 3 && read.every(written => written === name)
+        && (kind !== 'decision' || readsAsAskedCode(name))
 }

@@ -153,6 +153,21 @@ describe('a code asked for', () => {
         expect(written).toContain('[ask number: Bet as Mise = 10, from 1 to 20]')
     })
 
+    it('reads a name holding ` as ` whole when the story knows it so, a counter or a decision', () => {
+        const story = storyFromText([
+            '[counter: Paid as tax = 0]',
+            '[decision: Same as before = right | wrong]',
+            '[ask number: Paid as tax = 5]',
+            '[ask code: Same as before = yes]',
+            'Done.',
+        ])
+        const asked = flattenStoredNodes(required(story.chapters[0]).nodes).filter(node => node.type === 'askCode' || node.type === 'askNumber')
+
+        expect(story.project.counters.map(counter => counter.name)).toEqual(['Paid as tax'])
+        expect(story.project.decisions.map(decision => decision.name)).toEqual(['Same as before'])
+        expect(asked.map(node => node.shownAs)).toEqual([undefined, undefined])
+    })
+
     it('is followed both ways when looking for a page, and when readying the pictures ahead', () => {
         const story = storyFromText(VAULT)
 

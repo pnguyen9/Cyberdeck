@@ -73,6 +73,16 @@ describe('checkChapterDocument reads every kind of node', () => {
         ['a number asked for', { type: 'askNumber', id: 'ask', counterId: 'bet', defaultAmount: 1, minimum: { type: 'amount', amount: 1 }, maximum: null }, {
             type: 'askNumber', id: 'ask', counterId: 'bet', defaultAmount: 1, minimum: { type: 'amount', amount: 1 }, maximum: null,
         }],
+        ['a code asked for under the name its field shows', {
+            type: 'askCode', id: 'ask', decisionId: 'riddle', rightValueId: 'right', wrongValueId: 'wrong', answers: ['bougie'], shownAs: 'Énigme',
+        }, {
+            type: 'askCode', id: 'ask', decisionId: 'riddle', rightValueId: 'right', wrongValueId: 'wrong', answers: ['bougie'], shownAs: 'Énigme',
+        }],
+        ['a number asked for under the name its field shows', {
+            type: 'askNumber', id: 'ask', counterId: 'bet', defaultAmount: 1, minimum: null, maximum: null, shownAs: 'Mise',
+        }, {
+            type: 'askNumber', id: 'ask', counterId: 'bet', defaultAmount: 1, minimum: null, maximum: null, shownAs: 'Mise',
+        }],
         ['a set', { type: 'set', id: 'set', decisionId: 'mood', valueId: 'calm' }, { type: 'set', id: 'set', decisionId: 'mood', valueId: 'calm' }],
         ['an unset', { type: 'unset', id: 'unset', decisionId: 'mood', valueId: null }, { type: 'unset', id: 'unset', decisionId: 'mood', valueId: null }],
         ['a count from another counter and a list item, at random', {

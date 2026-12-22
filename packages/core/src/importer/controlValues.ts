@@ -1,6 +1,7 @@
 import { isAskableName, MAXIMUM_ASKED_NAME_LENGTH } from '../format/textValues'
 import { codeLength, MAXIMUM_CODE_LENGTH } from '../format/codes'
 import { required } from '../shared/required'
+import { normalizeName } from '../format/names'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import { readAddition, readAskCode, readAskNumber, readAssignment, readGauge } from './readControl'
 
@@ -106,7 +107,7 @@ function readAsk({ text, line }: WrittenControl, context: ControlContext) {
 }
 
 function readAskedNumber({ directive, text, line }: WrittenControl, context: ControlContext) {
-    const asked = readAskNumber(directive.written ?? text)
+    const asked = readAskNumber(directive.written ?? text, name => context.isValueKnown(normalizeName(name)))
 
     if (asked === null) {
         context.addProblem('error', 'invalidAskNumber', line, subjectOf(text))
@@ -129,7 +130,7 @@ function readAskedNumber({ directive, text, line }: WrittenControl, context: Con
  * answers taken as right, as written. A code without an answer, or one no player could type, is reported.
  */
 function readAskedCode({ directive, text, line }: WrittenControl, context: ControlContext) {
-    const asked = readAskCode(directive.written ?? text)
+    const asked = readAskCode(directive.written ?? text, name => context.isValueKnown(normalizeName(name)))
 
     if (asked === null) {
         context.addProblem('error', 'invalidAskCode', line, subjectOf(text))
