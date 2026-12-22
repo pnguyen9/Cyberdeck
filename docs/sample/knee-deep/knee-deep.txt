@@ -459,7 +459,7 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [else if: Where is Bakery]
 [choice: Sure]
 > Yes. Bread never bit anybody. = Yes
-> No, the cheese needs me = No
+> No, the cheese needs me = No [cancel]
 [if: Sure is Yes]
 [break]
 [end]
@@ -498,7 +498,7 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 > {Next armour}, {Armour price} gold = Armour [if: Next armour is not Nothing]
 > The shelf of curiosities = Curios
 > Sell your {Gems} gems, 25 gold each = Gems [if: Gems > 0]
-> Leave the shop ({Gold} gold left) = Leave
+> Leave the shop ({Gold} gold left) = Leave [cancel]
 [if: Buy is Leave]
 [break]
 [else if: Buy is Gems]
@@ -646,7 +646,7 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 > A humble hat, 5 gold: while you wear it, you learn nothing at all = Humble [if: Bag is not Humble hat]
 > Hand the humble hat back = Unhat [if: Bag is Humble hat]
 > A night on the cot in the back room, 10 gold: a new bargain on the shelf by morning = Cot [if: Bargains drawn < 19]
-> Just looking = Back
+> Just looking = Back [cancel]
 [if: Curio is Bargain]
 [if: Bargain is Old stamp and Stamps >= {Max stamps}]
 — Grizelda: Your loyalty card is full, dearie. I'll keep the stamp back here until it isn't.
@@ -879,7 +879,7 @@ Pride of place goes to a library card the size of a door, stamped [style: Sign]R
 > Fizzwick the gnome waves a loyalty card at you = Stamp [if: Stamps < {Max stamps}]
 > What did the Mayor say again? = Mayor
 > Read the WANTED posters by the door = Posters
-> Back to the square = Leave
+> Back to the square = Leave [cancel]
 [if: Pint is Leave]
 [break]
 [else if: Pint is Rest]
@@ -915,7 +915,7 @@ You eat a stew with more gravy than stew, sleep twelve hours in a chair, and wak
 — Fizzwick: Rescue Gnomes Incorporated! Your loyalty card has {Stamps} of {Max stamps} stamps left. A fresh stamp is 80 gold. Remember: no stamp, no rescue. We have a policy.
 [choice: Sure]
 > Buy a stamp, 80 gold = Yes [if: Gold >= 80]
-> No thanks = No
+> No thanks = No [cancel]
 [if: Sure is Yes]
 [sound: coin]
 [add: Gold -80]
@@ -951,7 +951,7 @@ You eat a stew with more gravy than stew, sleep twelve hours in a chair, and wak
 > Granny Anvil's meat pie, 15 gold: every hit you land does two more damage = Pie [if: Gold >= 15 and Meal is not Pie]
 > A rock cake, 20 gold: every ordinary blow does two less to you = Rock cake [if: Gold >= 20 and Meal is not Rock cake]
 > The Champion's Feast, 100 gold: three levels at once, once a game = Feast [if: remembered Feast unlocked and Feasts is 0 and Gold >= 100 and Bag is not Humble hat]
-> Nothing for now = Back
+> Nothing for now = Back [cancel]
 [if: Menu is Quickstout]
 [sound: coin]
 [add: Gold -40]
@@ -1149,7 +1149,7 @@ Barnaby offers to keep one thing in his cellar for you. Just in case. Cheeses ha
 > Your spare beard: five more HP = Spare beard [if: Bag is Spare beard]
 > Your helmet with a cup holder: one more to your armour = Cup holder helmet [if: Bag is Cup holder helmet]
 > Your dragon-proof umbrella: less damage from big moves = Umbrella [if: Bag is Umbrella]
-> Back to the shelves = Back
+> Back to the shelves = Back [cancel]
 [else if: Shelf is Handy]
 [choice: Keepsake]
 > Your box of fancy crackers = Fancy crackers [if: Bag is Fancy crackers]
@@ -1159,7 +1159,7 @@ Barnaby offers to keep one thing in his cellar for you. Just in case. Cheeses ha
 > Your goblin phrasebook = Phrasebook [if: Bag is Phrasebook]
 > Your gnome whistle = Gnome whistle [if: Bag is Gnome whistle]
 > Your humble hat, for another go at level 1 = Humble hat [if: Bag is Humble hat]
-> Back to the shelves = Back
+> Back to the shelves = Back [cancel]
 [else]
 [choice: Keepsake]
 > Your rubber duck = Rubber duck [if: Bag is Rubber duck]
@@ -1169,7 +1169,7 @@ Barnaby offers to keep one thing in his cellar for you. Just in case. Cheeses ha
 > Your chest that is definitely not a mimic = Hungry chest [if: Bag is Hungry chest]
 > Your kazoo = Kazoo [if: Bag is Kazoo]
 > Your tiny statue of yourself = Tiny statue [if: Bag is Tiny statue]
-> Back to the shelves = Back
+> Back to the shelves = Back [cancel]
 [end]
 [if: Keepsake is not Back]
 [break]

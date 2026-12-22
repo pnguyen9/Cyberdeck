@@ -255,8 +255,12 @@ Found while writing the story and playing it through (the core test's seeded run
   this round, after the member's move is played. A member's move is marked `Done` once played (`Wren action = Done`),
   which is how the line knows.
 - **Moves are taken back before the round starts.** From the second member on, `Back to Wren` (Escape) goes back to
-  the member before; once every move is picked, `Confirm moves` lists them (`Plan`), each option going back to that
-  member's pick alone and `Start the round` playing it. The options read from the values' names: `Wren action`'s
+  the member before; once every move is picked, `Confirm moves` lists them (`Plan`) under `Start the round`, first so
+  that Enter plays it. Each move reads as an edit (`Change Wren: strikes Moth`, « Changer Wren : frappe la teigne »)
+  that reopens that member's pick alone and comes straight back to the list. The last member's line and `Back to
+  Garran` lead to the same pick but are kept both: the line edits that move and returns, while `[cancel]` steps back
+  through the members as on every pick, so Escape keeps walking back one member at a time. With four members the five
+  options sit in three columns below. The options read from the values' names: `Wren action`'s
   (`strikes`, `flares`) and `Wren aim`'s, which also holds the moves without a foe (`the candle`, `the others`, the
   member bound, `every foe`). A move is kept only once picked whole, target included, so backing out of a target leaves
   the move picked before; the target is named (`Name aim`) as it is kept, so the French list gives its article.

@@ -561,8 +561,8 @@ export const messages: Messages = {
         },
         undo: {
             heading: "Going back before the round",
-            lastChoice: "When each member picks a move in turn, let the player change their mind before the round starts. From the second member on, an option marked <code>[cancel]</code> among the moves goes back to the member before. Once every move is picked, a last choice lists them, each option going back to that member’s pick, beside one starting the round:",
-            valueWords: "The values’ names give the options their words: with <code>[decision: Wren action = Strike as strikes | Flare as flares]</code>, the option reads “Wren strikes Rat A”. Keep a member’s move in its decisions only once it is picked whole, target included, so that backing out of a target leaves the move picked before. The Candlewick Undercroft does so in its scenes Pick actions and Confirm moves.",
+            lastChoice: "When each member picks a move in turn, let the player change their mind before the round starts. From the second member on, an option marked <code>[cancel]</code> among the moves goes back to the member before. Once every move is picked, a last choice lists them under one starting the round, first so that Enter starts it. Each move reads as a change: it reopens that member’s pick alone, and the list comes back once the move is picked again. The <code>[cancel]</code> option still steps back to the member before, as on every pick, so Escape keeps walking back one member at a time:",
+            valueWords: "The values’ names give the options their words: with <code>[decision: Wren action = Strike as strikes | Flare as flares]</code>, the option reads “Change Wren: strikes Rat A”. Keep a member’s move in its decisions only once it is picked whole, target included, so that backing out of a target leaves the move picked before. The Candlewick Undercroft does so in its scenes Pick actions and Confirm moves.",
         },
         several: {
             heading: "Several foes, each with its own counters",

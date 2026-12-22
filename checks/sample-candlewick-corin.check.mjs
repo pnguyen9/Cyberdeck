@@ -107,8 +107,14 @@ async function playInFrench(page, url) {
     )
     page.check(
         'in French, the round\'s moves are listed before it starts, the foe with its article',
-        seen.confirm,
-        ['Lancer le tour', 'Wren frappe la teigne', 'Bryn frappe la teigne', 'Garran frappe la teigne', 'Revenir à Garran'],
+        seen.confirm?.map(option => option.replace(/\s/gu, ' ')),
+        [
+            'Lancer le tour',
+            'Changer Wren : frappe la teigne',
+            'Changer Bryn : frappe la teigne',
+            'Changer Garran : frappe la teigne',
+            'Revenir à Garran',
+        ],
     )
     page.check(
         'in a short wide window and a small one, the round\'s moves fit below the view, the button backing out whole under them',

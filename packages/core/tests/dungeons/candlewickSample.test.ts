@@ -202,20 +202,31 @@ describe('the Candlewick Undercroft sample’s round confirmed', () => {
         pick('Moth')
         pick('Bind')
         pick('Wren')
-        expect(shown()).toEqual(['Start the round', 'Wren flares the candle', 'Bryn strikes Moth', 'Garran binds Wren', 'Back to Garran'])
+        expect(shown()).toEqual([
+            'Start the round',
+            'Change Wren: flares the candle',
+            'Change Bryn: strikes Moth',
+            'Change Garran: binds Wren',
+            'Back to Garran',
+        ])
         pick('Bryn')
         expect(offered()).toEqual(['Strike', 'Guard', 'Back'])
         expect(shown().at(-1)).toBe('Back to the round\'s moves')
         pick('Back')
-        expect(shown().slice(0, 3)).toEqual(['Start the round', 'Wren flares the candle', 'Bryn strikes Moth'])
+        expect(shown().slice(0, 3)).toEqual(['Start the round', 'Change Wren: flares the candle', 'Change Bryn: strikes Moth'])
         pick('Bryn')
         pick('Guard')
-        expect(shown().slice(0, 4)).toEqual(['Start the round', 'Wren flares the candle', 'Bryn shields the others', 'Garran binds Wren'])
+        expect(shown().slice(0, 4)).toEqual([
+            'Start the round',
+            'Change Wren: flares the candle',
+            'Change Bryn: shields the others',
+            'Change Garran: binds Wren',
+        ])
         pick('Back')
         expect(offered()).toEqual(['Strike', 'Bind', 'Back'])
         pick('Strike')
         pick('Moth')
-        expect(shown().at(3)).toBe('Garran strikes Moth')
+        expect(shown().at(3)).toBe('Change Garran: strikes Moth')
         pick('Fight')
         const pages: string[] = []
 
