@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
+import type { PictureTargets } from '../player/useCardTargets'
 import type { FoeSpriteShown } from '../player/useStageView'
 import StagePicture from './StagePicture.vue'
 import CharacterLayers from './CharacterLayers.vue'
 
 /**
  * The foes' cards standing as sprites in a walk's or a street's view, on its floor: each fades in as its card enters
- * the row and out as it leaves, and the others glide to their new places. No fading or gliding with less motion.
+ * the row and out as it leaves, and the others glide to their new places. No fading or gliding with less motion. At a
+ * choice on the foes' cards, the sprite of a card offered takes a click and the pointer as its card does; the keyboard
+ * stays on the cards.
  */
 defineProps<{
     foes: readonly FoeSpriteShown[]
-    /** The card a choice on cards highlights, whose sprite a red rectangle surrounds: its `cardKey`. */
-    targetedKey?: string | null | undefined
+    /** The cards offered at a choice on cards, and those whose sprites a red rectangle surrounds. */
+    targets: PictureTargets
 }>()
+/** `pick`: a sprite offered was clicked, by its card's key; `point`: the pointer came over one, or left it (null). */
+const emit = defineEmits<{ pick: [key: string]; point: [key: string | null] }>()
 const { elements } = usePlayerSurroundings()
 
 /** Each sprite's picture, by its card's key, for the shakes and flashes aimed at the card. */
@@ -68,9 +73,20 @@ defineExpose({
                         {{ foe.initial }}
                     </div>
                     <div
-                        v-if="foe.key === targetedKey"
+                        v-if="targets.markedKeys.includes(foe.key)"
                         class="target-mark"
                         :style="foe.targetStyle"
+                    />
+                    <button
+                        v-if="targets.keys.includes(foe.key)"
+                        class="target"
+                        :style="foe.targetStyle"
+                        tabindex="-1"
+                        aria-hidden="true"
+                        @mousedown.prevent
+                        @click.stop="emit('pick', foe.key)"
+                        @pointerenter="emit('point', foe.key)"
+                        @pointerleave="emit('point', null)"
                     />
                 </CharacterLayers>
             </div>
@@ -114,6 +130,16 @@ defineExpose({
   box-sizing: border-box;
   border: 6px solid #ff3b3b;
   border-radius: 6px;
+}
+
+/* The click on a sprite offered, over its drawing: the screen readers and the keyboard pick on the cards. */
+.target {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 /* A plain picture standing in for a sprite without a file, its label at the top. */

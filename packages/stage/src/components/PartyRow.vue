@@ -14,7 +14,8 @@ import GaugeBar from './GaugeBar.vue'
  * standing on it, small enough for the row to leave the characters on the stage in view. A name too long for two lines
  * shows whole as far as the card has room, over the picture and the name but never the gauges, on the card under the
  * pointer and the one highlighted. At a choice picked on its cards, those it offers take a click, and the one
- * highlighted shows a rectangle, red on a foe and green on a member, while the focus is not away on another button. The
+ * highlighted shows a rectangle, red on a foe and green on a member, while the focus is not away on another button, as
+ * does the one pointed at, on the card or on its foe's picture. The
  * cards offered are one stop of the keyboard focus, the highlighted one standing for them all: the arrows move between
  * them.
  */
@@ -29,13 +30,18 @@ withDefaults(defineProps<{
     targetKeys?: readonly string[]
     highlightedKey?: string | null
     isHighlightShown?: boolean
+    /** The card offered under the pointer, on the row or on its foe's picture. */
+    pointedKey?: string | null
     /** The name of the row of cards picked on, for screen readers. */
     targetsLabel?: string
     /** Told to screen readers as it changes, such as the foes present. */
     announcement?: string
-}>(), { above: 0, side: null, targetKeys: () => [], highlightedKey: null, isHighlightShown: false, targetsLabel: '', announcement: '' })
-/** `blur`: whether the focus went to another element; false when the page itself took it. */
-const emit = defineEmits<{ pick: [key: string]; focus: []; blur: [isToElement: boolean] }>()
+}>(), { above: 0, side: null, targetKeys: () => [], highlightedKey: null, isHighlightShown: false, pointedKey: null, targetsLabel: '', announcement: '' })
+/**
+ * `blur`: whether the focus went to another element; false when the page itself took it. `point`: the pointer came over
+ * a card offered, by its key, or left it (null).
+ */
+const emit = defineEmits<{ pick: [key: string]; point: [key: string | null]; focus: []; blur: [isToElement: boolean] }>()
 
 const { elements } = usePlayerSurroundings()
 /** The card under the pointer, by its key, whose name shows whole: the button taking the pick may cover the name. */
@@ -88,7 +94,7 @@ defineExpose({
             :key="card.key"
             :ref="element => keep(cardElements, card.key, element, isElement)"
             class="card"
-            :class="{ targeted: isHighlightShown && card.key === highlightedKey }"
+            :class="{ targeted: (isHighlightShown && card.key === highlightedKey) || card.key === pointedKey }"
             @pointerenter="hoveredKey = card.key"
             @pointerleave="hoveredKey = null"
         >
@@ -100,6 +106,8 @@ defineExpose({
                 :aria-label="card.name"
                 :aria-current="card.key === highlightedKey ? 'true' : undefined"
                 @click.stop="emit('pick', card.key)"
+                @pointerenter="emit('point', card.key)"
+                @pointerleave="emit('point', null)"
                 @focus="emit('focus')"
                 @blur="emit('blur', $event.relatedTarget !== null)"
             />

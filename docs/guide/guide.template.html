@@ -1100,6 +1100,15 @@ The floor gives way. You slide down into the dark.
   <figcaption>{{ fights.target.targetCaption }}</figcaption>
 </figure>
 
+<h3>{{ fights.undo.heading }}</h3>
+<p>{{ fights.undo.lastChoice }}</p>
+<pre>[choice: Plan below]
+> Start the round = Fight
+> Wren {Wren action} {Wren aim} = Wren [if: Wren action is not Done]
+> Bryn {Bryn action} {Bryn aim} = Bryn [if: Bryn action is not Done]
+> Back to Bryn = Back [cancel]</pre>
+<p>{{ fights.undo.valueWords }}</p>
+
 <h3>{{ fights.several.heading }}</h3>
 <p>{{ fights.several.stats }}</p>
 <pre>[stats: Rat has HP 12, Speed 4]

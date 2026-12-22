@@ -23,8 +23,11 @@ const props = defineProps<{
     /** The label of a row picked on, for screen readers, in the story's language as the choice's options are. */
     targetsLabel: string
 }>()
-/** `focus` and `blur`: a card offered took or lost the keyboard focus, `blur` saying whether to another element. */
-const emit = defineEmits<{ pick: [key: string]; focus: []; blur: [isToElement: boolean] }>()
+/**
+ * `focus` and `blur`: a card offered took or lost the keyboard focus, `blur` saying whether to another element. `point`:
+ * the pointer came over a card offered, by its key, or left it (null).
+ */
+const emit = defineEmits<{ pick: [key: string]; point: [key: string | null]; focus: []; blur: [isToElement: boolean] }>()
 const partyRow = useTemplateRef<InstanceType<typeof PartyRow>>('partyRow')
 const leftColumn = useTemplateRef<InstanceType<typeof PartyRow>>('leftColumn')
 const rightColumn = useTemplateRef<InstanceType<typeof PartyRow>>('rightColumn')
@@ -64,8 +67,10 @@ defineExpose({
             :target-keys="targets.party.keys"
             :highlighted-key="targets.party.highlightedKey"
             :is-highlight-shown="targets.party.isHighlightShown"
+            :pointed-key="targets.party.pointedKey"
             :targets-label="targetsLabel"
             @pick="emit('pick', $event)"
+            @point="emit('point', $event)"
             @focus="emit('focus')"
             @blur="emit('blur', $event)"
         />
@@ -77,8 +82,10 @@ defineExpose({
             :target-keys="targets.party.keys"
             :highlighted-key="targets.party.highlightedKey"
             :is-highlight-shown="targets.party.isHighlightShown"
+            :pointed-key="targets.party.pointedKey"
             :targets-label="targetsLabel"
             @pick="emit('pick', $event)"
+            @point="emit('point', $event)"
             @focus="emit('focus')"
             @blur="emit('blur', $event)"
         />
@@ -91,8 +98,10 @@ defineExpose({
         :target-keys="targets.party.keys"
         :highlighted-key="targets.party.highlightedKey"
         :is-highlight-shown="targets.party.isHighlightShown"
+        :pointed-key="targets.party.pointedKey"
         :targets-label="targetsLabel"
         @pick="emit('pick', $event)"
+        @point="emit('point', $event)"
         @focus="emit('focus')"
         @blur="emit('blur', $event)"
     />
@@ -106,9 +115,11 @@ defineExpose({
         :target-keys="targets.foes.keys"
         :highlighted-key="targets.foes.highlightedKey"
         :is-highlight-shown="targets.foes.isHighlightShown"
+        :pointed-key="targets.foes.pointedKey"
         :targets-label="targetsLabel"
         :announcement="foesAnnouncement"
         @pick="emit('pick', $event)"
+        @point="emit('point', $event)"
         @focus="emit('focus')"
         @blur="emit('blur', $event)"
     />

@@ -8,6 +8,7 @@ import FoeSprites from './FoeSprites.vue'
 import { usePictureSurroundings } from '../player/pictureSurroundings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
+import type { PictureTargets } from '../player/useCardTargets'
 import { SPRITE_MAXIMUM } from '../player/stageDrawing'
 import { useStageView } from '../player/useStageView'
 
@@ -15,13 +16,16 @@ const props = defineProps<{
     stage: StageState
     catalog: StageCatalog
     scheduler: Scheduler
-    /** The foe a choice on cards highlights, whose picture a red rectangle surrounds. */
-    targetedCharacterId?: string | null | undefined
-    /** The foe's card a choice on cards highlights, by its `cardKey`, whose sprite standing in the view a red rectangle surrounds. */
-    targetedFoeKey?: string | null | undefined
+    /**
+     * The foes a choice on cards offers, whose pictures on the stage and sprites standing in the view take a click, and
+     * those a red rectangle surrounds.
+     */
+    pictureTargets: PictureTargets
     /** Whether a walk's or a street's framed view shows: the foes' cards stand in it as sprites. */
     foesInView?: boolean
 }>()
+/** `pick`: a foe's picture offered was clicked, by its card's key; `point`: the pointer came over one, or left it (null). */
+const emit = defineEmits<{ pick: [key: string]; point: [key: string | null] }>()
 const { feet } = usePictureSurroundings()
 const { elements } = usePlayerSurroundings()
 const { background, characters, foes, transition, illustration, tintStyle, tintClass, silentMusicName, entranceOf, exitOf } = useStageView({
@@ -144,9 +148,20 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                             </div>
                         </template>
                         <div
-                            v-if="character.characterId === targetedCharacterId"
+                            v-if="pictureTargets.markedCharacterIds.includes(character.characterId)"
                             class="target-mark"
                             :style="character.targetStyle"
+                        />
+                        <button
+                            v-if="character.characterId in pictureTargets.characterKeys"
+                            class="target"
+                            :style="character.targetStyle"
+                            tabindex="-1"
+                            aria-hidden="true"
+                            @mousedown.prevent
+                            @click.stop="emit('pick', pictureTargets.characterKeys[character.characterId] ?? '')"
+                            @pointerenter="emit('point', pictureTargets.characterKeys[character.characterId] ?? null)"
+                            @pointerleave="emit('point', null)"
                         />
                     </CharacterLayers>
                 </div>
@@ -156,8 +171,10 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
         <FoeSprites
             ref="foeSprites"
             :foes="foes"
-            :targeted-key="targetedFoeKey"
+            :targets="pictureTargets"
             :style="tintStyle"
+            @pick="emit('pick', $event)"
+            @point="emit('point', $event)"
         />
 
         <Transition name="illustration">
@@ -269,6 +286,16 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
   border: 6px solid #ff3b3b;
   border-radius: 6px;
   pointer-events: none;
+}
+
+/* The click on a foe's picture offered, over its drawing: the screen readers and the keyboard pick on the cards. */
+.target {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 /* A picture turning over: narrowing to its edge, then widening as the new one. */

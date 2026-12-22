@@ -1005,6 +1005,15 @@ export interface Messages {
             /** Section 29, “Fights as scenes”: the caption under the screenshot images/target.png. */
             readonly targetCaption: string
         }
+        /** The part of section 29, “Fights as scenes”, headed “Going back before the round”. */
+        readonly undo: {
+            /** The heading of this part of the section. */
+            readonly heading: string
+            /** Section 29, “Fights as scenes”, under “Going back before the round”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly lastChoice: string
+            /** Section 29, “Fights as scenes”, under “Going back before the round”: a paragraph following an example of story text, which stays in English. */
+            readonly valueWords: string
+        }
         readonly several: {
             /** Heading: fights against several foes, each with its own counters. */
             readonly heading: string

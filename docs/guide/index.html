@@ -1044,7 +1044,7 @@ The floor gives way. You slide down into the dark.
 <p>Gauges, flashes, frames and overlays take <code>on Rat A</code>, and a shake <code>[shake: Rat A]</code>. <code>remove</code> takes a foe away, the others keeping their letters, and <code>none</code> clears the row. Screen readers hear the foes present, and saves keep them. During a walk or a street, each card also stands in the view as its foe, side by side on the floor in the row’s order, smaller when there are several, posing and moving as the card’s picture does; a shake, a flash, an overlay or the red rectangle of a choice reaches it too, while a frame stays on the card. A foe brought in with <code>[enter]</code> stands where it was put, with no second picture. This needs Datajack 3.14.1: earlier players show the cards alone.</p>
 
 <h3>Picking a target</h3>
-<p>A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked <code>[cancel]</code> backs out:</p>
+<p>A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. A foe’s picture on the stage, or standing in a walk’s view, takes the click as its card does, and the pointer over either shows the rectangle on both. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked <code>[cancel]</code> backs out:</p>
 <pre>[loop]
 [choice: Action below, buttons stay]
 > Strike = Strike
@@ -1066,6 +1066,15 @@ The floor gives way. You slide down into the dark.
   <a href="images/target.png"><img src="images/target.png" alt="A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view." loading="lazy"></a>
   <figcaption>Picking a target: the arrows move the red rectangle from foe to foe, and Other move goes back to the moves.</figcaption>
 </figure>
+
+<h3>Going back before the round</h3>
+<p>When each member picks a move in turn, let the player change their mind before the round starts. From the second member on, an option marked <code>[cancel]</code> among the moves goes back to the member before. Once every move is picked, a last choice lists them, each option going back to that member’s pick, beside one starting the round:</p>
+<pre>[choice: Plan below]
+> Start the round = Fight
+> Wren {Wren action} {Wren aim} = Wren [if: Wren action is not Done]
+> Bryn {Bryn action} {Bryn aim} = Bryn [if: Bryn action is not Done]
+> Back to Bryn = Back [cancel]</pre>
+<p>The values’ names give the options their words: with <code>[decision: Wren action = Strike as strikes | Flare as flares]</code>, the option reads “Wren strikes Rat A”. Keep a member’s move in its decisions only once it is picked whole, target included, so that backing out of a target leaves the move picked before. The Candlewick Undercroft does so in its scenes Pick actions and Confirm moves.</p>
 
 <h3>Several foes, each with its own counters</h3>
 <p><code>[stats]</code> gives every card of a kind of foe its own counters, so the story keeps one HP per rat without declaring them. <code>[foes: add]</code> adds one card at the end of the row, named or chosen by a value, for a fight of one to three random foes:</p>

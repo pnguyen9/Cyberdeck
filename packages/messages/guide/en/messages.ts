@@ -550,10 +550,15 @@ export const messages: Messages = {
         },
         target: {
             heading: "Picking a target",
-            onCards: "A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked <code>[cancel]</code> backs out:",
+            onCards: "A choice <code>on foes</code>, or <code>on party</code> for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a rectangle from card to card, red on the foes and green on the party, and Enter or a click picks one. A foe’s picture on the stage, or standing in a walk’s view, takes the click as its card does, and the pointer over either shows the rectangle on both. The page just before, which asks it, stays in the text box; where an option was picked since, such as a move, the prompt telling how to pick names it: “Wren strikes — pick a target…”. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked <code>[cancel]</code> backs out:",
             backOut: "It shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well (with the keys shown on the buttons, it shows <kbd>Esc</kbd>); a name such as Other move tells it from the menu’s own Back. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.",
             targetImage: "A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view.",
             targetCaption: "Picking a target: the arrows move the red rectangle from foe to foe, and Other move goes back to the moves.",
+        },
+        undo: {
+            heading: "Going back before the round",
+            lastChoice: "When each member picks a move in turn, let the player change their mind before the round starts. From the second member on, an option marked <code>[cancel]</code> among the moves goes back to the member before. Once every move is picked, a last choice lists them, each option going back to that member’s pick, beside one starting the round:",
+            valueWords: "The values’ names give the options their words: with <code>[decision: Wren action = Strike as strikes | Flare as flares]</code>, the option reads “Wren strikes Rat A”. Keep a member’s move in its decisions only once it is picked whole, target included, so that backing out of a target leaves the move picked before. The Candlewick Undercroft does so in its scenes Pick actions and Confirm moves.",
         },
         several: {
             heading: "Several foes, each with its own counters",
