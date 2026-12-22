@@ -1,5 +1,6 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import type { Messages } from '../i18n/messages'
+import { ARROW_DIRECTIONS, boxToward, type Box, type Direction } from '../input/arrowNavigation'
 import type { KeyUse } from '../input/keyUse'
 import type { PartyCard } from './partyCards'
 
@@ -21,6 +22,8 @@ export interface PartyOrderDependencies {
     reorder: (characterIds: readonly string[]) => void
     /** Gives the keyboard focus to a card, by its key. */
     focusCard: (key: string) => void
+    /** Where the cards stand on the screen, in the order they show: null for one not drawn. */
+    cardBoxes: () => readonly (Box | null)[]
     messages: () => Pick<Messages['player'], 'partyMemberLifted' | 'partyMemberMoved' | 'partyMemberDropped'>
 }
 
@@ -34,8 +37,9 @@ export interface PartyOrder {
     /** Told to screen readers as a card is lifted, moved and set down. */
     readonly announcement: ComputedRef<string>
     /**
-     * The arrows move from card to card, or move the card lifted one place, back or on; Enter or Space lifts the
-     * card focused and sets it down; Escape sets a card lifted back where it was, and else goes on to close the panel.
+     * The arrows move from card to card the way the cards stand (`boxToward`); with a card lifted, left and right move
+     * it one place back or on, up and down to the place of the card above or below it. Enter or Space lifts the card
+     * focused and sets it down; Escape sets a card lifted back where it was, and else goes on to close the panel.
      */
     pressKey: (press: PartyOrderKeyPress) => KeyUse
     onCardFocus: (key: string) => void
@@ -45,9 +49,6 @@ export interface PartyOrder {
     drop: (key: string) => void
     dragEnd: () => void
 }
-
-/** The keys that move back or on along the cards, read in order: the cards wrap over lines, so up and down go along too. */
-const STEPS: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
 
 /** The keys that lift and set down a card. */
 const LIFTING_KEYS: ReadonlySet<string> = new Set(['Enter', ' '])
@@ -87,9 +88,15 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
         dependencies.focusCard(key)
     }
 
-    function moveLifted(key: string, step: number) {
+    /** The place of the card an arrow reaches from the one at `index`, the way the cards stand. */
+    const placeToward = (index: number, direction: Direction) => boxToward(dependencies.cardBoxes(), index, direction)
+
+    function moveLifted(key: string, direction: Direction) {
         const order = keys()
-        const to = Math.min(Math.max(order.indexOf(key) + step, 0), order.length - 1)
+        const index = order.indexOf(key)
+        const to = direction === 'left' || direction === 'right'
+            ? Math.min(Math.max(index + (direction === 'left' ? -1 : 1), 0), order.length - 1)
+            : placeToward(index, direction)
 
         reorder(movedTo(order, key, to))
         said.value = { kind: 'moved', key }
@@ -111,7 +118,7 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
     function pressKey(press: PartyOrderKeyPress): KeyUse {
         const order = keys()
         const current = focusedKey.value !== null && order.includes(focusedKey.value) ? focusedKey.value : null
-        const step = STEPS[press.key]
+        const direction = ARROW_DIRECTIONS[press.key]
 
         if (press.key === 'Escape') {
             if (liftedKey.value === null || orderBeforeLift === null) {
@@ -124,12 +131,13 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
             return 'kept'
         }
 
-        if (step !== undefined) {
+        if (direction !== undefined) {
+            const isForward = direction === 'right' || direction === 'down'
+
             if (liftedKey.value !== null) {
-                moveLifted(liftedKey.value, step)
+                moveLifted(liftedKey.value, direction)
             } else {
-                const at = current === null ? (step > 0 ? -1 : order.length) : order.indexOf(current)
-                const next = order[Math.min(Math.max(at + step, 0), order.length - 1)]
+                const next = order[current === null ? (isForward ? 0 : order.length - 1) : placeToward(order.indexOf(current), direction)]
 
                 if (next !== undefined) {
                     focus(next)

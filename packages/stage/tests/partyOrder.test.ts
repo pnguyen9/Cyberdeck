@@ -20,8 +20,15 @@ function card(characterId: string): PartyCard {
     }
 }
 
-/** The party's cards as the stage would show them, following each order set, and the card focused last. */
+/**
+ * The party's cards as the stage would show them, following each order set, and the card focused last. They stand in
+ * one line, or with `columns`, in lines of that many cards.
+ */
 function partyOrderOf(...characterIds: string[]) {
+    return partyOrderIn(characterIds.length, characterIds)
+}
+
+function partyOrderIn(columns: number, characterIds: readonly string[]) {
     const cards = shallowRef(characterIds.map(card))
     const focused: string[] = []
     const order = usePartyOrder({
@@ -30,6 +37,12 @@ function partyOrderOf(...characterIds: string[]) {
             cards.value = ordered.map(characterId => card(characterId))
         },
         focusCard: key => focused.push(key),
+        cardBoxes: () => cards.value.map((_shown, place) => ({
+            left: (place % columns) * 120,
+            top: Math.floor(place / columns) * 200,
+            width: 100,
+            height: 180,
+        })),
         messages: () => messagesIn('en').player,
     })
     const names = () => cards.value.map(shown => shown.key)
@@ -39,17 +52,18 @@ function partyOrderOf(...characterIds: string[]) {
 }
 
 describe('the party set in order in the party check', () => {
-    it('moves the keyboard from card to card, the first arrow landing on an end', () => {
+    it('moves the keyboard from card to card along the line, around from its end, the first arrow landing on an end', () => {
         const { order, press, focused } = partyOrderOf('wren', 'bryn', 'garran')
 
         expect(press('ArrowRight')).toBe('kept')
         expect(order.focusedKey.value).toBe('wren')
+        press('ArrowRight')
+        press('ArrowRight')
+        press('ArrowRight')
         press('ArrowDown')
-        press('ArrowDown')
-        press('ArrowDown')
-        expect(focused).toEqual(['wren', 'bryn', 'garran', 'garran'])
+        expect(focused).toEqual(['wren', 'bryn', 'garran', 'wren', 'wren'])
         press('ArrowLeft')
-        expect(order.focusedKey.value).toBe('bryn')
+        expect(order.focusedKey.value).toBe('garran')
         expect(press('Escape')).toBe('unused')
         expect(press('Tab')).toBe('unused')
     })
@@ -72,6 +86,19 @@ describe('the party set in order in the party check', () => {
         expect(order.announcement.value).toBe('Garran set down, place 1 of 4.')
         press('ArrowRight')
         expect(order.focusedKey.value).toBe('wren')
+    })
+
+    it('moves up and down to the card above or below as the cards wrap over lines, a card lifted taking its place', () => {
+        const { order, names, press } = partyOrderIn(2, ['wren', 'bryn', 'garran', 'corin'])
+
+        order.onCardFocus('bryn')
+        press('ArrowDown')
+        expect(order.focusedKey.value).toBe('corin')
+        press('Enter')
+        press('ArrowUp')
+        expect(names()).toEqual(['wren', 'corin', 'bryn', 'garran'])
+        press('ArrowLeft')
+        expect(names()).toEqual(['corin', 'wren', 'bryn', 'garran'])
     })
 
     it('puts a card lifted back where it was with Escape, which closes nothing then', () => {
@@ -122,6 +149,7 @@ describe('the party set in order in the party check', () => {
             cards: () => [card('wren'), card('bryn')],
             reorder: () => { orders++ },
             focusCard: () => undefined,
+            cardBoxes: () => [],
             messages: () => messagesIn('en').player,
         })
 

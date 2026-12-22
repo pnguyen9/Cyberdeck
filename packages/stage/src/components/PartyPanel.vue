@@ -15,7 +15,7 @@ import OverlayPanel from './OverlayPanel.vue'
  * The party checked: its cards over the whole screen, larger than beside the view, each with every gauge shown on it,
  * under the gauges of the whole party, `on the party`, until the player closes them. Opened by the Party button during
  * a walk, its key, or `[check party]`. A card dragged onto another takes its place; with the keyboard, Enter lifts the
- * card focused, the arrows move it and Enter sets it down.
+ * card focused, the arrows move it the way the cards stand and Enter sets it down.
  *
  * `showsKeys`: the close button shows its key, as the player's settings ask.
  */
@@ -39,6 +39,7 @@ const order = usePartyOrder({
     cards: () => props.cards,
     reorder: characterIds => emit('reorder', characterIds),
     focusCard: key => handles.get(key)?.focus(),
+    cardBoxes: () => props.cards.map(card => handles.get(card.key)?.getBoundingClientRect() ?? null),
     messages: () => messages.value.player,
 })
 const { focusedKey, liftedKey, dropKey, announcement } = order
