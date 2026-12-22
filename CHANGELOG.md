@@ -1,5 +1,41 @@
 # Changelog
 
+## 3.16.0 — unreleased
+
+### Both applications
+- **A gauge of the whole party**: a gauge written `on the party`, `[gauge: XP / {Next XP} blue numbers
+  on the party = Level {Level}]`, shows over the cards of the party check (the Party button,
+  `[check party]`) and nowhere else, neither in a corner nor on a card. A game using one is of story
+  format 3.16, which needs Datajack 3.16: an older Datajack says the game needs a newer one.
+- **The party's order, set by the player**: in the party check, drag a card onto another's place, by
+  mouse, finger or pen, or tap a card, then the card whose place it takes (tap it again to put it
+  back); with the keyboard, press Enter on a card, move it with the arrows and press Enter again,
+  Escape putting it back. The party's cards beside the view and in fights follow the order, every
+  later `[party]` keeps it with a member joining last, and saves keep it.
+- **Arrows go the way the options stand**: at a choice, the arrows move from option to option as
+  they stand on the screen: left and right along a row (a fight's moves below the stage), up and
+  down a column, in every direction over rows that wrap, round from one end to the other, as on a
+  grid. The small button backing out (Back, Other move, Go on) is reached like any other, Escape
+  still pressing it; picking a target on cards, the arrows reach it and come back up to the cards.
+- At a choice, the left and right arrows no longer go back or on, so pressing left no longer says
+  that game mode forbids going back. Backspace, Page Up, the wheel and the ◀ Back button still go
+  back.
+- On a grid (Knee-Deep's treasure chests), the arrows go round at the end of a row or column, and
+  bring the focus back to the tiles after a click beside them. While a panel is open over a choice
+  or a grid, the arrows stay with the panel.
+- **A foe's picture takes the click as its card**: at a choice on the foes' cards, clicking a foe's
+  picture on the stage, or its figure in a walk's or a street's view, picks that foe, as clicking
+  its card does. The pointer over a card offered, or over its foe's picture, shows the rectangle on
+  both. The keyboard and screen readers still pick on the cards.
+
+### Samples
+- **The Candlewick Undercroft**: the party's shared level and experience show in the Party view,
+  where they stood on Wren's card and the French label was cut short.
+- **The Candlewick Undercroft**: a move can be taken back before the round. From the second member
+  on, Back to Wren (or Escape) returns to the previous member's move; once every move is picked, the
+  round's moves are listed with Start the round, each line going back to that member's pick alone,
+  Escape to the last. The guide's fights section shows how a story does the same.
+
 ## 3.15.0 — 2026-12-21
 
 ### Both applications
