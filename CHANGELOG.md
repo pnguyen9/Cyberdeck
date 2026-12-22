@@ -36,7 +36,9 @@
 - **The Candlewick Undercroft**: a move can be taken back before the round. From the second member
   on, Back to Wren (or Escape) returns to the previous member's move; once every move is picked, the
   round's moves are listed with Start the round, each line going back to that member's pick alone,
-  Escape to the last. The guide's fights section shows how a story does the same.
+  Escape to the last. The list reads as changes, "Change Wren: strikes Moth", each line reopening that
+  member's pick, Start the round first so that Enter starts it. The guide's fights section shows how a
+  story does the same.
 - **Knee-Deep**: options that only back out of a menu (leaving the shop or the tavern, Just looking,
   Nothing for now, Back to the shelves, turning down the bakery or a stamp) are small Back buttons that
   Escape, a right click or a two-finger tap press too, and the menu before opens again on the option
