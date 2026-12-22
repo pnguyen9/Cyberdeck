@@ -134,6 +134,25 @@ describe('a code asked for', () => {
         expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
     })
 
+    it('keeps the name the field shows apart from the decision, and writes it back, for a code and a number', () => {
+        const story = storyFromText([
+            '[ask code: Riddle as Énigme = bougie]',
+            '[if: Riddle is right]',
+            'Bien.',
+            '[end]',
+            '[ask number: Bet as Mise = 10, from 1 to 20]',
+            'Done.',
+        ])
+        const nodes = flattenStoredNodes(required(story.chapters[0]).nodes)
+        const written = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        expect(story.project.decisions.map(decision => decision.name)).toEqual(['Riddle'])
+        expect(nodes.find(node => node.type === 'askCode')).toMatchObject({ shownAs: 'Énigme' })
+        expect(nodes.find(node => node.type === 'askNumber')).toMatchObject({ shownAs: 'Mise' })
+        expect(written).toContain('[ask code: Riddle as Énigme = bougie]')
+        expect(written).toContain('[ask number: Bet as Mise = 10, from 1 to 20]')
+    })
+
     it('is followed both ways when looking for a page, and when readying the pictures ahead', () => {
         const story = storyFromText(VAULT)
 

@@ -303,7 +303,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                 case 'choice':
                     return { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true }
                 case 'code': {
-                    const name = nameOf(story().project.decisions, entry.ask.decisionId)
+                    const name = entry.ask.shownAs ?? nameOf(story().project.decisions, entry.ask.decisionId)
                     const messages = dependencies.storyLines()
                     const text = entry.isRight ? messages.codeEnteredRight({ name }) : messages.codeEnteredWrong({ name })
 

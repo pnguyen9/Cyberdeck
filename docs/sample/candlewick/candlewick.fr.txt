@@ -598,7 +598,7 @@ Wren regarde la bougie dans sa lanterne. Elle était grande quand Hesper l’a a
 — Garran : Grande quand elle est jeune, petite quand elle est vieille. Tu la tiens dans ta main, petit. C’est une bougie.
 [set: Riddle = right]
 [else]
-[ask code: Riddle = bougie | une bougie | chandelle | une chandelle | cierge | un cierge]
+[ask code: Riddle as Énigme = bougie | une bougie | chandelle | une chandelle | cierge | un cierge]
 [end]
 [if: Riddle is right]
 [sound: lock]

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { shallowRef } from 'vue'
-import { CODE_FIELD_LENGTH, MAXIMUM_ASKED_NAME_LENGTH, type Counter, type Decision, type PlayerStep } from '@cyberdeck/core'
+import { CODE_FIELD_LENGTH, MAXIMUM_ASKED_NAME_LENGTH, type Counter, type Decision, type PlayerStep, type StoredAskCode } from '@cyberdeck/core'
 import { messagesIn } from '../src/i18n/messages'
 import { useAskedQuestion, type AskedField } from '../src/player/useAskedQuestion'
 import { inScope, stopScopes } from './effectScopes'
@@ -17,9 +17,10 @@ const VAULT_DOOR: Decision = {
     implicit: true,
 }
 const NAME_STEP: PlayerStep = { type: 'ask', ask: { type: 'ask', id: 'node', askedNameId: 'hero' } }
+const CODE_STEP_ASK: StoredAskCode = { type: 'askCode', id: 'node', decisionId: 'vault', rightValueId: 'right', wrongValueId: 'wrong', answers: ['swordfish'] }
 const CODE_STEP: PlayerStep = {
     type: 'askCode',
-    ask: { type: 'askCode', id: 'node', decisionId: 'vault', rightValueId: 'right', wrongValueId: 'wrong', answers: ['swordfish'] },
+    ask: CODE_STEP_ASK,
 }
 
 function numberStep(minimum: number | null, maximum: number | null): PlayerStep {
@@ -70,6 +71,17 @@ describe('the question asked', () => {
         })
 
         expect(labels).toEqual([['asked-name', 'Hero'], ['asked-number', 'Money'], ['asked-code', 'Vault door'], [null, null]])
+    })
+
+    it('names a code or a number by the name its tag gives the field, in the text\'s language, when it gives one', () => {
+        const codeStep: PlayerStep = { type: 'askCode', ask: { ...CODE_STEP_ASK, shownAs: 'Énigme' } }
+        const { question, step } = questionOn(codeStep)
+        const codeLabel = question.askedLabel()
+        const asksNumber = numberStep(null, null)
+
+        step.value = asksNumber.type === 'askNumber' ? { ...asksNumber, ask: { ...asksNumber.ask, shownAs: 'Mise' } } : asksNumber
+
+        expect([codeLabel, question.askedLabel()]).toEqual(['Énigme', 'Mise'])
     })
 })
 

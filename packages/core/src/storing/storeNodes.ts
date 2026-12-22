@@ -137,6 +137,7 @@ function storeAskCodeNode(node: AskCodeNode, id: string, { decisions }: NodeStor
         type: 'askCode',
         id,
         decisionId: decision.id,
+        ...(node.shownAs === undefined ? {} : { shownAs: node.shownAs }),
         rightValueId: decisions.findValue(decision, CODE_VALUES.right).id,
         wrongValueId: decisions.findValue(decision, CODE_VALUES.wrong).id,
         answers: node.answers,

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { PlayableStory } from '../../src/index'
+import { flattenStoredNodes, nameOf, type PlayableStory } from '../../src/index'
 import { playThrough, type PageSeen } from './candlewickAutoplay'
 import { candlewick, candlewickInFrench } from './candlewickStory'
 
@@ -137,6 +137,13 @@ describe('the sample played in French', () => {
 
         expect(shown.filter(text => english.test(text))).toEqual([])
         expect(shown.filter(text => text.includes('{'))).toEqual([])
+    })
+
+    it('names the box where the riddle is answered in French, its decision still the one the English text tests', () => {
+        const story = candlewickInFrench()
+        const riddles = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).filter(node => node.type === 'askCode')
+
+        expect(riddles.map(riddle => [nameOf(story.project.decisions, riddle.decisionId), riddle.shownAs])).toEqual([['Riddle', 'Énigme']])
     })
 
     it('names each foe with its article, as the narration does', () => {

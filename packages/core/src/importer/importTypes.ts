@@ -168,6 +168,8 @@ export interface AskNumberNode {
     type: 'askNumber'
     sourceLine: number
     counter: string
+    /** `Bet as Mise`: the name players read on the field, in the text's language. */
+    shownAs?: string
     defaultAmount: number
     /** The decimals the number proposed is written with: those of a counter it makes. */
     decimals: number
@@ -183,6 +185,8 @@ export interface AskCodeNode {
     type: 'askCode'
     sourceLine: number
     decision: string
+    /** `Riddle as Énigme`: the name players read on the field, in the text's language. */
+    shownAs?: string
     answers: string[]
     exact: boolean
 }

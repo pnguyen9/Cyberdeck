@@ -13,7 +13,7 @@ export interface AskedCodeDependencies {
     answer: (typed: string) => void
 }
 
-/** The code asked: the name of the decision it gives `right` or `wrong`. */
+/** The code asked: the name on the field, the one the tag gives it (`Riddle as Énigme`) or that of the decision it gives `right` or `wrong`. */
 export interface AskedCode {
     name: string
 }
@@ -39,7 +39,7 @@ export function useAskedCode(dependencies: AskedCodeDependencies): AskedCodeQues
     const askedCode = computed((): AskedCode | null => {
         const step = dependencies.step()
 
-        return step.type === 'askCode' ? { name: nameOf(dependencies.decisions(), step.ask.decisionId) } : null
+        return step.type === 'askCode' ? { name: step.ask.shownAs ?? nameOf(dependencies.decisions(), step.ask.decisionId) } : null
     })
     const typedCode = ref('')
     const isTooLong = computed(() => codeLength(typedCode.value) > MAXIMUM_CODE_LENGTH)

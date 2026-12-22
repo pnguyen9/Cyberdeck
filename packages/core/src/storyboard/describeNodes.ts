@@ -136,6 +136,11 @@ function boundText(bound: StoredAskBound, counter: Counter | undefined, project:
         : `{${counterNameOf(project, bound.counterId)}}`
 }
 
+/** ` as Énigme` after the name asked for, when the field shows another name; nothing otherwise. */
+function shownAsText(shownAs: string | undefined): string {
+    return shownAs === undefined ? '' : ` as ${shownAs}`
+}
+
 /** `ask number: Bet = 10, from 1 to {Money}`, as the tag is written. */
 export function describeAskNumber(node: StoredAskNumber, project: ProjectDocument): string {
     const counter = counterById(project, node.counterId)
@@ -144,12 +149,16 @@ export function describeAskNumber(node: StoredAskNumber, project: ProjectDocumen
     const maximum = bound(node.maximum)
     const bounds = [...(minimum === null ? [] : [`from ${minimum}`]), ...(maximum === null ? [] : [`to ${maximum}`])].join(' ')
 
-    return `ask number: ${counter?.name ?? '?'} = ${writtenAmount(node.defaultAmount, counter ?? {})}${bounds === '' ? '' : `, ${bounds}`}`
+    const asked = `${counter?.name ?? '?'}${shownAsText(node.shownAs)}`
+
+    return `ask number: ${asked} = ${writtenAmount(node.defaultAmount, counter ?? {})}${bounds === '' ? '' : `, ${bounds}`}`
 }
 
 /** `ask code: Vault door = swordfish | sword fish, exact`, as the tag is written. */
 export function describeAskCode(node: StoredAskCode, project: ProjectDocument): string {
-    return `ask code: ${nameOf(project.decisions, node.decisionId)} = ${node.answers.join(' | ')}${node.exact === true ? ', exact' : ''}`
+    const asked = `${nameOf(project.decisions, node.decisionId)}${shownAsText(node.shownAs)}`
+
+    return `ask code: ${asked} = ${node.answers.join(' | ')}${node.exact === true ? ', exact' : ''}`
 }
 
 /**

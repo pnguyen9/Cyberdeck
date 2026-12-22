@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.16.1 — unreleased
+
+### Both applications
+- **A translated name on the box where players type a code or a number**: `[ask code: Riddle as Énigme
+  = bougie]` and `[ask number: Bet as Mise = 10]` show *Énigme* and *Mise* on the field and in the
+  log, while conditions still test `Riddle` and `Bet`, so progress is shared between languages. Without
+  `as`, the field shows the decision's or counter's name, as before; an older Datajack does the same.
+
+### Samples
+- The Candlewick Undercroft in French names its riddle *Énigme*, not *Riddle*.
+
 ## 3.16.0 — 2026-12-22
 
 ### Both applications

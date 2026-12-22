@@ -116,6 +116,7 @@ function readAskedNumber({ directive, text, line }: WrittenControl, context: Con
         type: 'askNumber',
         sourceLine: line,
         counter: asked.counter,
+        ...(asked.shownAs === undefined ? {} : { shownAs: asked.shownAs }),
         defaultAmount: asked.defaultAmount,
         decimals: asked.decimals,
         minimum: asked.minimum,
@@ -134,7 +135,7 @@ function readAskedCode({ directive, text, line }: WrittenControl, context: Contr
         context.addProblem('error', 'invalidAskCode', line, subjectOf(text))
         return
     }
-    const { decision, answers, exact } = asked
+    const { decision, shownAs, answers, exact } = asked
 
     if (answers.length === 0) {
         context.addProblem('error', 'codeWithoutAnswer', line, decision)
@@ -143,7 +144,7 @@ function readAskedCode({ directive, text, line }: WrittenControl, context: Contr
     for (const answer of answers.filter(candidate => codeLength(candidate) > MAXIMUM_CODE_LENGTH)) {
         context.addProblem('error', 'codeTooLong', line, answer)
     }
-    context.addNodeAfterStage({ type: 'askCode', sourceLine: line, decision, answers, exact })
+    context.addNodeAfterStage({ type: 'askCode', sourceLine: line, decision, ...(shownAs === undefined ? {} : { shownAs }), answers, exact })
 }
 
 function readGaugeDirective({ directive, text, line }: WrittenControl, context: ControlContext) {

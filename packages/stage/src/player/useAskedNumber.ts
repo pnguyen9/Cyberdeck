@@ -20,6 +20,8 @@ export interface AskedNumberDependencies {
 
 /** The number asked: its counter, its bounds and the number proposed, as players read them. */
 export interface AskedNumber {
+    /** The name on the field: the one the tag gives it, `Bet as Mise`, or the counter's. */
+    name: string
     counter: Pick<Counter, 'name' | 'decimals'>
     minimum: string | null
     maximum: string | null
@@ -63,6 +65,7 @@ export function useAskedNumber(dependencies: AskedNumberDependencies): AskedNumb
         const { step, counter, shown } = asking.value
 
         return {
+            name: step.ask.shownAs ?? counter.name,
             counter,
             minimum: step.minimum === null ? null : shown(step.minimum),
             maximum: step.maximum === null ? null : shown(step.maximum),

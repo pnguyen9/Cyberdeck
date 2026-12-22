@@ -30,6 +30,7 @@ export function storeAskNumberNode(node: AskNumberNode, id: string, { counters }
         type: 'askNumber',
         id,
         counterId: counter.id,
+        ...(node.shownAs === undefined ? {} : { shownAs: node.shownAs }),
         defaultAmount: unitsOf(node.defaultAmount, counter),
         minimum: bound(node.minimum),
         maximum: bound(node.maximum),

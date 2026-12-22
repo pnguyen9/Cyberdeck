@@ -705,12 +705,13 @@ A translation lives in the same project, beside your story: the same chapters, p
 …
 ```
 
-Or pick it under **Language of the text**, in the Import tab, by its name or its code. A whole story, `[import: story fr]`, lays its chapters over yours, in order: its first chapter becomes your first chapter in French. Chapters imported on their own fill the first places not translated yet, and the Import tab says which before you import; to put one elsewhere, choose **In place of a chapter**. A chapter not translated yet says *not written in French yet* on the story's level, with your title in its place. Scenes are matched by name, so their names stay untranslated, like the tags: `[bg: rooftop]`, `[enter: marie]`, and the names of decisions and their values. What players read can be translated, though: an ending's name, a character's, on its plate and its card, and the words a value shows as in `{Foe}` and the Journal, the value itself still what conditions and choices read:
+Or pick it under **Language of the text**, in the Import tab, by its name or its code. A whole story, `[import: story fr]`, lays its chapters over yours, in order: its first chapter becomes your first chapter in French. Chapters imported on their own fill the first places not translated yet, and the Import tab says which before you import; to put one elsewhere, choose **In place of a chapter**. A chapter not translated yet says *not written in French yet* on the story's level, with your title in its place. Scenes are matched by name, so their names stay untranslated, like the tags: `[bg: rooftop]`, `[enter: marie]`, and the names of decisions and their values. What players read can be translated, though: an ending's name, a character's, on its plate and its card, the words a value shows as in `{Foe}` and the Journal, the value itself still what conditions and choices read, and the name on the box where players type a code or a number:
 
 ```text
 [ending: The Empty Room = La Chambre vide]
 [character: Moth as Teigne]
 [decision: Foe = Rat as le rat | Moth as la teigne]
+[ask code: Riddle as Énigme = un écho | écho]
 ```
 
 Where a language gives its words a gender, a line can agree with the value it names. End a value's words, or a character's name, with its gender in that language: `(masculine)`, `(feminine)` or `(neuter)`, a character's alone when its name stays as it is. Then write the agreeing words in braces, after the decision's name and a colon, one form per gender in that order, parted by `|`: `{Foe: vaincu | vaincue}` reads *vaincue* while Foe holds the moth. A value without a gender takes the gender of the character it names, a foe's card included, so the party and the foes are marked once, on their characters; a value of no gender, or several values that differ, take the first form. Two forms are enough for a language without neuter.

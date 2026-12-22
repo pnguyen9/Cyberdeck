@@ -282,12 +282,12 @@ function boundWritten(written: string): AskBound | null {
 
 /**
  * `Bet = 10, from 1 to {Money}` → the counter, the number proposed with the decimals it is written with,
- * and the two bounds, each a number or a `{Counter}`. Either bound may be left out, or both. Null for
- * anything else.
+ * and the two bounds, each a number or a `{Counter}`. Either bound may be left out, or both. `Bet as Mise = 10`
+ * gives the field the name players read, `shownAs`. Null for anything else.
  */
 export function readAskNumber(
     text: string,
-): { counter: string; defaultAmount: number; decimals: number; minimum: AskBound | null; maximum: AskBound | null } | null {
+): { counter: string; shownAs?: string; defaultAmount: number; decimals: number; minimum: AskBound | null; maximum: AskBound | null } | null {
     const bound = String.raw`([+-]?\d+(?:\.\d+)?|\{[^{}]+\})`
     const pattern = new RegExp(String.raw`^(.+?)\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(?:,\s*(?:from\s+${bound})?\s*(?:to\s+${bound})?)?$`, 'i')
     const parts = pattern.exec(text.trim())
@@ -304,7 +304,9 @@ export function readAskNumber(
     if (defaultAmount === null || minimum === undefined || maximum === undefined) {
         return null
     }
-    return { counter: required(parts[1]).trim(), defaultAmount, decimals: decimalsWritten(required(parts[2])), minimum, maximum }
+    const { name, shownAs } = readShownAs(required(parts[1]))
+
+    return { counter: name, ...(shownAs === undefined ? {} : { shownAs }), defaultAmount, decimals: decimalsWritten(required(parts[2])), minimum, maximum }
 }
 
 /** `on the party` after a gauge's looks: the bar belongs to the whole party, shown in the party check. */
@@ -479,16 +481,17 @@ function readDecisionAndLayout(
 
 /**
  * `Vault door = swordfish | sword fish`, `, exact` at the end → the decision, the answers taken as right
- * as written, and whether they must match exactly. Null when no decision is named; the answers may be none.
+ * as written, and whether they must match exactly. `Riddle as Énigme = …` gives the field the name players read,
+ * `shownAs`. Null when no decision is named; the answers may be none.
  */
-export function readAskCode(written: string): { decision: string; answers: string[]; exact: boolean } | null {
+export function readAskCode(written: string): { decision: string; shownAs?: string; answers: string[]; exact: boolean } | null {
     const exactEnd = /,\s*exact\s*$/i.exec(written)
     const asked = exactEnd === null ? written : written.slice(0, exactEnd.index)
     const equalsIndex = asked.indexOf('=')
-    const decision = (equalsIndex === -1 ? asked : asked.slice(0, equalsIndex)).trim()
+    const { name: decision, shownAs } = readShownAs(equalsIndex === -1 ? asked : asked.slice(0, equalsIndex))
     const answers = equalsIndex === -1 ? [] : asked.slice(equalsIndex + 1).split('|').map(answer => answer.trim()).filter(answer => answer !== '')
 
-    return decision === '' ? null : { decision, answers, exact: exactEnd !== null }
+    return decision === '' ? null : { decision, ...(shownAs === undefined ? {} : { shownAs }), answers, exact: exactEnd !== null }
 }
 
 /** `Clues = Letter` → decision and value. Null when either is missing. */

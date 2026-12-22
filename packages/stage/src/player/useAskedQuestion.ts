@@ -91,7 +91,7 @@ export function useAskedQuestion(dependencies: AskedQuestionDependencies): Asked
             return {
                 ...plainField,
                 fieldId: 'asked-number',
-                label: askedNumber.counter.name,
+                label: askedNumber.name,
                 placeholder: askedNumber.proposed,
                 maxlength: NUMBER_FIELD_LENGTH,
                 inputmode: 'decimal',

@@ -754,6 +754,8 @@ export interface StoredAskNumber {
     type: 'askNumber'
     id: string
     counterId: string
+    /** `Bet as Mise`: the name players read on the field, in the chapter's language; the counter's own name without it. Since 3.16.1. */
+    shownAs?: string
     defaultAmount: number
     minimum: StoredAskBound | null
     maximum: StoredAskBound | null
@@ -768,6 +770,8 @@ export interface StoredAskCode {
     type: 'askCode'
     id: string
     decisionId: string
+    /** `Riddle as Énigme`: the name players read on the field, in the chapter's language; the decision's own name without it. Since 3.16.1. */
+    shownAs?: string
     rightValueId: string
     wrongValueId: string
     answers: string[]
