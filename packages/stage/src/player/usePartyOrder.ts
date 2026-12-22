@@ -42,8 +42,8 @@ export interface PartyOrder {
     pressKey: (press: PartyOrderKeyPress) => KeyUse
     onCardFocus: (key: string) => void
     /**
-     * A click or a tap on a card: the first lifts it, a second on another card drops it in that card's place, one on
-     * the card lifted puts it back. The click ending a drag is the drag's.
+     * A click on a card: a tap, as `tap` reads it, when no pointer's tap or drag just took it; a screen reader's or a
+     * pen's click without pointer events among them.
      */
     onCardClick: (key: string) => void
     /** A pointer pressed, moved, let go of or taken away by the browser: a drag of a card onto another's place. */
@@ -78,8 +78,8 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
     const dragOffset = ref<{ x: number; y: number } | null>(null)
     /** The order as the card was lifted, which putting it back sets again. */
     let orderBeforeLift: string[] | null = null
-    /** A drag just ended: the click the browser may send after it is not a tap. */
-    let isClickDragged = false
+    /** A pointer's tap or drag just ended: the click the browser may send after it is theirs, done already. */
+    let isClickTaken = false
     /** A card is dragged: the card under the pointer is the one beneath it. */
     let isDragging = false
     const said = ref<{ kind: 'lifted' | 'moved' | 'dropped' | 'putBack'; key: string } | null>(null)
@@ -184,7 +184,21 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
         return 'unused'
     }
 
+    /** A tap or a click on a card: the first lifts it, a second on another card drops it there, one on itself puts it back. */
+    function tap(key: string) {
+        const lifted = liftedKey.value
+
+        if (lifted === null) {
+            lift(key)
+        } else if (lifted === key) {
+            putBack()
+        } else {
+            dropOn(lifted, key)
+        }
+    }
+
     const drag = createPointerDrag<string>({
+        tap,
         itemAt: (pointX, pointY) => dependencies.cardAt(pointX, pointY, isDragging ? liftedKey.value : null),
         start: key => {
             // A card lifted before stays where its moves put it: the drag lifts the card under the pointer.
@@ -241,20 +255,14 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
             focusedKey.value = key
         },
         onCardClick: key => {
-            const lifted = liftedKey.value
-
-            if (isClickDragged) {
-                isClickDragged = false
-            } else if (lifted === null) {
-                lift(key)
-            } else if (lifted === key) {
-                putBack()
+            if (isClickTaken) {
+                isClickTaken = false
             } else {
-                dropOn(lifted, key)
+                tap(key)
             }
         },
         pointerDown: place => {
-            isClickDragged = false
+            isClickTaken = false
             drag.down(place)
         },
         pointerMove: place => {
@@ -265,7 +273,7 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
             }
         },
         pointerUp: place => {
-            isClickDragged = drag.up(place)
+            isClickTaken = drag.up(place)
         },
         pointerCancel: pointerId => {
             drag.cancel(pointerId)

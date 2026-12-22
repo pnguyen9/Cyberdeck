@@ -8,10 +8,11 @@ export interface PointerPlace {
 /**
  * What a drag of an item of a list does, the list telling which item stands under a point. `start` is told once the
  * pointer has moved past the threshold, `over` as it moves on (null between items), `drop` as it is let go of over an
- * item or none, `cancel` when the browser takes the pointer away.
+ * item or none, `cancel` when the browser takes the pointer away. `tap` is told of a press let go of without a drag.
  */
 export interface PointerDragHandlers<Key> {
     itemAt: (x: number, y: number) => Key | null
+    tap: (key: Key) => void
     start: (key: Key) => void
     over: (key: Key | null) => void
     drop: (key: Key | null) => void
@@ -26,15 +27,16 @@ export interface PointerDrag {
     down: (place: PointerPlace) => boolean
     /** A move: how far the pointer is from where it was pressed while it drags, null before or without a drag. */
     move: (place: PointerPlace) => { x: number; y: number } | null
-    /** A release: whether it ended a drag, the click that may follow then being the drag's, not a tap. */
+    /** A release, ending a drag or a tap: true when it ended either, the click that may follow then being theirs. */
     up: (place: PointerPlace) => boolean
     cancel: (pointerId: number) => void
 }
 
 /**
  * Follows one pointer pressed on an item of a list, through the moves that drag it, to the item it is let go of over.
- * A press that never moves past the threshold is no drag: its click stays a tap. Plain logic, without a page: the list
- * hands it the pointer's places and says which item stands where.
+ * A press that never moves past the threshold is no drag but a tap of the item, told as it is let go of, so that a
+ * browser sending no click after a touch taps all the same. Plain logic, without a page: the list hands it the
+ * pointer's places and says which item stands where.
  */
 export function createPointerDrag<Key>(handlers: PointerDragHandlers<Key>, threshold = DRAG_THRESHOLD): PointerDrag {
     let press: { pointerId: number; x: number; y: number; key: Key; isDragging: boolean } | null = null
@@ -68,14 +70,16 @@ export function createPointerDrag<Key>(handlers: PointerDragHandlers<Key>, thres
             if (press?.pointerId !== pointerId) {
                 return false
             }
-            const wasDragging = press.isDragging
+            const { isDragging, key } = press
 
             press = null
 
-            if (wasDragging) {
+            if (isDragging) {
                 handlers.drop(handlers.itemAt(x, y))
+            } else {
+                handlers.tap(key)
             }
-            return wasDragging
+            return true
         },
         cancel: pointerId => {
             if (press?.pointerId === pointerId) {
