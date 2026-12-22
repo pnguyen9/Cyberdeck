@@ -32,7 +32,7 @@ export default async function check(page, { url, serve }) {
         await page.evaluate(`[...document.querySelector('.export .chapters').closest('fieldset').querySelectorAll('p.muted')]
             .map(paragraph => paragraph.textContent.trim())`),
         [
-            'The game carries 1 of the 121 scenes, the one played by the chapters ticked (Heavy purse).',
+            'The game carries 1 of the 126 scenes, the one played by the chapters ticked (Heavy purse).',
             'The dungeons Undercroft, Deep, Halls and Hive stay out of the game: no chapter ticked walks them.',
         ],
     )
@@ -45,7 +45,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'its manifest names the scenes and dungeons left out, in the format older players refuse, the project without dungeons',
         [manifest.archiveFormat, manifest.leftOut.sceneIds.length, manifest.leftOut.dungeonIds.length, manifest.project.dungeons.length],
-        [2, 120, 4, 0],
+        [2, 125, 4, 0],
     )
     page.check(
         'and none of the backgrounds, characters, music or sounds of the scenes and dungeons left out',
