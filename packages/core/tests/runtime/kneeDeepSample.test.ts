@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { StoryRuntime } from '../../src/index'
+import { flattenStoredNodes, StoryRuntime } from '../../src/index'
 import { named } from '../named'
 import { playOn, sampleStory, seededRandom, type SamplePlayer } from './samplePlay'
 
@@ -112,6 +112,24 @@ const seenAllBut = (...left: string[]) => (runtime: StoryRuntime) => {
 }
 
 describe('the Knee-Deep sample', () => {
+    it('marks the options that only back out of a menu as backing out, and no other', () => {
+        const cancelling = flattenStoredNodes(story.chapters.flatMap(chapter => chapter.nodes))
+            .flatMap(node => node.type === 'choice' ? node.options.filter(option => option.cancel === true) : [])
+            .map(option => option.text)
+
+        expect(cancelling).toEqual([
+            'No, the cheese needs me',
+            'Leave the shop ({Gold} gold left)',
+            'Just looking',
+            'Back to the square',
+            'No thanks',
+            'Nothing for now',
+            'Back to the shelves',
+            'Back to the shelves',
+            'Back to the shelves',
+        ])
+    })
+
     it('meets every oddity before any comes back, and never the same one twice in a row', () => {
         const oddityCount = odd.values.length
 

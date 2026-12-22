@@ -1,7 +1,8 @@
 // The Knee-Deep sample in docs/sample/knee-deep. Its text imports without a problem, and its files, given
 // as the zip they come in, each find their entry, its cover the game's. Played, it first asks whether to
 // play the adventure or go sightseeing, then the hero is named. The town offers its three places, the
-// journal shows the hero's to-hit and armour by readable names, and the Delve shows the hero's gauge and
+// journal shows the hero's to-hit and armour by readable names, the tavern and its kitchen back out by Escape to the
+// option picked before, and the Delve shows the hero's gauge and
 // three doors with what lies behind them. Then a player picking at random wanders it for a while,
 // fighting, opening chests and meeting odd folk, and never finds the game stuck or a value left unfilled.
 // The Lost Property, once met, can be neither talked round nor run from.
@@ -69,6 +70,47 @@ async function arrowsAlongMoves(page) {
         (await options(page)).length > 0,
     ], [true, first, true])
 }
+/** The text of the small button backing out of the choice shown, null for none. */
+const backOutButton = page => page.evaluate(`document.querySelector('.viewport .option.cancel')?.firstChild.textContent.trim() ?? null`)
+
+/**
+ * In the tavern, then its kitchen, the options that only back out are small buttons apart, which Escape presses: out of
+ * the kitchen, the tavern opens on the kitchen again, and out of the tavern, the town on the tavern.
+ */
+async function backingOutOfTheTavern(page) {
+    await pick(page, 'The Tipsy Anvil, the tavern')
+    await pause(300)
+    await untilOptions(page)
+    const tavernBackOut = await backOutButton(page)
+
+    await focusOnceArmed(page)
+    await pick(page, (await options(page)).find(option => option.includes('cooking, Barnaby')))
+    await pause(300)
+    await untilOptions(page)
+    const kitchenBackOut = await backOutButton(page)
+
+    await page.screenshot('kitchen')
+    await focusOnceArmed(page)
+    await pressAll(page, ['Escape'])
+    await untilOptions(page)
+    const backInTavern = await focusOnceArmed(page)
+
+    await pressAll(page, ['Escape'])
+    await untilOptions(page)
+    page.check(
+        'the tavern and its kitchen back out by a small button Escape presses, each choice before opening on the option picked there',
+        [tavernBackOut, kitchenBackOut, backInTavern?.includes('cooking, Barnaby'), await focusOnceArmed(page), await backOutButton(page)],
+        ['Back to the square', 'Nothing for now', true, 'The Tipsy Anvil, the tavern', null],
+    )
+}
+
+/** Waits for the options shown to arm, then gives the text of the option the focus went to as they armed. */
+async function focusOnceArmed(page) {
+    await page.waitFor('.viewport .armed .option')
+    await pause(200)
+    return focusedOption(page)
+}
+
 const gaugeLabels = page => page.evaluate(`[...document.querySelectorAll('.viewport .gauge .label')].map(label => label.textContent)`)
 
 async function untilOptions(page, limit = 30) {
@@ -144,6 +186,7 @@ export default async function check(page, { url }) {
     )
     await page.press('Escape')
     await pause(300)
+    await backingOutOfTheTavern(page)
     await pick(page, 'Down into the Delve (30 of 30 HP)')
     await pause(400)
     await untilOptions(page)
