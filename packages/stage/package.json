@@ -13,6 +13,7 @@
     "./listText": "./src/i18n/listText.ts",
     "./archiveSentences": "./src/i18n/archiveSentences.ts",
     "./saveSlots": "./src/shared/saveSlots.ts",
+    "./arrowNavigation": "./src/input/arrowNavigation.ts",
     "./messageFormat": "./src/shared/messageFormat.ts",
     "./locales": "./src/i18n/locales.ts",
     "./compiledMessages": "./src/i18n/compiledMessages.ts",

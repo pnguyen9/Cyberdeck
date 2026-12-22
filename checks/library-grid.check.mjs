@@ -1,8 +1,9 @@
 // Datajack's library as a grid of square cards, each unfolding the game's full card in a panel below
-// its row: one Tab stop for the whole grid, the arrows moving from card to card by rows, Home and End;
-// Enter unfolds a card, Tab goes into its panel, Escape folds it back onto its card, Enter on another
-// card moves the panel, and Tab leaves the grid in one press. Escape on a question in the panel cancels
-// it alone; a game removed hands the focus to the next card. Arrows outside the cards scroll the page.
+// its row: one Tab stop for the whole grid, the arrows moving from card to card by rows, round from the
+// end of a row, Home and End; Enter unfolds a card, Tab goes into its panel, Escape folds it back onto
+// its card, Enter on another card moves the panel, and Tab leaves the grid in one press. Escape on a
+// question in the panel cancels it alone; a game removed hands the focus to the next card. Arrows
+// outside the cards scroll the page.
 import { addSample, createProfile } from './harness.mjs'
 
 export const app = 'datajack'
@@ -74,6 +75,9 @@ async function tabAndTheArrows(page, { cardState, focusedCard }) {
     page.check('End goes to the last card', await focusedCard(), 4)
     await page.press('Home')
     page.check('Home to the first', await focusedCard(), 0)
+    await page.press('ArrowLeft')
+    page.check('left from the first card, round to the end of its row', await focusedCard(), 2)
+    await page.press('Home')
     page.check('the focused card is outlined', await page.evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'solid')
 }
 

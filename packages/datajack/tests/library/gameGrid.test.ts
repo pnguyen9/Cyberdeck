@@ -6,26 +6,30 @@ import { movedCardIndex } from '../../src/library/gameGrid'
 //   3 4 5
 //   6
 describe('moving between the cards of the library', () => {
-    it('moves by one card left and right, stopping at either end', () => {
-        expect(movedCardIndex('ArrowRight', 2, 7, 3)).toBe(3)
-        expect(movedCardIndex('ArrowLeft', 3, 7, 3)).toBe(2)
-        expect(movedCardIndex('ArrowLeft', 0, 7, 3)).toBe(0)
-        expect(movedCardIndex('ArrowRight', 6, 7, 3)).toBe(6)
+    it('moves by one card left and right, round from either end of the row', () => {
+        expect(movedCardIndex('ArrowRight', 1, 7, 3)).toBe(2)
+        expect(movedCardIndex('ArrowLeft', 4, 7, 3)).toBe(3)
+        expect(movedCardIndex('ArrowRight', 2, 7, 3)).toBe(0)
+        expect(movedCardIndex('ArrowLeft', 3, 7, 3)).toBe(5)
     })
 
-    it('moves by a row up and down', () => {
+    it('moves by a row up and down, round from either end of the column', () => {
         expect(movedCardIndex('ArrowDown', 1, 7, 3)).toBe(4)
         expect(movedCardIndex('ArrowUp', 4, 7, 3)).toBe(1)
-        expect(movedCardIndex('ArrowUp', 1, 7, 3)).toBe(1)
+        expect(movedCardIndex('ArrowUp', 1, 7, 3)).toBe(4)
+        expect(movedCardIndex('ArrowDown', 6, 7, 3)).toBe(0)
+        expect(movedCardIndex('ArrowDown', 5, 7, 3)).toBe(2)
     })
 
-    it('goes down to the last card when the row below is too short to hold one beneath', () => {
-        expect(movedCardIndex('ArrowDown', 5, 7, 3)).toBe(6)
-        expect(movedCardIndex('ArrowDown', 6, 7, 3)).toBe(6)
+    it('goes down to the nearest card below from a card alone in its column', () => {
+        // Five cards: 0 1 2 / 3 4
+        expect(movedCardIndex('ArrowDown', 2, 5, 3)).toBe(4)
+        expect(movedCardIndex('ArrowUp', 2, 5, 3)).toBe(2)
     })
 
-    it('stays put going down from the last row', () => {
-        expect(movedCardIndex('ArrowDown', 4, 6, 3)).toBe(4)
+    it('goes from a card alone in its row to the nearest card that way, or stays put with none', () => {
+        expect(movedCardIndex('ArrowRight', 6, 7, 3)).toBe(4)
+        expect(movedCardIndex('ArrowLeft', 6, 7, 3)).toBe(6)
     })
 
     it('goes to the first and the last card with Home and End', () => {
@@ -33,9 +37,10 @@ describe('moving between the cards of the library', () => {
         expect(movedCardIndex('End', 1, 7, 3)).toBe(6)
     })
 
-    it('moves along a single column', () => {
+    it('moves along a single column, round from its end', () => {
         expect(movedCardIndex('ArrowDown', 0, 3, 1)).toBe(1)
-        expect(movedCardIndex('ArrowRight', 0, 3, 1)).toBe(1)
+        expect(movedCardIndex('ArrowDown', 2, 3, 1)).toBe(0)
+        expect(movedCardIndex('ArrowRight', 0, 3, 1)).toBe(0)
     })
 
     it('leaves other keys alone', () => {
