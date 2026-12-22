@@ -14,8 +14,10 @@ import OverlayPanel from './OverlayPanel.vue'
 /**
  * The party checked: its cards over the whole screen, larger than beside the view, each with every gauge shown on it,
  * under the gauges of the whole party, `on the party`, until the player closes them. Opened by the Party button during
- * a walk, its key, or `[check party]`. A card dragged onto another takes its place; with the keyboard, Enter lifts the
- * card focused, the arrows move it and Enter sets it down.
+ * a walk, its key, or `[check party]`. A card dragged onto another takes its place, with the mouse, a finger or a pen,
+ * the card following the pointer; a card tapped or clicked is lifted, then dropped in the place of the next one tapped;
+ * with the keyboard, Enter lifts the card focused, the arrows move it and Enter sets it down. A finger on a card drags
+ * it at once, the page not scrolling under it: the cards fit the screen, which has nothing else to scroll.
  *
  * `showsKeys`: the close button shows its key, as the player's settings ask.
  */
@@ -24,7 +26,7 @@ const props = defineProps<{ cards: readonly PartyCard[]; gauges: readonly GaugeR
 const emit = defineEmits<{ close: []; reorder: [characterIds: readonly string[]] }>()
 const messages = useStageMessages()
 const list = useTemplateRef<HTMLElement>('list')
-/** Each card's handle, by its key, for the keyboard focus. */
+/** Each card's handle, by its key, for the keyboard focus and for the card under a pointer. */
 const handles = new Map<string, HTMLElement>()
 
 function keepHandle(key: string, element: unknown) {
@@ -35,13 +37,32 @@ function keepHandle(key: string, element: unknown) {
     }
 }
 
+/** The card whose handle covers a point of the window, the card `except` left out. */
+function cardAt(pointX: number, pointY: number, except: string | null): string | null {
+    for (const [key, handle] of handles) {
+        const box = handle.getBoundingClientRect()
+
+        if (key !== except && pointX >= box.left && pointX <= box.right && pointY >= box.top && pointY <= box.bottom) {
+            return key
+        }
+    }
+    return null
+}
+
 const order = usePartyOrder({
     cards: () => props.cards,
     reorder: characterIds => emit('reorder', characterIds),
     focusCard: key => handles.get(key)?.focus(),
+    cardAt,
+    scale: () => {
+        const element = list.value
+
+        return element === null || element.offsetWidth === 0 ? 1 : element.getBoundingClientRect().width / element.offsetWidth
+    },
     messages: () => messages.value.player,
 })
-const { focusedKey, liftedKey, dropKey, announcement } = order
+const { focusedKey, liftedKey, dropKey, draggedStyle, announcement } = order
+const placeOf = (event: PointerEvent) => ({ pointerId: event.pointerId, x: event.clientX, y: event.clientY })
 
 useDialogFocus(() => list.value)
 </script>
@@ -80,17 +101,19 @@ useDialogFocus(() => list.value)
                 aria-labelledby="party-title"
                 :aria-describedby="cards.length > 1 ? 'party-order-hint' : undefined"
                 @keydown="(event: KeyboardEvent) => applyKeyUse(event, order.pressKey({ key: event.key, isRepeat: event.repeat }))"
+                @pointerdown="(event: PointerEvent) => order.pointerDown(placeOf(event))"
+                @pointermove="(event: PointerEvent) => order.pointerMove(placeOf(event))"
+                @pointerup="(event: PointerEvent) => order.pointerUp(placeOf(event))"
+                @pointercancel="(event: PointerEvent) => order.pointerCancel(event.pointerId)"
+                @pointerleave="(event: PointerEvent) => order.pointerCancel(event.pointerId)"
+                @dragstart.prevent
             >
                 <li
                     v-for="card in cards"
                     :key="card.key"
                     class="card"
-                    :class="{ lifted: card.key === liftedKey, 'drop-place': card.key === dropKey }"
-                    :draggable="cards.length > 1"
-                    @dragstart="(event: DragEvent) => order.dragStart(card.key, event.dataTransfer)"
-                    @dragover.prevent="order.dragOver(card.key)"
-                    @drop.prevent="order.drop(card.key)"
-                    @dragend="order.dragEnd()"
+                    :class="{ lifted: card.key === liftedKey, 'drop-place': card.key === dropKey, movable: cards.length > 1 }"
+                    :style="card.key === liftedKey ? draggedStyle : undefined"
                 >
                     <div
                         v-if="cards.length > 1"
@@ -101,6 +124,7 @@ useDialogFocus(() => list.value)
                         :aria-label="card.name"
                         :aria-pressed="card.key === liftedKey"
                         @focus="order.onCardFocus(card.key)"
+                        @click="order.onCardClick(card.key)"
                     />
                     <CardPortrait :card="card" />
                     <CardName
@@ -221,13 +245,19 @@ useDialogFocus(() => list.value)
   color: #f2f4f8;
 }
 
-/* A card that may be dragged shows it can be moved. */
-.card[draggable='true'] {
+/*
+ * A card that may be moved shows it, and takes a finger's drag for itself, the page neither scrolling nor selecting
+ * text under it.
+ */
+.card.movable {
   cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
 /* The card lifted, by the keyboard or dragged, and the card whose place a dragged one would take. */
 .card.lifted {
+  z-index: 2;
   border-color: #f2c94c;
   box-shadow: 0 0 0 3px rgb(242 201 76 / 0.6), 0 12px 28px rgb(0 0 0 / 0.5);
 }

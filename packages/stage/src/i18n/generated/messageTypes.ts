@@ -461,12 +461,14 @@ export interface Messages {
         readonly party: string
         /** Under the heading of the party's cards shown full screen: how to change the party's order. */
         readonly partyOrderHint: string
-        /** Told to screen readers as a party card is lifted with Enter to be moved; {name} is the member, {place} its place, {count} the party's size. */
+        /** Told to screen readers as a party card is lifted to be moved, with Enter, a tap or a click; {name} is the member, {place} its place, {count} the party's size. */
         readonly partyMemberLifted: (parameters: { readonly name: string | number; readonly place: string | number; readonly count: string | number }) => string
         /** Told to screen readers as a lifted party card moves; {name} is the member, {place} its new place, {count} the party's size. */
         readonly partyMemberMoved: (parameters: { readonly name: string | number; readonly place: string | number; readonly count: string | number }) => string
         /** Told to screen readers as a party card is set down; {name} is the member, {place} its place, {count} the party's size. */
         readonly partyMemberDropped: (parameters: { readonly name: string | number; readonly place: string | number; readonly count: string | number }) => string
+        /** Told to screen readers as a lifted party card is put back where it was, with Escape or a second tap on it; {name} is the member, {place} its place, {count} the party's size. */
+        readonly partyMemberPutBack: (parameters: { readonly name: string | number; readonly place: string | number; readonly count: string | number }) => string
         /** The end screen's button playing the game again from its start. */
         readonly newGame: string
         /** Asked before a new game at the story's end. */

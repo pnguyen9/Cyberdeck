@@ -1,17 +1,13 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import type { Messages } from '../i18n/messages'
 import type { KeyUse } from '../input/keyUse'
+import { createPointerDrag, type PointerPlace } from '../input/pointerDrag'
 import type { PartyCard } from './partyCards'
 
 /** A key pressed on the party's cards: `key` as the keyboard event names it. */
 export interface PartyOrderKeyPress {
     key: string
     isRepeat: boolean
-}
-
-/** What a drag carries for the page around it: some browsers start no drag without it. */
-export interface DragData {
-    setData: (format: string, data: string) => void
 }
 
 export interface PartyOrderDependencies {
@@ -21,29 +17,40 @@ export interface PartyOrderDependencies {
     reorder: (characterIds: readonly string[]) => void
     /** Gives the keyboard focus to a card, by its key. */
     focusCard: (key: string) => void
-    messages: () => Pick<Messages['player'], 'partyMemberLifted' | 'partyMemberMoved' | 'partyMemberDropped'>
+    /** The card standing under a point of the window, by its key, other than `except`: null between cards. */
+    cardAt: (x: number, y: number, except: string | null) => string | null
+    /** How many of the window's pixels make one of the cards' own, the stage being drawn scaled. */
+    scale: () => number
+    messages: () => Pick<Messages['player'], 'partyMemberLifted' | 'partyMemberMoved' | 'partyMemberDropped' | 'partyMemberPutBack'>
 }
 
 export interface PartyOrder {
     /** The card the keyboard stands on, by key: null until the player first moves with it. */
     readonly focusedKey: Ref<string | null>
-    /** The card lifted to be moved, by the keyboard or dragged: null when none is. */
+    /** The card lifted to be moved, by the keyboard, a tap or a drag: null when none is. */
     readonly liftedKey: Ref<string | null>
     /** The card a dragged one would take the place of, dropped now: null when none is. */
     readonly dropKey: Ref<string | null>
-    /** Told to screen readers as a card is lifted, moved and set down. */
+    /** How the card dragged is drawn, following the pointer: empty while none is dragged. */
+    readonly draggedStyle: ComputedRef<Record<string, string>>
+    /** Told to screen readers as a card is lifted, moved, set down and put back. */
     readonly announcement: ComputedRef<string>
     /**
      * The arrows move from card to card, or move the card lifted one place, back or on; Enter or Space lifts the
-     * card focused and sets it down; Escape sets a card lifted back where it was, and else goes on to close the panel.
+     * card focused and sets it down; Escape puts a card lifted back where it was, and else goes on to close the panel.
      */
     pressKey: (press: PartyOrderKeyPress) => KeyUse
     onCardFocus: (key: string) => void
-    dragStart: (key: string, data: DragData | null) => void
-    dragOver: (key: string) => void
-    /** Drops the card dragged in the place of the card given, the others making room. */
-    drop: (key: string) => void
-    dragEnd: () => void
+    /**
+     * A click or a tap on a card: the first lifts it, a second on another card drops it in that card's place, one on
+     * the card lifted puts it back. The click ending a drag is the drag's.
+     */
+    onCardClick: (key: string) => void
+    /** A pointer pressed, moved, let go of or taken away by the browser: a drag of a card onto another's place. */
+    pointerDown: (place: PointerPlace) => void
+    pointerMove: (place: PointerPlace) => void
+    pointerUp: (place: PointerPlace) => void
+    pointerCancel: (pointerId: number) => void
 }
 
 /** The keys that move back or on along the cards, read in order: the cards wrap over lines, so up and down go along too. */
@@ -60,16 +67,22 @@ function movedTo(keys: readonly string[], key: string, to: number): string[] {
 }
 
 /**
- * The party's cards set in the order the player wants, in the party check: dragged onto another card's place, or
- * lifted with the keyboard and moved along with the arrows. Each move sets the party's order at once.
+ * The party's cards set in the order the player wants, in the party check: dragged onto another card's place with the
+ * mouse, a finger or a pen; tapped, then the place tapped; or lifted with the keyboard and moved along with the arrows.
+ * Each move sets the party's order at once.
  */
 export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder {
     const focusedKey = ref<string | null>(null)
     const liftedKey = ref<string | null>(null)
     const dropKey = ref<string | null>(null)
-    /** The order before the card lifted with the keyboard moved, which Escape sets back. */
+    const dragOffset = ref<{ x: number; y: number } | null>(null)
+    /** The order as the card was lifted, which putting it back sets again. */
     let orderBeforeLift: string[] | null = null
-    const said = ref<{ kind: 'lifted' | 'moved' | 'dropped'; key: string } | null>(null)
+    /** A drag just ended: the click the browser may send after it is not a tap. */
+    let isClickDragged = false
+    /** A card is dragged: the card under the pointer is the one beneath it. */
+    let isDragging = false
+    const said = ref<{ kind: 'lifted' | 'moved' | 'dropped' | 'putBack'; key: string } | null>(null)
 
     const keys = () => dependencies.cards().map(card => card.key)
     const characterOf = (key: string) => dependencies.cards().find(card => card.key === key)?.characterId
@@ -87,6 +100,35 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
         dependencies.focusCard(key)
     }
 
+    function lift(key: string) {
+        liftedKey.value = key
+        orderBeforeLift = keys()
+        said.value = { kind: 'lifted', key }
+    }
+
+    function setDown(key: string, kind: 'dropped' | 'putBack') {
+        isDragging = false
+        liftedKey.value = null
+        dropKey.value = null
+        dragOffset.value = null
+        orderBeforeLift = null
+        said.value = { kind, key }
+    }
+
+    function putBack() {
+        const lifted = liftedKey.value
+
+        if (lifted !== null) {
+            reorder(orderBeforeLift ?? keys())
+            setDown(lifted, 'putBack')
+        }
+    }
+
+    function dropOn(lifted: string, target: string) {
+        reorder(movedTo(keys(), lifted, keys().indexOf(target)))
+        setDown(lifted, 'dropped')
+    }
+
     function moveLifted(key: string, step: number) {
         const order = keys()
         const to = Math.min(Math.max(order.indexOf(key) + step, 0), order.length - 1)
@@ -96,61 +138,85 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
         focus(key)
     }
 
-    function toggleLift(key: string) {
-        if (liftedKey.value === null) {
-            liftedKey.value = key
-            orderBeforeLift = keys()
-            said.value = { kind: 'lifted', key }
-        } else {
-            liftedKey.value = null
-            orderBeforeLift = null
-            said.value = { kind: 'dropped', key }
+    function moveFocus(step: number) {
+        const order = keys()
+        const current = focusedKey.value !== null && order.includes(focusedKey.value) ? focusedKey.value : null
+        const at = current === null ? (step > 0 ? -1 : order.length) : order.indexOf(current)
+        const next = order[Math.min(Math.max(at + step, 0), order.length - 1)]
+
+        if (next !== undefined) {
+            focus(next)
         }
     }
 
     function pressKey(press: PartyOrderKeyPress): KeyUse {
-        const order = keys()
-        const current = focusedKey.value !== null && order.includes(focusedKey.value) ? focusedKey.value : null
         const step = STEPS[press.key]
 
         if (press.key === 'Escape') {
-            if (liftedKey.value === null || orderBeforeLift === null) {
+            if (liftedKey.value === null) {
                 return 'unused'
             }
-            const lifted = liftedKey.value
-
-            reorder(orderBeforeLift)
-            toggleLift(lifted)
+            putBack()
             return 'kept'
         }
 
         if (step !== undefined) {
-            if (liftedKey.value !== null) {
-                moveLifted(liftedKey.value, step)
+            if (liftedKey.value === null) {
+                moveFocus(step)
             } else {
-                const at = current === null ? (step > 0 ? -1 : order.length) : order.indexOf(current)
-                const next = order[Math.min(Math.max(at + step, 0), order.length - 1)]
-
-                if (next !== undefined) {
-                    focus(next)
-                }
+                moveLifted(liftedKey.value, step)
             }
             return 'kept'
         }
 
         if (LIFTING_KEYS.has(press.key)) {
-            if (current !== null && !press.isRepeat) {
-                toggleLift(current)
+            const focused = focusedKey.value
+
+            if (focused !== null && keys().includes(focused) && !press.isRepeat) {
+                if (liftedKey.value === null) {
+                    lift(focused)
+                } else {
+                    setDown(liftedKey.value, 'dropped')
+                }
             }
             return 'kept'
         }
         return 'unused'
     }
 
+    const drag = createPointerDrag<string>({
+        itemAt: (pointX, pointY) => dependencies.cardAt(pointX, pointY, isDragging ? liftedKey.value : null),
+        start: key => {
+            // A card lifted before stays where its moves put it: the drag lifts the card under the pointer.
+            isDragging = true
+            liftedKey.value = key
+            orderBeforeLift = keys()
+        },
+        over: key => {
+            dropKey.value = key === liftedKey.value ? null : key
+        },
+        drop: key => {
+            const lifted = liftedKey.value
+
+            if (lifted !== null && key !== null && key !== lifted) {
+                dropOn(lifted, key)
+            } else if (lifted !== null) {
+                setDown(lifted, 'putBack')
+            }
+        },
+        cancel: putBack,
+    })
+
     return {
         focusedKey,
         liftedKey,
         dropKey,
+        draggedStyle: computed(() => {
+            const offset = dragOffset.value
+            const scale = dependencies.scale()
+
+            return offset === null ? {} : { transform: `translate(${String(offset.x / scale)}px, ${String(offset.y / scale)}px)` }
+        }),
         announcement: computed(() => {
             const shown = said.value
             const place = shown === null ? -1 : keys().indexOf(shown.key)
@@ -161,35 +227,48 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
             }
             const messages = dependencies.messages()
             const words = { name: card.name, place: place + 1, count: keys().length }
+            const byKind = {
+                lifted: messages.partyMemberLifted,
+                moved: messages.partyMemberMoved,
+                dropped: messages.partyMemberDropped,
+                putBack: messages.partyMemberPutBack,
+            }
 
-            return shown.kind === 'lifted' ? messages.partyMemberLifted(words)
-                : shown.kind === 'moved' ? messages.partyMemberMoved(words) : messages.partyMemberDropped(words)
+            return byKind[shown.kind](words)
         }),
         pressKey,
         onCardFocus: key => {
             focusedKey.value = key
         },
-        dragStart: (key, data) => {
-            data?.setData('text/plain', dependencies.cards().find(card => card.key === key)?.name ?? key)
-            liftedKey.value = key
-            orderBeforeLift = null
-        },
-        dragOver: key => {
-            dropKey.value = liftedKey.value === null || key === liftedKey.value ? null : key
-        },
-        drop: key => {
+        onCardClick: key => {
             const lifted = liftedKey.value
 
-            if (lifted !== null && lifted !== key) {
-                reorder(movedTo(keys(), lifted, keys().indexOf(key)))
-                said.value = { kind: 'dropped', key: lifted }
+            if (isClickDragged) {
+                isClickDragged = false
+            } else if (lifted === null) {
+                lift(key)
+            } else if (lifted === key) {
+                putBack()
+            } else {
+                dropOn(lifted, key)
             }
-            liftedKey.value = null
-            dropKey.value = null
         },
-        dragEnd: () => {
-            liftedKey.value = null
-            dropKey.value = null
+        pointerDown: place => {
+            isClickDragged = false
+            drag.down(place)
+        },
+        pointerMove: place => {
+            const offset = drag.move(place)
+
+            if (offset !== null) {
+                dragOffset.value = offset
+            }
+        },
+        pointerUp: place => {
+            isClickDragged = drag.up(place)
+        },
+        pointerCancel: pointerId => {
+            drag.cancel(pointerId)
         },
     }
 }
