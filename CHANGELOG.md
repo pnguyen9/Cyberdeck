@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.16.0 — unreleased
+## 3.16.0 — 2026-12-22
 
 ### Both applications
 - **A gauge of the whole party**: a gauge written `on the party`, `[gauge: XP / {Next XP} blue numbers
