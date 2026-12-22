@@ -29,6 +29,15 @@
   picture on the stage, or its figure in a walk's or a street's view, picks that foe, as clicking
   its card does. The pointer over a card offered, or over its foe's picture, shows the rectangle on
   both. The keyboard and screen readers still pick on the cards.
+- In the party check on a touch screen, a finger moving up or down scrolls the cards when they do not
+  fit, and a finger moving sideways drags a card.
+- The button backing out of a choice stays under the options, never faded or scrolled away: plainer
+  than the options, with a back arrow and a larger area to tap. More options fit below the stage.
+- At a choice on cards, the pointer moves the highlight, so that a single card or foe is marked and
+  Enter picks it; a foe's picture wears the same rounded mark as its card.
+- The party check's hint on reordering is larger and shorter.
+- An option's words keep their non-breaking spaces, where the import turned them into plain ones: a
+  French option no longer breaks before its colon.
 
 ### Samples
 - **The Candlewick Undercroft**: the party's shared level and experience show in the Party view,
