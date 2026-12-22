@@ -269,7 +269,8 @@ defineExpose({
   padding: 4px 28px;
   border: 2px dashed rgb(158 234 255 / 0.45);
   border-radius: 10px;
-  background: none;
+  /* A faint veil, enough to read it over a busy picture. */
+  background: rgb(8 10 16 / 0.5);
   font-size: calc(32px * var(--text-scale, 1));
   color: #c8d2e0;
   text-shadow: 0 2px 8px rgb(0 0 0 / 0.9);

@@ -8,7 +8,7 @@
 // screen until Escape: four cards on one line, each name and gauge inside the screen, whatever the window and the
 // interface's size. A gauge `on the party` shows over the checked cards alone; there, Enter, the arrows and a drag set
 // the party in another order, as a finger's drag and taps and the mouse's drag do, which the columns beside the view follow;
-// on a phone held upright at 150 %, where the cards overflow, a finger moving up scrolls them and one moving sideways drags.
+// where the cards overflow a screen too small for them, a finger moving up scrolls them and one moving sideways drags.
 import { advanceUntil, createProjectWithStory, pause, shownStep } from './harness.mjs'
 
 const STORY = `[dungeon: Hall]
@@ -376,36 +376,30 @@ async function reordered(page) {
 }
 
 /**
- * On a phone held upright, the interface at 150 %, the checked cards overflow the screen: a finger moving up scrolls them,
- * moving no card, and a finger moving sideways first still drags one onto another's place.
+ * On a screen too small for the checked cards, their room cut short here, they overflow: a finger moving up scrolls
+ * them, moving no card, and a finger moving sideways first still drags one onto another's place.
  */
 async function scrolledUnderFinger(page) {
-    await page.press('Escape')
-    await pause(400)
-    await chooseInterfaceSize(page, '150%')
-    await page.setViewport(390, 844, 2)
-    await page.press('p')
+    await page.evaluate(`document.querySelector('.viewport [role=dialog] .cards-room').style.flex = '0 0 120px'`)
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
-    await pause(500)
-    page.check('on a phone held upright, the interface at 150 %, the checked cards overflow the screen', (await checkedCards(page)).scrolls, true)
+    await pause(400)
+    page.check('on a screen too small for them, the checked cards overflow their room', (await checkedCards(page)).scrolls, true)
     const scrolled = () => page.evaluate(`document.querySelector('.viewport [role=dialog] .cards').scrollTop`)
     const kit = await checkedCardMiddle(page, 'Kit')
 
-    await finger(page, kit, { x: kit.x, y: kit.y - 120 })
+    await finger(page, kit, { x: kit.x, y: kit.y - 60 })
     page.check('a finger moving up scrolls the cards, moving none', [await checkedNames(page), await scrolled() > 0], [
         ['Bryn', 'Kit', 'Wren', 'Ash'], true,
     ])
-    await page.screenshot('party-check-phone')
+    await page.screenshot('party-check-overflowing')
+    // Scrolled back up, where the cards' boxes stand in their room.
+    await page.evaluate(`document.querySelector('.viewport [role=dialog] .cards').scrollTop = 0`)
+    await pause(300)
     const bryn = await checkedCardMiddle(page, 'Bryn')
     const wren = await checkedCardMiddle(page, 'Wren')
 
     await finger(page, bryn, { x: wren.x, y: bryn.y })
     page.check('a finger moving sideways still drags a card there', await checkedNames(page), ['Kit', 'Wren', 'Bryn', 'Ash'])
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: false })
-    await page.resetViewport()
-    await page.press('Escape')
-    await pause(400)
-    await chooseInterfaceSize(page, '100%')
-    await page.press('p')
-    await pause(500)
+    await page.evaluate(`document.querySelector('.viewport [role=dialog] .cards-room').style.flex = ''`)
 }

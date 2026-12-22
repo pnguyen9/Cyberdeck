@@ -80,10 +80,9 @@ async function playInFrench(page, url) {
     await pause(800)
     await playOn(page, seen, hasOptions)
     await clickOptionHolding(page, 'Pour Bryn')
-    // Spaces of every kind read alike, the non-breaking ones before colons included.
-    page.check('in French, Maud sells Bryn her wares', (await options(page)).map(option => option.replace(/\s/gu, ' ')), [
-        'Sabre de ronde, frappe +2 : 12 sous', 'Épée d’armes noircie, frappe +4 : 30 sous', 'Justaucorps clouté, armure 1 : 10 sous',
-        'Chemise de mailles, armure 2 : 25 sous', 'Quelqu’un d’autre (bourse : 12)',
+    page.check('in French, Maud sells Bryn her wares, a non-breaking space before each colon', await options(page), [
+        'Sabre de ronde, frappe +2\u00a0: 12 sous', 'Épée d’armes noircie, frappe +4\u00a0: 30 sous', 'Justaucorps clouté, armure 1\u00a0: 10 sous',
+        'Chemise de mailles, armure 2\u00a0: 25 sous', 'Quelqu’un d’autre (bourse\u00a0: 12)',
     ])
     await pause(600)
     await page.screenshot('smithy-fr')
@@ -96,23 +95,22 @@ async function playInFrench(page, url) {
     page.check('in French, the place heading names the first floor in French', await placeName(page), 'Les caves')
     await partyCheckInFrench(page)
     await walk(page, UNDERCROFT_ROUTE.slice(0, 7), seen)
-    // Spaces of every kind read alike, the non-breaking ones before colons included.
     page.check(
         'in French, the moth\'s card, the card its target is picked on and the fight\'s lines name it in French, its article in the lines',
-        [seen.foeCards, seen.picks[1]?.targets, seen.pages.filter(text => / la teigne[ ,:]/u.test(text)).slice(0, 2).map(text => text.replace(/\s/gu, ' '))],
+        [seen.foeCards, seen.picks[1]?.targets, seen.pages.filter(text => / la teigne[ ,:]/u.test(text)).slice(0, 2)],
         [['Teigne'], ['Teigne ◻'], [
-            'Wren se fend sur la teigne, couteau à mèches au poing : 5 PV en moins.',
-            'Bryn frappe la teigne, épée du guet au poing : 6 PV en moins.',
+            'Wren se fend sur la teigne, couteau à mèches au poing\u00a0: 5 PV en moins.',
+            'Bryn frappe la teigne, épée du guet au poing\u00a0: 6 PV en moins.',
         ]],
     )
     page.check(
         'in French, the round\'s moves are listed before it starts, the foe with its article',
-        seen.confirm?.map(option => option.replace(/\s/gu, ' ')),
+        seen.confirm,
         [
             'Lancer le tour',
-            'Changer Wren : frappe la teigne',
-            'Changer Bryn : frappe la teigne',
-            'Changer Garran : frappe la teigne',
+            'Changer Wren\u00a0: frappe la teigne',
+            'Changer Bryn\u00a0: frappe la teigne',
+            'Changer Garran\u00a0: frappe la teigne',
             'Revenir à Garran',
         ],
     )

@@ -6,7 +6,7 @@ import { englishStoryWords } from '../englishStoryWords'
 
 const importLines = (lines: string[], locale: string) => importText(lines.join('\n'), { layout: monospaceLayout, locale })
 
-describe('the words players read after `as`, kept as written', () => {
+describe('the words players read, after `as` and in options, kept as written', () => {
     it('keeps the commas of an English value’s words, its name read as tags read it', () => {
         const imported = importLines([
             '[decision multi: Clues = Ledger as the ledger’s seals: white, green, gold | Tune, Old as the comb’s tune]',
@@ -33,6 +33,17 @@ describe('the words players read after `as`, kept as written', () => {
         expect(imported.characterNames).toEqual([{ sourceLine: 2, name: 'Moth', shownAs: 'Teigne, la\u00a0grande' }])
         expect(imported.shown[0]).toMatchObject({ names: ['Indice'], shownAs: { Indice: 'Indices\u00a0:' } })
         expect(imported.problems).toEqual([])
+    })
+
+    it('keeps the non-breaking spaces of an option\'s words, the other spacing made one space', () => {
+        const imported = importLines([
+            '[choice: Plan]',
+            '> Changer Wren\u00a0:   {Wren action} = Wren [if: Plan is Wren]',
+            '> Lancer le tour = Start',
+        ], 'fr')
+        const choice = imported.chapters.flatMap(chapter => chapter.nodes).find(node => node.type === 'choice')
+
+        expect(choice?.options.map(option => [option.text, option.value])).toEqual([['Changer Wren\u00a0: {Wren action}', 'Wren'], ['Lancer le tour', 'Start']])
     })
 
     it('writes the words back as they were read, in each language', () => {

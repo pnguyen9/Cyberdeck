@@ -151,7 +151,8 @@ export default async function check(page, { url }) {
     await page.resetViewport()
     await pause(300)
 
-    await page.press('ArrowLeft')
+    // Back a page: at a choice, the arrows move over its options.
+    await page.press('Backspace')
     await pause(600)
     await page.setViewport(390, 844, 2)
     await pause(400)

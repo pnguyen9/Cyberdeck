@@ -1,7 +1,7 @@
 import { required } from '../shared/required'
 import { OPTION_WITH_VALUE } from './declaredValues'
 import type { ChoiceNode, ChoiceOption, ImportProblem } from './importTypes'
-import { asInTags, readCondition } from './readControl'
+import { asInTags, asWrittenWords, readCondition } from './readControl'
 
 /** `[if: …]` on an option's line, before or after its text. */
 const OPTION_CONDITION = /\[\s*if\s*:([^\]]*)\]/i
@@ -26,7 +26,7 @@ export function readOptionLine(
     const withoutMarks = [timeoutTag, cancelTag].reduce((line, tag) => tag === null ? line : line.replace(tag[0], ' '), optionLine)
     const conditionTag = OPTION_CONDITION.exec(withoutMarks)
     const condition = conditionTag === null ? undefined : readCondition(asInTags(required(conditionTag[1])))
-    const optionText = (conditionTag === null ? withoutMarks : withoutMarks.replace(conditionTag[0], ' ')).replace(/\s+/g, ' ').trim()
+    const optionText = asWrittenWords(conditionTag === null ? withoutMarks : withoutMarks.replace(conditionTag[0], ' '))
     const optionWithValue = OPTION_WITH_VALUE.exec(optionText)
 
     return {
