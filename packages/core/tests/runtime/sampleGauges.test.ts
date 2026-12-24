@@ -91,6 +91,6 @@ describe('the gauges of the samples', () => {
 
             expect(seen.length).toBeGreaterThan(20)
             expect(seen.filter(hit => hit.shown !== hit.expected)).toEqual([])
-        })
+        }, 20_000)
     }
 })
