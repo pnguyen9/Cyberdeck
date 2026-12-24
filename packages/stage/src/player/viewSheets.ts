@@ -2,8 +2,8 @@ import type { DrawnLayer, WalkScene } from './walkScene'
 import { SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
 
 /**
- * A dungeon's view as steps to draw on one picture, whatever the number of its layers: the screen then holds and moves
- * one picture per view, not one per wall. Its places are those of the wall sets' pieces, 1600 × 900.
+ * A dungeon's view as steps to draw on one picture, whatever the number of its layers, so that the screen has a single
+ * picture to hold and move. Its places are those of the wall sets' pieces, 1600 × 900.
  */
 
 /** The widest a view is drawn, the wall sets' own width: a larger window scales the drawn view up. */
@@ -24,14 +24,22 @@ export interface ViewBox {
 /** `cover` fills the box, cut to its shape; `standing` shows whole, its foot on the box's bottom edge. */
 export type PictureFit = 'cover' | 'standing'
 
+/** A picture's file and its place in a view, darkened by as much as `light` is under 1. */
+interface PlacedPicture {
+    url: string
+    box: ViewBox
+    fit: PictureFit
+    isMirrored: boolean
+    light: number
+}
+
 export type ViewStep =
     | { kind: 'fill'; box: ViewBox; colour: Colour }
     /** An ellipse of colours around the middle of the view, its radii in shares of the view's width and height. */
     | { kind: 'halo'; radiusX: number; radiusY: number; stops: readonly { at: number; colour: Colour }[] }
     /** A wall of the engine's sketch: its corners as `points` writes them, `x,y` between spaces. */
     | { kind: 'polygon'; points: string; fill: Colour; stroke: Colour }
-    /** A picture, darkened by as much as `light` is under 1. */
-    | { kind: 'image'; url: string; box: ViewBox; fit: PictureFit; isMirrored: boolean; light: number }
+    | { kind: 'image' } & PlacedPicture
 
 /** One picture of a view, drawn from its steps at a size in the screen's pixels. */
 export interface ViewSheet {
@@ -48,7 +56,7 @@ export interface ViewSheet {
  */
 export type ViewPart =
     | { kind: 'sheet'; sheet: ViewSheet }
-    | { kind: 'moving'; url: string; box: ViewBox; fit: PictureFit; isMirrored: boolean; light: number }
+    | { kind: 'moving' } & PlacedPicture
     | { kind: 'name'; name: string; box: ViewBox; light: number }
 
 const WHOLE_VIEW: ViewBox = { left: 0, top: 0, width: SKETCH_WIDTH, height: SKETCH_HEIGHT }
@@ -128,7 +136,7 @@ class PartsGathered {
         this.layers.push(layer)
     }
 
-    picture(layer: string, picture: { url: string; box: ViewBox; fit: PictureFit; isMirrored: boolean; light: number }) {
+    picture(layer: string, picture: PlacedPicture) {
         if (this.moves(picture.url)) {
             this.place({ kind: 'moving', ...picture })
         } else {
@@ -188,7 +196,7 @@ export function viewParts(scene: WalkScene, size: { width: number; height: numbe
         gathered.picture('backdrop', { url: scene.backdropUrl, ...whole })
     } else {
         gathered.draw('sketch backdrop', [
-            { kind: 'fill', box: { ...WHOLE_VIEW, height: SKETCH_HEIGHT / 2 }, colour: CEILING },
+            { kind: 'fill', box: WHOLE_VIEW, colour: CEILING },
             { kind: 'fill', box: { ...WHOLE_VIEW, top: SKETCH_HEIGHT / 2, height: SKETCH_HEIGHT / 2 }, colour: FLOOR },
             GLOOM,
         ])

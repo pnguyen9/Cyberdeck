@@ -24,7 +24,9 @@ export function useActionKeys(bindings: () => Bindings): ComputedRef<Record<Play
     return computed(() => menuKeys(bindings(), true, input => describeInput(input, locale.value, layout.value)))
 }
 
-/** Whether a key's name is one of the arrows, which most fonts draw smaller than a letter. */
-export function isArrowKeyName(name: string): boolean {
-    return /^[←↑→↓]$/u.test(name)
+/** How far an arrow key's name turns from an arrow pointing left, in degrees clockwise. Null for every other key's name. */
+export function arrowKeyTurn(name: string): number | null {
+    const quarters = ['←', '↑', '→', '↓'].indexOf(name)
+
+    return quarters === -1 ? null : quarters * 90
 }

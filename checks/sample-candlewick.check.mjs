@@ -395,6 +395,18 @@ async function putOnSabre(page, seen) {
         [GEAR_TOLD, ['Wren ◻', 'Bryn', 'Garran']],
     )
     await page.screenshot('camp-outfit')
+    const downTheColumn = []
+
+    for (const key of ['ArrowDown', 'ArrowDown', 'ArrowUp']) {
+        await page.press(key)
+        await pause(150)
+        downTheColumn.push([(await focusedButton(page))?.[0] ?? null, (await targets(page)).find(card => card.endsWith('◻')) ?? null])
+    }
+    page.check(
+        'the down arrow goes down the cards on the left, then to Back to camp, and the up arrow comes back to the cards',
+        downTheColumn,
+        [[null, 'Bryn ◻'], ['Back to camp', null], [null, 'Bryn ◻']],
+    )
     await page.evaluate(`document.querySelector('.viewport .party .card .target[aria-label="Bryn"]').click()`)
     await pause(400)
     await playOn(page, seen, hasOptions)

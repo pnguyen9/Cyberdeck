@@ -45,13 +45,13 @@ describe('the views of a dungeon', () => {
     it('are drawn ahead one at a time and step by step, those asked for since taking their place', async () => {
         const { timers, readied, views } = dungeonViews()
 
-        views.readyViews(['ahead', 'left', 'right'].map(sceneOf))
+        views.readyViews(['ahead', 'left', 'right'].map(sceneOf), false)
         expect(readied).toEqual([])
         await passed(timers, 20)
         expect(readied).toEqual(['ahead.png'])
         await passed(timers, 4)
         expect(readied).toEqual(['ahead.png', 'ahead.png'])
-        views.readyViews(['behind'].map(sceneOf))
+        views.readyViews(['behind'].map(sceneOf), false)
         await passed(timers, 20)
         await passed(timers, 4)
         await passed(timers, 100)
@@ -62,11 +62,21 @@ describe('the views of a dungeon', () => {
         const { timers, readied, loaded, views } = dungeonViews()
 
         await views.load(sceneOf('here'))
-        views.readyViews(['ahead'].map(sceneOf))
+        views.readyViews(['ahead'].map(sceneOf), false)
         views.end()
         await timers.pass(200)
         expect(readied).toEqual([])
         expect(loaded.size).toBe(0)
+    })
+
+    it('have their files loaded all at once, and none drawn while the party moves', async () => {
+        const { timers, readied, loaded, views } = dungeonViews()
+
+        views.readyViews(['here'].map(sceneOf), false)
+        views.readyViews(['ahead', 'left'].map(sceneOf), true)
+        expect([...loaded]).toEqual(['here.png', 'ahead.png', 'left.png'])
+        await passed(timers, 200)
+        expect(readied).toEqual([])
     })
 
     it('show at once when loaded, else once they are, at the size of the window in the screen’s pixels', async () => {

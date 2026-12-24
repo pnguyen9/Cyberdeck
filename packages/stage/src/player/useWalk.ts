@@ -40,8 +40,8 @@ export interface WalkDependencies {
     pictures: WalkPictures
     /** Whether a condition holds where the story stands: a door locked until it opens once it does, a picture standing only if it does shows while it does. */
     holds: (condition: StoredCondition) => boolean
-    /** Draws views ahead, in turn, so that each shows the moment the party moves there. */
-    readyViews: (scenes: readonly WalkScene[]) => void
+    /** Loads the views' files at once and, unless the party is moving, draws the views ahead in turn: each then shows the moment it is needed. */
+    readyViews: (scenes: readonly WalkScene[], isMoving: boolean) => void
     /** The place's name, told after the move that brought the party there (`useWalkPlace`); else empty. */
     placeNews: () => string
     messages: () => WalkMessages
@@ -200,13 +200,12 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         }
     }, { flush: 'sync' })
 
-    // The views one move away are drawn while this one stands still, so that drawing them never slows a move down.
-    watch(() => walking.value === null || moves.isMoving.value ? null : scene.value?.key, key => {
-        const around = walking.value
+    // The files of the views one move away load as soon as the party's place is known, even in the middle of a move; the
+    // views are drawn while this one stands still, so that drawing them never slows a move down.
+    watch([() => walking.value === null ? null : scene.value?.key, moves.isMoving], ([key, isMoving]) => {
+        const around = key == null ? null : walking.value
 
-        if (key != null && around !== null) {
-            dependencies.readyViews(scenesAround(around, dependencies.pictures, dependencies.holds, lastCommand))
-        }
+        dependencies.readyViews(around === null ? [] : scenesAround(around, dependencies.pictures, dependencies.holds, lastCommand), isMoving)
     }, { immediate: true })
 
     const hasMenu = computed(() => {

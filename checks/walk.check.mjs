@@ -312,6 +312,33 @@ async function previewGoesBack(page, cyberdeck) {
     await page.evaluate(`document.querySelector('.state-panel .close').click()`)
     await pause(300)
     await page.screenshot('walk-room-centre')
+    await keysOnThePad(page)
+}
+
+/** The keys shown on the buttons: the pad's arrows, drawn within their badges. */
+async function keysOnThePad(page) {
+    const click = (selector, words) => page.evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})]
+      .find(element => element.textContent.includes(${JSON.stringify(words)})).click()`)
+
+    await click('.viewport .quick-button', 'Settings')
+    await page.waitFor('.overlay .category-button')
+    await click('.overlay .category-button', 'Accessibility')
+    await pause(100)
+    await click('.overlay .check', 'Show the keys')
+    await page.press('Escape')
+    await pause(300)
+    page.check(
+        'the arrows shown as the pad’s keys stand in the middle of their badges, clear of the edges',
+        await page.evaluate(`[...document.querySelectorAll('.viewport .walk-button .stage-key')].filter(badge => badge.querySelector('svg')).map(badge => {
+          const around = badge.getBoundingClientRect()
+          const arrow = badge.querySelector('path').getBoundingClientRect()
+          const isClear = arrow.left > around.left && arrow.right < around.right && arrow.top > around.top && arrow.bottom < around.bottom
+          const offset = (arrow.top + arrow.bottom - around.top - around.bottom) / 2
+          return [badge.dataset.key, isClear, Math.abs(offset) < around.height / 8]
+        }).sort()`),
+        [['←', true, true], ['↑', true, true], ['→', true, true], ['↓', true, true]],
+    )
+    await page.screenshot('walk-pad-keys')
 }
 
 export default async function check(page, { serve, output }) {

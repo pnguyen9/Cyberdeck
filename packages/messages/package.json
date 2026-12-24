@@ -1,6 +1,6 @@
 {
   "name": "@cyberdeck/messages",
-  "version": "3.16.1",
+  "version": "3.17.0",
   "license": "MIT",
   "private": true,
   "description": "The message compiler: each package's messages/<language>.json into typed modules under src/i18n/generated/, at build time only",

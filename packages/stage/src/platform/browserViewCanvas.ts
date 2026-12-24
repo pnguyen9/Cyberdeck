@@ -3,8 +3,8 @@ import type { Colour, ViewBox, ViewSheet, ViewStep } from '../player/viewSheets'
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
 import { loadBrowserImage, movesByItself } from './browserPictures'
 
-/** The views kept drawn: the one shown, those one move away from it, and the one just left. */
-const KEPT_VIEWS = 6
+/** The sheets kept drawn: two for each view one move away, as a picture moving by itself in a view splits it in two. */
+const KEPT_SHEETS = 10
 /** The pictures kept loaded, a wall set's and what stands in the squares around. */
 const KEPT_PICTURES = 96
 /** How wide the lines around the sketch's walls are, in the pieces' pixels. */
@@ -63,6 +63,8 @@ function drawImage(context: CanvasRenderingContext2D, step: Extract<ViewStep, { 
     const { left, top, width, height } = fittedBox(image, step.box, step.fit)
 
     context.save()
+    // Shrunk to less than half, a picture drawn at the default quality skips pixels, and its edges break up.
+    context.imageSmoothingQuality = width * context.canvas.width / SKETCH_WIDTH < image.naturalWidth / 2 ? 'high' : 'low'
 
     if (step.isMirrored) {
         context.translate(SKETCH_WIDTH, 0)
@@ -102,12 +104,25 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
     const drawn = new Map<string, DrawnSheet>()
     /** Where a picture is darkened on its own, before it joins the view. */
     const shade = document.createElement('canvas')
+    /** Counts the games left, so that a picture still loading for one is not kept. */
+    let gamesLeft = 0
 
     async function loadPicture(url: string) {
+        const game = gamesLeft
         const [image, moves] = await Promise.all([loadBrowserImage(url).catch(() => null), movesByItself(url).catch(() => false)])
+
+        if (game !== gamesLeft) {
+            return
+        }
+        const isFoundAtLast = image !== null && pictures.get(url)?.image === null
 
         pictures.set(url, { image, moves })
         loading.delete(url)
+
+        if (isFoundAtLast) {
+            // The views drawn so far lack it.
+            drawn.clear()
+        }
         const [oldest] = pictures.keys()
 
         if (pictures.size > KEPT_PICTURES && oldest !== undefined) {
@@ -149,7 +164,7 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
             return known
         }
         const [oldest] = drawn
-        const reused = drawn.size >= KEPT_VIEWS ? oldest : undefined
+        const reused = drawn.size >= KEPT_SHEETS ? oldest : undefined
 
         if (reused !== undefined) {
             drawn.delete(reused[0])
@@ -177,7 +192,8 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
         load: url => {
             const known = pictures.get(url)
 
-            if (known !== undefined) {
+            // A picture that failed is tried again: a phone short of memory may show it the next time.
+            if (known !== undefined && known.image !== null) {
                 touch(pictures, url, known)
                 return Promise.resolve()
             }
@@ -207,6 +223,8 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
             })
             drawn.clear()
             pictures.clear()
+            loading.clear()
+            gamesLeft++
         },
         pixelRatio: () => window.devicePixelRatio,
     }

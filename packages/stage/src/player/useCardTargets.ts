@@ -230,8 +230,11 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
             const boxes = [...targets.value.map(target => dependencies.cardBox(target.key)), backOut?.box() ?? null]
             const fromIndex = backOut?.hasFocus() === true ? count : Math.min(highlightedIndex.value, count - 1)
             const reached = boxToward(boxes, fromIndex, direction)
+            const fromTop = boxes[fromIndex]?.top ?? 0
+            // The lowest card of a column goes on to the button backing out, not around to the column's top.
+            const isPastLowest = direction === 'down' && (boxes[reached]?.top ?? 0) <= fromTop
 
-            if (reached === count) {
+            if (reached === count || (isPastLowest && backOut?.box() != null)) {
                 backOut?.focus()
                 return
             }

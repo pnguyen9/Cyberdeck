@@ -33,8 +33,11 @@ export interface DungeonViews {
     /** What a view is made of. Null while a file of it is still loading. */
     partsOf: (scene: WalkScene) => ViewPart[] | null
     load: (scene: WalkScene) => Promise<void>
-    /** Draws these views ahead, one at a time, in place of those asked for before and not drawn yet. */
-    readyViews: (scenes: readonly WalkScene[]) => void
+    /**
+     * Loads the files of these views at once and, unless the party is moving, draws the views ahead, one at a time. What
+     * was asked for before and is not drawn yet is given up.
+     */
+    readyViews: (scenes: readonly WalkScene[], isMoving: boolean) => void
     show: (canvas: HTMLCanvasElement, sheet: ViewSheet) => void
     /** The game is left: nothing more is drawn ahead, and what was kept is let go of. */
     end: () => void
@@ -89,9 +92,14 @@ export function createDungeonViews({ canvas, scheduler, windowWidth }: DungeonVi
         size,
         partsOf,
         load,
-        readyViews: scenes => {
+        readyViews: (scenes, isMoving) => {
             next?.cancel()
-            readyFrom(scenes, ++asked)
+            asked++
+            scenes.forEach(scene => void load(scene))
+
+            if (!isMoving) {
+                readyFrom(scenes, asked)
+            }
         },
         show: canvas.show,
         end: () => {

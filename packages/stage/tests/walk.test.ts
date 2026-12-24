@@ -50,6 +50,8 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
     const snapshot = shallowRef(runtime.snapshot)
     const heard: WalkOutcome[] = []
     const readied: WalkScene[] = []
+    /** Whether the party was moving, each time views were readied. */
+    const readiedMoving: boolean[] = []
     const scope = effectScope()
 
     scopes.push(scope)
@@ -78,7 +80,10 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
             characterName: characterId => story.project.characters.find(character => character.id === characterId)?.name ?? '',
         },
         holds: condition => runtime.holds(condition),
-        readyViews: scenes => readied.splice(0, readied.length, ...scenes),
+        readyViews: (scenes, isMoving) => {
+            readied.splice(0, readied.length, ...scenes)
+            readiedMoving.push(isMoving)
+        },
         placeNews: () => '',
         messages: () => messagesIn('en').player,
     }))
@@ -89,11 +94,11 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
     const square = () => walk.walking.value?.party.square
     const facing = () => walk.walking.value?.party.facing
 
-    return { runtime, snapshot, timers, walk, heard, readied, square, facing }
+    return { runtime, snapshot, timers, walk, heard, readied, readiedMoving, square, facing }
 }
 
-describe('the walk presenter', () => {
-    it('readies the views one move away, the one after the last move made again first, once the move is over', async () => {
+describe('the views around the party', () => {
+    it('are readied one move away, the one after the last move made again first, once the move is over', async () => {
         const { walk, readied } = walkTheCellar({ lessMotion: true })
 
         const [ahead] = readied
@@ -108,6 +113,20 @@ describe('the walk presenter', () => {
         expect(walk.scene.value).toEqual(left)
     })
 
+    it('are readied around the square moved to from the start of the move, then once it is over', async () => {
+        const { walk, timers, readied, readiedMoving } = walkTheCellar()
+        const [ahead] = readied
+
+        walk.press('forward')
+        await nextTick()
+        expect(readiedMoving).toEqual([false, true])
+        expect(readied[0]?.key).not.toBe(ahead?.key)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
+        expect(readiedMoving).toEqual([false, true, false])
+    })
+})
+
+describe('the walk presenter', () => {
     it('steps and turns, sounding each move and playing its slide or turn, the buttons taking no press meanwhile', async () => {
         const { walk, timers, heard, square, facing } = walkTheCellar()
 

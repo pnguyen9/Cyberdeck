@@ -539,7 +539,7 @@ export const messages: Messages = {
             "place-party": "déplace le groupe sur une case d’un donjon, comme une trappe ou un miroir : Souterrain 6,2 facing west",
             observe: "dans une scène jouée par une exploration, celle de son menu le plus souvent : joue ce que la case du groupe réserve à qui l’observe, sinon la phrase après otherwise : otherwise « Rien ici. »",
             shuffle: "mélange les valeurs d’une liste",
-            sort: "donne à une liste les places d’une autre, rangées selon les nombres qu’elles contiennent : Tours = places of Vitesse, highest first ; ou les noms du groupe, dans son ordre : Marche = members of the party",
+            sort: "donne à une liste les places d’une autre, rangées selon les nombres qu’elles contiennent : Tours = places of Vitesse, highest first ; ou les noms des membres du groupe, dans leur ordre : Marche = members of the party",
             take: "retire la première ou la dernière valeur d’une liste, pour un compteur ou une décision : Carte = first of Paquet",
         },
         details: {

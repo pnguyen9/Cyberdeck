@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.17.0 — unreleased
+## 3.17.0 — 2026-12-24
 
 ### Both applications
 - **A story reads the party's order**: `[sort: Marching = members of the party]` gives a list the names of the
@@ -13,6 +13,9 @@
 - In the party check, a card moved with the keyboard keeps the focus wherever it goes: moving one left and right in
   turn lost it, and the next arrow closed the check, then turned the view behind it. An arrow no longer closes the
   party check; Backspace, Page Up and Escape still do.
+- Picking a member on cards standing beside the view, the down arrow goes from the lowest card to the button backing
+  out: it went around to the top card, and only Tab reached the button.
+- With the keys shown on the buttons, the arrows ← ↑ → ↓ stay inside their badges, whatever the computer's fonts.
 
 ### Samples
 - **The Candlewick Undercroft**: each round asks for the members' moves in the order the player set the party in, and

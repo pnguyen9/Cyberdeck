@@ -122,7 +122,7 @@ export default async function check(page, { url }) {
     page.check(
         'each button of the menu shows its first key',
         await page.evaluate(
-            `[...document.querySelectorAll('.viewport .quick-button')].map(button => button.querySelector('kbd')?.textContent ?? '')`,
+            `[...document.querySelectorAll('.viewport .quick-button')].map(button => button.querySelector('kbd')?.dataset.key ?? '')`,
         ),
         ['←', '', 'K', 'D', '', 'A', 'S', 'M', 'O', 'B'],
     )

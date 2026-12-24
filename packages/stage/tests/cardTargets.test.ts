@@ -129,7 +129,18 @@ describe('the targets of a choice on cards', () => {
         })
 
         expect(targets.highlightedKey.value).toBe('bryn')
-        expect(moves(['down', 'down', 'up', 'right', 'down', 'left', 'left'])).toEqual(['wren', 'bryn', 'wren', 'garran', 'corin', 'bryn', 'corin'])
+        expect(moves(['up', 'up', 'up', 'right', 'down', 'left', 'left'])).toEqual(['wren', 'bryn', 'wren', 'garran', 'corin', 'bryn', 'corin'])
+    })
+
+    it('goes down from the lowest card of a column to the button backing out, and back up to that card', () => {
+        const { targets, focused } = targetsOver(targetChoice(['Wren', 'Bryn', 'Garran', 'Corin'], 'party'), 0, FOUR)
+
+        targets.move('down')
+        targets.move('down')
+        expect(focused).toEqual(['bryn', 'back'])
+        targets.move('down')
+        targets.move('up')
+        expect(focused).toEqual(['bryn', 'back', 'back', 'bryn'])
     })
 
     it('goes from a card alone in its row or column to the nearest card that way, and stays with none', () => {

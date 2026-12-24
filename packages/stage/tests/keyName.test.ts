@@ -2,7 +2,7 @@ import { createApp, ref, shallowRef } from 'vue'
 import { describe, expect, it } from 'vitest'
 import type { Locale } from '../src/i18n/locale'
 import { keyboardLayoutPlugin, type KeyboardLayout } from '../src/input/keyboardLayout'
-import { isArrowKeyName, keyNameIn, useKeyName } from '../src/input/useKeyName'
+import { arrowKeyTurn, keyNameIn, useKeyName } from '../src/input/useKeyName'
 
 describe('a key name', () => {
     it('names a key in the language of the screens, renamed when the language changes', () => {
@@ -32,8 +32,8 @@ describe('a key name', () => {
 })
 
 describe('an arrow key\'s name', () => {
-    it('is told apart from every other key\'s', () => {
-        expect(['←', '↑', '→', '↓'].every(isArrowKeyName)).toBe(true)
-        expect(['K', 'Esc', '←→', ''].some(isArrowKeyName)).toBe(false)
+    it('turns from pointing left, every other key\'s being no arrow', () => {
+        expect(['←', '↑', '→', '↓'].map(arrowKeyTurn)).toEqual([0, 90, 180, 270])
+        expect(['K', 'Esc', '←→', ''].map(arrowKeyTurn)).toEqual([null, null, null, null])
     })
 })

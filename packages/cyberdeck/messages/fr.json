@@ -489,7 +489,7 @@
     "tagText.controlDirectives.place-party": "déplace le groupe sur une case d’un donjon, comme une trappe ou un miroir\u00a0: Souterrain 6,2 facing west",
     "tagText.controlDirectives.observe": "dans une scène jouée par une exploration, celle de son menu le plus souvent\u00a0: joue ce que la case du groupe réserve à qui l’observe, sinon la phrase après otherwise\u00a0: otherwise «\u00a0Rien ici.\u00a0»",
     "tagText.controlDirectives.shuffle": "mélange les valeurs d’une liste",
-    "tagText.controlDirectives.sort": "donne à une liste les places d’une autre, rangées selon les nombres qu’elles contiennent\u00a0: Tours = places of Vitesse, highest first\u00a0; ou les noms du groupe, dans son ordre\u00a0: Marche = members of the party",
+    "tagText.controlDirectives.sort": "donne à une liste les places d’une autre, rangées selon les nombres qu’elles contiennent\u00a0: Tours = places of Vitesse, highest first\u00a0; ou les noms des membres du groupe, dans leur ordre\u00a0: Marche = members of the party",
     "tagText.controlDirectives.take": "retire la première ou la dernière valeur d’une liste, pour un compteur ou une décision\u00a0: Carte = first of Paquet",
     "tagText.details.characterExpression": "expression du personnage",
     "tagText.details.background": "décor",
