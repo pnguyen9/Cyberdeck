@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isEnded, pause, pickOption, shownStep } from './harness.mjs'
-import { isWalking, withPinnedRandom } from './walking.mjs'
+import { isWalking, viewLayers, withPinnedRandom } from './walking.mjs'
 
 /** The sample's name in the library. */
 export const CANDLEWICK = 'The Candlewick Undercroft'
@@ -31,7 +31,7 @@ export const arrow = page => page.evaluate(`(() => {
   return party === null ? null : party.dataset.square + ' ' + party.dataset.facing
 })()`)
 /** Whether a picture stands in the view, drawn from its file: one without a file shows only its name on a plate. */
-export const standsInView = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child .walk-standing img').length > 0`)
+export const standsInView = async page => (await viewLayers(page)).some(layer => layer.startsWith('standing '))
 
 /** Turns the party round, the view taking its time to turn and draw. */
 export async function turnAround(page) {
@@ -52,8 +52,11 @@ export async function lookBackAtStairs(page, label, shot) {
 
 /** The letters of the marks the corner map shows. */
 export const mapLetters = page => page.evaluate(`[...document.querySelectorAll('.viewport .corner-map text.letter')].map(letter => letter.textContent.trim())`)
-export const composed = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
-  && document.querySelectorAll('.viewport .walk-scene:first-child .walk-sketch').length === 0`)
+export const composed = async page => {
+    const layers = await viewLayers(page)
+
+    return layers.some(layer => layer.startsWith('piece ')) && !layers.some(layer => layer.startsWith('sketch '))
+}
 /** The cards a choice on cards offers, by name, the one highlighted marked. */
 export const targets = page => page.evaluate(`[...document.querySelectorAll('.viewport .party .card .target')]
   .map(target => target.getAttribute('aria-label') + (target.closest('.card').classList.contains('targeted') ? ' ◻' : ''))`)

@@ -12,7 +12,7 @@ import {
 import type { Messages } from '../i18n/messages'
 import type { Scheduler } from '../ports/timers'
 import { useSceneMotion, type SceneMotion, type SceneMotionPlayer } from './useSceneMotion'
-import { drawnSight, filesAround, walkScene, type Walking, type WalkPictures, type WalkScene } from './walkScene'
+import { drawnSight, scenesAround, walkScene, type Walking, type WalkPictures, type WalkScene } from './walkScene'
 import { walkSight } from './walkSight'
 import { viewLayers, type ViewLayer } from './wallView'
 
@@ -40,8 +40,8 @@ export interface WalkDependencies {
     pictures: WalkPictures
     /** Whether a condition holds where the story stands: a door locked until it opens once it does, a picture standing only if it does shows while it does. */
     holds: (condition: StoredCondition) => boolean
-    /** Decodes a picture, so that it is drawn the moment it is needed. */
-    readyPicture: (url: string) => void
+    /** Draws views ahead, in turn, so that each shows the moment the party moves there. */
+    readyViews: (scenes: readonly WalkScene[]) => void
     /** The place's name, told after the move that brought the party there (`useWalkPlace`); else empty. */
     placeNews: () => string
     messages: () => WalkMessages
@@ -153,6 +153,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         dependencies.holds,
     ))
     const scene = computed((): WalkScene | null => underWay.value === null ? null : walkScene(underWay.value, layers.value, dependencies.pictures))
+    let lastCommand: WalkCommand | undefined
     const lastOutcome = ref<WalkOutcomeWords | null>(null)
     const caption = computed(() => {
         const step = dependencies.snapshot().step
@@ -179,6 +180,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
                 return null
             }
             dependencies.hear(outcome, dungeon)
+            lastCommand = command
 
             if (walking.value === null) {
                 return null
@@ -198,12 +200,12 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         }
     }, { flush: 'sync' })
 
-    // The views one move away are readied while this one shows: a view first met is drawn whole as the move starts.
-    watch(() => walking.value === null ? null : scene.value?.key, key => {
+    // The views one move away are drawn while this one stands still, so that drawing them never slows a move down.
+    watch(() => walking.value === null || moves.isMoving.value ? null : scene.value?.key, key => {
         const around = walking.value
 
         if (key != null && around !== null) {
-            filesAround(around, dependencies.pictures, dependencies.holds).forEach(dependencies.readyPicture)
+            dependencies.readyViews(scenesAround(around, dependencies.pictures, dependencies.holds, lastCommand))
         }
     }, { immediate: true })
 

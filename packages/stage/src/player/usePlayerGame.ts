@@ -25,6 +25,7 @@ import { useWalk } from './useWalk'
 import { walkSound } from './walkSounds'
 import { useWalkPlace } from './useWalkPlace'
 import { useDungeonMap } from './useDungeonMap'
+import type { DungeonViews } from './dungeonViews'
 import { listText } from '../i18n/listText'
 
 /**
@@ -32,7 +33,7 @@ import { listText } from '../i18n/listText'
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
  * readied ahead, the question asked, the walk through a dungeon with its map, a choice shown as a street and the option picked last.
  * `pictureSurroundings` ready the pictures and draw the stage kept with saves. `input` is read once the session starts, since the controls are built
- * over this game. `lessMotion` softens the stage's effects.
+ * over this game. `lessMotion` softens the stage's effects. `readyViews` draws a dungeon's views ahead.
  */
 export function usePlayerGame(
     options: PlayerOptions,
@@ -40,6 +41,7 @@ export function usePlayerGame(
     pictureSurroundings: Pick<PictureSurroundings, 'pictures' | 'feet' | 'stagePictures'>,
     input: () => SessionParts['input'],
     lessMotion: () => boolean,
+    readyViews: DungeonViews['readyViews'],
 ) {
     const { props, settings, parts } = options
     const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = surroundings
@@ -175,14 +177,13 @@ export function usePlayerGame(
         showNotice,
     })
     const { autosave, resume } = saves
-    const readyPicture = (url: string) => void pictures.preparePicture(url)
     const { prepareAhead } = usePicturesAhead({
         runtime,
         story: () => props.story,
         catalog,
         scheduler,
         clock,
-        readyPicture,
+        readyPicture: url => void pictures.preparePicture(url),
         readyFeet: url => void feet.measure(url),
     })
     /** A grid of picture buttons, with what its list holds at each place. */
@@ -225,7 +226,7 @@ export function usePlayerGame(
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
         holds: condition => runtime.holds(condition),
-        readyPicture,
+        readyViews,
         // Read once called, as the place is built from the walk.
         placeNews: () => walkPlace.news.value,
         messages: () => storyMessages.value.player,

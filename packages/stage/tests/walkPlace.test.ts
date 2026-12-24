@@ -74,7 +74,7 @@ function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr'; 
             hear: () => undefined,
             pictures: { background: () => null, picture: () => null, characterName: () => '' },
             holds: condition => runtime.holds(condition),
-            readyPicture: () => undefined,
+            readyViews: () => undefined,
             placeNews: () => place.news.value,
             messages: () => messagesIn(language).player,
         })

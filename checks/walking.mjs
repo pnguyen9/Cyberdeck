@@ -3,6 +3,9 @@
 import { pause } from './harness.mjs'
 
 /** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
+/** What the dungeon's view shown draws on its canvases, the farthest first: `backdrop`, `piece front 1`, `sketch left 0 at 0.8`, `standing 1 0`, `dark`. */
+export const viewLayers = page => page.evaluate(`[...document.querySelectorAll('.viewport .walk-scene:first-child .view-sheet')]
+  .flatMap(sheet => sheet.dataset.layers.split(', '))`)
 export const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 
 /** Presses Space through the pages until the walk shows, and Enter on a street, going into the building faced. */

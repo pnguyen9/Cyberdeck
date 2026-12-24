@@ -1,7 +1,7 @@
 // A walk too dark to see, `seeing {Candle} squares` with the counter at 0: the view sinks into the dark, the walls
 // close around the party still dimly made out, so that a narrow corridor never reads as open floor into a void.
 import { createProjectWithStory, pause } from './harness.mjs'
-import { untilWalking } from './walking.mjs'
+import { untilWalking, viewLayers } from './walking.mjs'
 
 const STORY = `[counter: Candle = 0]
 [dungeon: Cellar, seeing {Candle} squares]
@@ -22,12 +22,11 @@ export default async function check(page, { url }) {
     await pause(900)
     await untilWalking(page)
     await pause(900)
+    const layers = await viewLayers(page)
+
     page.check(
         'in the dark, the view sinks into the dark, the corridor\'s walls on either side dimly drawn',
-        await page.evaluate(`[
-          !!document.querySelector('.viewport .walk-dark'),
-          document.querySelectorAll('.viewport .walk-sketch.walk-piece polygon.side').length > 0,
-        ]`),
+        [layers.includes('dark'), layers.some(layer => layer.startsWith('sketch ') && layer !== 'sketch backdrop')],
         [true, true],
     )
     await page.screenshot('walk-dark')

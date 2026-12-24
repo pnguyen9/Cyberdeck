@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { effectScope, shallowRef, type EffectScope } from 'vue'
+import { nextTick, effectScope, shallowRef, type EffectScope } from 'vue'
 import { dungeonsOf, StoryRuntime, type WalkCommand, type WalkOutcome } from '@cyberdeck/core'
 import { messagesIn } from '../src/i18n/messages'
 import { LONGEST_MOTION_MILLISECONDS, MOTION_MILLISECONDS, REPEAT_MILLISECONDS } from '../src/player/useSceneMotion'
 import { useWalk } from '../src/player/useWalk'
-import { filesAround } from '../src/player/walkScene'
+import { scenesAround, type WalkScene } from '../src/player/walkScene'
 import { walkSight } from '../src/player/walkSight'
 import { walkSound } from '../src/player/walkSounds'
 import { createFakeTimers } from './fakeTimers'
@@ -49,7 +49,7 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
     const timers = createFakeTimers()
     const snapshot = shallowRef(runtime.snapshot)
     const heard: WalkOutcome[] = []
-    const readied: string[] = []
+    const readied: WalkScene[] = []
     const scope = effectScope()
 
     scopes.push(scope)
@@ -78,7 +78,7 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
             characterName: characterId => story.project.characters.find(character => character.id === characterId)?.name ?? '',
         },
         holds: condition => runtime.holds(condition),
-        readyPicture: url => readied.push(url),
+        readyViews: scenes => readied.splice(0, readied.length, ...scenes),
         placeNews: () => '',
         messages: () => messagesIn('en').player,
     }))
@@ -93,12 +93,19 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
 }
 
 describe('the walk presenter', () => {
-    it('readies the views one move away, so that the drawn view ahead is decoded before the party steps into it', () => {
+    it('readies the views one move away, the one after the last move made again first, once the move is over', async () => {
         const { walk, readied } = walkTheCellar({ lessMotion: true })
 
-        expect(readied).toHaveLength(1)
+        const [ahead] = readied
+
         walk.press('forward')
-        expect(walk.scene.value?.pictureUrl).toBe(readied[0])
+        expect(walk.scene.value).toEqual(ahead)
+        walk.press('turnLeft')
+        await nextTick()
+        const [left] = readied
+
+        walk.press('turnLeft')
+        expect(walk.scene.value).toEqual(left)
     })
 
     it('steps and turns, sounding each move and playing its slide or turn, the buttons taking no press meanwhile', async () => {
@@ -335,10 +342,10 @@ describe('the views readied around the party', () => {
         }
 
         // Turning left and right only: stepping back into the wall or at the locked door leaves the party where it stands.
-        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction }, pictures, () => false)).toHaveLength(2)
+        expect(scenesAround({ dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction }, pictures, () => false)).toHaveLength(2)
         expect(asked).toHaveLength(2)
-        // With the key found, the door opens: the view of it shut is not readied, the view through it being composed.
-        expect(filesAround({ dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction }, pictures, () => true)).toHaveLength(2)
+        // With the key found, the door opens: the view from its doorway is readied too.
+        expect(scenesAround({ dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction }, pictures, () => true)).toHaveLength(3)
     })
 })
 

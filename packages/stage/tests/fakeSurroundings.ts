@@ -22,8 +22,8 @@ export function fakePlayerSurroundings(timers: Pick<FakeTimers, 'scheduler' | 'c
     }
 }
 
-/** Pictures never decoded, feet at the bottom edge, and no picture of the stage for the saves. */
-export function fakePictureSurroundings(): Pick<PictureSurroundings, 'pictures' | 'feet' | 'stagePictures'> {
+/** Pictures never decoded, feet at the bottom edge, no picture of the stage for the saves, and dungeons' views never drawn. */
+export function fakePictureSurroundings(): Pick<PictureSurroundings, 'pictures' | 'feet' | 'stagePictures' | 'viewCanvas'> {
     return {
         pictures: {
             decodedAnimation: () => Promise.resolve(null),
@@ -34,5 +34,14 @@ export function fakePictureSurroundings(): Pick<PictureSurroundings, 'pictures' 
         },
         feet: { known: () => undefined, measure: () => Promise.resolve(1), knownBox: () => undefined, measureBox: () => Promise.resolve(WHOLE_PICTURE) },
         stagePictures: () => Promise.resolve(null),
+        viewCanvas: {
+            load: () => Promise.resolve(),
+            isLoaded: () => true,
+            moves: () => false,
+            ready: () => true,
+            show: () => {},
+            letGo: () => {},
+            pixelRatio: () => 1,
+        },
     }
 }

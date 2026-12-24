@@ -3,11 +3,12 @@
  * only draws what this gives and hands back what the player does.
  */
 
-import { computed, onMounted, provide, watch } from 'vue'
+import { computed, onMounted, onScopeDispose, provide, watch } from 'vue'
 import { dungeonsOf, type CardRow } from '@cyberdeck/core'
 import { TOUCH_SCREEN_QUERY, useMediaQueries, useMediaQuery } from '../app/mediaQuery'
 import { useObservedSize } from '../app/observedSize'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
+import { createDungeonViews } from './dungeonViews'
 import type { PlayerOptions } from './playerOptions'
 import { useKeyName } from '../input/useKeyName'
 import { usePictureSurroundings } from './pictureSurroundings'
@@ -124,7 +125,14 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
 export function usePlayer(options: PlayerOptions) {
     const surroundings = usePlayerSurroundings()
     const lessMotion = usePlayerLessMotion(options.settings)
-    const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input, () => lessMotion.value)
+    const pictureSurroundings = usePictureSurroundings()
+    const dungeonViews = createDungeonViews({
+        canvas: pictureSurroundings.viewCanvas,
+        scheduler: surroundings.scheduler,
+        // Read once a walk shows, the layout being built from the game.
+        windowWidth: () => layout.framed.value.window.width * layout.interfaceScale.value * scale.value,
+    })
+    const game = usePlayerGame(options, surroundings, pictureSurroundings, () => controls.input, () => lessMotion.value, dungeonViews.readyViews)
     const fullscreen = useFullscreen(() => game.showNotice(game.messages.value.player.fullscreenUnavailable))
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
     const isViewUnderWay = computed(game.isViewUnderWay)
@@ -156,7 +164,9 @@ export function usePlayer(options: PlayerOptions) {
     }
 
     onMounted(game.session.start)
+    onScopeDispose(dungeonViews.end)
     return {
-        game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, scheduler: surroundings.scheduler, escapeKey: useKeyName('Escape'),
+        game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler: surroundings.scheduler,
+        escapeKey: useKeyName('Escape'),
     }
 }

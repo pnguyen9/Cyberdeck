@@ -1,0 +1,213 @@
+import type { ViewCanvasPort } from '../player/dungeonViews'
+import type { Colour, ViewBox, ViewSheet, ViewStep } from '../player/viewSheets'
+import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
+import { loadBrowserImage, movesByItself } from './browserPictures'
+
+/** The views kept drawn: the one shown, those one move away from it, and the one just left. */
+const KEPT_VIEWS = 6
+/** The pictures kept loaded, a wall set's and what stands in the squares around. */
+const KEPT_PICTURES = 96
+/** How wide the lines around the sketch's walls are, in the pieces' pixels. */
+const SKETCH_LINE = 4
+
+interface LoadedPicture {
+    /** Null for a file that cannot be shown. */
+    image: HTMLImageElement | null
+    moves: boolean
+}
+
+/** A sheet drawn, or being drawn a step at a time, on a canvas kept off the page. */
+interface DrawnSheet {
+    canvas: HTMLCanvasElement
+    context: CanvasRenderingContext2D | null
+    stepsDrawn: number
+}
+
+const cssColour = ([red, green, blue, opacity]: Colour) => `rgb(${String(red)} ${String(green)} ${String(blue)} / ${String(opacity)})`
+
+/** Moves an entry to the end of the map, the last to be let go of. */
+function touch<Value>(entries: Map<string, Value>, key: string, value: Value) {
+    entries.delete(key)
+    entries.set(key, value)
+}
+
+/** The context of a canvas kept off the page, cleared at a size, one of the pieces' pixels a unit. */
+function clearedContext(canvas: HTMLCanvasElement, { width, height }: ViewSheet): CanvasRenderingContext2D | null {
+    // Sizing a canvas anew also clears it and sets its context back.
+    canvas.width = width
+    canvas.height = height
+    // In the computer's memory, not the graphics card's: only the views on the page take room there.
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+
+    context?.scale(width / SKETCH_WIDTH, height / SKETCH_HEIGHT)
+    return context
+}
+
+/** Where a picture stands in its box. One without a size of its own, as an SVG may be, fills it. */
+function fittedBox(image: HTMLImageElement, box: ViewBox, fit: 'cover' | 'standing'): ViewBox {
+    const { naturalWidth, naturalHeight } = image
+
+    if (naturalWidth === 0 || naturalHeight === 0) {
+        return box
+    }
+    const across = box.width / naturalWidth
+    const down = box.height / naturalHeight
+    const scale = fit === 'cover' ? Math.max(across, down) : Math.min(across, down)
+    const width = naturalWidth * scale
+    const height = naturalHeight * scale
+
+    return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) * (fit === 'cover' ? 0.5 : 1), width, height }
+}
+
+function drawImage(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'image' }>, image: HTMLImageElement) {
+    const { left, top, width, height } = fittedBox(image, step.box, step.fit)
+
+    context.save()
+
+    if (step.isMirrored) {
+        context.translate(SKETCH_WIDTH, 0)
+        context.scale(-1, 1)
+    }
+    context.drawImage(image, left, top, width, height)
+    context.restore()
+}
+
+function drawHalo(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'halo' }>) {
+    const gradient = context.createRadialGradient(0, 0, 0, 0, 0, 1)
+
+    step.stops.forEach(({ at, colour }) => gradient.addColorStop(at, cssColour(colour)))
+    context.save()
+    context.translate(SKETCH_WIDTH / 2, SKETCH_HEIGHT / 2)
+    context.scale(step.radiusX * SKETCH_WIDTH, step.radiusY * SKETCH_HEIGHT)
+    context.fillStyle = gradient
+    context.fillRect(-1 / step.radiusX, -1 / step.radiusY, 2 / step.radiusX, 2 / step.radiusY)
+    context.restore()
+}
+
+function drawPolygon(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'polygon' }>) {
+    const outline = new Path2D(`M${step.points.split(' ').join('L')}Z`)
+
+    context.fillStyle = cssColour(step.fill)
+    context.strokeStyle = cssColour(step.stroke)
+    context.lineWidth = SKETCH_LINE
+    context.lineJoin = 'round'
+    context.fill(outline)
+    context.stroke(outline)
+}
+
+/** The dungeons' views drawn on the browser's canvases, the latest few kept drawn, and their pictures kept loaded. */
+export function createBrowserViewCanvas(): ViewCanvasPort {
+    const pictures = new Map<string, LoadedPicture>()
+    const loading = new Map<string, Promise<void>>()
+    const drawn = new Map<string, DrawnSheet>()
+    /** Where a picture is darkened on its own, before it joins the view. */
+    const shade = document.createElement('canvas')
+
+    async function loadPicture(url: string) {
+        const [image, moves] = await Promise.all([loadBrowserImage(url).catch(() => null), movesByItself(url).catch(() => false)])
+
+        pictures.set(url, { image, moves })
+        loading.delete(url)
+        const [oldest] = pictures.keys()
+
+        if (pictures.size > KEPT_PICTURES && oldest !== undefined) {
+            pictures.delete(oldest)
+        }
+    }
+
+    function drawStep(context: CanvasRenderingContext2D, step: ViewStep, sheet: ViewSheet) {
+        if (step.kind === 'fill') {
+            context.fillStyle = cssColour(step.colour)
+            context.fillRect(step.box.left, step.box.top, step.box.width, step.box.height)
+        } else if (step.kind === 'halo') {
+            drawHalo(context, step)
+        } else if (step.kind === 'polygon') {
+            drawPolygon(context, step)
+        } else {
+            const image = pictures.get(step.url)?.image ?? null
+            const shadeContext = image !== null && step.light < 1 ? clearedContext(shade, sheet) : null
+
+            if (image !== null && shadeContext === null) {
+                drawImage(context, step, image)
+            } else if (image !== null && shadeContext !== null) {
+                drawImage(shadeContext, step, image)
+                shadeContext.globalCompositeOperation = 'source-atop'
+                shadeContext.fillStyle = cssColour([0, 0, 0, 1 - step.light])
+                shadeContext.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+                context.drawImage(shade, 0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+            }
+        }
+    }
+
+    /** The sheet as kept off the page, whole, in part or still empty: a new one takes the canvas of the one unused the longest. */
+    function keptSheet(sheet: ViewSheet): DrawnSheet {
+        const key = JSON.stringify([sheet.width, sheet.steps])
+        const known = drawn.get(key)
+
+        if (known !== undefined) {
+            touch(drawn, key, known)
+            return known
+        }
+        const [oldest] = drawn
+        const reused = drawn.size >= KEPT_VIEWS ? oldest : undefined
+
+        if (reused !== undefined) {
+            drawn.delete(reused[0])
+        }
+        const canvas = reused?.[1].canvas ?? document.createElement('canvas')
+        const kept = { canvas, context: clearedContext(canvas, sheet), stepsDrawn: 0 }
+
+        drawn.set(key, kept)
+        return kept
+    }
+
+    /** Draws the next step of a sheet, if any is left. Whether it is then whole. */
+    function drawNextStep(kept: DrawnSheet, sheet: ViewSheet): boolean {
+        const step = sheet.steps[kept.stepsDrawn]
+
+        if (step === undefined || kept.context === null) {
+            return true
+        }
+        drawStep(kept.context, step, sheet)
+        kept.stepsDrawn++
+        return kept.stepsDrawn === sheet.steps.length
+    }
+
+    return {
+        load: url => {
+            const known = pictures.get(url)
+
+            if (known !== undefined) {
+                touch(pictures, url, known)
+                return Promise.resolve()
+            }
+            const underWay = loading.get(url) ?? loadPicture(url)
+
+            loading.set(url, underWay)
+            return underWay
+        },
+        isLoaded: url => pictures.has(url),
+        moves: url => pictures.get(url)?.moves === true,
+        ready: sheet => drawNextStep(keptSheet(sheet), sheet),
+        show: (canvas, sheet) => {
+            const kept = keptSheet(sheet)
+
+            while (!drawNextStep(kept, sheet)) {
+                // Each turn draws a step left.
+            }
+            canvas.width = sheet.width
+            canvas.height = sheet.height
+            canvas.getContext('2d')?.drawImage(kept.canvas, 0, 0)
+        },
+        letGo: () => {
+            // A canvas sized to nothing gives its memory back at once, before the browser collects it.
+            [...[...drawn.values()].map(kept => kept.canvas), shade].forEach(canvas => {
+                canvas.width = 0
+                canvas.height = 0
+            })
+            drawn.clear()
+            pictures.clear()
+        },
+        pixelRatio: () => window.devicePixelRatio,
+    }
+}

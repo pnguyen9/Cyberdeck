@@ -15,6 +15,7 @@ import {
     createBrowserSaveFiles,
     createBrowserScheduler,
     createBrowserStagePictures,
+    createBrowserViewCanvas,
     createBrowserTextboxLayout,
     createSampleLoader,
     createSpriteFeet,
@@ -72,6 +73,7 @@ providePictureSurroundings({
     feet: createSpriteFeet(browserPixelReader),
     scheduler,
     stagePictures: createBrowserStagePictures(),
+    viewCanvas: createBrowserViewCanvas(),
 })
 providePlayerSurroundings({
     scheduler,

@@ -15,7 +15,7 @@
 // the room's entrance names it from there on.
 import { openCellarProject, playCellar, previewUntilWalking } from './cellarGame.mjs'
 import { isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
-import { isWalking, placeParty, untilWalking } from './walking.mjs'
+import { isWalking, placeParty, untilWalking, viewLayers } from './walking.mjs'
 
 export const app = 'datajack'
 
@@ -47,14 +47,19 @@ const isPanelClear = page => page.evaluate(`(() => {
   const message = box('.walk-message')
   return panel.top >= message.top && panel.bottom <= box('.walk-caption').top && panel.top >= box('.walk-frame').bottom
 })()`)
-const drawnView = page => page.evaluate(`document.querySelector('.viewport .walk-scene:first-child .walk-picture') !== null`)
+const drawnView = async page => (await viewLayers(page)).join() === 'picture'
 /** Whether the notice stands under the view's frame, leaving the view clear. */
 const isNoticeBelowView = page => page.evaluate(`(() => {
   const notice = document.querySelector('.viewport .notice')?.getBoundingClientRect()
   return notice !== undefined && notice.top >= document.querySelector('.viewport .walk-frame').getBoundingClientRect().bottom
 })()`)
-const composedPieces = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
-  && document.querySelector('.viewport .walk-scene:first-child .walk-standing img') !== null`)
+/** Whether the view is composed of the wall set's pieces, the barrel, whose picture moves, standing as an image of its own over them. */
+const composedPieces = async page => {
+    const layers = await viewLayers(page)
+
+    return layers.some(layer => layer.startsWith('piece '))
+        && await page.evaluate(`document.querySelector('.viewport .walk-scene:first-child .view-sheet + img.standing')?.naturalWidth > 0`)
+}
 /** The names on the plates of pictures standing in the view without a file: the rusty key's, while it stands. */
 const standingNames = page => page.evaluate(`[...document.querySelectorAll('.viewport .walk-scene:first-child .walk-standing-name')]
   .map(name => name.textContent.trim())`)
@@ -105,6 +110,24 @@ async function walkToTheKey(page) {
     )
     await pause(3000)
     await page.screenshot('walk-start')
+    const drawnWidths = []
+
+    for (const width of [3840, 800]) {
+        await page.setViewport(width, width * 9 / 16)
+        await pause(600)
+        drawnWidths.push(await page.evaluate(`(() => {
+          const sheets = [...document.querySelectorAll('.viewport .walk-scene .view-sheet')]
+          const shown = Math.ceil(sheets[0].getBoundingClientRect().width / 16) * 16
+          return [sheets.length, sheets[0].width === Math.min(1600, shown), sheets[0].width]
+        })()`))
+    }
+    await page.resetViewport()
+    await pause(400)
+    page.check(
+        'the author’s view is one canvas, no wider than 1600 on a 4K screen and no wider than its window on a small one',
+        [drawnWidths.map(([count, isFitted]) => [count, isFitted]), drawnWidths[0][2], drawnWidths[1][2] < 800],
+        [[[1, true], [1, true]], 1600, true],
+    )
     await dungeonMap(page)
     await walk(page, 'ArrowUp', 'ArrowUp')
     page.check('two steps forward: the engine’s sketch, the door just ahead', [await drawnView(page), await announced(page)], [
@@ -280,8 +303,8 @@ async function previewGoesBack(page, cyberdeck) {
         'the room seen from its centre, its side walls one lane further out included, is composed of the wall set’s pieces alone',
         [
             await arrowOf(page, '.corner-map'),
-            await page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0`),
-            await page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child .walk-sketch').length`),
+            (await viewLayers(page)).some(layer => layer.startsWith('piece ')),
+            (await viewLayers(page)).filter(layer => layer.startsWith('sketch ')).length,
         ],
         ['3,9 north', true, 0],
     )

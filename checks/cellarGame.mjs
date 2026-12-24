@@ -241,7 +241,10 @@ function pictures() {
         'farmyard-press.svg': building('#8a8178', '#4d3a2c'),
         'farmyard-well.svg': building('#6f6a63', '#5a2e24'),
         'barrel.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="450" viewBox="0 0 400 450">'
-            + '<path d="M90 120 Q60 280 90 440 L310 440 Q340 280 310 120 Z" fill="#7a4a24"/></svg>',
+            + '<path d="M90 120 Q60 280 90 440 L310 440 Q340 280 310 120 Z" fill="#7a4a24"/>'
+            // A drip of cider that never stops: a picture moving by itself.
+            + '<circle cx="200" cy="300" r="6" fill="#c98a3a"><animate attributeName="cy" values="300;430" dur="1.2s" repeatCount="indefinite"/>'
+            + '</circle></svg>',
         'rat.svg': square(400, '<ellipse cx="200" cy="270" rx="110" ry="85" fill="#6d6a68"/><circle cx="160" cy="170" r="65" fill="#7b7876"/>'),
         'linnet.svg': square(
             400,

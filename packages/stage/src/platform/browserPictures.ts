@@ -45,6 +45,17 @@ function movingPictureType(bytes: Uint8Array): string | null {
     return null
 }
 
+/** An SVG that moves: its own animation elements, or a stylesheet's. */
+const MOVING_SVG = /<(?:animate|animateMotion|animateTransform|set)[\s>]|@keyframes/
+
+/** Whether a picture moves by itself where a page shows it: an animated GIF, WebP or PNG, or an SVG with an animation in it. */
+export async function movesByItself(url: string): Promise<boolean> {
+    const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
+    const start = new TextDecoder().decode(bytes.subarray(0, 1024))
+
+    return movingPictureType(bytes) !== null || (start.includes('<svg') && MOVING_SVG.test(new TextDecoder().decode(bytes)))
+}
+
 async function decodeFrames(url: string): Promise<DecodedAnimation | null> {
     if (typeof ImageDecoder === 'undefined') {
         return null

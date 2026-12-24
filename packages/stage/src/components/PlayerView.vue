@@ -68,7 +68,7 @@ const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
 const leaveButton = useTemplateRef<{ $el: HTMLElement }>('leaveButton')
-const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, scheduler, escapeKey } = usePlayer({
+const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler, escapeKey } = usePlayer({
     props,
     settings,
     outputs: { leave: () => emit('leave'), map: () => emit('map'), newGame: () => emit('newGame') },
@@ -266,6 +266,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             <WalkView
                 v-if="walkScenes.length > 0 && isHudShown"
                 :scenes="walkScenes"
+                :views="dungeonViews"
                 :motion="walkMotion"
                 :is-moving="isWalkMoving"
                 :caption="walkCaption"

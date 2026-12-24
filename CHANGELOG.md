@@ -6,6 +6,10 @@
 - **A story reads the party's order**: `[sort: Marching = members of the party]` gives a list the names of the
   party's members, in the order the player set, so that a fight asks for their moves in it. A game using it is of
   story format 3.17, which needs Datajack 3.17.
+- **Dungeons run smoothly on large screens and small machines**: a dungeon's view is drawn as one picture, where every
+  wall, door and object in it was a picture of its own as large as the window, which a 4K screen or a weak phone could not
+  hold. It is never larger than 1600 × 900, scaled up to the window, and the views one move away are drawn ahead while the
+  party stands still. Authors have nothing to change; a picture that moves by itself still moves.
 - In the party check, a card moved with the keyboard keeps the focus wherever it goes: moving one left and right in
   turn lost it, and the next arrow closed the check, then turned the view behind it. An arrow no longer closes the
   party check; Backspace, Page Up and Escape still do.

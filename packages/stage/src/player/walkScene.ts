@@ -169,32 +169,25 @@ export function walkScene(walking: Walking, layers: readonly ViewLayer[], pictur
 /** Every move the party makes from a square. */
 const MOVES: readonly WalkCommand[] = ['forward', 'back', 'turnLeft', 'turnRight']
 
-/** The files a view is drawn from: its drawn view, its backdrop, its pieces and the pictures standing in it. */
-function sceneFiles(scene: WalkScene): string[] {
-    const layerFiles = scene.layers.flatMap(layer => layer.kind === 'sketch' || layer.url === null ? [] : [layer.url])
-
-    return [scene.pictureUrl, scene.backdropUrl, ...layerFiles].filter(url => url !== null)
-}
-
 /**
- * The files of the views one move away from where the party stands, ahead, behind and on either side: readied while
- * the view shows, each is drawn the moment the party moves there. A door ahead opens as the walk would open it, a door
- * locked until a condition opening once `holds` says the condition does; a move that leaves the party where it stands
- * needs nothing.
+ * The views one move away from where the party stands, ahead, behind and on either side, the one after the `last` move
+ * made again first: drawn while this one shows, each is there the moment the party moves. A door ahead opens as the walk
+ * would open it, a door locked until a condition opening once `holds` says the condition does; a move that leaves the
+ * party where it stands needs nothing.
  */
-export function filesAround(walking: Walking, pictures: WalkPictures, holds: (condition: StoredCondition) => boolean): string[] {
+export function scenesAround(
+    walking: Walking,
+    pictures: WalkPictures,
+    holds: (condition: StoredCondition) => boolean,
+    last: WalkCommand = 'forward',
+): WalkScene[] {
     const { dungeon, party, sight } = walking
-    const files = MOVES.flatMap(command => {
+
+    return [last, ...MOVES.filter(command => command !== last)].flatMap(command => {
         const move = moveParty(dungeon, party, command, mark => isLockedDoor(mark, holds), sight)
 
-        if (move.outcome === 'bumped' || move.outcome === 'locked') {
-            return []
-        }
-
-        const around = { ...walking, party: move.state }
-
-        return sceneFiles(walkScene(around, viewLayers(dungeon, move.state, drawnSight(walking), holds), pictures))
+        return move.outcome === 'bumped' || move.outcome === 'locked'
+            ? []
+            : [walkScene({ ...walking, party: move.state }, viewLayers(dungeon, move.state, drawnSight(walking), holds), pictures)]
     })
-
-    return [...new Set(files)]
 }

@@ -3,6 +3,7 @@ import { provide, type InjectionKey } from 'vue'
 import { injectProvided } from '../shared/provided'
 import type { Scheduler } from '../ports/timers'
 import type { AnimatedPictures, DecodedAnimation } from './animatedPictures'
+import type { ViewCanvasPort } from './dungeonViews'
 import type { SpriteFeet } from './spriteFeet'
 
 /**
@@ -21,7 +22,7 @@ export interface PictureCanvasPort {
 /**
  * What every picture of an application draws with: the pictures decoded so far, the canvas their
  * frames are drawn on, the timers that play them, where the sprites' feet are, and the pictures of the
- * stage kept with saves.
+ * stage kept with saves, and the canvases the dungeons' views are drawn on.
  */
 export interface PictureSurroundings {
     pictures: AnimatedPictures
@@ -29,6 +30,7 @@ export interface PictureSurroundings {
     feet: SpriteFeet
     scheduler: Scheduler
     stagePictures: StagePictures
+    viewCanvas: ViewCanvasPort
 }
 
 const PICTURE_SURROUNDINGS: InjectionKey<PictureSurroundings> = Symbol('picture surroundings')
