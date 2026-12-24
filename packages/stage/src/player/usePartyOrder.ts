@@ -16,7 +16,7 @@ export interface PartyOrderDependencies {
     cards: () => readonly PartyCard[]
     /** Sets the party in a new order, by character. */
     reorder: (characterIds: readonly string[]) => void
-    /** Gives the keyboard focus to a card, by its key. */
+    /** Gives the keyboard focus to a card, by its key, once the cards stand in the order last set. */
     focusCard: (key: string) => void
     /** The card standing under a point of the window, by its key, other than `except`: null between cards. */
     cardAt: (x: number, y: number, except: string | null) => string | null
@@ -122,12 +122,14 @@ export function usePartyOrder(dependencies: PartyOrderDependencies): PartyOrder 
         if (lifted !== null) {
             reorder(orderBeforeLift ?? keys())
             setDown(lifted, 'putBack')
+            focus(lifted)
         }
     }
 
     function dropOn(lifted: string, target: string) {
         reorder(movedTo(keys(), lifted, keys().indexOf(target)))
         setDown(lifted, 'dropped')
+        focus(lifted)
     }
 
     /** The place of the card an arrow reaches from the one at `index`, the way the cards stand. */

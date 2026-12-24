@@ -76,6 +76,19 @@ describe('the party set in order in the party check', () => {
         expect(press('Tab')).toBe('unused')
     })
 
+    it('gives the focus back to the card moved, dropped or put back, which its move took it from', () => {
+        const { order, press, focused } = partyOrderOf('wren', 'bryn', 'garran')
+
+        order.onCardFocus('wren')
+        press('Enter')
+        press('ArrowRight')
+        press('Escape')
+        expect(focused).toEqual(['wren', 'wren'])
+        order.onCardClick('bryn')
+        order.onCardClick('garran')
+        expect(focused.at(-1)).toBe('bryn')
+    })
+
     it('moves up and down to the card above or below as the cards wrap over lines, a card lifted taking its place', () => {
         const { order, names, press } = partyOrderIn(2, ['wren', 'bryn', 'garran', 'corin'])
 

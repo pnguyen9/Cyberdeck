@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { nextTick, useTemplateRef } from 'vue'
 import { useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
 import type { GaugeRow } from '../player/gaugeLayout'
@@ -53,7 +53,8 @@ function cardAt(pointX: number, pointY: number, except: string | null): string |
 const order = usePartyOrder({
     cards: () => props.cards,
     reorder: characterIds => emit('reorder', characterIds),
-    focusCard: key => handles.get(key)?.focus(),
+    // Once the cards stand in their new order: the browser takes the focus off an element moved in the page.
+    focusCard: key => void nextTick(() => handles.get(key)?.focus()),
     cardAt,
     cardBoxes: () => props.cards.map(card => handles.get(card.key)?.getBoundingClientRect() ?? null),
     scale: () => {

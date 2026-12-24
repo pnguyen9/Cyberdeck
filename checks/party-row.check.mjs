@@ -351,6 +351,19 @@ async function reordered(page) {
     await page.press('ArrowRight')
     await pause(200)
     page.check('Enter lifts the card focused and an arrow moves it one place on', await checkedNames(page), ['Ash', 'Bryn', 'Wren', 'Kit'])
+
+    for (const key of ['ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowLeft']) {
+        await page.press(key)
+        await pause(100)
+    }
+    page.check(
+        'moved right and left in turn, the card keeps the focus and the party check stays open',
+        [
+            await checkedNames(page),
+            await page.evaluate(`document.activeElement?.closest('.card')?.querySelector('.plate')?.textContent.trim() ?? null`),
+        ],
+        [['Ash', 'Bryn', 'Wren', 'Kit'], 'Bryn'],
+    )
     await page.press('Enter')
     await pause(200)
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })

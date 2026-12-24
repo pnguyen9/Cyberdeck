@@ -401,9 +401,11 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         }
 
         // A panel takes the keyboard: Escape (or the key that opens it) closes it, its buttons do the rest. The party's
-        // cards, a look between moves, close going back too.
+        // cards, a look between moves, close going back too, but by an arrow: the arrows move among the cards.
         if (openPanel.value !== 'none') {
-            if (action === 'leave' || action === openPanel.value || (openPanel.value === 'party' && action === 'back')) {
+            const isGoingBack = action === 'back' && ARROW_DIRECTIONS[press.code] === undefined
+
+            if (action === 'leave' || action === openPanel.value || (openPanel.value === 'party' && isGoingBack)) {
                 panels.close()
                 return true
             }

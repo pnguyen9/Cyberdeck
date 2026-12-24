@@ -219,10 +219,21 @@ describe('actions', () => {
         expect(input.pressKey(key('KeyP'))).toBe(true)
         expect(actions()).toEqual(['checkParty'])
 
-        for (const code of ['KeyP', 'Escape', 'ArrowLeft']) {
+        for (const code of ['KeyP', 'Escape', 'Backspace']) {
             panels.open('party')
             expect(input.pressKey(key(code))).toBe(true)
             expect(openPanel.value).toBe('none')
+        }
+    })
+
+    it('keeps the party’s cards open under an arrow, bound to going back or not', () => {
+        const { input, panels, openPanel } = playerInput()
+
+        panels.open('party')
+
+        for (const code of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+            expect(input.pressKey(key(code))).toBe(false)
+            expect(openPanel.value).toBe('party')
         }
     })
 })
