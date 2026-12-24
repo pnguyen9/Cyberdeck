@@ -43,14 +43,23 @@ export async function placeParty(page, square, facing, { openPanel = false } = {
 
 /**
  * Runs an action that starts a game with `Math.random` pinned to `seed`, so that the game's draws, all following from
- * the seed it takes when it starts, are the same each run; the page's own `Math.random` comes back after.
+ * the seed it takes when it starts, are the same each run; the page's own `Math.random` comes back once the seed is
+ * drawn, however long a busy computer takes to start the game.
  */
 export async function withPinnedRandom(page, action, seed = 0.5) {
-    await page.evaluate(`window.__random = Math.random; Math.random = () => ${seed}`)
+    await page.evaluate(`window.__random = Math.random
+window.__isSeedDrawn = false
+Math.random = () => {
+  window.__isSeedDrawn = true
+  return ${seed}
+}`)
 
     try {
         await action()
-        await pause(300)
+
+        if (!await page.waitUntil('window.__isSeedDrawn')) {
+            throw new Error('The game started without drawing its seed')
+        }
     } finally {
         await page.evaluate(`Math.random = window.__random`)
     }

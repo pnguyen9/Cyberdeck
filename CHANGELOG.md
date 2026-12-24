@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.17.1 — unreleased
+## 3.17.1 — 2026-12-24
 
 ### Both applications
 - **Dungeons take less memory in Firefox**, on phones above all: it kept the drawing of every wall and object seen since
