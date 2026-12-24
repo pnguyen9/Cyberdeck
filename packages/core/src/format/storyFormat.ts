@@ -32,7 +32,7 @@ export * from './shownToPlayers'
  * own, so a game's archive names the oldest format that holds the game (`playerFormatVersion`). A major
  * version changes the structure.
  */
-export const FORMAT_VERSION = '3.16'
+export const FORMAT_VERSION = '3.17'
 
 /**
  * True when this version of the code can read a document written in `version`: any version up to
@@ -124,6 +124,8 @@ export type ListValue =
  * `[set: Board 3 = cat]`, `[add: Queue = {Cell}]`, `[shuffle: Board]`, `[unset: Board]`. Since 3.0.
  * `[sort: Turns = places of Speed, highest first]`: the list given the places of another, ordered by the
  * numbers they hold, the same numbers keeping their order. Since 3.13.
+ * `[sort: Marching = members of the party]`: the list given the names of the party's members, in the order the
+ * player set. Since 3.17.
  */
 export interface StoredListChange {
     type: 'list'
@@ -132,8 +134,7 @@ export interface StoredListChange {
     change:
         | { type: 'set'; place: ListPlace; value: ListValue }
         | { type: 'add'; value: ListValue }
-        | { type: 'shuffle' }
-        | { type: 'clear' }
+        | { type: 'shuffle' | 'clear' | 'members' }
         | { type: 'places'; fromListId: string; order: SortOrder }
 }
 

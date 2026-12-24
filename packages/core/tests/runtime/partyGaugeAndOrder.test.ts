@@ -50,6 +50,38 @@ describe('a gauge on the party', () => {
     })
 })
 
+describe('a list given the members of the party', () => {
+    const story = storyFromText([
+        '[list: Marching]',
+        '[party: Wren, Bryn hurt, Garran]',
+        'Before.',
+        '[sort: Marching = members of the party]',
+        'After.',
+    ])
+    const marching = (runtime: StoryRuntime) => runtime.snapshot.lists?.[required(story.project.lists?.[0]).id]
+    const idOf = (name: string) => required(story.project.characters.find(character => character.name === name)).id
+
+    it('holds their names in the order written, then in the one the player set', () => {
+        const runtime = new StoryRuntime(story)
+
+        runtime.start(0)
+        playedTo(runtime, 'After.')
+        expect(marching(runtime)).toEqual(['Wren', 'Bryn', 'Garran'])
+        const reordered = new StoryRuntime(story)
+
+        reordered.start(0)
+        playedTo(reordered, 'Before.')
+        reordered.change({ type: 'partyOrder', characterIds: ['Garran', 'Wren', 'Bryn'].map(idOf) })
+        playedTo(reordered, 'After.')
+        expect(marching(reordered)).toEqual(['Garran', 'Wren', 'Bryn'])
+    })
+
+    it('is written back as typed and needs Datajack 3.17', () => {
+        expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[sort: Marching = members of the party]')
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('3.17')
+    })
+})
+
 describe('the party in the order the player set', () => {
     const story = storyFromText([
         '[party: Wren, Bryn, Garran]',

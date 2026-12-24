@@ -151,6 +151,13 @@ export interface SortNode {
     order: SortOrder
 }
 
+/** `[sort: Marching = members of the party]`: a list given the names of the party's members, in the party's order. */
+export interface SortMembersNode {
+    type: 'sortMembers'
+    sourceLine: number
+    list: string
+}
+
 /** `[take: Cell = first of Queue]`, `last of`. */
 export interface TakeNode {
     type: 'take'
@@ -374,6 +381,7 @@ export type StoryNode =
     | ListAddNode
     | ShuffleNode
     | SortNode
+    | SortMembersNode
     | TakeNode
     | GridNode
     | AskNode

@@ -1132,6 +1132,8 @@ export interface Messages {
             readonly layerPlace: string
             /** Beside the suggestion on, in a shake or a flash. */
             readonly aimed: string
+            /** Beside the suggestion members of the party, in a sort. */
+            readonly sortMembers: string
             /** Beside the suggestion places of, in a sort. */
             readonly sortPlaces: string
             /** Beside the suggestions highest first and lowest first, in a sort. */

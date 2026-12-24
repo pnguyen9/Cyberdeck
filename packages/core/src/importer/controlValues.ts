@@ -56,8 +56,14 @@ function readShuffle({ text, line }: WrittenControl, context: ControlContext) {
     context.addNodeAfterStage({ type: 'shuffle', sourceLine: line, list: text.trim() })
 }
 
-/** `[sort: Turns = places of Speed, highest first]`, or `lowest first`. */
+/** `[sort: Turns = places of Speed, highest first]`, or `lowest first`; `[sort: Marching = members of the party]`. */
 function readSort({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const members = /^(.+?)\s*=\s*members\s+of\s+the\s+party$/i.exec(directive.written ?? text)
+
+    if (members !== null) {
+        context.addNodeAfterStage({ type: 'sortMembers', sourceLine: line, list: required(members[1]).trim() })
+        return
+    }
     const sort = /^(.+?)\s*=\s*places\s+of\s+(.+?)\s*(?:,\s*|\s+)(highest|lowest)\s+first$/i.exec(directive.written ?? text)
 
     if (sort === null) {

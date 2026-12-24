@@ -1,5 +1,5 @@
 import type { StoredNode } from '../format/storyFormat'
-import type { ListAddNode, ShuffleNode, SortNode, TakeNode, UnsetNode } from '../importer/importTypes'
+import type { ListAddNode, ShuffleNode, SortMembersNode, SortNode, TakeNode, UnsetNode } from '../importer/importTypes'
 import type { ImportRegistries } from './importRegistries'
 
 export function storeListAddNode(node: ListAddNode, id: string, { reading }: ImportRegistries): StoredNode {
@@ -18,6 +18,11 @@ export function storeSortNode(node: SortNode, id: string, { reading }: ImportReg
         listId: reading.lists.find(node.list).id,
         change: { type: 'places', fromListId: reading.lists.find(node.from).id, order: node.order },
     }
+}
+
+/** `[sort: … = members of the party]`: a list given the names of the party's members, in the party's order. */
+export function storeSortMembersNode(node: SortMembersNode, id: string, { reading }: ImportRegistries): StoredNode {
+    return { type: 'list', id, listId: reading.lists.find(node.list).id, change: { type: 'members' } }
 }
 
 /** `[take: …]`: an item taken from one end of a list into a decision or a counter. */

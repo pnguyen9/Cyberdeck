@@ -250,7 +250,7 @@ describe('suggestions in each kind of tag', () => {
         ['[overlay: |', { from: 10, inserts: ['Marie ', 'Jules ', 'none '] }],
         ['[overlay: Marie |', { from: 16, inserts: ['on ', 'behind '] }],
         ['[frame: Marie on J|', { from: 17, inserts: ['Jules]'] }],
-        ['[sort: Turns = |', { from: 15, inserts: ['places of '] }],
+        ['[sort: Turns = |', { from: 15, inserts: ['places of ', 'members of the party]'] }],
         ['[sort: Turns = places of Speed |', { from: 31, inserts: ['highest first]', 'lowest first]'] }],
         ['[fade out: |', { from: 11, inserts: ['black ', 'white '] }],
         ['[illustration: |', { from: 15, inserts: ['Kiss]', 'none]'] }],

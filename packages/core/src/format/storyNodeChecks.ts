@@ -203,6 +203,7 @@ const listNode: NodeCheck<'list'> = (fields, path) => {
             return { type: 'list', id, listId, change: { type: 'add', value: listValue(change.value, `${path}.change.value`) } }
         case 'shuffle':
         case 'clear':
+        case 'members':
             return { type: 'list', id, listId, change: { type: change.type } }
         case 'places':
             return {
@@ -216,7 +217,7 @@ const listNode: NodeCheck<'list'> = (fields, path) => {
                 },
             }
         default:
-            return fail(`${path}.change.type`, 'set, add, shuffle, clear or places')
+            return fail(`${path}.change.type`, 'set, add, shuffle, clear, places or members')
     }
 }
 

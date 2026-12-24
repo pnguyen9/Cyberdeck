@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.17.0 — unreleased
+
+### Both applications
+- **A story reads the party's order**: `[sort: Marching = members of the party]` gives a list the names of the
+  party's members, in the order the player set, so that a fight asks for their moves in it. A game using it is of
+  story format 3.17, which needs Datajack 3.17.
+- In the party check, a card moved with the keyboard keeps the focus wherever it goes: moving one left and right in
+  turn lost it, and the next arrow closed the check, then turned the view behind it. An arrow no longer closes the
+  party check; Backspace, Page Up and Escape still do.
+
+### Samples
+- **The Candlewick Undercroft**: each round asks for the members' moves in the order the player set the party in, and
+  Back returns to the member before in that order. Who acts first in the round still goes by speed.
+
 ## 3.16.1 — 2026-12-22
 
 ### Both applications

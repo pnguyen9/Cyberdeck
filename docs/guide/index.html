@@ -1008,6 +1008,9 @@ The floor gives way. You slide down into the dark.
 <p>What the whole party shares, its experience say, belongs on no one card: a gauge written <code>on the party</code> shows over the cards of that full-screen view, and nowhere else.</p>
 <pre>[gauge: XP / {Next XP} blue numbers on the party = Level {Level}]</pre>
 <p>There, the player may also set the party in another order: drag a card onto another's place, or press <kbd>Enter</kbd> on it, move it with the arrows and press <kbd>Enter</kbd> again (<kbd>Escape</kbd> puts it back). The cards beside the view and in fights follow that order, every <code>[party]</code> after keeps it, a member joining standing last, and saves keep it.</p>
+<p>To ask for the members' moves in that order too, give a list their names at the start of each round, then go through its places in a loop: <code>[if: Marching 1 is Bryn]</code> tests who comes first, and <code>{Marching size}</code> is how many they are.</p>
+<pre>[list: Marching]
+[sort: Marching = members of the party]</pre>
 
 <h3>A hit on one card</h3>
 <p>A shake or a flash can be aimed at one character, on the stage or on its card in the party row:</p>

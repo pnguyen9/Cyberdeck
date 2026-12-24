@@ -23,7 +23,7 @@ import type { NameState, PlayerSnapshot } from './playerSnapshot'
 
 /**
  * What a playthrough holds that its nodes read and change: decisions, counters, lists and the draws' seed; and the stage,
- * whose foes `no foes are left` reads, when it is known.
+ * whose foes `no foes are left` reads and whose party `members of the party` does, when it is known.
  */
 export type PlaythroughHeld = Pick<PlayerSnapshot, 'decisions' | 'counters' | 'lists' | 'seed'> & Partial<Pick<PlayerSnapshot, 'stage'>>
 
@@ -248,7 +248,7 @@ export class PlaythroughValues {
         }
     }
 
-    /** The list as a list node changes it: a place set, a value added, the list shuffled or cleared. */
+    /** The list as a list node changes it: a place set, a value added, the list shuffled, cleared or sorted. */
     changeList<Held extends PlaythroughHeld>(held: Held, node: StoredListChange): Held {
         const items = [...this.listOf(held, node.listId)]
         let seed = held.seed
@@ -280,8 +280,17 @@ export class PlaythroughValues {
             case 'places':
                 items.splice(0, items.length, ...sortedPlaces(this.listOf(held, node.change.fromListId), node.change.order))
                 break
+            case 'members':
+                items.splice(0, items.length, ...this.partyNames(held))
+                break
         }
         return this.setList({ ...held, seed }, node.listId, items)
+    }
+
+    /** The names of the party's members, as the story names them, in the order the player set. */
+    private partyNames(held: PlaythroughHeld): string[] {
+        return (held.stage?.party ?? []).flatMap(member =>
+            this.foeCounters.characters.find(character => character.id === member.characterId)?.name ?? [])
     }
 
     /** A value taken out of a list given to a counter (as a number) or a decision (as the value of that name). */

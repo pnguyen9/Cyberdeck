@@ -80,7 +80,7 @@ function expressionNamed(character: Character | undefined, name: string): ValueP
 
 /** The list a node puts the decision's value in, `[add: Board = {Cell}]`. */
 function listGivenValue(node: StoredNode, decisionId: string): string[] {
-    return node.type === 'list' && node.change.type !== 'shuffle' && node.change.type !== 'clear' && node.change.type !== 'places'
+    return node.type === 'list' && (node.change.type === 'set' || node.change.type === 'add')
         && node.change.value.type === 'decision' && node.change.value.decisionId === decisionId
         ? [node.listId]
         : []

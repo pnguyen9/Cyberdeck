@@ -1176,6 +1176,13 @@ What the whole party shares, its experience say, belongs on no one card: a gauge
 
 There, the player may also set the party in another order: drag a card onto another's place, or press <kbd>Enter</kbd> on it, move it with the arrows and press <kbd>Enter</kbd> again (<kbd>Escape</kbd> puts it back). The cards beside the view and in fights follow that order, every `[party]` after keeps it, a member joining standing last, and saves keep it.
 
+To ask for the members' moves in that order too, give a list their names at the start of each round, then go through its places in a loop: `[if: Marching 1 is Bryn]` tests who comes first, and `{Marching size}` is how many they are.
+
+```text
+[list: Marching]
+[sort: Marching = members of the party]
+```
+
 ### A hit on one card
 
 A shake or a flash can be aimed at one character, on the stage or on its card in the party row:

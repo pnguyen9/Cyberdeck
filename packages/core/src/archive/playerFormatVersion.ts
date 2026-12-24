@@ -118,6 +118,8 @@ function testsCardPicked({ project, nodes, conditions }: GameParts): boolean {
  * and files it does not know: told the game is newer, its player knows to update.
  */
 const FORMAT_RULES: readonly FormatRule[] = [
+    // Datajack 3.16 would refuse a list given the names of the party's members, `members of the party`.
+    { format: '3.17', needs: ({ nodes }) => nodes.some(node => node.type === 'list' && node.change.type === 'members') },
     // Datajack 3.15 would show a gauge meant for the party check, `on the party`, in a corner of the stage.
     { format: '3.16', needs: ({ nodes }) => nodes.some(node => node.type === 'gauge' && node.shown?.onParty === true) },
     // Datajack 3.14 would show a line agreeing with a value's gender, `{Aim: ébloui | éblouie}`, as written, and would

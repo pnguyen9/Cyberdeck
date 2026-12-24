@@ -539,7 +539,7 @@ export const messages: Messages = {
             "place-party": "moves the party to a square of a dungeon, as a pit or a mirror would: Undercroft 6,2 facing west",
             observe: "in a scene a walk plays, its menu’s most often: plays what the party’s square holds when observed, else the line after otherwise: otherwise \"Nothing here.\"",
             shuffle: "shuffles the values of a list",
-            sort: "gives a list the places of another, ordered by the numbers they hold: Turns = places of Speed, highest first",
+            sort: "gives a list the places of another, ordered by the numbers they hold: Turns = places of Speed, highest first; or the party’s names, in its order: Marching = members of the party",
             take: "takes the first or last value out of a list, for a counter or a decision: Card = first of Deck",
         },
         details: {
@@ -585,6 +585,7 @@ export const messages: Messages = {
             picture: "picture laid on the character",
             layerPlace: "in front of the character, or behind it",
             aimed: "only one character shakes or flashes, on the stage and on its party card",
+            sortMembers: "the names of the party’s members, in the order the player set",
             sortPlaces: "the places of the list named next, ordered by the numbers it holds",
             sortOrder: "which numbers come first",
             dungeonPhrase: "how the dungeon looks: its wall set, how far the party sees, a small map in a corner",
@@ -1049,8 +1050,8 @@ export const messages: Messages = {
             written: (parameters) => "“" + String(parameters.subject) + "” should look like: Cell = first of Queue, which takes a value out of the list Queue into Cell, a counter or a decision.",
         },
         invalidSort: {
-            blank: "[sort: …] should look like: Turns = places of Speed, highest first, which gives the list Turns the places of the list Speed, the highest number first.",
-            written: (parameters) => "“" + String(parameters.subject) + "” should look like: Turns = places of Speed, highest first, which gives the list Turns the places of the list Speed, the highest number first.",
+            blank: "[sort: …] should look like: Turns = places of Speed, highest first, which gives the list Turns the places of the list Speed, the highest number first; or like: Marching = members of the party.",
+            written: (parameters) => "“" + String(parameters.subject) + "” should look like: Turns = places of Speed, highest first, which gives the list Turns the places of the list Speed, the highest number first; or like: Marching = members of the party.",
         },
         invalidGrid: (parameters) => "“" + String(parameters.subject) + "” should look like: Cell grid 4 × 4 from Shown with tile: a counter, columns × rows (at most 30 × 24), a list naming each tile’s picture, and if wished the character whose pictures they are.",
         invalidStreet: (parameters) => "“" + String(parameters.subject) + "” should look like: Visit as a street of shopfront: the decision, then the character whose pictures are the buildings, named like the values. A street takes no time limit and no below.",

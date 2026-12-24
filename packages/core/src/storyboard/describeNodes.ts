@@ -112,6 +112,8 @@ export function describeListNode(node: StoredListChange | StoredTake, project: P
             return `unset: ${name}`
         case 'places':
             return `sort: ${name} = places of ${listName(node.change.fromListId, project)}, ${node.change.order} first`
+        case 'members':
+            return `sort: ${name} = members of the party`
     }
 }
 

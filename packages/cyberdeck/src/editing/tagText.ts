@@ -444,7 +444,7 @@ function layeredCompletion(places: readonly string[]): ArgumentCompleter {
     }
 }
 
-/** A list, `=`, then `places of` and a list, then the order, which closes the tag. */
+/** A list, `=`, then `members of the party`, which closes the tag, or `places of` and a list, then the order, which closes it. */
 function sortCompletion(argument: TagArgument): Completion | null {
     const afterEquals = argument.text.includes('=') ? argument.text.slice(argument.text.indexOf('=') + 1) : null
 
@@ -453,7 +453,12 @@ function sortCompletion(argument: TagArgument): Completion | null {
     }
     return /places\s+of\s+\S+\s/i.test(afterEquals)
         ? completingWord(argument, closing(['highest first', 'lowest first'], argument.details.sortOrder))
-        : /^\s*\S*$/.test(afterEquals) ? completingWord(argument, words(['places of'], argument.details.sortPlaces)) : null
+        : /^\s*\S*$/.test(afterEquals)
+            ? completingWord(argument, [
+                ...words(['places of'], argument.details.sortPlaces),
+                ...closing(['members of the party'], argument.details.sortMembers),
+            ])
+            : null
 }
 
 /** What each directive suggests after its colon. A name not listed is a character's, for its pictures. */

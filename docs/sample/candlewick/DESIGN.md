@@ -254,6 +254,8 @@ Found while writing the story and playing it through (the core test's seeded run
   will-o'-wick sets on its target, but Garran acts last: the line names him only when he is about to bind that member
   this round, after the member's move is played. A member's move is marked `Done` once played (`Wren action = Done`),
   which is how the line knows.
+- **Moves are asked in the party's order.** Each round starts by reading the order the player set
+  (`[sort: Marching = members of the party]`): `Picker` is a place in `Marching`. Who acts first still goes by speed.
 - **Moves are taken back before the round starts.** From the second member on, `Back to Wren` (Escape) goes back to
   the member before; once every move is picked, `Confirm moves` lists them (`Plan`) under `Start the round`, first so
   that Enter plays it. Each move reads as an edit (`Change Wren: strikes Moth`, « Changer Wren : frappe la teigne »)

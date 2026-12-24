@@ -106,6 +106,55 @@ describe('the Candlewick Undercroft sample’s levels', () => {
     })
 })
 
+describe('the Candlewick Undercroft sample’s moves', () => {
+    it('are asked in the order the player set the party in, Back following it, a move changed asked again alone', () => {
+        const { story, runtime, played } = startedGame()
+        const idOf = (name: string) => required(story.project.characters.find(character => character.name === name)).id
+        const { offered, pick } = chooser(runtime, story)
+        const asked = () => {
+            const step = runtime.snapshot.step
+
+            return step.type === 'choice' ? runtime.withValues(step.choice.options[0]?.text ?? '') : step.type
+        }
+        /** Strikes the first foe with the member asked. */
+        const strike = () => {
+            pick('Strike')
+            pick(required(offered().find(option => option !== 'Back')))
+        }
+
+        runtime.change({ type: 'partyOrder', characterIds: ['Garran', 'Wren', 'Bryn'].map(idOf) })
+
+        for (const command of UNDERCROFT_ROUTE) {
+            runtime.walk(command)
+
+            while (runtime.snapshot.step.type === 'page') {
+                runtime.next()
+            }
+
+            if (runtime.snapshot.step.type !== 'walk') {
+                break
+            }
+        }
+        expect(played.moves).toBe(0)
+        expect(asked()).toBe('Garran strikes')
+        strike()
+        expect(asked()).toBe('Wren strikes')
+        pick('Back')
+        expect(asked()).toBe('Garran strikes')
+        strike()
+        strike()
+        expect(asked()).toBe('Bryn strikes')
+        strike()
+        expect(offered()).toEqual(['Fight', 'Wren', 'Bryn', 'Garran', 'Back'])
+        pick('Garran')
+        expect(asked()).toBe('Garran strikes')
+        strike()
+        expect(offered()).toEqual(['Fight', 'Wren', 'Bryn', 'Garran', 'Back'])
+        pick('Back')
+        expect(asked()).toBe('Bryn strikes')
+    })
+})
+
 describe('the Candlewick Undercroft sample’s bosses', () => {
     it('stand up to Wren\'s flare, which still dazzles the soot sprite at the Warden\'s feet', () => {
         const { story, runtime, played } = startedGame()

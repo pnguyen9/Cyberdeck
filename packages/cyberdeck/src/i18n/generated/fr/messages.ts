@@ -539,7 +539,7 @@ export const messages: Messages = {
             "place-party": "déplace le groupe sur une case d’un donjon, comme une trappe ou un miroir : Souterrain 6,2 facing west",
             observe: "dans une scène jouée par une exploration, celle de son menu le plus souvent : joue ce que la case du groupe réserve à qui l’observe, sinon la phrase après otherwise : otherwise « Rien ici. »",
             shuffle: "mélange les valeurs d’une liste",
-            sort: "donne à une liste les places d’une autre, rangées selon les nombres qu’elles contiennent : Tours = places of Vitesse, highest first",
+            sort: "donne à une liste les places d’une autre, rangées selon les nombres qu’elles contiennent : Tours = places of Vitesse, highest first ; ou les noms du groupe, dans son ordre : Marche = members of the party",
             take: "retire la première ou la dernière valeur d’une liste, pour un compteur ou une décision : Carte = first of Paquet",
         },
         details: {
@@ -585,6 +585,7 @@ export const messages: Messages = {
             picture: "image posée sur le personnage",
             layerPlace: "devant le personnage, ou derrière lui",
             aimed: "un seul personnage tremble ou s’éclaire, sur la scène et sur sa carte du groupe",
+            sortMembers: "les noms des membres du groupe, dans l’ordre choisi par le joueur",
             sortPlaces: "les places de la liste nommée ensuite, rangées selon les nombres qu’elle contient",
             sortOrder: "quels nombres viennent en premier",
             dungeonPhrase: "l’allure du donjon : son jeu de murs, la distance de vue du groupe, une petite carte dans un coin",
@@ -1049,8 +1050,8 @@ export const messages: Messages = {
             written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Case = first of File, qui sort une valeur de la liste File vers Case, un compteur ou une décision.",
         },
         invalidSort: {
-            blank: "[sort: …] doit s’écrire ainsi : Tours = places of Vitesse, highest first, qui donne à la liste Tours les places de la liste Vitesse, le plus grand nombre en premier.",
-            written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Tours = places of Vitesse, highest first, qui donne à la liste Tours les places de la liste Vitesse, le plus grand nombre en premier.",
+            blank: "[sort: …] doit s’écrire ainsi : Tours = places of Vitesse, highest first, qui donne à la liste Tours les places de la liste Vitesse, le plus grand nombre en premier ; ou ainsi : Marche = members of the party.",
+            written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Tours = places of Vitesse, highest first, qui donne à la liste Tours les places de la liste Vitesse, le plus grand nombre en premier ; ou ainsi : Marche = members of the party.",
         },
         invalidGrid: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Case grid 4 × 4 from Montré with tuile, soit un compteur, colonnes × lignes (30 × 24 au plus), une liste qui nomme l’image de chaque case, et si besoin le personnage dont ce sont les images.",
         invalidStreet: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Visite as a street of devanture, soit la décision, puis le personnage dont les images sont les bâtiments, nommées d’après les valeurs. Une rue ne prend ni temps limite ni below.",
