@@ -11,6 +11,7 @@ import {
 } from '@cyberdeck/core'
 import type { Messages } from '../i18n/messages'
 import type { Scheduler } from '../ports/timers'
+import type { DungeonViews } from './dungeonViews'
 import { useSceneMotion, type SceneMotion, type SceneMotionPlayer } from './useSceneMotion'
 import { drawnSight, scenesAround, walkScene, type Walking, type WalkPictures, type WalkScene } from './walkScene'
 import { walkSight } from './walkSight'
@@ -40,8 +41,11 @@ export interface WalkDependencies {
     pictures: WalkPictures
     /** Whether a condition holds where the story stands: a door locked until it opens once it does, a picture standing only if it does shows while it does. */
     holds: (condition: StoredCondition) => boolean
-    /** Loads the views' files at once and, unless the party is moving, draws the views ahead in turn: each then shows the moment it is needed. */
-    readyViews: (scenes: readonly WalkScene[], isMoving: boolean) => void
+    /**
+     * Loads the views' files at once and, unless the party is moving, draws those one move away in turn: each then shows
+     * the moment it is needed. Null while no walk waits for a move.
+     */
+    readyViews: DungeonViews['readyViews']
     /** The place's name, told after the move that brought the party there (`useWalkPlace`); else empty. */
     placeNews: () => string
     messages: () => WalkMessages
@@ -203,9 +207,12 @@ export function useWalk(dependencies: WalkDependencies): Walk {
     // The files of the views one move away load as soon as the party's place is known, even in the middle of a move; the
     // views are drawn while this one stands still, so that drawing them never slows a move down.
     watch([() => walking.value === null ? null : scene.value?.key, moves.isMoving], ([key, isMoving]) => {
-        const around = key == null ? null : walking.value
+        const here = key == null ? null : scene.value
 
-        dependencies.readyViews(around === null ? [] : scenesAround(around, dependencies.pictures, dependencies.holds, lastCommand), isMoving)
+        dependencies.readyViews(here === null || walking.value === null ? null : {
+            here,
+            around: scenesAround(walking.value, dependencies.pictures, dependencies.holds, lastCommand),
+        }, isMoving)
     }, { immediate: true })
 
     const hasMenu = computed(() => {

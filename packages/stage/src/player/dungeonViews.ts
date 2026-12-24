@@ -7,6 +7,8 @@ export interface ViewCanvasPort {
     /** Loads a picture, or finds it cannot be: it is then left out of the views. Never rejects. */
     load: (url: string) => Promise<void>
     isLoaded: (url: string) => boolean
+    /** Lets go of the pictures loaded before that are not among these, but for the latest few. */
+    letGoOfOthers: (urls: readonly string[]) => void
     /** A loaded picture moves by itself, as an animated GIF or SVG does: it is shown as it is, never drawn on a sheet. */
     moves: (url: string) => boolean
     /** Draws one more step of a sheet ahead of its showing, kept for a while. Whether it is drawn whole. */
@@ -26,6 +28,12 @@ export interface DungeonViewsDependencies {
     windowWidth: () => number
 }
 
+/** The view from where the party stands, and those one move away, the likeliest next first. */
+export interface ViewsAround {
+    here: WalkScene
+    around: readonly WalkScene[]
+}
+
 /** The views of a player's dungeons, each drawn as few pictures as can be, no larger than the screen shows nor than the pieces are. */
 export interface DungeonViews {
     /** The size the views are drawn at now. */
@@ -34,10 +42,11 @@ export interface DungeonViews {
     partsOf: (scene: WalkScene) => ViewPart[] | null
     load: (scene: WalkScene) => Promise<void>
     /**
-     * Loads the files of these views at once and, unless the party is moving, draws the views ahead, one at a time. What
-     * was asked for before and is not drawn yet is given up.
+     * Loads the files of these views at once, letting go of those of the views left behind, and unless the party is
+     * moving, draws the views one move away, one at a time. What was asked for before and is not drawn yet is given up.
+     * Null while no walk waits for a move: nothing is readied, nor let go of.
      */
-    readyViews: (scenes: readonly WalkScene[], isMoving: boolean) => void
+    readyViews: (views: ViewsAround | null, isMoving: boolean) => void
     show: (canvas: HTMLCanvasElement, sheet: ViewSheet) => void
     /** The game is left: nothing more is drawn ahead, and what was kept is let go of. */
     end: () => void
@@ -92,13 +101,20 @@ export function createDungeonViews({ canvas, scheduler, windowWidth }: DungeonVi
         size,
         partsOf,
         load,
-        readyViews: (scenes, isMoving) => {
+        readyViews: (views, isMoving) => {
             next?.cancel()
             asked++
+
+            if (views === null) {
+                return
+            }
+            const scenes = [views.here, ...views.around]
+
+            canvas.letGoOfOthers(scenes.flatMap(sceneFiles))
             scenes.forEach(scene => void load(scene))
 
             if (!isMoving) {
-                readyFrom(scenes, asked)
+                readyFrom(views.around, asked)
             }
         },
         show: canvas.show,

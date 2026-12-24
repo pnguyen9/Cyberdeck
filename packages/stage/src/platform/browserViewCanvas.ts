@@ -1,20 +1,17 @@
 import type { ViewCanvasPort } from '../player/dungeonViews'
 import type { Colour, ViewBox, ViewSheet, ViewStep } from '../player/viewSheets'
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
-import { loadBrowserImage, movesByItself } from './browserPictures'
+import { loadCanvasPicture, releaseImage, type CanvasPicture } from './browserPictures'
 
 /** The sheets kept drawn: two for each view one move away, as a picture moving by itself in a view splits it in two. */
 const KEPT_SHEETS = 10
-/** The pictures kept loaded, a wall set's and what stands in the squares around. */
-const KEPT_PICTURES = 96
+/**
+ * The pictures kept loaded: those of the views around the party always, then the latest used, up to this many in all.
+ * In Firefox each takes the memory of its drawing too, up to 6 megabytes for one as large as the view.
+ */
+const KEPT_PICTURES = 32
 /** How wide the lines around the sketch's walls are, in the pieces' pixels. */
 const SKETCH_LINE = 4
-
-interface LoadedPicture {
-    /** Null for a file that cannot be shown. */
-    image: HTMLImageElement | null
-    moves: boolean
-}
 
 /** A sheet drawn, or being drawn a step at a time, on a canvas kept off the page. */
 interface DrawnSheet {
@@ -99,7 +96,7 @@ function drawPolygon(context: CanvasRenderingContext2D, step: Extract<ViewStep, 
 
 /** The dungeons' views drawn on the browser's canvases, the latest few kept drawn, and their pictures kept loaded. */
 export function createBrowserViewCanvas(): ViewCanvasPort {
-    const pictures = new Map<string, LoadedPicture>()
+    const pictures = new Map<string, CanvasPicture>()
     const loading = new Map<string, Promise<void>>()
     const drawn = new Map<string, DrawnSheet>()
     /** Where a picture is darkened on its own, before it joins the view. */
@@ -107,26 +104,35 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
     /** Counts the games left, so that a picture still loading for one is not kept. */
     let gamesLeft = 0
 
+    /** Lets go of a loaded picture, its memory given back. */
+    function forgetPicture(url: string) {
+        const image = pictures.get(url)?.image ?? null
+
+        pictures.delete(url)
+
+        if (image !== null) {
+            releaseImage(image)
+        }
+    }
+
     async function loadPicture(url: string) {
         const game = gamesLeft
-        const [image, moves] = await Promise.all([loadBrowserImage(url).catch(() => null), movesByItself(url).catch(() => false)])
+        const picture = await loadCanvasPicture(url)
 
         if (game !== gamesLeft) {
+            if (picture.image !== null) {
+                releaseImage(picture.image)
+            }
             return
         }
-        const isFoundAtLast = image !== null && pictures.get(url)?.image === null
+        const isFoundAtLast = picture.image !== null && pictures.get(url)?.image === null
 
-        pictures.set(url, { image, moves })
+        touch(pictures, url, picture)
         loading.delete(url)
 
         if (isFoundAtLast) {
             // The views drawn so far lack it.
             drawn.clear()
-        }
-        const [oldest] = pictures.keys()
-
-        if (pictures.size > KEPT_PICTURES && oldest !== undefined) {
-            pictures.delete(oldest)
         }
     }
 
@@ -203,6 +209,12 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
             return underWay
         },
         isLoaded: url => pictures.has(url),
+        letGoOfOthers: urls => {
+            const needed = new Set(urls)
+            const others = [...pictures.keys()].filter(url => !needed.has(url))
+
+            others.slice(0, Math.max(0, pictures.size - KEPT_PICTURES)).forEach(forgetPicture)
+        },
         moves: url => pictures.get(url)?.moves === true,
         ready: sheet => drawNextStep(keptSheet(sheet), sheet),
         show: (canvas, sheet) => {
@@ -222,7 +234,7 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
                 canvas.height = 0
             })
             drawn.clear()
-            pictures.clear()
+            Array.from(pictures.keys()).forEach(forgetPicture)
             loading.clear()
             gamesLeft++
         },

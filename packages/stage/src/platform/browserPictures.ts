@@ -49,8 +49,7 @@ function movingPictureType(bytes: Uint8Array): string | null {
 const MOVING_SVG = /<(?:animate|animateMotion|animateTransform|set)[\s>]|@keyframes/
 
 /** Whether a picture moves by itself where a page shows it: an animated GIF, WebP or PNG, or an SVG with an animation in it. */
-export async function movesByItself(url: string): Promise<boolean> {
-    const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
+function movesByItself(bytes: Uint8Array): boolean {
     const start = new TextDecoder().decode(bytes.subarray(0, 1024))
 
     return movingPictureType(bytes) !== null || (start.includes('<svg') && MOVING_SVG.test(new TextDecoder().decode(bytes)))
@@ -107,6 +106,40 @@ export async function loadBrowserImage(url: string): Promise<HTMLImageElement> {
 
     await image.decode()
     return image
+}
+
+/** A picture loaded to be drawn on canvases, until `releaseImage` lets go of it. */
+export interface CanvasPicture {
+    /** Null for a file that cannot be shown. */
+    image: HTMLImageElement | null
+    /** It moves by itself where a page shows it. */
+    moves: boolean
+}
+
+/**
+ * A picture loaded from an address of its own, revoked at once: Firefox keeps what it drew of an SVG, several megabytes
+ * for one as large as the view, for as long as any image of its address may be shown again.
+ */
+export async function loadCanvasPicture(url: string): Promise<CanvasPicture> {
+    const file = await fetch(url).then(response => response.blob()).catch(() => null)
+
+    if (file === null) {
+        return { image: await loadBrowserImage(url).catch(() => null), moves: false }
+    }
+    const ownUrl = URL.createObjectURL(file)
+
+    try {
+        const [image, bytes] = await Promise.all([loadBrowserImage(ownUrl).catch(() => null), file.arrayBuffer()])
+
+        return { image, moves: movesByItself(new Uint8Array(bytes)) }
+    } finally {
+        URL.revokeObjectURL(ownUrl)
+    }
+}
+
+/** Gives back the memory of an image no longer drawn. Dropping it is not enough: Firefox keeps its drawings until it is emptied. */
+export function releaseImage(image: HTMLImageElement) {
+    image.src = ''
 }
 
 /** Pictures decoded by the browser: frames by its `ImageDecoder`, stills by an image kept while held. */

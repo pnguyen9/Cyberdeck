@@ -40,6 +40,7 @@ export function fakePictureSurroundings(): Pick<PictureSurroundings, 'pictures' 
             moves: () => false,
             ready: () => true,
             show: () => {},
+            letGoOfOthers: () => {},
             letGo: () => {},
             pixelRatio: () => 1,
         },

@@ -8,10 +8,13 @@ import { createFakeTimers, type FakeTimers } from './fakeTimers'
 
 const sceneOf = (name: string): WalkScene => ({ key: name, pictureUrl: `${name}.png`, backdropUrl: null, layers: [], darkness: 0 })
 
+const viewsAround = (names: readonly string[]) => ({ here: sceneOf('here'), around: names.map(sceneOf) })
+
 function dungeonViews() {
     const timers = createFakeTimers()
     const loaded = new Set<string>()
     const readied: string[] = []
+    const keptOnly: (readonly string[])[] = []
     const windowWidth = shallowRef(800)
     const canvas: ViewCanvasPort = {
         load: url => {
@@ -19,6 +22,9 @@ function dungeonViews() {
             return Promise.resolve()
         },
         isLoaded: url => loaded.has(url),
+        letGoOfOthers: urls => {
+            keptOnly.push(urls)
+        },
         moves: () => false,
         ready: sheet => {
             const [step] = sheet.steps
@@ -32,7 +38,10 @@ function dungeonViews() {
         pixelRatio: () => 1.5,
     }
 
-    return { timers, loaded, readied, windowWidth, views: createDungeonViews({ canvas, scheduler: timers.scheduler, windowWidth: () => windowWidth.value }) }
+    return {
+        timers, loaded, readied, keptOnly, windowWidth,
+        views: createDungeonViews({ canvas, scheduler: timers.scheduler, windowWidth: () => windowWidth.value }),
+    }
 }
 
 /** Passes time, then lets what loads meanwhile load. */
@@ -45,13 +54,13 @@ describe('the views of a dungeon', () => {
     it('are drawn ahead one at a time and step by step, those asked for since taking their place', async () => {
         const { timers, readied, views } = dungeonViews()
 
-        views.readyViews(['ahead', 'left', 'right'].map(sceneOf), false)
+        views.readyViews(viewsAround(['ahead', 'left', 'right']), false)
         expect(readied).toEqual([])
         await passed(timers, 20)
         expect(readied).toEqual(['ahead.png'])
         await passed(timers, 4)
         expect(readied).toEqual(['ahead.png', 'ahead.png'])
-        views.readyViews(['behind'].map(sceneOf), false)
+        views.readyViews(viewsAround(['behind']), false)
         await passed(timers, 20)
         await passed(timers, 4)
         await passed(timers, 100)
@@ -62,7 +71,7 @@ describe('the views of a dungeon', () => {
         const { timers, readied, loaded, views } = dungeonViews()
 
         await views.load(sceneOf('here'))
-        views.readyViews(['ahead'].map(sceneOf), false)
+        views.readyViews(viewsAround(['ahead']), false)
         views.end()
         await timers.pass(200)
         expect(readied).toEqual([])
@@ -72,11 +81,19 @@ describe('the views of a dungeon', () => {
     it('have their files loaded all at once, and none drawn while the party moves', async () => {
         const { timers, readied, loaded, views } = dungeonViews()
 
-        views.readyViews(['here'].map(sceneOf), false)
-        views.readyViews(['ahead', 'left'].map(sceneOf), true)
-        expect([...loaded]).toEqual(['here.png', 'ahead.png', 'left.png'])
+        views.readyViews(viewsAround(['behind']), false)
+        views.readyViews(viewsAround(['ahead', 'left']), true)
+        expect([...loaded]).toEqual(['here.png', 'behind.png', 'ahead.png', 'left.png'])
         await passed(timers, 200)
         expect(readied).toEqual([])
+    })
+
+    it('keep the files of the view shown and of those one move away, and nothing more to let go of outside a walk', () => {
+        const { keptOnly, views } = dungeonViews()
+
+        views.readyViews(viewsAround(['ahead', 'left']), true)
+        views.readyViews(null, false)
+        expect(keptOnly).toEqual([['here.png', 'ahead.png', 'left.png']])
     })
 
     it('show at once when loaded, else once they are, at the size of the window in the screen’s pixels', async () => {

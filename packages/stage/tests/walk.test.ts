@@ -80,8 +80,8 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
             characterName: characterId => story.project.characters.find(character => character.id === characterId)?.name ?? '',
         },
         holds: condition => runtime.holds(condition),
-        readyViews: (scenes, isMoving) => {
-            readied.splice(0, readied.length, ...scenes)
+        readyViews: (views, isMoving) => {
+            readied.splice(0, readied.length, ...views?.around ?? [])
             readiedMoving.push(isMoving)
         },
         placeNews: () => '',

@@ -2,6 +2,10 @@
 
 ## 3.17.1 — unreleased
 
+### Both applications
+- **Dungeons take less memory in Firefox**, on phones above all: it kept the drawing of every wall and object seen since
+  the game started, floor after floor. The pictures of the views left behind are now let go of, their memory given back.
+
 ### Samples
 - **The Candlewick Undercroft**: the moves listed before a round starts follow the order the player set the party in,
   as the round asks for them.
