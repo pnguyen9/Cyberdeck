@@ -256,6 +256,8 @@ Found while writing the story and playing it through (the core test's seeded run
   which is how the line knows.
 - **Moves are asked in the party's order.** Each round starts by reading the order the player set
   (`[sort: Marching = members of the party]`): `Picker` is a place in `Marching`. Who acts first still goes by speed.
+  `Confirm moves` lists the moves in that order too: it writes each member's line once per place, shown only at the
+  place the member holds in `Marching`.
 - **Moves are taken back before the round starts.** From the second member on, `Back to Wren` (Escape) goes back to
   the member before; once every move is picked, `Confirm moves` lists them (`Plan`) under `Start the round`, first so
   that Enter plays it. Each move reads as an edit (`Change Wren: strikes Moth`, « Changer Wren : frappe la teigne »)

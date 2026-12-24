@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { StoryRuntime, type PlayableStory } from '../../src/index'
+import { StoryRuntime, type PlayableStory, type WalkCommand } from '../../src/index'
 import { playThrough, type Playthrough } from './candlewickAutoplay'
-import { DEEP_ROUTE, playOn, UNDERCROFT_ROUTE, type Played } from './candlewickPlay'
-import { candlewick, CHECK_SEED, chooser, counterOf, required, setCounter } from './candlewickStory'
+import { BACK_FROM_COCOON, COCOON_DETOUR, DEEP_ROUTE, playOn, UNDERCROFT_ROUTE, type Played } from './candlewickPlay'
+import { candlewick, candlewickInFrench, CHECK_SEED, chooser, counterOf, required, setCounter } from './candlewickStory'
 
 /** Runs the careful party wins: one that falls is carried back to the inn, where the autoplay has no way on. */
 const SEEDS = [1, 2, 3, 4, 6]
@@ -10,8 +10,7 @@ const SEEDS = [1, 2, 3, 4, 6]
 const MEMBERS = ['Wren', 'Bryn', 'Garran', 'Corin']
 
 /** A game started on the check's seed, gone through the chandlery and down the trapdoor to the first floor's walk. */
-function startedGame() {
-    const story = candlewick()
+function startedGame(story = candlewick()) {
     const runtime = new StoryRuntime(story)
     const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
 
@@ -35,6 +34,21 @@ function fightOn(runtime: StoryRuntime, story: PlayableStory, move: (offered: st
             const options = offered()
 
             pick(options.includes('Strike') ? move(options) : options.find(option => option !== 'Back') ?? options[0] ?? '')
+        }
+    }
+}
+
+/** Walks a route up to its first fight, at the first member's move. */
+function walkToFirstFight(runtime: StoryRuntime, route: readonly WalkCommand[]) {
+    for (const command of route) {
+        runtime.walk(command)
+
+        while (runtime.snapshot.step.type === 'page') {
+            runtime.next()
+        }
+
+        if (runtime.snapshot.step.type !== 'walk') {
+            return
         }
     }
 }
@@ -107,7 +121,7 @@ describe('the Candlewick Undercroft sample’s levels', () => {
 })
 
 describe('the Candlewick Undercroft sample’s moves', () => {
-    it('are asked in the order the player set the party in, Back following it, a move changed asked again alone', () => {
+    it('are asked and listed in the order the player set the party in, Back following it, a move changed asked again alone', () => {
         const { story, runtime, played } = startedGame()
         const idOf = (name: string) => required(story.project.characters.find(character => character.name === name)).id
         const { offered, pick } = chooser(runtime, story)
@@ -124,17 +138,7 @@ describe('the Candlewick Undercroft sample’s moves', () => {
 
         runtime.change({ type: 'partyOrder', characterIds: ['Garran', 'Wren', 'Bryn'].map(idOf) })
 
-        for (const command of UNDERCROFT_ROUTE) {
-            runtime.walk(command)
-
-            while (runtime.snapshot.step.type === 'page') {
-                runtime.next()
-            }
-
-            if (runtime.snapshot.step.type !== 'walk') {
-                break
-            }
-        }
+        walkToFirstFight(runtime, UNDERCROFT_ROUTE)
         expect(played.moves).toBe(0)
         expect(asked()).toBe('Garran strikes')
         strike()
@@ -145,13 +149,47 @@ describe('the Candlewick Undercroft sample’s moves', () => {
         strike()
         expect(asked()).toBe('Bryn strikes')
         strike()
-        expect(offered()).toEqual(['Fight', 'Wren', 'Bryn', 'Garran', 'Back'])
+        expect(offered()).toEqual(['Fight', 'Garran', 'Wren', 'Bryn', 'Back'])
         pick('Garran')
         expect(asked()).toBe('Garran strikes')
         strike()
-        expect(offered()).toEqual(['Fight', 'Wren', 'Bryn', 'Garran', 'Back'])
+        expect(offered()).toEqual(['Fight', 'Garran', 'Wren', 'Bryn', 'Back'])
         pick('Back')
         expect(asked()).toBe('Bryn strikes')
+    })
+
+    it.each([
+        ['English', candlewick, 'Change '],
+        ['French', candlewickInFrench, 'Changer '],
+    ])('are listed in the order set with Corin in the party too, in %s', (_language, storyOf, change) => {
+        const story = storyOf()
+        const { runtime, played } = startedGame(story)
+
+        played.answers = { Cocoon: ['Free'] }
+
+        for (const command of [...COCOON_DETOUR, ...BACK_FROM_COCOON]) {
+            runtime.walk(command)
+            playOn(runtime, played)
+        }
+        const { offered, pick } = chooser(runtime, story)
+        const order = ['Corin', 'Garran', 'Bryn', 'Wren']
+
+        runtime.change({
+            type: 'partyOrder',
+            characterIds: order.map(name => required(story.project.characters.find(character => character.name === name)).id),
+        })
+        walkToFirstFight(runtime, UNDERCROFT_ROUTE.slice(3))
+
+        for (const member of order) {
+            expect(offered(), member).toContain('Strike')
+            pick('Strike')
+            pick(required(offered().find(option => option !== 'Back')))
+        }
+        expect(offered()).toEqual(['Fight', ...order, 'Back'])
+        const step = runtime.snapshot.step
+        const lines = step.type === 'choice' ? step.choice.options.slice(1, -1).map(option => runtime.withValues(option.text)) : []
+
+        expect(lines.map(line => line.startsWith(change) ? line.slice(change.length).split(/[\s:]/u)[0] : line)).toEqual(order)
     })
 })
 

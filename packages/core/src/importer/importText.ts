@@ -26,7 +26,7 @@ import { normalizeName } from '../format/names'
 import { flattenNodes } from './storyNodes'
 import { measuringValues } from '../pagination/measuringValues'
 import { argumentText, isControlDirective, readAssignment } from './readControl'
-import { choiceOptionProblems, readOptionLine } from './choiceOptions'
+import { choiceOptionProblems, optionsOfferedAtMost, readOptionLine } from './choiceOptions'
 import type { ControlContext, OpenBlock } from './controlContext'
 import { readControlDirective } from './controlDirectives'
 import { valuesDeclaredIn } from './declaredValues'
@@ -458,8 +458,10 @@ class TextImporter {
         this.result.problems.push(...choiceOptionProblems(choice))
 
         // Players read a long list in a list that scrolls: past this many, they are told it is long.
-        if (choice.options.length > MANY_OPTIONS) {
-            this.addProblem('warning', 'manyOptions', choice.sourceLine, String(choice.options.length))
+        const offeredAtMost = optionsOfferedAtMost(choice.options)
+
+        if (offeredAtMost > MANY_OPTIONS) {
+            this.addProblem('warning', 'manyOptions', choice.sourceLine, String(offeredAtMost))
         }
 
         // The player skips a choice none of whose options holds: one always offered rules that out.

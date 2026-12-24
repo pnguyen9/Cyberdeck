@@ -1,3 +1,4 @@
+import { normalizeName } from '../format/names'
 import { required } from '../shared/required'
 import { OPTION_WITH_VALUE } from './declaredValues'
 import type { ChoiceNode, ChoiceOption, ImportProblem } from './importTypes'
@@ -63,4 +64,14 @@ export function choiceOptionProblems(choice: ChoiceNode): ImportProblem[] {
         problems.push({ severity: 'error', code: 'severalCancels', line: secondCancel.sourceLine, subject: choice.decision })
     }
     return problems
+}
+
+/**
+ * How many options a player may be offered at once. Options under conditions giving the same value count once: they are
+ * one answer, written for each case it may be offered in.
+ */
+export function optionsOfferedAtMost(options: readonly ChoiceOption[]): number {
+    const conditional = options.filter(option => option.condition !== undefined)
+
+    return options.length - conditional.length + new Set(conditional.map(option => normalizeName(option.value))).size
 }

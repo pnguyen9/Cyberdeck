@@ -205,4 +205,15 @@ describe('long choices', () => {
             'warning manyOptions 9',
         ])
     })
+
+    it('count an answer worded for several cases once, and options always offered each', () => {
+        const problemsOf = (options: string[]) => importText(['[counter: Case = 1]', '[choice: Where]', ...options, '> Leave', 'After.'].join('\n'), {
+            layout: { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length },
+            locale: 'en',
+        }).problems.map(problem => `${problem.code} ${String(problem.subject)}`)
+        const places = Array.from({ length: 9 }, (_, index) => index + 1)
+
+        expect(problemsOf(places.map(place => `> Door ${String(place)} = Door [if: Case is ${String(place)}]`))).toEqual([])
+        expect(problemsOf(places.map(place => `> Door ${String(place)} = Door`))).toEqual(['manyOptions 10'])
+    })
 })

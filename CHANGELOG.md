@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.17.1 — unreleased
+
+### Samples
+- **The Candlewick Undercroft**: the moves listed before a round starts follow the order the player set the party in,
+  as the round asks for them.
+
+### Cyberdeck
+- The warning about a choice with more than eight options counts once an answer written several times under conditions,
+  one wording for each case.
+
 ## 3.17.0 — 2026-12-24
 
 ### Both applications
