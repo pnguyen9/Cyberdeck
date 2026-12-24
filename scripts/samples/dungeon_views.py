@@ -59,11 +59,14 @@ def opened_door(corners, doorway):
     return [head_left, along(middle, head_left, farther), along(middle, foot_left, farther), foot_left]
 
 
+def outline_of(points):
+    """The outline of a polygon, as an SVG path."""
+    return 'M' + ' L'.join('{0:.1f} {1:.1f}'.format(*point) for point in points) + ' Z'
+
+
 def wall_around_doorway(corners, doorway):
-    """The outline of a wall with its doorway left open, as an SVG path that a clip with the `evenodd` rule cuts the doorway out of."""
-    def ring(points):
-        return 'M' + ' L'.join('{0:.1f} {1:.1f}'.format(*point) for point in points) + ' Z'
-    return ring(corners) + ' ' + ring(doorway)
+    """The outline of a wall with its doorway left open, as an SVG path that the `evenodd` rule fills around the doorway."""
+    return outline_of(corners) + ' ' + outline_of(doorway)
 
 
 def front_corners(depth, lane):

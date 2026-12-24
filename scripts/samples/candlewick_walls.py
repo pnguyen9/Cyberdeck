@@ -5,25 +5,42 @@ its doorways hung with silk.
 Every block is shaded by the party's candle, held low in the middle of the passage: lit near it, darker with distance
 and towards the ceiling. Each piece names its gradients with a prefix of its own, since the corridor pictures lay
 several pieces into one SVG; the light comes from the middle, so the engine's mirrored right-hand pieces stay true.
+
+Walls side by side read as one: a pattern leaves each edge of a wall as it enters the next one, mirrored or not, in
+line with it or around a corner, and shows a little past both ends (`SHOWN_PAST`), so that no gap is left between two
+pieces. A piece is drawn farther still (`DRAWN_PAST`) and cut out once finished: its layers, each softened at an end of
+its own, would leave a line there.
 """
-from dungeon_views import HEIGHT, WIDTH, along, door_inside, full_stage, left_side_corners, opened_door, polygon, wall_around_doorway
+from dungeon_views import HEIGHT, WIDTH, along, door_inside, full_stage, left_side_corners, opened_door, outline_of, polygon, wall_around_doorway
 from gradients import Defs, tone
 
 # How the walls darken with distance: by 26% of their colour a square, down to a fifth of it.
 FADE_FLOOR = 0.2
 FADE_STEP = 0.26
 
+# A set's `joints` are its blocks or cells across a wall seen aslant, foreshortened, and across one facing the party.
 BRICK = {'name': 'brick', 'wall': '#8a4430', 'mortar': '#2a140c', 'floor': '#4a3626', 'ceiling': '#1c120c', 'door': '#7a4a24',
-         'rows': 9, 'joints': 4, 'gap': 0.16}
+         'rows': 9, 'joints': (4, 8), 'gap': 0.16}
 VAULT = {'name': 'vault', 'wall': '#66717f', 'mortar': '#1b2028', 'floor': '#363b44', 'ceiling': '#10131a', 'door': '#4d3e2c',
-         'rows': 4, 'joints': 2, 'gap': 0.07}
+         'rows': 4, 'joints': (2, 4), 'gap': 0.07}
 TILE = {'name': 'tile', 'wall': '#3f8a78', 'mortar': '#d6c8a0', 'floor': '#5a4430', 'ceiling': '#151a18', 'door': '#3c5a40',
-        'rows': 8, 'joints': 3, 'gap': 0.2, 'gloss': True}
+        'rows': 8, 'joints': (3, 6), 'gap': 0.2, 'gloss': True}
 COMB = {'name': 'comb', 'wall': '#c8922c', 'mortar': '#4a2c10', 'floor': '#6a6258', 'ceiling': '#24160a', 'door': '#cfc8bc',
-        'rows': 5, 'joints': 3, 'gap': 0.1, 'cells': True, 'silk': True}
+        'rows': 5, 'joints': (4, 6), 'gap': 0.1, 'cells': True, 'silk': True}
 KINDS = (BRICK, VAULT, TILE, COMB)
 IRON = '#8a9098'
 IRON_DARK = '#24272c'
+# How far past its ends a wall shows, in pixels, over or under the wall that follows it, and how far it is drawn before it is cut out.
+SHOWN_PAST = 2
+DRAWN_PAST = 6
+# An opacity too near 1 to be seen, which makes a browser finish a group before cutting it out, where it would cut each shape in turn.
+AS_ONE = 0.999
+# How thick the line along a wall's top and foot is, in pixels.
+EDGE = 4
+# How dark the gloom under the ceiling is at its darkest, how far down a wall it reaches, and in how many steps it fades on a wall seen aslant.
+GLOOM = 0.55
+GLOOM_REACH = 0.6
+GLOOM_STEPS = 24
 # Three faces a block may have, so that a wall is not all one block repeated: a lit top and a shadowed foot, in varying amounts.
 FACES = ((0.22, 0.32), (0.12, 0.4), (0.3, 0.22))
 
@@ -39,8 +56,13 @@ def line(start, end, colour, width):
 
 
 def on_wall(corners, across, down):
-    """The point of a wall seen in perspective `across` its width and `down` its height, both from 0 to 1."""
+    """
+    The point of a wall seen in perspective `across` its width and `down` its height, both from 0 to 1: on a wall going
+    away from the party, equal shares across look narrower as they get farther.
+    """
     (top_left, top_right, bottom_right, bottom_left) = corners
+    shrinking = (bottom_right[1] - top_right[1]) / (bottom_left[1] - top_left[1])
+    across = across / (shrinking + (1 - shrinking) * across)
     return along(along(top_left, top_right, across), along(bottom_left, bottom_right, across), down)
 
 
@@ -53,25 +75,43 @@ def is_side(corners):
     return corners[0][1] != corners[1][1]
 
 
-def wall_light(defs, corners, depth, colour):
-    """The candlelight on a wall: along a side wall from its near end to its far end, around the passage's middle on a
-    wall facing the party."""
+def ends(corners, past=DRAWN_PAST):
+    """The shares across a wall its drawing starts and stops at, `past` pixels beyond its edges."""
+    near, far = on_wall(corners, 0.01, 0)[0] - corners[0][0], corners[1][0] - on_wall(corners, 0.99, 0)[0]
+    return -past * 0.01 / near, 1 + past * 0.01 / far
+
+
+def joints_across(corners, kind):
+    """How many blocks or cells of the wall set of `kind` a wall holds across."""
+    aslant, facing = kind['joints']
+    return aslant if is_side(corners) else facing
+
+
+def wall_light(defs, name, corners, depth, colour):
+    """
+    The candlelight on a wall of `colour`, as the gradient `name`: along a side wall from its near end to its far end,
+    around the passage's middle on a wall facing the party.
+    """
     if is_side(corners):
         near, far = corners[0], corners[1]
         middle_near = (near[0], HEIGHT / 2)
         middle_far = (far[0], HEIGHT / 2)
-        return defs.between('lit', middle_near, middle_far, [(0, tone(colour, light(depth - 0.5))), (1, tone(colour, light(depth + 0.5)))])
+        return defs.between(name, middle_near, middle_far, [(0, tone(colour, light(depth - 0.5))), (1, tone(colour, light(depth + 0.5)))])
     left, right, _, bottom = corners[0][0], corners[1][0], corners[0][1], corners[2][1]
     width = right - left
-    return defs.around('lit', (WIDTH / 2, bottom - width * 0.15), width * 1.6,
+    return defs.around(name, (WIDTH / 2, bottom - width * 0.15), width * 1.6,
                        [(0, tone(colour, light(depth - 0.4))), (1, tone(colour, light(depth + 0.6)))], 0.8)
 
 
 def masonry(defs, corners, depth, kind):
-    """Courses of bricks or blocks, every other course's joints halfway along, each block a lit face over the mortar."""
+    """
+    Courses of bricks or blocks, every other course's joints halfway along, each block a lit face over the mortar. The
+    blocks at both ends of those courses are halves, whose other half is on the next wall.
+    """
     rows = kind['rows']
-    joints = kind['joints'] * (1 if is_side(corners) else 2)
-    fill = wall_light(defs, corners, depth, kind['wall'])
+    joints = joints_across(corners, kind)
+    start, stop = ends(corners)
+    fill = wall_light(defs, 'lit', corners, depth, kind['wall'])
     faces = [defs.bands('face{0}'.format(index), [(0, '#fff', top), (0.4, '#fff', 0), (0.6, '#000', 0), (1, '#000', foot)])
              for index, (top, foot) in enumerate(FACES)]
     gap_down = kind['gap'] / rows / 2
@@ -79,31 +119,37 @@ def masonry(defs, corners, depth, kind):
     blocks = []
     for row in range(rows):
         top, bottom = row / rows, (row + 1) / rows
-        offset = 0.5 / joints if row % 2 else 0
-        edges = sorted({0, 1, *(min(1, max(0, offset + joint / joints)) for joint in range(joints + 1))})
-        for index, (left, right) in enumerate(zip(edges, edges[1:])):
-            if right - left < 0.01:
-                continue
-            outline = patch(corners, left + gap_across, top + gap_down, right - gap_across, bottom - gap_down)
-            blocks.append(polygon(outline, fill) + polygon(outline, faces[(row * 7 + index * 3) % len(FACES)]))
+        # The courses laid half a block along start with a block centred on the wall's edge.
+        first = -0.5 if row % 2 else 0
+        for index in range(joints + row % 2):
+            left, right = (first + index) / joints + gap_across, (first + index + 1) / joints - gap_across
+            outline = patch(corners, max(start, left), top + gap_down, min(stop, right), bottom - gap_down)
+            blocks.append(polygon(outline, fill) + polygon(outline, faces[row % len(FACES)]))
             if kind.get('gloss'):
-                glint = patch(corners, left + gap_across * 2, top + gap_down * 2, left + (right - left) * 0.45, top + gap_down * 2 + (bottom - top) * 0.12)
+                # Centred, so that a block cut by the wall's edge has the same glint on a mirrored wall.
+                middle, half_glint = (left + right) / 2, (right - left) * 0.22
+                glint = patch(corners, max(start, middle - half_glint), top + gap_down * 2,
+                              min(stop, middle + half_glint), top + gap_down * 2 + (bottom - top) * 0.12)
                 blocks.append(polygon(glint, '#fff', 'opacity="{0:.2f}"'.format(0.35 * min(1, light(depth)))))
     return ''.join(blocks)
 
 
 def hexagon(corners, centre_across, centre_down, half_across, half_down):
-    """A six-sided cell of the wall around a point, its flat sides up and down, kept within the wall's edges."""
+    """A six-sided cell of the wall around a point, its flat sides up and down, kept within the wall's height and its ends."""
+    start, stop = ends(corners)
     points = ((-1, 0), (-0.5, -1), (0.5, -1), (1, 0), (0.5, 1), (-0.5, 1))
-    return [on_wall(corners, min(1, max(0, centre_across + half_across * across)), min(1, max(0, centre_down + half_down * down)))
+    return [on_wall(corners, min(stop, max(start, centre_across + half_across * across)), min(1, max(0, centre_down + half_down * down)))
             for across, down in points]
 
 
 def comb_cells(defs, corners, depth, kind):
-    """Six-sided cells of wax, every other column half a cell lower, each a lit rim around its dark hollow."""
+    """
+    Six-sided cells of wax, every other column half a cell lower, each a lit rim around its dark hollow. With an even
+    number of columns, the last one and the next wall's first are the two halves of the same cells.
+    """
     rows = kind['rows']
-    columns = kind['joints'] * (1 if is_side(corners) else 2)
-    fill = wall_light(defs, corners, depth, kind['wall'])
+    columns = joints_across(corners, kind)
+    fill = wall_light(defs, 'lit', corners, depth, kind['wall'])
     hollow = defs.bands('hollow', [(0, '#000', 0.55), (0.6, '#000', 0.3), (1, '#fff', 0.18)])
     rim = tone('#fff0b0', light(depth))
     step_across = 1 / columns
@@ -111,7 +157,7 @@ def comb_cells(defs, corners, depth, kind):
     half_across = step_across / 1.5 * (1 - kind['gap'])
     half_down = 0.5 / rows * (1 - kind['gap'])
     cells = []
-    for column in range(-1, columns + 2):
+    for column in range(columns + 1):
         across = column * step_across
         offset = 0.5 / rows if column % 2 else 0
         for row in range(-1, rows + 1):
@@ -123,9 +169,18 @@ def comb_cells(defs, corners, depth, kind):
 
 
 def gloom_above(defs, corners):
-    """The dark gathering under the ceiling, out of the low candle's reach."""
-    shade = defs.bands('above', [(0, '#000', 0.55), (0.6, '#000', 0)])
-    return polygon(corners, shade)
+    """
+    The dark gathering under the ceiling, out of the low candle's reach. On a wall seen aslant it follows the wall's top,
+    which no gradient does: flat bands fade it down the wall, their edges left unsoftened so that no line shows between two.
+    """
+    start, stop = ends(corners)
+
+    if not is_side(corners):
+        return polygon(patch(corners, start, 0, stop, 1), defs.bands('above', [(0, '#000', GLOOM), (GLOOM_REACH, '#000', 0)]))
+    height = GLOOM_REACH / GLOOM_STEPS
+    bands = ''.join(polygon(patch(corners, start, step * height, stop, (step + 1) * height), '#000',
+                            'opacity="{0:.3f}"'.format(GLOOM * (1 - (step + 0.5) / GLOOM_STEPS))) for step in range(GLOOM_STEPS))
+    return '<g shape-rendering="crispEdges">' + bands + '</g>'
 
 
 def wooden_door(defs, inside, depth, kind, factor=None):
@@ -210,15 +265,24 @@ def piece_of(kind):
     def wall_piece(corners, depth, door):
         prefix = '{0}-{1}{2:.0f}-{3:.0f}-{4:.0f}-'.format(kind['name'], DOOR_PREFIXES[door], corners[0][0], corners[1][0], corners[0][1])
         defs = Defs(prefix)
-        mortar = polygon(corners, tone(kind['mortar'], light(depth)), 'stroke="{0}" stroke-width="4"'.format(kind['mortar']))
+        start, stop = ends(corners)
+        drawn = patch(corners, start, 0, stop, 1)
+        edges = ''.join(line(on_wall(corners, start, down), on_wall(corners, stop, down), kind['mortar'], EDGE) for down in (0, 1))
+        mortar = edges + polygon(drawn, wall_light(defs, 'mortar', corners, depth, kind['mortar']))
         pattern = comb_cells if kind.get('cells') else masonry
         body = mortar + pattern(defs, corners, depth, kind) + gloom_above(defs, corners)
+        beyond = ''
+
         if door == 'closed':
             body += (silk_door if kind.get('silk') else wooden_door)(defs, door_inside(corners), depth, kind)
         elif door == 'open':
-            cut = defs.clip('cut', wall_around_doorway(corners, door_inside(corners)), 'evenodd')
-            body = '<g clip-path="{0}">{1}</g>'.format(cut, body) + open_doorway(defs, corners, depth, kind)
-        return full_stage(defs.svg() + body)
+            beyond = open_doorway(defs, corners, depth, kind)
+        start, stop = ends(corners, SHOWN_PAST)
+        margin = EDGE / 2 / (corners[3][1] - corners[0][1])
+        shown = patch(corners, start, -margin, stop, 1 + margin)
+        outline = wall_around_doorway(shown, door_inside(corners)) if door == 'open' else outline_of(shown)
+        cut = defs.clip('cut', outline, 'evenodd')
+        return full_stage(defs.svg() + '<g clip-path="{0}" opacity="{1}">{2}</g>'.format(cut, AS_ONE, body) + beyond)
     return wall_piece
 
 

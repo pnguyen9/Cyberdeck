@@ -5,6 +5,9 @@
 ### Samples
 - **The Candlewick Undercroft**: the moves listed before a round starts follow the order the player set the party in,
   as the round asks for them.
+- **The Candlewick Undercroft**: the walls of its four floors join without a seam, side by side, along a passage and
+  around corners alike: a brick or a cell of the comb begun on one wall ends on the next, and the shade under the
+  ceiling runs on from wall to wall.
 
 ### Cyberdeck
 - The warning about a choice with more than eight options counts once an answer written several times under conditions,
