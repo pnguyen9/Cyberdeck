@@ -195,7 +195,7 @@ Once a version's features are all in (not between them), in this order:
 4. Rerun the tests and checks after the review fixes.
 5. Documentation: README (and its Vocabulary), the guide (`npm run guide:images`), CHANGELOG.
 6. Reread every French string added or changed since the last tag:
-   `git diff <tag> -- packages/datajack/messages/fr.json packages/stage/messages/fr.json packages/cyberdeck/messages/fr.json`.
+   `git diff <tag> -- packages/datajack/messages/fr.json packages/stage/messages/fr.json packages/cyberdeck/messages/fr.json packages/desktop/messages/fr.json`.
 7. Bump the version in the root `package.json` and every `packages/*/package.json`.
 8. `npm run release`, once the version's content is settled (not once per late fix).
 9. Commit locally, then stop: pushing, tagging and publishing a GitHub release are the
