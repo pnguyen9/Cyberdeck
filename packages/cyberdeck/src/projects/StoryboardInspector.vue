@@ -5,6 +5,7 @@ import type { ShortcutId } from '../shortcuts/shortcuts'
 import type { InspectorContent } from './storyboard/storyboardInspector'
 import type { BlockElement, EditableEntry } from './storyboard/storyboardTypes'
 import type { NameInView } from './storyboard/useStoryboardLabels'
+import SidePanel from './SidePanel.vue'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
@@ -49,9 +50,9 @@ const isInViewOpen = ref(true)
 </script>
 
 <template>
-    <aside
+    <SidePanel
         class="inspector"
-        :class="{ shown }"
+        :shown="shown"
         aria-live="polite"
     >
         <slot name="question" />
@@ -207,56 +208,10 @@ const isInViewOpen = ref(true)
                 @click="emit('addBlock')"
             >{{ text.addBlockAfter }} <kbd>{{ keysOf('addBlock') }}</kbd></button>
         </div>
-    </aside>
+    </SidePanel>
 </template>
 
 <style scoped>
-.inspector {
-  align-self: start;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--look-surface);
-  overflow-wrap: anywhere;
-}
-
-/* In a wide window, the panel stays beside the board and follows the scroll. */
-@media (min-width: 1000px) {
-  .inspector {
-    position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
-  }
-}
-
-/* Narrow, the panel slides over the board from the right edge of the window, the same panel. */
-@media (max-width: 999px) {
-  /* Stretched between the edges: aligned at the start, a fixed box would shrink to its content. */
-  .inspector {
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    align-self: stretch;
-    z-index: 20;
-    box-sizing: border-box;
-    width: min(380px, calc(100vw - 48px));
-    overflow-y: auto;
-    border-left: var(--look-border-width) var(--look-border-style) var(--look-border-colour);
-    border-radius: 0;
-    box-shadow: -8px 0 24px rgb(0 0 0 / 0.45);
-    transform: translateX(100%);
-    visibility: hidden;
-    transition: transform 0.2s ease, visibility 0s linear 0.2s;
-  }
-
-  .inspector.shown {
-    transform: none;
-    visibility: visible;
-    transition: transform 0.2s ease;
-  }
-}
-
 .in-view {
   margin-top: 16px;
   padding-top: 10px;

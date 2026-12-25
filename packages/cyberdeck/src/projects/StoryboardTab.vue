@@ -10,6 +10,7 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useEditorNavigation } from './session/editorNavigation'
 import { useEditorPreview } from './session/editorPreview'
 import { useProjectModel } from './session/projectModel'
+import SidePanelHandle from './SidePanelHandle.vue'
 import SidewaysScroller from './SidewaysScroller.vue'
 import StoryboardEditorPanel from './StoryboardEditorPanel.vue'
 import StoryboardGrid from './StoryboardGrid.vue'
@@ -146,6 +147,9 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
         <StoryLevel
             v-if="isStoryLevel || chapter === null"
             ref="storyLevel"
+            :is-panel-shown="isPanelShown"
+            @show-panel="isPanelShown = true"
+            @toggle-panel="togglePanel"
             @open="openFromStory"
             @import="emit('import')"
         />
@@ -267,19 +271,12 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                     />
                 </div>
 
-                <button
-                    class="panel-handle"
-                    :class="{ shown: isPanelShown }"
-                    :aria-expanded="isPanelShown"
-                    :title="(isPanelShown ? text.togglePanel.hide : text.togglePanel.show)({ keys: keysOf('togglePanel') })"
-                    @click="togglePanel"
-                >
-                    {{ isPanelShown ? '▸' : '◂' }}<span
-                        v-if="editing !== null"
-                        class="handle-mark"
-                        :aria-label="text.pageBeingEdited"
-                    >✎</span>
-                </button>
+                <SidePanelHandle
+                    :shown="isPanelShown"
+                    :is-editing="editing !== null"
+                    :keys="keysOf('togglePanel')"
+                    @toggle="togglePanel"
+                />
                 <StoryboardInspector
                     :shown="isPanelShown"
                     :is-editing="editing !== null"
@@ -369,45 +366,6 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
 
 .board:focus-visible {
   border-color: var(--look-accent);
-}
-
-/* In a wide window, the panel stays beside the board: its handle is not needed. */
-@media (min-width: 1000px) {
-  .panel-handle {
-    display: none;
-  }
-}
-
-/* Narrow, the handle slides the panel over the board from the right edge of the window, and moves with it. */
-@media (max-width: 999px) {
-  .panel-handle {
-    position: fixed;
-    top: 50%;
-    right: 0;
-    z-index: 21;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 12px 6px;
-    border: var(--look-border-width) var(--look-border-style) var(--look-border-colour);
-    border-right: 0;
-    border-radius: 8px 0 0 8px;
-    background: var(--look-surface);
-    font: inherit;
-    color: var(--look-accent);
-    cursor: pointer;
-    transform: translateY(-50%);
-    transition: right 0.2s ease;
-  }
-
-  .panel-handle.shown {
-    right: min(380px, calc(100vw - 48px));
-  }
-}
-
-.handle-mark {
-  color: var(--look-gold);
 }
 
 .warning {

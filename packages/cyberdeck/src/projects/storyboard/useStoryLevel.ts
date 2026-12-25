@@ -35,6 +35,8 @@ export interface StoryLevelDependencies
     shortcuts: () => ShortcutMap
     /** Opens a chapter or scene in the storyboard. */
     openDocument: (documentId: string) => void
+    /** Shows the panel over the cards, in a window too narrow to hold it beside them. */
+    showPanel: () => void
     screen: StoryLevelScreen
 }
 
@@ -52,7 +54,7 @@ const FOCUS_STEPS: Partial<Record<ShortcutId, number>> = { focusPrevious: -1, fo
  * shows of it, and the board's keys, which move the focus, open, move and add chapters.
  */
 export function useStoryLevel(dependencies: StoryLevelDependencies) {
-    const { open, chapters, scenes, documents, act, preview, startEmptyDocument, common, shortcuts, openDocument, screen } = dependencies
+    const { open, chapters, scenes, documents, act, preview, startEmptyDocument, common, shortcuts, openDocument, showPanel, screen } = dependencies
     const cards = useStoryCards(dependencies)
 
     /** Every card in reading order: the chapters, then the scenes. */
@@ -89,9 +91,10 @@ export function useStoryLevel(dependencies: StoryLevelDependencies) {
         void startEmptyDocument('scene')
     }
 
-    /** Focuses a card clicked, the board keeping the keyboard. */
+    /** Focuses a card clicked and shows its panel, the board keeping the keyboard. */
     function pick(documentId: string) {
         focusedId.value = documentId
+        showPanel()
         screen.focusBoard()
     }
 
@@ -179,6 +182,8 @@ export function useStoryLevel(dependencies: StoryLevelDependencies) {
                 return true
             case 'remove':
                 inspector.askRemove()
+                // The question is in the panel.
+                showPanel()
                 return true
             case 'addPage':
                 addChapterAfterFocus()

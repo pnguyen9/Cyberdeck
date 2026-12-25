@@ -69,6 +69,7 @@ async function storyLevelOver(storyText: string) {
         paragraphsAsWritten: () => false,
         textDownload: usePreparedDownload(links),
         openDocument: documentId => asked.push(`open:${documentId}`),
+        showPanel: () => asked.push('panel'),
         screen: {
             focusBoard: () => asked.push('board'),
             revealCard: documentId => asked.push(`reveal:${documentId}`),
@@ -123,6 +124,17 @@ describe('story level', () => {
         expect(asked.at(-1)).toBe(`reveal:${idOf('Epilogue')}`)
         expect(storyLevel.runAction('edit')).toBe(true)
         expect(asked.at(-1)).toBe(`open:${idOf('Epilogue')}`)
+    })
+
+    it('shows the panel, hidden in a narrow window, for a card clicked and for the question before removing one', async () => {
+        const { storyLevel, asked, idOf } = await storyLevelOver(ROUTES)
+
+        storyLevel.runAction('focusNext')
+        expect(asked).not.toContain('panel')
+        storyLevel.pick(idOf('Epilogue'))
+        expect(asked.slice(-2)).toEqual(['panel', 'board'])
+        storyLevel.runAction('remove')
+        expect(asked.at(-1)).toBe('panel')
     })
 
     it('runs the action of a key pressed, and leaves to the page a key that names none', async () => {

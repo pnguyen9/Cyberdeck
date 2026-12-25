@@ -49,6 +49,42 @@ async function checkStoryLevel(page) {
     await page.screenshot('story-level-scrolled')
 }
 
+/** In a narrow window, the panel is hidden, slides over the cards for the one clicked, and goes by its handle or its keys. */
+async function checkNarrowStoryLevel(page) {
+    const panelShown = () => page.evaluate(`getComputedStyle(document.querySelector('.inspector')).visibility === 'visible'`)
+
+    await resize(page, { width: 800, height: 700 })
+    await pause(400)
+    page.check('narrow, the panel is hidden, its handle in the window', [await panelShown(), await page.evaluate(isInWindow('.panel-handle'))], [false, true])
+    await page.evaluate(`[...document.querySelectorAll('.card.scene')].at(-1).scrollIntoView({ block: 'center' })`)
+    await page.evaluate(`[...document.querySelectorAll('.card.scene')].at(-1).click()`)
+    await pause(400)
+    page.check(
+        'a card clicked far down shows it, in the window',
+        [await panelShown(), await page.evaluate(isInWindow('.story-level .inspector'))],
+        [true, true],
+    )
+    page.check('about that card', await page.evaluate(`document.querySelector('.story-level .inspector h3').textContent
+        .includes(document.querySelector('.card.focused .title').textContent)`), true)
+    await page.screenshot('story-level-narrow')
+    await page.evaluate(`document.querySelector('.panel-handle').click()`)
+    await pause(400)
+    page.check('the handle hides it', await panelShown(), false)
+    await page.press('p', { alt: true })
+    await pause(400)
+    page.check('Alt+P shows it', await panelShown(), true)
+    await page.press('p', { alt: true })
+    await pause(400)
+    page.check('and hides it', await panelShown(), false)
+    await page.evaluate(`document.querySelector('.card.focused').click()`)
+    await pause(400)
+    await openDocument(page, 'Camp')
+    await pause(400)
+    page.check('a scene opened shows its cards, not the panel over them', await panelShown(), false)
+    await page.clickButton('↑ Story', '.story-button')
+    await page.waitFor('.story-level .scene')
+}
+
 /** Opens a chapter or a scene from its card. */
 async function openDocument(page, title) {
     await page.evaluate(`[...document.querySelectorAll('.story-level .card')]
@@ -94,6 +130,7 @@ async function checkTree(page) {
 export default async function check(page, { url }) {
     await openCandlewick(page, url)
     await checkStoryLevel(page)
+    await checkNarrowStoryLevel(page)
     await openDocument(page, 'Camp')
     page.check('a scene played from elsewhere links there', await page.evaluate(`document.querySelectorAll('.played-from .link-button').length > 0`), true)
     await page.clickButton('↑ Story', '.story-button')

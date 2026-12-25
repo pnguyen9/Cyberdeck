@@ -10,6 +10,8 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { usePreparedDownload } from './session/preparedDownload'
 import { PLAY_TAG, storyCardId, useStoryLevel } from './storyboard/useStoryLevel'
+import SidePanel from './SidePanel.vue'
+import SidePanelHandle from './SidePanelHandle.vue'
 import { useCyberdeckMessages, useProblemWording } from '../i18n/useCyberdeckMessages'
 
 /**
@@ -21,7 +23,11 @@ import { useCyberdeckMessages, useProblemWording } from '../i18n/useCyberdeckMes
  *
  * Enter opens a chapter, and chapters move as cards do.
  */
-const emit = defineEmits<{ open: [documentId: string]; import: [] }>()
+defineProps<{
+    /** In a narrow window, whether the panel is over the cards. */
+    isPanelShown: boolean
+}>()
+const emit = defineEmits<{ open: [documentId: string]; import: []; showPanel: []; togglePanel: [] }>()
 const locale = useLocale()
 const text = useCyberdeckMessages('storyLevel')
 /** The sentence around the button opening the Import tab: the button's words stand in its value. */
@@ -58,6 +64,7 @@ const storyLevel = useStoryLevel({
     paragraphsAsWritten: () => settings.value.paragraphsAsWritten,
     textDownload: usePreparedDownload(downloadLinks),
     openDocument: documentId => emit('open', documentId),
+    showPanel: () => emit('showPanel'),
     screen: storyLevelScreen({ board: () => board.value, card: documentId => cards.get(documentId) }),
 })
 const {
@@ -192,9 +199,16 @@ function onKeydown(event: KeyboardEvent) {
             </div>
         </div>
 
-        <aside
+        <SidePanelHandle
+            v-if="focused !== null"
+            :shown="isPanelShown"
+            :keys="keysOf('togglePanel')"
+            @toggle="emit('togglePanel')"
+        />
+        <SidePanel
             v-if="focused !== null"
             class="inspector"
+            :shown="isPanelShown"
         >
             <form
                 v-if="renaming?.id === focused.id"
@@ -329,32 +343,21 @@ function onKeydown(event: KeyboardEvent) {
                     </button>
                 </div>
             </form>
-        </aside>
+        </SidePanel>
     </div>
 </template>
 
 <style scoped>
 .story-level {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
 
-/* Beside the cards, the panel follows the scroll. */
-@media (min-width: 901px) {
-  .inspector {
-    position: sticky;
-    top: 12px;
-    box-sizing: border-box;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
-  }
-}
-
-@media (max-width: 900px) {
+@media (min-width: 1000px) {
   .story-level {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 360px;
   }
 }
 
@@ -469,9 +472,6 @@ function onKeydown(event: KeyboardEvent) {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: var(--look-surface);
 }
 
 .inspector h3 {

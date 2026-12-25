@@ -281,6 +281,8 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     function openFromStory(documentId: string) {
         showStoryboardChapter(documentId)
         isStoryLevel.value = false
+        // Over the cards in a narrow window, the panel would hide what was opened.
+        isPanelShown.value = false
         void nextTick(() => screen.focusBoard())
     }
 
