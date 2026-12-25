@@ -8,6 +8,7 @@ import {
     type ProjectDocument,
     type StoredCondition,
     type StoredDungeon,
+    type StoredWalk,
     type WalkFacing,
 } from './storyFormat'
 
@@ -174,6 +175,18 @@ export function dungeonPictures(dungeon: StoredDungeon, characters: readonly Cha
             return picturesOf(shown, expressionId => ({ kind: 'standing', characterId: shown?.id ?? '', expressionId, letter: mark.letter }))
         }),
     ]
+}
+
+/** The scenes a dungeon plays as the party walks it: its marks', then its every step's. */
+export function dungeonSceneIds(dungeon: StoredDungeon): string[] {
+    return [...dungeon.marks, ...dungeon.everyStep === undefined ? [] : [dungeon.everyStep]].flatMap(playing => playing.sceneId ?? [])
+}
+
+/** The scenes a walk may play: its dungeon's, then its Menu button's. */
+export function walkSceneIds(walk: StoredWalk, dungeons: readonly StoredDungeon[]): string[] {
+    const dungeon = dungeons.find(candidate => candidate.id === walk.dungeonId)
+
+    return [...dungeon === undefined ? [] : dungeonSceneIds(dungeon), ...walk.menuSceneId === undefined ? [] : [walk.menuSceneId]]
 }
 
 /** What a mark tests: the condition it plays under, its door's lock, and the one its picture stands under. */

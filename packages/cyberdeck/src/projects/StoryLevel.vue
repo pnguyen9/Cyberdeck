@@ -341,6 +341,17 @@ function onKeydown(event: KeyboardEvent) {
   align-items: start;
 }
 
+/* Beside the cards, the panel follows the scroll. */
+@media (min-width: 901px) {
+  .inspector {
+    position: sticky;
+    top: 12px;
+    box-sizing: border-box;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+}
+
 @media (max-width: 900px) {
   .story-level {
     grid-template-columns: 1fr;

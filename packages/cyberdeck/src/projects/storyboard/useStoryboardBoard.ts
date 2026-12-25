@@ -3,7 +3,7 @@ import {
     flattenStoredNodes,
     languageNameOrCode,
     locateNode,
-    playNodesOf,
+    playPlacesOf,
     storyboardEntries,
     storyboardLevel,
     storyFlow,
@@ -34,7 +34,7 @@ export interface StoryboardBoardDependencies
     blockPageLimit: () => number
     /** The editor's language, which languages are named in. */
     locale: () => string
-    messages: () => Pick<Messages['common'], 'sceneLabel' | 'untitledChapter'> & Pick<Messages['storyboard'], 'hollowChapter'>
+    messages: () => Pick<Messages['common'], 'sceneLabel' | 'untitledChapter' | 'dungeonLabel'> & Pick<Messages['storyboard'], 'hollowChapter'>
     screen: Pick<StoryboardScreen, 'scrollToElement'>
 }
 
@@ -51,18 +51,22 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
     const chapter = computed(() =>
         documents.value.find(candidate => candidate.id === storyboardChapterId.value) ?? chapters.value[0] ?? scenes.value[0] ?? null)
     const isScene = computed(() => chapter.value !== null && project.value.sceneOrder.includes(chapter.value.id))
-    /** For a scene, every `[play]` calling it, in whichever chapter or scene: a way back to each. */
+    /** For a scene, every `[play]` and walk playing it, in whichever chapter or scene: a way back to each. */
     const playedFrom = computed(() => {
         const scene = chapter.value
 
         if (scene === null || !isScene.value) {
             return []
         }
-        return playNodesOf(documents.value, scene.id).map(({ chapter: document, nodeId }) => ({
-            documentId: document.id,
-            nodeId,
-            title: documentTitle(document, project.value.sceneOrder.includes(document.id), messages()),
-        }))
+        return playPlacesOf(project.value, documents.value, scene.id).map(({ chapter: document, nodeId, dungeon }) => {
+            const title = documentTitle(document, project.value.sceneOrder.includes(document.id), messages())
+
+            return {
+                documentId: document.id,
+                nodeId,
+                title: dungeon === null ? title : `${title} · ${messages().dungeonLabel({ name: dungeon.name })}`,
+            }
+        })
     })
     const sceneNames = computed(() => new Map(scenes.value.map(scene => [scene.id, scene.title ?? ''])))
     /**

@@ -213,7 +213,7 @@ describe('the index', () => {
 
         expect(
             nameWarnings(index, story.project, storyFlow(story.chapters, [])).map(warning => `${warning.name.name} ${warning.code}`),
-        ).toEqual(['Card valueGivenNeverTested'])
+        ).toEqual([])
     })
 })
 

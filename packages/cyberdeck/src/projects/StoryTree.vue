@@ -184,6 +184,13 @@ const emit = defineEmits<{ pick: [entryId: string, event: MouseEvent] }>()
   margin-bottom: -6px;
 }
 
+/* Brought into view, an entry stands clear of the bar scrolling the tree sideways. */
+.item,
+.test,
+.join {
+  scroll-margin-bottom: 20px;
+}
+
 .test,
 .join {
   align-self: flex-start;

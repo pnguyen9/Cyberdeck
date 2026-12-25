@@ -706,11 +706,11 @@ export interface Messages {
         readonly sceneName: string
         /** On a scene nothing plays. */
         readonly playedNowhere: string
-        /** On a scene: the chapters playing it, listed. */
+        /** On a scene: the chapters, scenes and dungeons playing it, listed. */
         readonly playedBy: (parameters: { readonly titles: string | number }) => string
         /** In the confirmation of removing a scene; {titles} lists the chapters playing it, {count} counts them. */
         readonly scenePlayedBy: (parameters: { readonly titles: string | number; readonly count: number }) => string
-        /** In the confirmation of removing a scene; {dungeons} lists the dungeons whose marks play it, {count} counts them. */
+        /** In the confirmation of removing a scene; {dungeons} lists the dungeons playing it as the party walks, at a mark or at every step, {count} counts them. */
         readonly sceneMarkedIn: (parameters: { readonly dungeons: string | number; readonly count: number }) => string
         /** After the link downloading a scene's text. */
         readonly sceneTextHelp: string

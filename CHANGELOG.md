@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Cyberdeck
+- **Scenes a dungeon plays are no longer called unplayed**: the story's level counts the scene of a walk's menu and the
+  one of `[every step]` as played, a scene's *Played from* lists the walks that lead to it, and the graph links a walk to its menu.
+- **The Index points only at what is forgotten.** It no longer warns about:
+  - values given by a copy, `[set: Bag = {Found}]`, or copied to another decision;
+  - decisions and counters the player reads in the Journal or in the text;
+  - the player's clock (`hour`, `now`, `time away`), and counters copied or compared with that never change;
+  - a counter a list's size is compared with;
+  - the one value left once every other is tested, such as *Yes* beside `[if: Again is No]`.
+- **The story's level keeps its panel in view** beside the cards as the page scrolls, as a chapter's does.
+- **The tree's sideways scrollbar stays at the bottom of the window**, without scrolling down to the end of the tree.
+
+### Samples
+- Candlewick and Knee-Deep no longer count three things nothing read.
+
 ## 3.17.2 — 2026-12-25
 
 ### Both applications

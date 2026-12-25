@@ -3,6 +3,7 @@ import type { ProjectDocument } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import { RESERVED_STYLE_NAMES } from '../format/textStyles'
 import type { IndexedName, NameKind, UseRole } from './nameUses'
+import { shownWhen } from './projectEdits'
 
 const RESERVED_NAMES: ReadonlySet<string> = new Set(Object.values(RESERVED_STYLE_NAMES))
 
@@ -49,15 +50,38 @@ function usedBeyondDeclaration(name: IndexedName): boolean {
     return name.uses.some(entry => entry.role !== 'declared')
 }
 
+/** Whether the player reads what the name holds: a text or the stage shows it, or their Journal. */
+function isShown(name: IndexedName, project: ProjectDocument): boolean {
+    return has(name, 'shown') || shownWhen(project, name.id) !== null
+}
+
+/**
+ * Whether the values of a decision given and not tested still matter: the player reads them, a place takes whichever
+ * the decision holds, or, for a decision holding one value, the tests or an `[else]` tell the value from the others.
+ */
+function untestedValuesMatter(name: IndexedName, project: ProjectDocument, givenIds: ReadonlySet<string>, testedIds: ReadonlySet<string>): boolean {
+    if (isShown(name, project) || name.uses.some(entry => entry.readWhole === true)) {
+        return true
+    }
+
+    if (project.decisions.find(candidate => candidate.id === name.id)?.multiple === true) {
+        return false
+    }
+    // `> No = No` tested and `> Yes = Yes` left: the one value left is what the tests failing means. A test of a value
+    // never given is likelier a name misspelt.
+    const isOneLeft = [...givenIds].filter(valueId => !testedIds.has(valueId)).length === 1 && [...testedIds].every(valueId => givenIds.has(valueId))
+
+    return isOneLeft || name.uses.some(entry => entry.role === 'tested' && entry.withElse === true)
+}
+
 /** The values of a decision given but never tested, or tested but never given. */
 function valueWarnings(name: IndexedName, project: ProjectDocument, isGiven: boolean): NameWarning[] {
     const warnings: NameWarning[] = []
     const decision = project.decisions.find(candidate => candidate.id === name.id)
-    const givenValueIds = new Set(name.uses.filter(entry => entry.role === 'chosen' || entry.role === 'set').map(entry => entry.valueId))
-    const testedValueIds = new Set(name.uses.filter(entry => entry.role === 'tested').map(entry => entry.valueId))
-    // Of a decision holding one value, those an `[else]` takes need no test of their own.
-    const isTested = has(name, 'tested')
-        && !(decision?.multiple !== true && name.uses.some(entry => entry.role === 'tested' && entry.withElse === true))
+    const valueIdsOf = (...roles: UseRole[]) => new Set(name.uses.filter(entry => roles.includes(entry.role)).flatMap(entry => entry.valueId ?? []))
+    const givenValueIds = valueIdsOf('chosen', 'set')
+    const testedValueIds = valueIdsOf('tested')
+    const isForgettable = has(name, 'tested') && !untestedValuesMatter(name, project, givenValueIds, testedValueIds)
 
     for (const value of decision?.values ?? []) {
         if (isGiven && testedValueIds.has(value.id) && !givenValueIds.has(value.id)) {
@@ -65,7 +89,7 @@ function valueWarnings(name: IndexedName, project: ProjectDocument, isGiven: boo
         }
 
         // A decision tested as a whole may still have values nothing tests: an option renamed, a value left over.
-        if (isTested && givenValueIds.has(value.id) && !testedValueIds.has(value.id)) {
+        if (isForgettable && givenValueIds.has(value.id) && !testedValueIds.has(value.id)) {
             warnings.push({ severity: 'notice', code: 'valueGivenNeverTested', name, valueName: value.name })
         }
     }
@@ -89,23 +113,30 @@ const decisionWarnings: NameCheck = (name, { project }) => {
     if (has(name, 'tested') && !isGiven) {
         return [{ severity: 'warning', code: 'testedNeverGiven', name }]
     }
-    const wholeWarnings: NameWarning[] = isGiven && !isDungeonsOwn && !has(name, 'tested', 'shown')
+    const wholeWarnings: NameWarning[] = isGiven && !isDungeonsOwn && !has(name, 'tested') && !isShown(name, project)
         ? [{ severity: 'notice', code: 'givenNeverTested', name }]
         : []
 
     return [...wholeWarnings, ...valueWarnings(name, project, isGiven)]
 }
 
-const counterWarnings: NameCheck = name => {
+const counterWarnings: NameCheck = (name, { project }) => {
+    // The player's clock changes its counters, `hour` or `time away`: nothing in the story does.
+    if (project.counters.some(counter => counter.id === name.id && counter.clock !== undefined)) {
+        return []
+    }
+
     if (!usedBeyondDeclaration(name)) {
         return [{ severity: 'notice', code: 'declaredNeverUsed', name }]
     }
 
     if (!has(name, 'changed')) {
-        // Shown and never changed, it shows what it starts at: nothing forgotten.
-        return has(name, 'tested') ? [{ severity: 'warning', code: 'counterTestedNeverChanged', name }] : []
+        // Shown, copied or compared with, and never changed, it gives what it starts at: nothing forgotten.
+        const isTestedItself = name.uses.some(entry => entry.role === 'tested' && entry.readWhole !== true)
+
+        return isTestedItself ? [{ severity: 'warning', code: 'counterTestedNeverChanged', name }] : []
     }
-    return has(name, 'tested', 'shown') ? [] : [{ severity: 'notice', code: 'counterChangedNeverTested', name }]
+    return has(name, 'tested') || isShown(name, project) ? [] : [{ severity: 'notice', code: 'counterChangedNeverTested', name }]
 }
 
 const memoryWarnings: NameCheck = name => {

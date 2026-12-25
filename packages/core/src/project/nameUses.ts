@@ -33,6 +33,11 @@ export interface NameUse {
     /** A test in a block with an `[else]`: the decision's other values lead there. */
     withElse?: true
     /**
+     * The place takes what the name holds, whichever it is: a value copied, an amount compared with, a draw keeping clear
+     * of it. A counter that never changes serves there as well as another, and every value of a decision matters.
+     */
+    readWhole?: true
+    /**
      * The letter of the dungeon's mark making the use, at a walk: `[at R: play Rats]` plays its scene wherever
      * the dungeon is walked.
      */
@@ -46,8 +51,8 @@ export interface IndexedName {
     uses: NameUse[]
 }
 
-/** What a use adds to its role and place: the value of a decision concerned, a test with an `[else]`. */
-type UseDetails = Pick<NameUse, 'valueId' | 'withElse' | 'mark'>
+/** What a use adds to its role and place: the value of a decision concerned, a test with an `[else]`, a name read whole. */
+type UseDetails = Pick<NameUse, 'valueId' | 'withElse' | 'readWhole' | 'mark'>
 
 /** Records the uses of names made at one place: a node, or a chapter's `[only if]`. */
 export interface UseRecorder {
@@ -58,6 +63,8 @@ export interface UseRecorder {
     readonly listRead: (place: ListPlace | null, value: ListValue | null) => void
     /** A decision that may be given any of its values: a random draw, a value taken from a list. */
     readonly givenAnyValue: (decisionId: string) => void
+    /** A decision given what another holds: any of its values the other has by name. */
+    readonly copied: (decisionId: string, fromDecisionId: string) => void
     readonly tested: (condition: StoredCondition, withElse?: boolean) => void
     /** A walk: the dungeon walked, what its marks use, each use marked with its letter, and what its every step uses. */
     readonly walked: (dungeonId: string) => void
@@ -67,6 +74,8 @@ export interface UseRecorder {
 
 /** An index's names by kind and identifier, as `nameKey` writes them. */
 export type NamesByKey = ReadonlyMap<string, IndexedName>
+
+const READ_WHOLE = { readWhole: true } as const
 
 export function nameKey(kind: NameKind, id: string): string {
     return `${kind}:${id}`
@@ -111,7 +120,7 @@ export function useRecorders(project: ProjectDocument, names: NamesByKey): (docu
             listRead: (place, value) => {
                 for (const id of idsReadBy(place, value)) {
                     if (names.has(nameKey('counter', id))) {
-                        use('counter', id, 'tested')
+                        use('counter', id, 'tested', READ_WHOLE)
                     } else {
                         use('decision', id, 'shown')
                     }
@@ -121,6 +130,18 @@ export function useRecorders(project: ProjectDocument, names: NamesByKey): (docu
                 for (const value of project.decisions.find(decision => decision.id === decisionId)?.values ?? []) {
                     use('decision', decisionId, 'set', { valueId: value.id })
                 }
+            },
+            copied: (decisionId, fromDecisionId) => {
+                const valuesOf = (id: string) => project.decisions.find(decision => decision.id === id)?.values ?? []
+                const namesCopied = new Set(valuesOf(fromDecisionId).map(value => normalizeName(value.name)))
+                const given = valuesOf(decisionId).filter(value => namesCopied.has(normalizeName(value.name)))
+
+                given.forEach(value => { use('decision', decisionId, 'set', { valueId: value.id }) })
+
+                if (given.length === 0) {
+                    use('decision', decisionId, 'set')
+                }
+                use('decision', fromDecisionId, 'tested', READ_WHOLE)
             },
             tested: (condition, withElse = false) => { recordTest(condition, recorder, withElse) },
             walked: dungeonId => {
@@ -185,6 +206,11 @@ function recordTest(condition: StoredCondition, recorder: UseRecorder, withElse:
         case 'listItem':
             recorder.listRead(condition.place, condition.value)
             break
+        case 'listSize':
+            if (condition.otherCounterId !== undefined) {
+                recorder.use('counter', condition.otherCounterId, 'tested', READ_WHOLE)
+            }
+            break
         case 'is':
             recorder.use('decision', condition.decisionId, 'tested', { valueId: condition.valueId, ...(withElse ? { withElse: true as const } : {}) })
             break
@@ -192,7 +218,7 @@ function recordTest(condition: StoredCondition, recorder: UseRecorder, withElse:
             recorder.use('counter', condition.counterId, 'tested')
 
             if (condition.otherCounterId !== undefined) {
-                recorder.use('counter', condition.otherCounterId, 'tested')
+                recorder.use('counter', condition.otherCounterId, 'tested', READ_WHOLE)
             }
             break
         case 'remembered':
@@ -233,7 +259,7 @@ const countUses: NodeUses<'count'> = (node, recorder) => {
     recorder.use('counter', node.counterId, 'changed')
 
     if (node.from !== undefined) {
-        recorder.use('counter', node.from.counterId, 'tested')
+        recorder.use('counter', node.from.counterId, 'tested', READ_WHOLE)
     }
 
     if (node.fromItem !== undefined) {
@@ -251,7 +277,7 @@ const gridUses: NodeUses<'grid'> = (node, recorder) => {
 
     for (const counterId of [node.columnsFrom, node.rowsFrom]) {
         if (counterId !== undefined) {
-            recorder.use('counter', counterId, 'tested')
+            recorder.use('counter', counterId, 'tested', READ_WHOLE)
         }
     }
 }
@@ -306,15 +332,12 @@ const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
         }
     },
     grid: gridUses,
-    copy: (node, recorder) => {
-        recorder.use('decision', node.decisionId, 'set')
-        recorder.use('decision', node.fromDecisionId, 'tested')
-    },
+    copy: (node, recorder) => { recorder.copied(node.decisionId, node.fromDecisionId) },
     draw: (node, recorder) => {
         recorder.givenAnyValue(node.decisionId)
 
         if (node.notInDecisionId !== null) {
-            recorder.use('decision', node.notInDecisionId, 'tested')
+            recorder.use('decision', node.notInDecisionId, 'tested', READ_WHOLE)
         }
     },
     gauge: gaugeUses,

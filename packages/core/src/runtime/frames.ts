@@ -1,3 +1,4 @@
+import { walkSceneIds } from '../format/dungeons'
 import type { ChapterDocument, StoredDungeon, StoredNode } from '../format/storyFormat'
 import { innerListsOf } from '../format/storyNodes'
 import { required } from '../shared/required'
@@ -88,7 +89,7 @@ function sceneFramesLeadingTo(
     const sceneIds = node.type === 'play'
         ? [node.sceneId]
         : node.type === 'walk'
-            ? walkSceneIds(dungeons.find(dungeon => dungeon.id === node.dungeonId), node.menuSceneId)
+            ? walkSceneIds(node, dungeons)
             : node.type === 'observe' ? observedSceneIds(dungeons) : []
 
     for (const sceneId of sceneIds) {
@@ -141,13 +142,6 @@ export function playObservedScene(frames: Frame[], scene: ChapterDocument | unde
     if (scene !== undefined) {
         frames.push({ nodes: scene.nodes, index: 0, playId: observeId })
     }
-}
-
-/** The scenes a walk of a dungeon may play: its marks', then its every step's, then its Menu button's. */
-function walkSceneIds(dungeon: StoredDungeon | undefined, menuSceneId: string | undefined): string[] {
-    const played = [...dungeon?.marks ?? [], ...dungeon?.everyStep === undefined ? [] : [dungeon.everyStep]].flatMap(playing => playing.sceneId ?? [])
-
-    return menuSceneId === undefined ? played : [...played, menuSceneId]
 }
 
 /**

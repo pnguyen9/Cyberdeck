@@ -41,6 +41,7 @@ import { createBrowserIndexScreen } from './platform/browserIndexScreen'
 import { createBrowserProjectHeaderScreen } from './platform/browserProjectHeaderScreen'
 import { createBrowserProjectsScreen } from './platform/browserProjectsScreen'
 import { browserShortcutKeys } from './platform/browserShortcutKeys'
+import { createBrowserSidewaysScroll } from './platform/browserSidewaysScroll'
 import { browserStoryboardDrag, createBrowserStoryboardScreen } from './platform/browserStoryboardScreen'
 import { browserStoryGraphPointer, createBrowserStoryGraphScreen } from './platform/browserStoryGraphScreen'
 import { createBrowserStoryLevelScreen } from './platform/browserStoryLevelScreen'
@@ -104,6 +105,7 @@ const editorSurroundings: EditorSurroundings = {
     indexScreen: createBrowserIndexScreen,
     storyboardScreen: createBrowserStoryboardScreen,
     storyboardDrag: browserStoryboardDrag,
+    sidewaysScroll: createBrowserSidewaysScroll,
 }
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop, location.origin)
 /** Previews save in the browser, apart from the profiles of Datajack. */

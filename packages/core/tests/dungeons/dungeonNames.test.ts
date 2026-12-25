@@ -9,6 +9,7 @@ import {
     indexNames,
     markPhrases,
     nameWarnings,
+    playPlacesOf,
     previewDefinitions,
     previewImport,
     storyFlow,
@@ -98,6 +99,31 @@ describe('the names a dungeon uses', () => {
 
         expect(dungeonsPlaying(project, rats.id).map(dungeon => dungeon.name)).toEqual(['Undercroft'])
         expect(dungeonsPlaying(project, 'elsewhere')).toEqual([])
+    })
+
+    it('finds where a scene is played from: each play, and one walk for each dungeon a document walks', () => {
+        const { project, documents } = projectFrom([
+            ...DEFINITIONS,
+            '# Chapter',
+            '[set: Brass key = Found]',
+            '[play: Rats]',
+            '[walk: Undercroft from S facing east]',
+            '[walk: Undercroft from S facing south, menu Camp]',
+            '[walk: Attic from S facing south, menu Camp]',
+            '# Scene: Rats',
+            'Rats.',
+            '# Scene: Camp',
+            'Camp.',
+            '',
+        ])
+        const placesOf = (title: string) => {
+            const scene = required(documents.find(document => document.title === title))
+
+            return playPlacesOf(project, documents, scene.id).map(place => [place.chapter.title, place.dungeon?.name ?? null])
+        }
+
+        expect(placesOf('Rats')).toEqual([['Chapter', null], ['Chapter', 'Undercroft']])
+        expect(placesOf('Camp')).toEqual([['Chapter', 'Undercroft'], ['Chapter', 'Attic']])
     })
 
     it('gives the pictures a dungeon is drawn with, and each mark’s phrases', () => {

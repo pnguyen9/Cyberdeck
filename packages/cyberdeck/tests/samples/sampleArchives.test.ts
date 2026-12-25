@@ -1,4 +1,16 @@
-import { flattenStoredNodes, nodeIdsIn, readGameArchive, required, StoryRuntime, writeZip, type ChapterDocument } from '@cyberdeck/core'
+import {
+    flattenStoredNodes,
+    indexNames,
+    nameWarnings,
+    nodeIdsIn,
+    playPlacesOf,
+    readGameArchive,
+    required,
+    storyFlow,
+    StoryRuntime,
+    writeZip,
+    type ChapterDocument,
+} from '@cyberdeck/core'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildSample, buildSampleFrom, SAMPLES } from '../../../../scripts/samples/sampleArchives'
@@ -30,6 +42,15 @@ describe('the samples built', () => {
 
             expect(archive.manifest.project.name).toBe(sample.name)
             expect(archive.chapters.length).toBeGreaterThan(0)
+            // Opened in the editor, a sample is an example to follow: its Index points at nothing, its scenes all are played.
+            const { project } = archive.manifest
+            const documents = [...archive.chapters, ...archive.scenes]
+            const flow = storyFlow(archive.chapters, archive.scenes)
+            const warnings = nameWarnings(indexNames(project, documents), project, flow)
+
+            expect(warnings.map(warning => `${sample.id}: ${warning.name.name} ${warning.valueName ?? ''} ${warning.code}`)).toEqual([])
+            expect(archive.scenes.filter(scene => playPlacesOf(project, documents, scene.id).length === 0).map(scene => scene.title)).toEqual([])
+            expect(flow.unreachableIds.size).toBe(0)
             // Rock, paper, scissors and Riddles are the samples without a cover.
             expect(built.cover === null).toBe(['rock-paper-scissors', 'riddles'].includes(sample.id))
         }

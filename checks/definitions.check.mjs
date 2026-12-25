@@ -113,7 +113,6 @@ export default async function check(page, { url }) {
             'warning Decision Route tested, but no choice or [set] gives it a value: those conditions are never true. Give it one, or check how the tests spell it.',
             'warning Decision Clues Key is tested, but no choice or [set] gives it: those conditions are never true. Add an option with that value, or check its spelling.',
             'notice Decision Clues Letter is given, but nothing tests it, not even an [else] after a test of this decision, so it changes nothing yet. Test it where it should matter. A value left over from an option since renamed goes away by itself once nothing gives it.',
-            'notice Decision Answer No is given, but nothing tests it, not even an [else] after a test of this decision, so it changes nothing yet. Test it where it should matter. A value left over from an option since renamed goes away by itself once nothing gives it.',
             'notice Memory The letter remembered, but never tested: it changes nothing yet. Test it with [if: remembered …] in a later playthrough.',
         ],
     )

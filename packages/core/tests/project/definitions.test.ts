@@ -346,7 +346,6 @@ describe('the index of names', () => {
             'notice valueGivenNeverTested Clues: Letter',
             'warning valueTestedNeverGiven Clues: Key',
             'notice declaredNeverUsed Unused',
-            'notice valueGivenNeverTested Answer: No',
         ])
     })
 

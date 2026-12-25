@@ -1,6 +1,6 @@
 import type { ImportProblem } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
-import { dungeonsOf } from '../format/dungeons'
+import { dungeonSceneIds, dungeonsOf, walkSceneIds } from '../format/dungeons'
 import {
     FORMAT_VERSION,
     type ChapterDocument,
@@ -53,23 +53,46 @@ export function removeChapter(project: ProjectDocument, chapterId: string, now: 
     }
 }
 
-/** Every `[play]` of a scene, in the chapters and scenes given, the scene itself included: where it is played from. */
-export function playNodesOf(chapters: readonly ChapterDocument[], sceneId: string): { chapter: ChapterDocument; nodeId: string }[] {
-    return chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)
-        .filter(node => node.type === 'play' && node.sceneId === sceneId)
-        .map(node => ({ chapter, nodeId: node.id })))
+/** A place a scene is played from: a `[play]`, or a walk, of the dungeon given. */
+export interface ScenePlace {
+    chapter: ChapterDocument
+    nodeId: string
+    dungeon: StoredDungeon | null
 }
 
-/** Chapters and scenes playing a scene: they would play nothing if it were removed. */
+/**
+ * Where a scene is played from, in the chapters and scenes given, the scene itself included: every `[play]` of it, and
+ * the walks playing it, by their menu, a mark or every step. Of a document's walks of one dungeon, the first stands for all.
+ */
+export function playPlacesOf(project: ProjectDocument, chapters: readonly ChapterDocument[], sceneId: string): ScenePlace[] {
+    const dungeons = dungeonsOf(project)
+
+    return chapters.flatMap(chapter => {
+        const walkedIds = new Set<string>()
+
+        return flattenStoredNodes(chapter.nodes).flatMap((node): ScenePlace[] => {
+            if (node.type === 'play' && node.sceneId === sceneId) {
+                return [{ chapter, nodeId: node.id, dungeon: null }]
+            }
+
+            if (node.type !== 'walk' || walkedIds.has(node.dungeonId) || !walkSceneIds(node, dungeons).includes(sceneId)) {
+                return []
+            }
+            walkedIds.add(node.dungeonId)
+            return [{ chapter, nodeId: node.id, dungeon: dungeons.find(dungeon => dungeon.id === node.dungeonId) ?? null }]
+        })
+    })
+}
+
+/** Chapters and scenes playing a scene by a `[play]` or the menu of a walk: nothing would play there if it were removed. */
 export function playsOf(chapters: readonly ChapterDocument[], sceneId: string): ChapterDocument[] {
-    const playing = new Set(playNodesOf(chapters, sceneId).map(play => play.chapter))
-
-    return chapters.filter(chapter => chapter.id !== sceneId && playing.has(chapter))
+    return chapters.filter(chapter => chapter.id !== sceneId && flattenStoredNodes(chapter.nodes).some(node =>
+        (node.type === 'play' && node.sceneId === sceneId) || (node.type === 'walk' && node.menuSceneId === sceneId)))
 }
 
-/** Dungeons whose marks play a scene: those marks would play nothing if it were removed. */
+/** Dungeons whose marks or every step play a scene: nothing would play there if it were removed. */
 export function dungeonsPlaying(project: ProjectDocument, sceneId: string): StoredDungeon[] {
-    return dungeonsOf(project).filter(dungeon => dungeon.marks.some(mark => mark.sceneId === sceneId))
+    return dungeonsOf(project).filter(dungeon => dungeonSceneIds(dungeon).includes(sceneId))
 }
 
 export function moveChapter(project: ProjectDocument, chapterId: string, toIndex: number, now: string): ProjectDocument {

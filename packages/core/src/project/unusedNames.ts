@@ -12,7 +12,7 @@ import {
     type StoredCondition,
     type StoredNode,
 } from '../format/storyFormat'
-import { commandsOf, flattenStoredNodes, valuePicturesOf } from '../format/storyNodes'
+import { commandsOf, flattenStoredNodes, testedIdsIn, valuePicturesOf } from '../format/storyNodes'
 import { required } from '../shared/required'
 
 /**
@@ -105,6 +105,10 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
                 if (condition.otherCounterId !== undefined) {
                     used.add(condition.otherCounterId)
                 }
+                break
+            case 'listItem':
+            case 'listSize':
+                testedIdsIn(condition).forEach(id => used.add(id))
                 break
             case 'and':
             case 'or':

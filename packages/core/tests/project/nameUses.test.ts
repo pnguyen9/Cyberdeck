@@ -8,11 +8,14 @@ function loggingRecorder(): { recorder: UseRecorder; log: string[] } {
     const log: string[] = []
     const recorder: UseRecorder = {
         use: (kind, id, role, details = {}) => {
-            log.push([kind, id, role, details.valueId, details.withElse === true ? 'else' : undefined].filter(word => word !== undefined).join(' '))
+            const marks = [details.withElse === true ? 'else' : undefined, details.readWhole === true ? 'whole' : undefined]
+
+            log.push([kind, id, role, details.valueId, ...marks].filter(word => word !== undefined).join(' '))
         },
         shown: texts => { log.push(`shown ${texts.join(' | ')}`) },
         listRead: (place, value) => { log.push(`listRead ${JSON.stringify(place)} ${JSON.stringify(value)}`) },
         givenAnyValue: decisionId => { log.push(`any ${decisionId}`) },
+        copied: (decisionId, fromDecisionId) => { log.push(`copied ${decisionId} from ${fromDecisionId}`) },
         tested: (condition, withElse = false) => { log.push(`tested ${condition.type}${withElse ? ' else' : ''}`) },
         walked: dungeonId => { log.push(`walked ${dungeonId}`) },
         stoppedWalking: value => { log.push(`stopped ${value}`) },
@@ -42,7 +45,7 @@ const NODE_CASES: readonly [StoredNode, string[]][] = [
     [{ type: 'set', id: 'node', decisionId: 'mood', valueId: 'calm' }, ['decision mood set calm']],
     [
         { type: 'count', id: 'node', counterId: 'trust', operation: 'add', amount: 0, from: { counterId: 'money', factor: 1 } },
-        ['counter trust changed', 'counter money tested'],
+        ['counter trust changed', 'counter money tested whole'],
     ],
     [
         {
@@ -84,10 +87,10 @@ const NODE_CASES: readonly [StoredNode, string[]][] = [
             listId: 'board',
             characterId: null,
         },
-        ['counter cell changed', 'counter money changed', 'shown Pick {Cell}', 'counter trust tested'],
+        ['counter cell changed', 'counter money changed', 'shown Pick {Cell}', 'counter trust tested whole'],
     ],
-    [{ type: 'copy', id: 'node', decisionId: 'mood', fromDecisionId: 'clues' }, ['decision mood set', 'decision clues tested']],
-    [{ type: 'draw', id: 'node', decisionId: 'mood', notInDecisionId: 'clues' }, ['any mood', 'decision clues tested']],
+    [{ type: 'copy', id: 'node', decisionId: 'mood', fromDecisionId: 'clues' }, ['copied mood from clues']],
+    [{ type: 'draw', id: 'node', decisionId: 'mood', notInDecisionId: 'clues' }, ['any mood', 'decision clues tested whole']],
     [{ type: 'draw', id: 'node', decisionId: 'mood', notInDecisionId: null }, ['any mood']],
     [
         {
@@ -199,7 +202,7 @@ describe('useRecorders', () => {
         const { recorderAt, uses } = indexed()
 
         recorderAt('chapter', 'node').listRead({ type: 'counter', counterId: 'cell' }, { type: 'decision', decisionId: 'mood' })
-        expect(uses('counter:cell')).toEqual([{ role: 'tested', documentId: 'chapter', nodeId: 'node' }])
+        expect(uses('counter:cell')).toEqual([{ role: 'tested', documentId: 'chapter', nodeId: 'node', readWhole: true }])
         expect(uses('decision:mood')).toEqual([{ role: 'shown', documentId: 'chapter', nodeId: 'node' }])
     })
 
@@ -208,6 +211,29 @@ describe('useRecorders', () => {
 
         recorderAt('chapter', 'node').givenAnyValue('mood')
         expect(uses('decision:mood')?.map(entry => entry.valueId)).toEqual(['calm', 'angry'])
+    })
+
+    it('gives a decision copied from another the values both have, by name, or none in particular when they share none', () => {
+        const project = namedProject()
+        const names = new Map<string, IndexedName>([...project.decisions, { id: 'tone', name: 'Tone' }]
+            .map(({ id, name }) => [nameKey('decision', id), { kind: 'decision', id, name, uses: [] }]))
+        const tone = { id: 'tone', name: 'Tone', multiple: false, values: [{ id: 'soft', name: 'Calm' }, { id: 'loud', name: 'loud' }] }
+        const recorder = useRecorders({ ...project, decisions: [...project.decisions, tone] }, names)('chapter', 'node')
+
+        recorder.copied('tone', 'mood')
+        recorder.copied('clues', 'mood')
+        const place = { documentId: 'chapter', nodeId: 'node' }
+
+        expect(names.get('decision:tone')?.uses).toEqual([{ role: 'set', ...place, valueId: 'soft' }])
+        expect(names.get('decision:clues')?.uses).toEqual([{ role: 'set', ...place }])
+        expect(names.get('decision:mood')?.uses[0]).toEqual({ role: 'tested', ...place, readWhole: true })
+    })
+
+    it('reads the counter a list\'s size is compared with', () => {
+        const { recorderAt, uses } = indexed()
+
+        recorderAt('chapter', 'node').tested({ type: 'listSize', listId: 'board', operator: '<', amount: 0, otherCounterId: 'cell' })
+        expect(uses('counter:cell')).toEqual([{ role: 'tested', documentId: 'chapter', nodeId: 'node', readWhole: true }])
     })
 
     it('tests every part of a condition, a decision tested beside an [else] marked so', () => {

@@ -29,11 +29,46 @@ describe('nameWarnings', () => {
     })
 
     it('points out the values of a decision tested and never given, or given and never tested', () => {
-        const uses: UseWritten[] = [['chosen', 'calm'], ['chosen', 'angry'], ['tested', 'calm']]
-
         expect(warned(named('decision', 'mood', 'Mood', [['set', 'calm'], ['tested', 'angry']])))
             .toEqual(['notice valueGivenNeverTested calm', 'warning valueTestedNeverGiven angry'])
-        expect(warned(named('decision', 'mood', 'Mood', uses))).toEqual(['notice valueGivenNeverTested angry'])
+        expect(warned(named('decision', 'clues', 'Clues', [['set', 'key'], ['set', 'letter'], ['tested', 'key']])))
+            .toEqual(['notice valueGivenNeverTested Letter'])
+    })
+
+    it('takes the one value left untested as what the other tests failing means, for a decision holding one value only', () => {
+        expect(warned(named('decision', 'mood', 'Mood', [['chosen', 'calm'], ['chosen', 'angry'], ['tested', 'calm']]))).toEqual([])
+    })
+
+    it('leaves alone what players read in their Journal', () => {
+        const shownInJournal = (name: IndexedName) => {
+            const project = { ...namedProject(), shown: { always: ['clues'], afterAnEnding: ['trust'], endings: null } }
+
+            return nameWarnings([name], project, { unreachableIds: new Set() }).map(warning => warning.code)
+        }
+
+        expect(shownInJournal(named('decision', 'clues', 'Clues', [['set', 'key']]))).toEqual([])
+        expect(shownInJournal(named('decision', 'clues', 'Clues', [['set', 'key'], ['set', 'letter'], ['tested', 'key']]))).toEqual([])
+        expect(shownInJournal(named('counter', 'trust', 'Trust', [['changed']]))).toEqual([])
+        expect(shownInJournal(named('counter', 'money', 'Money', [['changed']]))).toEqual(['counterChangedNeverTested'])
+    })
+
+    it('leaves alone a counter copied or compared with and never changed, and the values of a decision copied', () => {
+        const readWhole = (name: IndexedName): IndexedName => ({
+            ...name,
+            uses: [...name.uses, { role: 'tested', documentId: 'chapter', nodeId: 'node', readWhole: true }],
+        })
+
+        expect(warned(readWhole(named('counter', 'trust', 'Trust', [['declared']])))).toEqual([])
+        expect(warned(readWhole(named('counter', 'trust', 'Trust', [['tested']])))).toEqual(['warning counterTestedNeverChanged'])
+        expect(warned(readWhole(named('decision', 'clues', 'Clues', [['set', 'key'], ['set', 'letter'], ['tested', 'key']])))).toEqual([])
+    })
+
+    it('leaves alone the counters of the player\'s clock, which nothing in the story changes', () => {
+        const project = namedProject()
+        const hour = { id: 'hour', name: 'hour', initial: 0, clock: 'hour' as const }
+        const tested = named('counter', 'hour', 'hour', [['tested']])
+
+        expect(nameWarnings([tested], { ...project, counters: [hour] }, { unreachableIds: new Set() })).toEqual([])
     })
 
     it('takes the values an [else] leads to as tested, for a decision holding one value only', () => {

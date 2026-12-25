@@ -5,6 +5,7 @@ import { provide, type InjectionKey } from 'vue'
 import type { ProjectHeaderScreenFactory } from './projectHeaderScreen'
 import type { DownloadLinks } from './session/preparedDownload'
 import { INSIDE_PROJECT } from './session/provided'
+import type { SidewaysScrollFactory } from './sidewaysScroll'
 import type { StoryboardDrag, StoryboardScreenFactory } from './storyboard/storyboardScreen'
 import type { StoryLevelScreenFactory } from './storyboard/useStoryLevel'
 import type { IndexScreenFactory } from './useIndexTab'
@@ -42,6 +43,7 @@ export interface EditorSurroundings {
     indexScreen: IndexScreenFactory
     storyboardScreen: StoryboardScreenFactory
     storyboardDrag: StoryboardDrag
+    sidewaysScroll: SidewaysScrollFactory
 }
 
 const EDITOR_SURROUNDINGS: InjectionKey<EditorSurroundings> = Symbol('editor surroundings')

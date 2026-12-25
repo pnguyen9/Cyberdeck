@@ -227,10 +227,19 @@ The end.`)
 
         expect(storyLevel.playersWarning.value).toBeNull()
         storyLevel.pick(idOf('Dream'))
-        expect(storyLevel.playersWarning.value).toBe('One plays it: without it, those [play] tags would play nothing.')
+        expect(storyLevel.playersWarning.value).toBe('One plays it: without it, nothing would play there.')
         await model.act(() => model.open.removeChapter(idOf('One')))
         expect(storyLevel.playersWarning.value).toBeNull()
     })
+
+    it('says who plays the scenes of a walk\'s menu and of its every step', async () => {
+        const { storyLevel } = await storyLevelOver(
+            '[dungeon: Cellar]\n# # # #\n# S D #\n[end]\n[at D: way out = Up]\n[every step: play Draught]\n# One\n[walk: Cellar from S facing east, menu Camp]\n# Scene: Draught\nCold.\n# Scene: Camp\nA rest.\n# Scene: Spare\nUnused.',
+        )
+
+        expect(storyLevel.sceneCards.value.map(card => card.note)).toEqual(['played by Dungeon: Cellar', 'played by One', 'played nowhere yet'])
+    })
+
     it('names the dungeons whose marks play a scene, on its card and before removing it', async () => {
         const { storyLevel, idOf } = await storyLevelOver(
             '[dungeon: Cellar]\n# # # #\n# R D #\n[end]\n[at R: play Dream]\n[at D: way out = Up]\n# One\n[play: Dream]\n# Scene: Dream\nA dream.',
@@ -239,7 +248,7 @@ The end.`)
         expect(storyLevel.sceneCards.value.map(card => card.note)).toEqual(['played by One and Dungeon: Cellar'])
         storyLevel.pick(idOf('Dream'))
         expect(storyLevel.playersWarning.value).toBe(
-            'One plays it: without it, those [play] tags would play nothing. Cellar plays it at a mark: without it, those marks would play nothing.',
+            'One plays it: without it, nothing would play there. Cellar plays it as the party walks: without it, nothing would play there.',
         )
     })
 })

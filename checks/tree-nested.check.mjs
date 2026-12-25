@@ -54,7 +54,7 @@ export default async function check(page, { url }) {
   })()`), [])
     page.check(
         'the board scrolls sideways instead',
-        await page.evaluate(`(() => { const board = document.querySelector('.board.tree'); return board.scrollWidth > board.clientWidth })()`),
+        await page.evaluate(`(() => { const board = document.querySelector('.board.tree .content'); return board.scrollWidth > board.clientWidth })()`),
         true,
     )
     await page.screenshot('tree-nested')

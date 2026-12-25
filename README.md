@@ -924,7 +924,7 @@ A **project** holds the whole game. Its screens:
   are edited, not moved. The **Graph** view draws the whole story as a map, laid out by itself:
   chapters one under the other, each choice and block forking into its branches and joining again,
   loops, endings where paths stop, each walk forking into its dungeon's ways out, and scenes apart,
-  linked to each `[play]` that calls them and each walk whose marks play them. Drag or
+  linked to each `[play]` that calls them and each walk whose marks, every step or menu play them. Drag or
   the arrows move it, the wheel or + and − zoom, Tab goes from box to box and Enter selects one and moves to
   its panel (Esc comes back); a box selected opens its
   card in the grid, adds a branch to its block or an option to its choice, or moves its branch.
@@ -986,7 +986,8 @@ A **project** holds the whole game. Its screens:
   as an IDE would point it out, each with what to do: a decision or value tested but never given
   (that condition is never true), a memory tested but never remembered, an ending no path reaches, a
   scene never played; and, less pressing, a dungeon nobody walks, what is declared or given but never used (tested nor shown), a
-  value given but never tested. With nothing to look at, it says what it checked. A decision or a
+  value given but never tested. A value or a counter copied, compared with, or read in the journal counts as used, and so does the
+  last value left once a decision's others are tested. With nothing to look at, it says what it checked. A decision or a
   counter opened says whether players see it **in their journal**: never, always, a counter only
   while it is not 0, or once an ending is reached, the menu writing the `[shown]` line among the
   definitions. **Rename** on an opened decision or counter, or a click on one of a decision's values,

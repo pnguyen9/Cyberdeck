@@ -141,7 +141,7 @@ export {
     addEmptyDocument,
     dungeonsPlaying,
     moveChapter,
-    playNodesOf,
+    playPlacesOf,
     playsOf,
     previewChapterCondition,
     removeChapter,
@@ -192,6 +192,7 @@ export {
     squarePlaceText,
     squaresMarked,
     viewOf,
+    walkSceneIds,
     type SquarePlace,
 } from './format/dungeons'
 export { MAXIMUM_PLACE_NAME_LENGTH, placeNameOf } from './format/placeNames'

@@ -10,6 +10,7 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useEditorNavigation } from './session/editorNavigation'
 import { useEditorPreview } from './session/editorPreview'
 import { useProjectModel } from './session/projectModel'
+import SidewaysScroller from './SidewaysScroller.vue'
 import StoryboardEditorPanel from './StoryboardEditorPanel.vue'
 import StoryboardGrid from './StoryboardGrid.vue'
 import StoryboardInspector from './StoryboardInspector.vue'
@@ -235,12 +236,13 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                     @dragover.prevent="dragOverBoard"
                     @drop.prevent="drop"
                 >
-                    <StoryTree
-                        v-if="view === 'tree'"
-                        :rows="chapterTree"
-                        :register="elements.keep"
-                        @pick="onPick"
-                    />
+                    <SidewaysScroller v-if="view === 'tree'">
+                        <StoryTree
+                            :rows="chapterTree"
+                            :register="elements.keep"
+                            @pick="onPick"
+                        />
+                    </SidewaysScroller>
                     <StoryboardGrid
                         v-else-if="level !== null"
                         :level="level"
@@ -340,11 +342,6 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
   max-width: 900px;
 }
 
-.board.tree {
-  display: block;
-  overflow-x: auto;
-}
-
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -363,6 +360,11 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
   border: var(--look-border-width) var(--look-border-style) var(--look-border-colour);
   border-radius: 8px;
   outline: none;
+}
+
+/* Its content scrolls to the very edges. */
+.board.tree {
+  padding: 0;
 }
 
 .board:focus-visible {
