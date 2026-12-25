@@ -177,7 +177,7 @@ describe('a code asked for', () => {
         expect(findPathTo(story, pageId(story, 'Nothing happens.'))?.moves).toEqual([{ type: 'code', codeId: vaultId, isRight: false }])
         const runtime = started(story)
 
-        expect(stagesAhead(story, runtime.exportState(), { memoryIds: [], endingIds: [] }, 2)).toHaveLength(2)
+        expect([...stagesAhead(story, runtime.exportState(), { memoryIds: [], endingIds: [] }, 2)]).toHaveLength(2)
     })
 
     it('replays a path found through it from its moves, and refuses a move that does not fit the stop', () => {

@@ -235,12 +235,18 @@ async function slotSave(store: SaveStore, story: PlayableStory, slot: string): P
 }
 
 describe('saves', () => {
-    it('autosaves with a picture of the stage, and says when it could not', async () => {
+    it('draws a picture of the stage for a save the player makes, none for the autosave, and says when it could not autosave', async () => {
         const written = savesOver()
 
         written.saves.autosave()
         await written.saves.writing()
-        expect((await slotSave(written.store, written.story, AUTOSAVE_SLOT))?.picture).toBe(PICTURE)
+        const autosaved = await slotSave(written.store, written.story, AUTOSAVE_SLOT)
+
+        expect(autosaved).not.toBeNull()
+        expect(autosaved).not.toHaveProperty('picture')
+        await written.saves.openSlots('save')
+        await written.saves.pickSlot('1')
+        expect((await slotSave(written.store, written.story, '1'))?.picture).toBe(PICTURE)
         const refused = savesOver({ store: refusingStore() })
 
         refused.saves.autosave()
@@ -270,6 +276,14 @@ describe('saves', () => {
         await saves.openSlots('load')
         expect(openPanel.value).toBe('load')
         expect(saves.slotSummaries.value[0]).toEqual({ slot: AUTOSAVE_SLOT, label: 'Autosave', save: null, savedOn: null, isEnabled: false })
+    })
+
+    it('draws the autosave’s picture as the Load panel opens', async () => {
+        const { saves } = savesOver()
+
+        saves.autosave()
+        await saves.openSlots('load')
+        expect(saves.slotSummaries.value[0]).toMatchObject({ slot: AUTOSAVE_SLOT, isEnabled: true, save: { picture: PICTURE } })
     })
 
     it('lists every manual slot as open to saving, and only slots holding a save as open to loading, dated', async () => {

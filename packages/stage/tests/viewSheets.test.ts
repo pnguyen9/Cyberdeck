@@ -32,8 +32,19 @@ describe('the parts of a dungeon’s view', () => {
         const [part] = parts
 
         expect(part?.kind === 'sheet' ? part.sheet.steps.at(-1) : null).toEqual({
-            kind: 'image', url: 'crate.svg', box: { left: 400, top: 450, width: 800, height: 225 }, fit: 'standing', isMirrored: false, light: 1,
+            kind: 'image', url: 'crate.svg', box: { left: 400, top: 450, width: 800, height: 225 }, fit: 'standing', isMirrored: false,
         })
+    })
+
+    it('darken together the pictures as dim as each other, one after the other', () => {
+        const layers = [piece('front 3', 0.3), piece('left 2', 0.3), piece('right 2', 0.6), piece('left 1')]
+        const [part] = viewParts(scene({ layers }), SIZE, still)
+        const steps = part?.kind === 'sheet' ? part.sheet.steps : []
+
+        expect(steps.map(step => step.kind === 'dimmed' ? [step.light, step.pictures.map(picture => picture.url)] : step.kind)).toEqual([
+            'image', [0.3, ['front 3.svg', 'left 2.svg']], [0.6, ['right 2.svg']], 'image',
+        ])
+        expect(layersOf(part)).toEqual(['backdrop', 'piece front 3 at 0.3', 'piece left 2 at 0.3', 'piece right 2 at 0.6', 'piece left 1'])
     })
 
     it('leave what moves by itself, and the name of a picture without a file, at their place between two sheets', () => {

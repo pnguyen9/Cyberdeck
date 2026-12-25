@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 3.17.2 — 2026-12-25
+
+### Both applications
+- **Dungeons draw faster under a burning light**: the walls and objects at the edge of the light were darkened one by
+  one, each on a picture as large as the view; they are now darkened together.
+- **Pictures are ready in time on slow phones and computers**: the player stopped readying the pictures of the pages to
+  come for the rest of the game after a few slow looks ahead, and each then showed late, over black. It now looks ahead
+  a little at a time, and never stops.
+- **Lighter autosaves, on phones above all**: at every page and every step of a walk, the autosave drew a small picture
+  of the stage, which the graphics chip drew shape by shape: the more detailed the background, the longer the pause.
+  The Load panel now draws it as it opens, and the pictures of saves no longer go through the graphics chip.
 
 ### Cyberdeck
 - The message about an unknown style word also lists `fade-in`, `rise` and `glow`, and the one about something other than

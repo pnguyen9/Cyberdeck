@@ -24,14 +24,16 @@ export interface ViewBox {
 /** `cover` fills the box, cut to its shape; `standing` shows whole, its foot on the box's bottom edge. */
 export type PictureFit = 'cover' | 'standing'
 
-/** A picture's file and its place in a view, darkened by as much as `light` is under 1. */
-interface PlacedPicture {
+/** A picture's file and its place in a view. */
+export interface ViewPicture {
     url: string
     box: ViewBox
     fit: PictureFit
     isMirrored: boolean
-    light: number
 }
+
+/** A picture in its place, darkened by as much as `light` is under 1. */
+type PlacedPicture = ViewPicture & { light: number }
 
 export type ViewStep =
     | { kind: 'fill'; box: ViewBox; colour: Colour }
@@ -39,7 +41,9 @@ export type ViewStep =
     | { kind: 'halo'; radiusX: number; radiusY: number; stops: readonly { at: number; colour: Colour }[] }
     /** A wall of the engine's sketch: its corners as `points` writes them, `x,y` between spaces. */
     | { kind: 'polygon'; points: string; fill: Colour; stroke: Colour }
-    | { kind: 'image' } & PlacedPicture
+    | { kind: 'image' } & ViewPicture
+    /** Pictures as dim as each other, the farthest first, drawn together and darkened once: darkening each costs as much as the whole view. */
+    | { kind: 'dimmed'; light: number; pictures: readonly ViewPicture[] }
 
 /** One picture of a view, drawn from its steps at a size in the screen's pixels. */
 export interface ViewSheet {
@@ -140,7 +144,21 @@ class PartsGathered {
         if (this.moves(picture.url)) {
             this.place({ kind: 'moving', ...picture })
         } else {
+            this.drawPicture(layer, picture)
+        }
+    }
+
+    /** A dim picture joins the one drawn just before it when that one is as dim. */
+    private drawPicture(layer: string, { light, ...picture }: PlacedPicture) {
+        const last = this.steps.at(-1)
+
+        if (light >= 1) {
             this.draw(layer, [{ kind: 'image', ...picture }])
+        } else if (last?.kind === 'dimmed' && last.light === light) {
+            this.steps[this.steps.length - 1] = { ...last, pictures: [...last.pictures, picture] }
+            this.layers.push(layer)
+        } else {
+            this.draw(layer, [{ kind: 'dimmed', light, pictures: [picture] }])
         }
     }
 

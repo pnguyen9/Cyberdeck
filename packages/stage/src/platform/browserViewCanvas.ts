@@ -1,5 +1,5 @@
 import type { ViewCanvasPort } from '../player/dungeonViews'
-import type { Colour, ViewBox, ViewSheet, ViewStep } from '../player/viewSheets'
+import type { Colour, ViewBox, ViewPicture, ViewSheet, ViewStep } from '../player/viewSheets'
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
 import { loadCanvasPicture, releaseImage, type CanvasPicture } from './browserPictures'
 
@@ -56,14 +56,14 @@ function fittedBox(image: HTMLImageElement, box: ViewBox, fit: 'cover' | 'standi
     return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) * (fit === 'cover' ? 0.5 : 1), width, height }
 }
 
-function drawImage(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'image' }>, image: HTMLImageElement) {
-    const { left, top, width, height } = fittedBox(image, step.box, step.fit)
+function drawImage(context: CanvasRenderingContext2D, picture: ViewPicture, image: HTMLImageElement) {
+    const { left, top, width, height } = fittedBox(image, picture.box, picture.fit)
 
     context.save()
     // Shrunk to less than half, a picture drawn at the default quality skips pixels, and its edges break up.
     context.imageSmoothingQuality = width * context.canvas.width / SKETCH_WIDTH < image.naturalWidth / 2 ? 'high' : 'low'
 
-    if (step.isMirrored) {
+    if (picture.isMirrored) {
         context.translate(SKETCH_WIDTH, 0)
         context.scale(-1, 1)
     }
@@ -99,7 +99,7 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
     const pictures = new Map<string, CanvasPicture>()
     const loading = new Map<string, Promise<void>>()
     const drawn = new Map<string, DrawnSheet>()
-    /** Where a picture is darkened on its own, before it joins the view. */
+    /** Where dim pictures are drawn and darkened on their own, before they join the view. */
     const shade = document.createElement('canvas')
     /** Counts the games left, so that a picture still loading for one is not kept. */
     let gamesLeft = 0
@@ -136,6 +136,28 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
         }
     }
 
+    /** Draws a picture in its place, but for one that cannot be shown. */
+    function drawPicture(context: CanvasRenderingContext2D, picture: ViewPicture) {
+        const image = pictures.get(picture.url)?.image ?? null
+
+        if (image !== null) {
+            drawImage(context, picture, image)
+        }
+    }
+
+    function drawDimmed(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'dimmed' }>, sheet: ViewSheet) {
+        const shadeContext = clearedContext(shade, sheet)
+
+        if (shadeContext === null) {
+            return
+        }
+        step.pictures.forEach(picture => drawPicture(shadeContext, picture))
+        shadeContext.globalCompositeOperation = 'source-atop'
+        shadeContext.fillStyle = cssColour([0, 0, 0, 1 - step.light])
+        shadeContext.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+        context.drawImage(shade, 0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+    }
+
     function drawStep(context: CanvasRenderingContext2D, step: ViewStep, sheet: ViewSheet) {
         if (step.kind === 'fill') {
             context.fillStyle = cssColour(step.colour)
@@ -144,19 +166,10 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
             drawHalo(context, step)
         } else if (step.kind === 'polygon') {
             drawPolygon(context, step)
+        } else if (step.kind === 'image') {
+            drawPicture(context, step)
         } else {
-            const image = pictures.get(step.url)?.image ?? null
-            const shadeContext = image !== null && step.light < 1 ? clearedContext(shade, sheet) : null
-
-            if (image !== null && shadeContext === null) {
-                drawImage(context, step, image)
-            } else if (image !== null && shadeContext !== null) {
-                drawImage(shadeContext, step, image)
-                shadeContext.globalCompositeOperation = 'source-atop'
-                shadeContext.fillStyle = cssColour([0, 0, 0, 1 - step.light])
-                shadeContext.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
-                context.drawImage(shade, 0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
-            }
+            drawDimmed(context, step, sheet)
         }
     }
 

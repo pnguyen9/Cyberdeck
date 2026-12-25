@@ -50,7 +50,8 @@ async function stagePicture(
 
     canvas.width = PICTURE_WIDTH
     canvas.height = PICTURE_HEIGHT
-    const context = canvas.getContext('2d')
+    // In the computer's memory: a graphics card draws a detailed SVG shape by shape, which freezes a phone or loses its display.
+    const context = canvas.getContext('2d', { willReadFrequently: true })
 
     if (context === null) {
         return null

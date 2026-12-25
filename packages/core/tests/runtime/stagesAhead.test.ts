@@ -17,7 +17,7 @@ describe('stages ahead', () => {
         runtime.start(0)
         const memory = { memoryIds: [], endingIds: [] }
 
-        const stages = stagesAhead(story, runtime.exportState(), memory)
+        const stages = [...stagesAhead(story, runtime.exportState(), memory)]
 
         expect(stages.map(stage => [backgroundName(stage.backgroundId), stage.characters.length])).toEqual([
             ['hall', 1],
@@ -30,7 +30,7 @@ describe('stages ahead', () => {
             ['home', 1],
             ['home', 1],
         ])
-        expect(stagesAhead(story, runtime.exportState(), memory, 3)).toHaveLength(3)
+        expect([...stagesAhead(story, runtime.exportState(), memory, 3)]).toHaveLength(3)
         // The playthrough itself goes on untouched.
         expect(runtime.snapshot.step.type).toBe('page')
         expect(backgroundName(runtime.snapshot.stage.backgroundId)).toBe('hall')

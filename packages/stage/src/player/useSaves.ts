@@ -130,28 +130,44 @@ export function useSaves(dependencies: SavesDependencies): Saves {
         }))
     })
     const saveFile = shallowRef<SaveFile | null>(null)
-    /** Autosaves are chained: a picture slow to draw never lets an older autosave land over a newer one. */
+    /** Autosaves are chained: one slow to write never lets an older one land over a newer one. */
     let autosaving: Promise<void> = Promise.resolve()
     /** Set while the slots are read, so that a second press does not open the panel twice. */
     let isOpeningSlots = false
 
-    /** The playthrough as it stands, with a picture of its stage for the list of saves to show. */
-    async function currentSave(now = dependencies.now()): Promise<SaveData> {
+    /** The playthrough as it stands. */
+    function currentSave(now = dependencies.now()): SaveData {
         const made = toSave(story(), runtime.exportState(), now.toISOString())
         // The option picked last travels with the save, so that resuming it links the choice it leads to.
         const pendingOption = progress.pendingOption()
-        const save = pendingOption === null ? made : { ...made, arrivedBy: pendingOption }
+
+        return pendingOption === null ? made : { ...made, arrivedBy: pendingOption }
+    }
+
+    /** A save of where the game stands now, with a picture of its stage for the list of saves to show. */
+    async function withPicture(save: SaveData): Promise<SaveData> {
         const picture = await dependencies.drawStage(runtime.snapshot.stage).catch(() => null)
 
         return picture === null ? save : { ...save, picture }
     }
 
+    /** A slot's save as the panel shows it: the autosave, always of where the game stands, has its picture drawn only here. */
+    async function readSlot(gameId: string, slot: string): Promise<SaveData | null> {
+        if (slot !== AUTOSAVE_SLOT) {
+            return saveStore().read(gameId, slot)
+        }
+        await autosaving
+        const save = await saveStore().read(gameId, slot)
+
+        return save === null ? null : withPicture(save)
+    }
+
+    /** Made at every page and every step of a walk, so without a picture, drawn once the Load panel shows it: one each time slows a phone down. */
     function autosave() {
         const save = currentSave()
 
         autosaving = autosaving
-            .then(() => save)
-            .then(made => saveStore().write(story().project.id, AUTOSAVE_SLOT, made))
+            .then(() => saveStore().write(story().project.id, AUTOSAVE_SLOT, save))
             .then(isWritten => {
                 if (!isWritten) {
                     showNotice(messages().autosaveFailed)
@@ -192,7 +208,7 @@ export function useSaves(dependencies: SavesDependencies): Saves {
 
         if (mode === 'save') {
             const now = dependencies.now()
-            const save = await currentSave(now)
+            const save = await withPicture(currentSave(now))
 
             saveFile.value = {
                 url: dependencies.files.urlOf(JSON.stringify(save, null, 2)),
@@ -206,7 +222,7 @@ export function useSaves(dependencies: SavesDependencies): Saves {
 
         readSlots.value = {
             mode,
-            slots: await Promise.all(slots.map(async read => ({ ...read, save: await saveStore().read(gameId, read.slot) }))),
+            slots: await Promise.all(slots.map(async read => ({ ...read, save: await readSlot(gameId, read.slot) }))),
         }
         panels.open(mode)
     }
@@ -218,7 +234,7 @@ export function useSaves(dependencies: SavesDependencies): Saves {
         panels.close()
 
         if (mode === 'save') {
-            const isWritten = await saveStore().write(gameId, slot, await currentSave())
+            const isWritten = await saveStore().write(gameId, slot, await withPicture(currentSave()))
 
             showNotice(isWritten ? messages().savedInSlot({ slot }) : messages().saveFailed)
         } else {

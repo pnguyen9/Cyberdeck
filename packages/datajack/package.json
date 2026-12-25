@@ -1,6 +1,6 @@
 {
   "name": "@cyberdeck/datajack",
-  "version": "3.17.1",
+  "version": "3.17.2",
   "license": "MIT",
   "private": true,
   "description": "Datajack, the player of Cyberdeck games: profiles, library, desktop shell",

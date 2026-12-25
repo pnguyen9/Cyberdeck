@@ -5,7 +5,7 @@ import { defaultPlayerSettings } from '../src/settings/playerSettings'
 import type { AudioEvents, AudioPort } from '../src/player/audioPort'
 import { aimedFlashAnimation, flashAnimation, shakeAnimation, type StageEffect } from '../src/player/stageEffects'
 import { spokenText, useCues } from '../src/player/useCues'
-import { LOOKING_AHEAD_MILLISECONDS, usePicturesAhead } from '../src/player/usePicturesAhead'
+import { BETWEEN_LOOKS_MILLISECONDS, LOOKING_AHEAD_MILLISECONDS, usePicturesAhead } from '../src/player/usePicturesAhead'
 import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
 import { storyFromText } from './storyFromText'
@@ -331,15 +331,18 @@ describe('pictures ahead', () => {
         expect(timers.waitingCount()).toBe(0)
     })
 
-    it('looks less far each time looking takes longer than a frame, until it stops looking', async () => {
-        const { ahead, timers } = picturesAhead(LOOKING_AHEAD_MILLISECONDS + 1)
+    it('looks a little at a time on a slow machine, yet as far, at every stop', async () => {
+        const { ahead, timers, readied } = picturesAhead(LOOKING_AHEAD_MILLISECONDS)
 
-        // Twelve stops halved four times: six, three, one, none.
-        for (let look = 0; look < 4; look += 1) {
+        for (let stop = 0; stop < 6; stop += 1) {
+            readied.length = 0
             ahead.prepareAhead()
             await timers.pass(0)
+            expect(readied).toHaveLength(1)
+            await timers.pass(BETWEEN_LOOKS_MILLISECONDS)
+            expect(readied).toHaveLength(2)
+            await timers.pass(10 * BETWEEN_LOOKS_MILLISECONDS)
+            expect(timers.waitingCount()).toBe(0)
         }
-        ahead.prepareAhead()
-        expect(timers.waitingCount()).toBe(0)
     })
 })
