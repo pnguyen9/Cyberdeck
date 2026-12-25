@@ -1,0 +1,17 @@
+{
+    "$schema": "https://unpkg.com/knip@6/schema.json",
+    "ignoreExportsUsedInFile": true,
+    "ignoreBinaries": ["ffmpeg", "fc-match"],
+    "workspaces": {
+        ".": {
+            "entry": ["checks/*.mjs", "scripts/*.mjs", "serviceWorker.js"],
+            "project": ["*.{ts,js,mjs}", "checks/*.mjs", "scripts/**/*.{ts,mjs}", "eslint/*.mjs"]
+        },
+        "packages/*": {
+            "entry": ["src/{main,index}.ts", "electron/{main,preload}.ts", "tests/**/*.test.ts"],
+            "project": ["{src,electron,shared,tests}/**/*.{ts,vue}"],
+            "ignore": ["tests/fixture/**"],
+            "includeEntryExports": true
+        }
+    }
+}

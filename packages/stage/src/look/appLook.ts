@@ -15,7 +15,6 @@ import {
 } from './presetLooks'
 
 export {
-    BACKGROUND_KINDS,
     BORDER_KINDS,
     DEFAULT_APP_LOOK,
     DEFAULT_LOOK_PRESET,
@@ -24,10 +23,7 @@ export {
     LOOK_PRESETS,
     PRESET_LOOKS,
     type AppLook,
-    type BackgroundKind,
-    type BorderKind,
     type Corners,
-    type FontChoice,
     type LookPreset,
 } from './presetLooks'
 

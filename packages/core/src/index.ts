@@ -1,15 +1,13 @@
 export { checkReferences } from './importer/checkReferences'
 export type { KnownNames } from './importer/knownNames'
-export { importText, type ImportOptions } from './importer/importText'
+export { importText } from './importer/importText'
 export * from './importer/importTypes'
 export { paginate, type PageLayout } from './pagination/paginate'
 export { splitClauses, splitSentences } from './pagination/splitText'
-export type { TextRange } from './pagination/textRange'
-export { wrapLines, type MeasureText } from './pagination/wrapLines'
-export { storeImport, type StoredImport } from './storing/storeImport'
+export { wrapLines } from './pagination/wrapLines'
+export { storeImport } from './storing/storeImport'
 export * from './format/storyFormat'
 export * from './format/storyNodes'
-export { GENDERS, type Gender } from './format/grammaticalGender'
 export { countingEnvironment } from './format/countingEnvironment'
 export {
     chapterIn,
@@ -22,7 +20,7 @@ export {
     withTextOf,
     type ChapterView,
 } from './format/languages'
-export { readingFlow, type FlowNode, type ReadingFlow } from './format/readingFlow'
+export { readingFlow } from './format/readingFlow'
 export {
     addFontFile,
     assignAsset,
@@ -32,11 +30,10 @@ export {
     matchAssetFile,
     type AssetTarget,
 } from './assets/matchAssets'
-export type { RegistryCreations } from './storing/stageRegistry'
 export { CONTROL_DIRECTIVE_NAMES, MARK_DIRECTIVE, markNamed, SHOWN_DIRECTIVES } from './importer/readControl'
 export { BARE_DIRECTIVE_NAMES, CHARACTER_DIRECTIVE_NAMES, DIRECTIVE_ALIASES, REFUSED_DIRECTIVE_NAMES } from './importer/directiveShapes'
 export { closestStageKeyword, interpretStageDirective, STAGE_KEYWORDS } from './importer/stageDirectives'
-export { type AnimationWords, type PositionWord, type StageInstruction, type StageVocabulary } from './importer/stageInstruction'
+export { type StageInstruction } from './importer/stageInstruction'
 export { ANIMATIONS_BY_DIRECTIVE } from './importer/stageWords'
 export { flattenNodes } from './importer/storyNodes'
 export { nameOf, normalizeName } from './format/names'
@@ -45,7 +42,7 @@ export { identifierWithChanges } from './format/foeCounters'
 export { withFormerNamesOf } from './format/formerNames'
 export { checkChapterDocument, checkProjectDocument, isPlainIdentifier, MAXIMUM_CSS_LENGTH } from './format/checkDocuments'
 export { DocumentError } from './format/documentChecks'
-export { ArchiveError, type ArchiveProblem, type ArchiveProblemCode } from './archive/archiveError'
+export { ArchiveError, type ArchiveProblem } from './archive/archiveError'
 export {
     DEFAULT_ZIP_LIMITS,
     readZip,
@@ -61,7 +58,6 @@ export {
     countedEndingCount,
     carriedSceneIds,
     archiveFormatFor,
-    type ArchivedAssetFile,
     type ArchivedChapter,
     type LeftOutChapters,
     type LeftOutContent,
@@ -70,16 +66,14 @@ export {
 } from './archive/gameArchive'
 export { isSupportedAssetMediaType, MEDIA_TYPES_BY_EXTENSION, mediaTypeOfFile } from './archive/mediaTypes'
 export { assetsUsedBy } from './archive/assetsUsedBy'
-export { contentReachedBy, shippedContent, type ShippedContent } from './archive/shippedContent'
+export { contentReachedBy, shippedContent } from './archive/shippedContent'
 export { safeFileName } from './archive/assetPaths'
 export { checkGameManifest } from './archive/checkGameManifest'
 export { readGameArchive } from './archive/readGameArchive'
-export { createGameArchive, writeInstalledGameArchive, type GameArchiveSource } from './archive/writeGameArchive'
+export { createGameArchive, writeInstalledGameArchive } from './archive/writeGameArchive'
 export { isMissingChapters, type PlayableStory } from './runtime/playableStory'
 export { createStageCatalog, type StageCatalog } from './runtime/stageCatalog'
 export {
-    applyStageCommand,
-    createStageContext,
     EFFECT_DEFAULTS,
     effectiveFacing,
     EMPTY_STAGE,
@@ -88,12 +82,8 @@ export {
     makesMapPoints,
     totalWaitMillisecondsOf,
     waitMillisecondsOf,
-    type BackgroundTransition,
     type CharacterOnStage,
-    type GaugeOnStage,
     type ResolvedAnimation,
-    type StageContext,
-    type StageLock,
     type StageState,
 } from './runtime/stageState'
 export {
@@ -103,7 +93,7 @@ export {
     type Cue,
     type HeldChange,
 } from './runtime/storyRuntime'
-export type { RestoreOutcome, RuntimeState } from './runtime/runtimeState'
+export type { RestoreOutcome } from './runtime/runtimeState'
 export type { ShownGauge } from './runtime/shownGauges'
 export type { CharacterLayers } from './runtime/characterLayers'
 export type { BacklogEntry } from './runtime/runtimeHistory'
@@ -121,24 +111,18 @@ export {
     type WalkOutcome,
 } from './runtime/dungeonWalk'
 export { lettersOnMap, mapSquares, type MapSquare } from './runtime/dungeonMap'
-export type { LastingValues } from './runtime/profileValues'
 export type {
-    ChoiceRecord,
-    CounterState,
-    DecisionState,
-    NameState,
     PlayerSnapshot,
     PlayerStep,
 } from './runtime/playerSnapshot'
-export { valueShown, valuesReader, type HeldValues } from './runtime/storyValues'
+export { valueShown, valuesReader } from './runtime/storyValues'
 export { stagesAhead } from './runtime/stagesAhead'
 export { seedForReading, type SeedSource } from './runtime/chance'
-export { hasJournal, journalOf, type Journal, type JournalEntry } from './runtime/journal'
+export { hasJournal, journalOf, type Journal } from './runtime/journal'
 export { stateFromSave, toSave, withLasting, type SaveData } from './saves/saveData'
 export { parseSave } from './saves/parseSave'
 export { saveWithIds } from './saves/saveIds'
 export {
-    changedId,
     nodeIdsIn,
     sharedIdChanges,
     withNodeIds,
@@ -149,11 +133,10 @@ export {
 export {
     applyImport,
     previewImport,
-    type AppliedImport,
     type ImportPreview,
     type ImportTarget,
 } from './project/importEdits'
-export { knownNamesFor, type NamePlaces, type ReplacedPart } from './project/importNames'
+export { knownNamesFor } from './project/importNames'
 export {
     addEmptyDocument,
     dungeonsPlaying,
@@ -171,7 +154,6 @@ export {
     renameEntry,
     renameProblem,
     withRenamingUndone,
-    type NameHolder,
     type RenamedEntry,
     type RenameProblem,
     type Renaming,
@@ -186,26 +168,23 @@ export {
     placeDescriber,
     placeLabels,
     storyFlow,
-    type DefinitionHome,
     type IndexedName,
     type NameKind,
     type NameUse,
-    type StoryFlow,
     type UseRole,
 } from './project/nameIndex'
 export { foeCounterNames } from './project/foeCounterNames'
-export { nameWarnings, type NameWarning, type NameWarningCode } from './project/nameWarnings'
+export { nameWarnings, type NameWarning } from './project/nameWarnings'
 export { knownNamesForEdit } from './project/nodeEdits'
 export { applyDefinitions, definitionsOf, definitionsText, previewDefinitions, type DefinitionsPreview } from './project/definitionEdits'
 export { pagesTooLong } from './project/styleFit'
 export { unusedNames, withoutNames, type UnusedName } from './project/unusedNames'
-export { checkAuthorCss, styleClassName, type CheckedCss, type LeftOut, type LeftOutReason } from './format/authorCss'
+export { checkAuthorCss, styleClassName, type LeftOutReason } from './format/authorCss'
 export { RESERVED_STYLE_NAMES } from './format/textStyles'
 export { TAG_KEYWORDS, tagText } from './format/tags'
-export { MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
+export { MAXIMUM_ASKED_NAME_LENGTH } from './format/textValues'
 export {
     dungeonPictures,
-    dungeonSounds,
     dungeonSquare,
     dungeonsOf,
     isMarkLetter,
@@ -219,18 +198,16 @@ export { MAXIMUM_PLACE_NAME_LENGTH, placeNameOf } from './format/placeNames'
 export {
     BACKDROP_PIECE,
     MAXIMUM_SIGHT,
-    dungeonSight,
     dungeonSightReach,
     sightPhrase,
     VIEW_LANES,
     mirroredPieceName,
     OWN_DOORWAY,
     wallPieceName,
-    type DungeonSightReach,
     type SlotDoor,
     type ViewSlot,
 } from './format/wallSets'
-export { CODE_FIELD_LENGTH, CODE_VALUES, codeLength, isRightCode, MAXIMUM_CODE_LENGTH } from './format/codes'
+export { CODE_FIELD_LENGTH, codeLength, isRightCode, MAXIMUM_CODE_LENGTH } from './format/codes'
 export { playerFormatVersion } from './archive/playerFormatVersion'
 export { BackupError, createProjectBackup, readProjectBackup, type BackupProblem, type ProjectBackup } from './project/projectBackup'
 export { describeDefinition } from './storyboard/describeNodes'
@@ -246,7 +223,6 @@ export {
     storyboardEntries,
     type DropSlot,
     type StoryboardEntry,
-    type StoryboardOptions,
 } from './storyboard/storyboard'
 export {
     emptyProgress,
@@ -255,7 +231,6 @@ export {
     minutesAway,
     recordPlaying,
     parseProgress,
-    pointKeyOf,
     recordChoiceReached,
     recordOptionPicked,
     recordEndReached,
@@ -266,17 +241,16 @@ export {
     type PendingOption,
     type ProgressData,
     type ProgressPoint,
-    type ProgressTarget,
 } from './progress/progress'
 export { decisionsTestedFrom } from './progress/testedValues'
 export { progressWithIds } from './progress/progressIds'
 export { layOutProgressMap, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
-export { exportText, nodesText, type TextExportOptions } from './export/exportText'
-export { definitionLine, globalDefinitionLines } from './export/definitionLines'
+export { exportText, nodesText } from './export/exportText'
+export { definitionLine } from './export/definitionLines'
 export { markPhrases } from './export/dungeonLines'
 export { applyNodeEdit, NodeEditError, previewNodeEdit, type NodeEditTarget } from './project/nodeEdits'
 export { exploreStory } from './progress/explore'
-export { findPathTo, type FoundPath } from './runtime/findPath'
+export { findPathTo } from './runtime/findPath'
 export { DocxError, docxToText } from './importer/readDocx'
 export {
     blockOfContainer,
@@ -285,10 +259,9 @@ export {
     storyboardLevel,
     type LevelElement,
     type LevelLane,
-    type LevelOptions,
     type StoryboardLevel,
 } from './storyboard/storyboardLevel'
-export { amountIn, readTypedNumber, shownAmount, wholeCountIn, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
+export { amountIn, readTypedNumber, shownAmount, wholeCountIn, writtenAmount } from './format/counterNumbers'
 export { projectFromGame } from './project/projectFromGame'
 export { required } from './shared/required'
 export { isOneOf } from './shared/isOneOf'

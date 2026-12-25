@@ -23,7 +23,7 @@ import {
     type GraphEdge,
 } from './graphBlocks'
 
-export type { GraphBox, GraphBoxKind, GraphEdge } from './graphBlocks'
+export type { GraphBox, GraphEdge } from './graphBlocks'
 
 /**
  * The whole story as a map, laid out by itself: chapters one under the other, each block forking into

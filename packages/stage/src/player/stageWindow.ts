@@ -42,16 +42,9 @@ export function filledStage(width: number, height: number): FilledStage {
     return scale > 0 ? { scale, width: width / scale, height: height / scale } : { ...UNSCALED_STAGE, scale }
 }
 
-/** How much the stage is scaled to fit the element it is drawn in, whatever its size. */
-export function useStageScale(viewport: Readonly<Ref<HTMLElement | null>>) {
-    const stage = useFilledStage(viewport)
-
-    return computed(() => stage.value.scale)
-}
-
 /**
- * The stage's scale, as `useStageScale` gives it, and the size, in stage pixels, that fills the
- * whole element: wider or taller than a game's stage when the element's shape differs.
+ * How much the stage is scaled to fit the element it is drawn in, whatever its size, and the size, in stage pixels, that
+ * fills the whole element: wider or taller than a game's stage when the element's shape differs.
  */
 export function useFilledStage(viewport: Readonly<Ref<HTMLElement | null>>) {
     const size = useObservedSize(viewport)

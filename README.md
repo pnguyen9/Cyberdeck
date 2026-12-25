@@ -261,7 +261,7 @@ Node 22.18 or later (`nvm use`; the message compiler runs TypeScript in Node dir
 npm install
 npm test          # Vitest, every package
 npm run typecheck # TypeScript, every package
-npm run lint      # ESLint, then the import cycles
+npm run lint      # ESLint, the import cycles, then what nothing uses (knip)
 npm run dev -w @cyberdeck/cyberdeck  # the engine, at http://localhost:5174
 npm run dev -w @cyberdeck/datajack   # the player, at http://localhost:5173
 ```

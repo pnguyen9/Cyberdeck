@@ -178,5 +178,3 @@ export function useLibraryFiles(dependencies: LibraryFilesDependencies) {
         progressFileUrl,
     }
 }
-
-export type LibraryFiles = ReturnType<typeof useLibraryFiles>

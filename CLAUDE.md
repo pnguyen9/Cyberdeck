@@ -127,6 +127,9 @@ both match.
 - `typedProjects.mjs`: the tsconfig projects the type-aware rules read.
 - `scripts/importCycles.mjs`, run by `npm run lint` after ESLint: fails on any file or folder import cycle, dynamic
   imports included (`scripts/repositoryLayout.mjs` gives it and the config the package layout).
+- `knip.json`, run by `npm run lint` last: fails on a file, export or dependency nothing uses. An export only tests use
+  passes: move it to the tests. `scripts/unusedMessages.mjs` does the same for messages, in `npm test`. Find out why
+  something is unused before deleting it: its call may have been lost.
 
 ## Words and syntax
 

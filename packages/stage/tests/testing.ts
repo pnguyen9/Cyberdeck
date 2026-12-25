@@ -4,6 +4,6 @@
  */
 export { cutAround } from './cutAround'
 export { inScope, stopScopes } from './effectScopes'
-export { createFakeTimers, type FakeTimers } from './fakeTimers'
+export { createFakeTimers } from './fakeTimers'
 export { memoryStorage } from './memoryStorage'
 export { storyFromText } from './storyFromText'
