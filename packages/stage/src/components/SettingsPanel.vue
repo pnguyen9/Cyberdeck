@@ -16,7 +16,7 @@ import { useStageMessages } from '../i18n/messages'
 
 /**
  * The player's settings, one category at a time:
- * - text speed, volumes, full screen and language;
+ * - text speed, volumes, the menu's buttons, full screen and language;
  * - accessibility;
  * - the inputs of each action.
  */

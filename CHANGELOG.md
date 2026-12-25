@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Cyberdeck
+- The message about an unknown style word also lists `fade-in`, `rise` and `glow`, and the one about something other than
+  a declaration in Definitions names lists, dungeons and foes' stats.
+
+### Documentation
+- README and guide checked against the applications: Sakura Week's pictures are drawn by a script of the repository, and
+  the sample has its place in the list; the formats games are written in up to 3.17, what `[observe]` does, and what a
+  save and a game archive hold are up to date.
+- The guide's recipe *Affection deciding the route* works as written: its options raised no counter. Its samples link
+  Sakura Week's French text.
+
 ## 3.17.1 — 2026-12-24
 
 ### Both applications

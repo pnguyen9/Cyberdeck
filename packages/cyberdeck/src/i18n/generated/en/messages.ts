@@ -866,7 +866,7 @@ export const messages: Messages = {
             sceneNeverPlayed: "no path plays it. Add [play: …] where it should be played.",
             dungeonNeverWalked: "no path walks it. Add [walk: …] where the party goes in.",
         },
-        intro: "Every decision, counter and memory of the story, with each place that declares, gives, changes, tests or shows it. Above them, what looks forgotten in the story: first what changes how it plays, then what’s only unused.",
+        intro: "Every decision, counter, memory and dungeon of the story, with each place that declares, gives, changes, tests or shows it. Above them, what looks forgotten in the story: first what changes how it plays, then what’s only unused.",
         toLookAt: "To look at",
         nothingToLookAt: "Nothing. Checked: every decision and counter is given and tested, every value given is tested or taken by an [else], every memory is remembered and tested, every ending reached and every scene played.",
         allKinds: "All",
@@ -969,7 +969,7 @@ export const messages: Messages = {
         elseWithoutIf: "This [else] has no [if] before it: add one, or remove the [else].",
         endWithoutIf: "This [end] has no [if] or [loop] to close: remove it, or open one before it.",
         everyOptionConditional: "Every option of this choice has a condition: when none is true, the choice is skipped. Add an option that’s always offered, such as leaving.",
-        invalidStyle: (parameters) => "“" + String(parameters.subject) + "” isn’t something a style can be: write [style: Whisper = italic, small, grey] with italic, bold, small, large, grey, red, blue, green, gold or shaking.",
+        invalidStyle: (parameters) => "“" + String(parameters.subject) + "” isn’t something a style can be: write [style: Whisper = italic, small, grey] with italic, bold, small, large, grey, red, blue, green, gold, shaking, fade-in, rise or glow.",
         styleWithoutText: "A style applies to text: write [style: …] before the words, on the same line.",
         unknownStyle: (parameters) => "No style is called “" + String(parameters.subject) + "”: declare it first, [style: " + String(parameters.subject) + " = italic], or use a property alone, such as [style: italic].",
         duplicateStyle: {
@@ -1078,7 +1078,7 @@ export const messages: Messages = {
         timeoutOutsideOption: "[timeout] belongs on an option of a timed choice: > … = Silent [timeout].",
         decisionValueStillUsed: (parameters) => "“" + String(parameters.value) + "” is still used elsewhere as a value of " + String(parameters.decision) + ": keep it in the list, or change those places first (the Index shows them).",
         definitionStillUsed: (parameters) => "“" + String(parameters.subject) + "” is still used in the story: change those places first (the Index shows them), then take it out of the definitions.",
-        notADefinition: "Only declarations belong here: [decision: …], [decision multi: …], [counter: …] and [style: Name = …].",
+        notADefinition: "Only declarations belong here, such as [decision: …], [counter: …], [style: Name = …], [list: …], [dungeon: …] or [stats: …].",
         invalidStageDirective: {
             bg: "[bg: …] isn’t understood: it takes the name of a background.",
             background: "[background: …] isn’t understood: it takes the name of a background.",

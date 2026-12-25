@@ -1,7 +1,7 @@
 # The Candlewick Undercroft: four floors, nine foes
 
 The plan for the sample's second half: two new floors under the deep vaults, six new kinds of foe, fights of one to
-three foes, and spare candles. The story text follows this plan in a later rewrite; the pictures and music it names
+three foes, and spare candles. The story text follows this plan, but for the changes listed at the end; the pictures and music it names
 are drawn in `scripts/samples/candlewick_*.py`.
 
 ## The way down
@@ -125,8 +125,8 @@ Wandering foes: `random 1 9`, after the 3 safe steps.
 
 ## The foes
 
-Nine kinds, three of them already in the story. Damage is before armour (`ward`); the fourth figure in HP is what
-a fourth member adds, as the story's `Foe stats for four` does today.
+Nine kinds. Damage is before armour (`ward`); the fourth figure in HP is what
+a fourth member adds, as the story's `Kind stats` scene does.
 
 | Foe | French | Floors | HP | Speed | Damage | Threat | Big move | XP / pennies |
 |---|---|---|---|---|---|---|---|---|

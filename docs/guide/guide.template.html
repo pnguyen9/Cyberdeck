@@ -266,6 +266,7 @@ td:first-child {
   <li>{{ writing.sakuraWeek
     sakuraWeek=<a href="https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week.txt" download>
     sakuraWeekAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week-assets.zip">
+    sakuraWeekFrench=<a href="https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week.fr.txt" download>
 }}</li>
   <li>{{ writing.kneeDeep
     kneeDeep=<a href="https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep.txt" download>
@@ -768,8 +769,13 @@ Et voilà {Foe} {Foe: vaincu | vaincue}.
 <h3>{{ further.affectionDeciding.heading }}</h3>
 <p>{{ further.affectionDeciding.counterPer }}</p>
 <pre>[choice: Gift]
-> Flowers = Flowers [add: Marie]
-> A book = Book [add: Jules]
+> Flowers = Flowers
+> A book = Book
+[if: Gift is Flowers]
+[add: Marie]
+[else]
+[add: Jules]
+[end]
 …
 [if: Marie >= 3]
 [set: Route = Marie]

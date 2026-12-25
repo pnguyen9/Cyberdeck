@@ -75,11 +75,11 @@ A new project opens on the **Import** tab. Paste your text there, or press **Ope
 
 > **Tip**
 >
-> The samples below come built into both applications, so there's nothing to download. In Cyberdeck, press **New project from a sample** on the projects screen: the sample opens as a new project, text and files together, and never replaces one of yours (if you already have a project with its name, you choose between **Open mine** and **Fresh copy**). In Datajack, the library has a **Samples** shelf: **Add to library** installs one, and you play it from its card like any other game.
+> The samples below come built into both applications, so there's nothing to download. In Cyberdeck, under **New project from a sample** on the projects screen, press **Start from this sample**: it opens as a new project, text and files together, and never replaces one of yours (if you already have a project with its name, you choose between **Open mine** and **Fresh copy**). In Datajack, the library has a **Samples** shelf: **Add to library** installs one, and you play it from its card like any other game.
 
 You can also download them, always in their latest version: each is a text and a zip of its pictures and sounds. Paste or open the text in **Import**, then drop the zip in **Cast & files**.
 
-- **Sakura Week**, a week of school before a festival: [text](https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week-assets.zip).
+- **Sakura Week**, a week of school before a festival: [text](https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week-assets.zip), and its French translation ([text](https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week.fr.txt)).
 - **Knee-Deep**, a very small dwarf, a dragon and a stolen cheese, in a dungeon of random rooms: [text](https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep-assets.zip).
 - **The Candlewick Undercroft**, a dungeon crawl of four floors under a street of shops, by the light of a candle that burns down and spare candles lit at camp, with fights against one to three foes in which each member picks a move, every foe heard and a burning one shown in flames, and a party that levels up and buys its gear with the wax pennies its foes leave: [text](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip), and its French translation ([text](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.fr.txt)).
 - Mini games showing what counters, loops, lists and codes can do: Rock, paper, scissors ([text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/rock-paper-scissors/rock-paper-scissors.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/rock-paper-scissors/rock-paper-scissors-assets.zip)), Blackjack ([text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/blackjack/blackjack.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/blackjack/blackjack-assets.zip)), Battle ([text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/battle/battle.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/battle/battle-assets.zip)), Virtual pet ([text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/virtual-pet/virtual-pet.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/virtual-pet/virtual-pet-assets.zip)), Pairs ([text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/pairs/pairs.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/pairs/pairs-assets.zip)), Minesweeper ([text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/minesweeper/minesweeper.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/minesweeper/minesweeper-assets.zip)), Riddles ([text](https://pnguyen9.github.io/Cyberdeck/sample/minigames/riddles/riddles.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/minigames/riddles/riddles-assets.zip)).
@@ -198,7 +198,7 @@ A block, an `[if]` or a `[loop]`, is a single card in the grid. <kbd>B</kbd> add
 
 A tag is one piece: <kbd>Backspace</kbd> removes it whole, and the arrows step over it. To edit inside it from the keyboard, step in with <kbd>Alt</kbd>+<kbd>←</kbd> or <kbd>Alt</kbd>+<kbd>→</kbd>.
 
-While editing, **Insert tag** lists every kind of tag, if you'd rather pick than type. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels. The card you're editing is marked ✎, and you can't lose what you wrote by accident: opening another card, another chapter or another tab first asks whether to **Save**, **Discard** or **Keep editing**.
+While editing, **Insert tag** lists the most common tags, if you'd rather pick than type. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> saves, <kbd>Esc</kbd> cancels. The card you're editing is marked ✎, and you can't lose what you wrote by accident: opening another card, another chapter or another tab first asks whether to **Save**, **Discard** or **Keep editing**.
 
 > **Tip**
 >
@@ -578,7 +578,7 @@ From the keyboard, <kbd>Tab</kbd> goes from box to box, scrolling each into view
 
 **Appearance**, on the projects screen and beside **Shortcuts**, changes how Cyberdeck itself looks, if its dark cyberpunk style isn't to your taste. Pick a preset (*Cyberpunk*, the default, *Graphite*, *Paper*, *Dusk*, *Playground* (bright, for children), *Forest*, *Ocean* or *High contrast*), or fine-tune each part: the background, one colour or a gradient from four corners; a box under the text that keeps it readable over any background, dark on a dark one, light on a bright one; the font, and the colour of the text and of titles; the colour and kind of borders (solid, dashed, dotted, double or none). Pick each colour, or type it as `#rrggbb`. As you go, it shows the contrast of the text, with a warning under 4.5:1, where many people find text hard to read. Only Cyberdeck changes: your game, in the preview too, keeps the look you gave it.
 
-**Back up** downloads your whole project as one file; do it now and then. **Restore a backup…**, on the projects screen, brings it back, on this computer or another. Lost your project, but still have your game? Give the game's file to the same button: the project comes back from it, with all the chapters the game carried.
+**Back up** downloads your whole project as one file; do it now and then. **Restore a backup or a game…**, on the projects screen, brings it back, on this computer or another. Lost your project, but still have your game? Give the game's file to the same button: the project comes back from it, with all the chapters the game carried.
 
 ## 23. What your players see
 
@@ -757,8 +757,13 @@ One counter per character, raised by the options they like, then checked once, w
 
 ```text
 [choice: Gift]
-> Flowers = Flowers [add: Marie]
-> A book = Book [add: Jules]
+> Flowers = Flowers
+> A book = Book
+[if: Gift is Flowers]
+[add: Marie]
+[else]
+[add: Jules]
+[end]
 …
 [if: Marie >= 3]
 [set: Route = Marie]
@@ -896,7 +901,7 @@ The **Graph** view of the storyboard is the place to check the whole: every rout
 
 ## 28. Dungeons to walk
 
-A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Candlewick Undercroft puts them all to work, fights included, in a game you can open and copy: [text](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip).
+A story can stop in a dungeon and let the party walk it square by square, seeing ahead in first person, a still view after each step, as in the crawlers of old consoles. Here are a few ideas to pick from, each on its own. The Candlewick Undercroft puts nearly all of them to work, fights included, in a game you can open and copy: [text](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick.txt), [files](https://pnguyen9.github.io/Cyberdeck/sample/candlewick/candlewick-assets.zip).
 
 ### A dungeon drawn as a map
 

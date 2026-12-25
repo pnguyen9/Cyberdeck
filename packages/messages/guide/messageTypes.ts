@@ -53,7 +53,7 @@ export interface Messages {
         readonly tipSamples: string
         /** Section 2, “Write or paste your story”: a paragraph. */
         readonly gamesDownload: string
-        /** Section 2, “Write or paste your story”: an item of a list. Its <sakuraWeek>, <sakuraWeekAssets> tags are links, placed by the template. */
+        /** Section 2, “Write or paste your story”: an item of a list. Its <sakuraWeek>, <sakuraWeekAssets>, <sakuraWeekFrench> tags are links, placed by the template. */
         readonly sakuraWeek: string
         /** Section 2, “Write or paste your story”: an item of a list. Its <kneeDeep>, <kneeDeepAssets> tags are links, placed by the template. */
         readonly kneeDeep: string

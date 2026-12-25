@@ -26,7 +26,7 @@ import {
 export * from './stageFormat'
 export * from './shownToPlayers'
 /**
- * Version of the stored documents, shared by Cyberdeck projects and Datajack chips.
+ * Version of the stored documents, shared by Cyberdeck projects and Datajack games.
  *
  * A minor version adds things; a reader refuses a document of a newer minor or major version than its
  * own, so a game's archive names the oldest format that holds the game (`playerFormatVersion`). A major

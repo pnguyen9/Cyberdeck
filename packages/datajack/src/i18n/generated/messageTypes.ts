@@ -173,7 +173,7 @@ export interface Messages {
         readonly progressOfGameNotInstalled: (parameters: { readonly fileName: string | number; readonly gameName: string | number }) => string
         /** A save loaded for a game that is not installed. */
         readonly gameNotInstalled: (parameters: { readonly fileName: string | number; readonly gameName: string | number }) => string
-        /** What installing an archive did. {name} is the game's name followed by its release. */
+        /** What installing an archive did. {gameName} is the game's name, {release} its release. */
         readonly install: {
             /** A game new to the library, named with its release. */
             readonly installed: (parameters: { readonly gameName: string | number; readonly release: string | number }) => string

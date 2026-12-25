@@ -208,7 +208,7 @@ const FORMAT_RULES: readonly FormatRule[] = [
             || project.counters.some(counter => counter.lasting === true)
             || nodes.some(node => (node.type === 'remember' && node.forget === true) || (node.type === 'choice' && node.timeLimitMs !== undefined)),
     },
-    // Datajack 1.4 does not know frames, a name's colour or numbers drawn at random, and shows values
+    // Datajack 1.3 does not know frames, a name's colour or numbers drawn at random, and shows values
     // other than names as written.
     {
         format: '1.5',
@@ -218,7 +218,7 @@ const FORMAT_RULES: readonly FormatRule[] = [
             || drawsNumbers(game.documents, game.project)
             || showsNewerValues(game),
     },
-    // Datajack 1.3 does not know names asked for, timed choices or captions.
+    // Datajack 1.2 does not know names asked for, timed choices or captions.
     {
         format: '1.4',
         needs: ({ project, nodes }) =>
@@ -226,7 +226,7 @@ const FORMAT_RULES: readonly FormatRule[] = [
             || project.videos.some(video => video.captionsAssetId !== undefined)
             || nodes.some(node => node.type === 'choice' && node.timeLimitMs !== undefined),
     },
-    // Datajack 1.2 does not know counters, videos or voices.
+    // Datajack 1.1 does not know counters, videos or voices.
     {
         format: '1.3',
         needs: ({ project, nodes }) =>

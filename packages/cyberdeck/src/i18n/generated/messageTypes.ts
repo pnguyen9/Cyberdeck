@@ -68,9 +68,9 @@ export interface Messages {
             readonly import: string
             /** The tab of the characters, backgrounds, music and other files. */
             readonly cast: string
-            /** The tab of the decisions, counters and styles declared for the whole story. */
+            /** The tab of the decisions, counters, styles, lists, dungeons and foes' stats declared for the whole story. */
             readonly definitions: string
-            /** The tab listing every decision, counter and memory with the places using them. */
+            /** The tab listing every decision, counter, memory and dungeon, and the foes' stats, with the places using them. */
             readonly index: string
             /** The tab of what players see of the game in their library. */
             readonly details: string
@@ -1124,7 +1124,7 @@ export interface Messages {
             readonly addFoe: string
             /** Beside the suggestion menu, in a walk. */
             readonly walkMenu: string
-            /** Beside the suggestion menu, in an [observe]. */
+            /** Beside the suggestion otherwise, in an [observe]. */
             readonly observeOtherwise: string
             /** Beside a suggestion that is the picture of a frame or an overlay. */
             readonly picture: string
@@ -1508,7 +1508,7 @@ export interface Messages {
         /** Under it. */
         readonly asTextIntro: string
     }
-    /** The Definitions tab: the decisions, counters and styles of the whole story, and the CSS of the styles. */
+    /** The Definitions tab: the decisions, counters, styles, lists, dungeons and foes' stats of the whole story, and the CSS of the styles. */
     readonly definitions: {
         /** Said once the CSS is saved. */
         readonly cssSaved: string

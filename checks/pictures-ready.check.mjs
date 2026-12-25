@@ -20,7 +20,7 @@ function noisePicture(path, size) {
     execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', noise, '-frames:v', '1', '-y', path])
 }
 
-/** Notes, frame by frame, whether the character and the background are drawn, until `stopWatching()`. */
+/** Notes, frame by frame, whether the character and the background are drawn, until `window.isWatching` is false. */
 const WATCH = `(() => {
   window.watchedFrames = []
   window.isWatching = true

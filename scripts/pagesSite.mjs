@@ -1,6 +1,6 @@
 // Assembles the site GitHub Pages publishes, https://pnguyen9.github.io/Cyberdeck/, into site/: both
 // applications' web builds in cyberdeck/ and datajack/, the guide in guide/, the sample stories in
-// sample/ (each a text and the zip of its files, linked from the guide), and at the root a page
+// sample/ (each a text per language and the zip of its files, linked from the guide), and at the root a page
 // sending players to Datajack.
 // The applications are built first, unless --no-build says their dist/ folders are ready.
 //   npm run pages

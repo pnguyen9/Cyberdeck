@@ -1,10 +1,12 @@
 # First-person dungeon crawling: a design proposal
 
-For the maintainer, before any code. It answers the hard parts of tempPlan's "First-person dungeon crawling"
+The proposal the crawler was built from, written for the maintainer before any code and kept for its reasoning: the README
+and the guide say what exists, which differs from it in places. It answers the hard parts of tempPlan's "First-person dungeon crawling"
 section one by one: two or three options each, with how an author would write them, and a recommendation. The
 questions to settle are gathered at the end, each with a proposed default.
 
-Everything here is a proposal: no word, syntax or behaviour below exists in Cyberdeck yet unless it is said to.
+Read "today", "yet" and "unreleased" below as of its writing, before Datajack 3.13. The tempPlan it cites was the plan of
+that time, since deleted.
 
 ## The game in one paragraph
 

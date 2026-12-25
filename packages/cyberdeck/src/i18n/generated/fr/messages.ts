@@ -866,7 +866,7 @@ export const messages: Messages = {
             sceneNeverPlayed: "aucun parcours ne la joue. Ajoutez [play: …] là où elle doit être jouée.",
             dungeonNeverWalked: "aucun parcours ne l’explore. Ajoutez [walk: …] là où le groupe y entre.",
         },
-        intro: "Toutes les décisions, tous les compteurs et tous les souvenirs de l’histoire, avec les endroits qui les déclarent, leur donnent une valeur, les modifient, les testent ou les affichent. Au-dessus, ce qui semble oublié dans l’histoire : d’abord ce qui change son déroulement, puis ce qui est simplement inutilisé.",
+        intro: "Toutes les décisions, tous les compteurs, tous les souvenirs et tous les donjons de l’histoire, avec les endroits qui les déclarent, leur donnent une valeur, les modifient, les testent ou les affichent. Au-dessus, ce qui semble oublié dans l’histoire : d’abord ce qui change son déroulement, puis ce qui est simplement inutilisé.",
         toLookAt: "À vérifier",
         nothingToLookAt: "Rien à signaler. Vérifié : chaque décision et chaque compteur reçoit une valeur et est testé, chaque valeur donnée est testée ou prise en compte par un [else], chaque souvenir est mémorisé et testé, chaque fin est atteinte et chaque scène est jouée.",
         allKinds: "Tous",
@@ -969,7 +969,7 @@ export const messages: Messages = {
         elseWithoutIf: "Ce [else] n’est précédé d’aucun [if] : ajoutez-en un, ou supprimez le [else].",
         endWithoutIf: "Ce [end] ne ferme aucun [if] ni [loop] : supprimez-le, ou ouvrez-en un avant lui.",
         everyOptionConditional: "Chaque option de ce choix a une condition : si aucune n’est remplie, le choix est sauté. Pour l’éviter, ajoutez une option toujours proposée, par exemple « Partir ».",
-        invalidStyle: (parameters) => "« " + String(parameters.subject) + " » n’est pas une valeur possible pour un style : écrivez [style: Murmure = italic, small, grey] avec italic, bold, small, large, grey, red, blue, green, gold ou shaking.",
+        invalidStyle: (parameters) => "« " + String(parameters.subject) + " » n’est pas une valeur possible pour un style : écrivez [style: Murmure = italic, small, grey] avec italic, bold, small, large, grey, red, blue, green, gold, shaking, fade-in, rise ou glow.",
         styleWithoutText: "Un style s’applique à du texte : écrivez [style: …] avant les mots, sur la même ligne.",
         unknownStyle: (parameters) => "Aucun style ne s’appelle « " + String(parameters.subject) + " » : déclarez-le d’abord, [style: " + String(parameters.subject) + " = italic], ou utilisez une propriété seule, comme [style: italic].",
         duplicateStyle: {
@@ -1078,7 +1078,7 @@ export const messages: Messages = {
         timeoutOutsideOption: "[timeout] se place sur une option d’un choix minuté : > … = Silence [timeout].",
         decisionValueStillUsed: (parameters) => "La valeur « " + String(parameters.value) + " » de la décision " + String(parameters.decision) + " est encore utilisée ailleurs : gardez-la dans la liste, ou modifiez d’abord ces endroits (l’Index les indique).",
         definitionStillUsed: (parameters) => "L’histoire utilise encore « " + String(parameters.subject) + " » : modifiez d’abord ces endroits (l’Index les indique), puis retirez cette définition.",
-        notADefinition: "Seules des déclarations ont leur place ici : [decision: …], [decision multi: …], [counter: …] et [style: Nom = …].",
+        notADefinition: "Seules des déclarations ont leur place ici, comme [decision: …], [counter: …], [style: Nom = …], [list: …], [dungeon: …] ou [stats: …].",
         invalidStageDirective: {
             bg: "[bg: …] n’est pas compris : il attend le nom d’un décor.",
             background: "[background: …] n’est pas compris : il attend le nom d’un décor.",

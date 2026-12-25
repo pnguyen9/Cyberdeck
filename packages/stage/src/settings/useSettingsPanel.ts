@@ -44,7 +44,7 @@ const VOLUMES = ['musicVolume', 'soundVolume', 'voiceVolume'] as const
 
 export type Volume = (typeof VOLUMES)[number]
 
-/** The panel's categories, one shown at a time: text speed, volumes, full screen and language; accessibility; inputs. */
+/** The panel's categories, one shown at a time: text speed, volumes, the menu's buttons, full screen and language; accessibility; inputs. */
 export const SETTINGS_CATEGORIES = ['general', 'accessibility', 'controls'] as const
 
 export type SettingsCategory = (typeof SETTINGS_CATEGORIES)[number]

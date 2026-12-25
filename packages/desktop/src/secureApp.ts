@@ -12,7 +12,7 @@ import { addressToOpen } from './projectLinks.js'
  * The desktop shell both applications share. The page runs sandboxed, without Node, served from a
  * private scheme under a strict content security policy. Navigation, new windows, web views and
  * permission requests are refused. The page reaches the disk only through named channels, whose
- * arguments are checked before the handlers run. They take only strings, bytes and lists of strings,
+ * arguments are checked before the handlers run. They take only strings, null, bytes and lists of strings,
  * and folders only when the user picked them in the system dialog.
  */
 

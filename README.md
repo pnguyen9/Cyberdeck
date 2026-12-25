@@ -46,14 +46,14 @@ what players see.
 | Package | Contents | Used by |
 |---|---|---|
 | `packages/core` (`@cyberdeck/core`) | The model and the interpreter: story format and its checks, text import and pagination, game archives, story runtime, stage state, save data. No interface. | both |
-| `packages/stage` (`@cyberdeck/stage`) | What shows a story: the player view (stage, textbox and full-screen text, choices, music and sounds, log, map, save and load panels, settings), input bindings and player settings, the save store interface; the look both applications share for their own screens. Also the foot of each application's first screen: its version, the About panel, the offer of a new version. Vue components. | both |
+| `packages/stage` (`@cyberdeck/stage`) | What shows a story: the player view (stage, textbox and full-screen text, choices, music and sounds, log, map, save and load panels, settings), input bindings and player settings, the save store interface; the look both applications share for their own screens. Also, on each application's first screen, the offer of a new version at the top, and the version and the About panel at the foot. Vue components. | both |
 | `packages/cyberdeck` (`@cyberdeck/cyberdeck`) | The engine: projects, import of text into them, cast and files, details, preview with the shared stage, export as a game, backups. | authors |
 | `packages/datajack` (`@cyberdeck/datajack`) | The player: profiles, library of installed games, gallery of illustrations seen, desktop shell (Electron). | players |
 | `packages/desktop` (`@cyberdeck/desktop`) | What both desktop builds share: the hardened Electron window, checked channels, safe file writing, the bundling settings and the packaging script. | both |
 | `packages/messages` (`@cyberdeck/messages`) | The message compiler, run by `npm run messages`: each package's `messages/<language>.json` into typed modules under its `src/i18n/generated/`. Build tooling only; nothing ships it. | the build |
 
-Datajack's build only takes from `core` what it uses: the importer, pagination and archive writing
-stay out of it.
+Datajack's build only takes from `core` what it uses: the importer and pagination stay out of
+it.
 
 ## Vocabulary
 
@@ -75,7 +75,7 @@ a new notion gets its word here before it gets code.
 | Release | The label an export carries, shown in libraries. | |
 | Backup | A project folder zipped, which *Restore* reads back. | `ProjectBackup` |
 | Library | The games installed in Datajack, each a card. Each profile has its own: a game added, updated or removed in one leaves the others alone; asset files two profiles have are stored once. | `GameLibrary` |
-| Games folder | In Datajack's desktop build, a folder whose game archives install in each profile when it opens: the player's own `Games` folder (*Open games folder*), and in a Steam install the DLC folder and the Workshop items. Each profile remembers what it took by file and content hash; a game the player removed stays out until *Install again*. | `GamesFolder`, `chooseFolderGames`, `electron/gamesFolders.ts` |
+| Games folder | In Datajack's desktop build, a folder whose game archives install in each profile when it opens: the player's own `Games` folder (*Open games folder*), and in a Steam install the DLC folder (and the Workshop items, once Steam has given Datajack its identifier). Each profile remembers what it took by file and content hash; a game the player removed stays out until *Install again*. | `GamesFolder`, `chooseFolderGames`, `electron/gamesFolders.ts` |
 | Sample | A story of `docs/sample` built into both applications: a shelf in Datajack's library to add games from, and *New project from a sample* in Cyberdeck. | `samples/<id>.<hash>.js`, `sampleBuild.ts` |
 | Profile | One player in Datajack: their library, settings, saves, progress, memories and lasting values. | |
 | PIN | Four digits a profile may be locked with, asked for before it opens, before its saves or progress are erased and before it is renamed, moved, exported or removed; only a salted hash is kept. | `ProfileLocks`, `PinDialog` |
@@ -238,7 +238,7 @@ a new notion gets its word here before it gets code.
 | Skip, Auto | Passing text already read; moving on by itself. | |
 | Settings | The profile's, or a game's own once chosen for it. | `PlayerSettings` |
 | Interface size | How much larger a game's text box, menu, choices, gauges and panels are drawn, and Datajack's own screens; the stage's pictures keep their size. The text is drawn at this size or the text size, whichever is larger. | `PlayerSettings.interfaceScale` |
-| Menu | The row of buttons over the text box while a story plays: Back, Log, Journal, Save, Load, Auto, Skip, Map, Settings, and ☰ at its end, which folds and unfolds them unless they are always shown. | `PlayerView` |
+| Menu | The row of buttons over the text box while a story plays: Back, Log, Journal, Save, Load, Auto, Skip, Map, Party (during a walk with a party), Settings, and ☰ at its end, which folds and unfolds them unless they are always shown. | `PlayerView` |
 | Menu buttons | How the menu shows its buttons: always shown; shown or folded by hand (the default), ☰ at the end of the row folding and unfolding them, as the player leaves them; or shown when needed, folded until ☰ unfolds them for one use. Folded, only ☰ is left, glowing while auto mode or skipping runs, and every key still works. | `PlayerSettings.menuButtons`, `menuFolded` |
 | Remembered option | With *Remember the option I picked* on, the option at the place the player picked last, focused as a choice's options appear (the last option when there are fewer), so that Enter repeats the last action. | `PlayerSettings.rememberOption`, `useRememberedOption` |
 | Keyboard layout | What the player's keyboard prints on each key, where the browser tells it: default letters and key names follow it. | `KeyboardLayout` |
@@ -261,6 +261,7 @@ Node 22.18 or later (`nvm use`; the message compiler runs TypeScript in Node dir
 npm install
 npm test          # Vitest, every package
 npm run typecheck # TypeScript, every package
+npm run lint      # ESLint, then the import cycles
 npm run dev -w @cyberdeck/cyberdeck  # the engine, at http://localhost:5174
 npm run dev -w @cyberdeck/datajack   # the player, at http://localhost:5173
 ```
@@ -292,7 +293,7 @@ a web host: never on the development server, in the desktop build or in the doub
 the double-click build has neither file. Each application's icon is `public/icon.svg`;
 `node scripts/appIcons.mjs` draws it again as `icon-192.png` and `icon-512.png` with Chrome, to commit.
 
-**Browser checks** drive the real editor in headless Chrome, through the DevTools Protocol, with
+**Browser checks** drive the real applications in headless Chrome (and Firefox, for what it does differently), through the DevTools Protocol, with
 no dependency: `npm run checks` (or `npm run checks -- storyboard-grid` for one) starts the
 development server, runs each `checks/<name>.check.mjs` in a fresh profile and writes screenshots
 and results to `checks/output/<name>/`. Chrome is `google-chrome` unless `CHROME` names another.
@@ -421,8 +422,8 @@ folder; opened as files, it shows a blank page.
 
 ### Online, on GitHub Pages
 
-<https://pnguyen9.github.io/Cyberdeck/> holds Cyberdeck in `cyberdeck/`, Datajack in `datajack/`
-and the guide in `guide/`. Its root sends players straight to Datajack: Cyberdeck, for authors, is
+<https://pnguyen9.github.io/Cyberdeck/> holds Cyberdeck in `cyberdeck/`, Datajack in `datajack/`,
+the guide in `guide/` and the sample stories in `sample/`. Its root sends players straight to Datajack: Cyberdeck, for authors, is
 reached by its own address, given here. The workflow `.github/workflows/pages.yml`
 publishes them on each release tag (`v*`), or by hand from the *Actions* tab (*Pages → Run
 workflow*): it installs, runs the tests and the type checks, then `npm run pages`, which builds both
@@ -450,7 +451,9 @@ of its own:
 Install from an ordinary window. A private window forgets what a site keeps once it is closed, and
 an application added from one does not bring that data along. The About panel of a web page gives
 the same help.
- Its service worker keeps the version's files on the device, so it opens offline.
+
+Its service worker keeps the version's files on the device, so it opens offline; a built-in sample is kept
+once it has been picked a first time.
 When a newer version is online, the service worker downloads it beside the one running, and the
 first screen (projects, library or profiles) offers *Reload*; *Later* keeps the running one until
 the next visit. Each application's service worker and cache are its own (`cyberdeck-<version>-…`,
@@ -506,7 +509,7 @@ Then, for each release, from `main` with nothing left to commit:
    npm run checks:all      # browser checks (headless Chrome) and desktop builds' checks (Electron)
    ```
 
-2. **Set the version** of the workspace and its five packages, and the lock, in one go (here 3.4.1;
+2. **Set the version** of the workspace and its six packages, and the lock, in one go (here 3.4.1;
    the packages depend on each other as `*`, so nothing else names it):
 
    ```sh
@@ -584,8 +587,9 @@ as « Fin. » on its end screen, a walk's and a street's lines, the compass, the
 follow the language the story is played in, so that a game never reads in two languages: switching the interface's
 language mid-game changes the menus and panels only, as a note under the game's language menu says, the story
 keeping its language until a new game (or, outside `[game mode]`, a loaded save).
-The story syntax itself is the same in every language. Each package keeps its messages in tables,
-one per language, of the same shape: another language is one more table each.
+The story syntax itself is the same in every language. Each package with words of its own keeps
+them in `messages/<language>.json`, compiled by `npm run messages`: another language is its code in `LOCALES`
+(`packages/stage/src/i18n/locales.ts`) and one more file in each.
 
 ## Writing syntax (so far)
 
@@ -649,7 +653,7 @@ one per language, of the same shape: another language is one more table each.
 | `[every step: add Steps]`, `[every step: set Danger = random 1 20, play Wandering foe, only if Danger is 1]`, `[every step: "Water drips somewhere."]` | What each step in the dungeon written last above does, a step being a move forward or back onto another square (never a turn or a bump): `add` and `set` change counters as their tags do, draws included, kept by saves as every draw; then a scene to `play` or a line, under `only if` a condition, which only gates the scene or line. The changes come first on every step; the square's own mark then plays if it does something (a scene, a line, a door, a way out), and the step's scene or line only on a square that does nothing of its own. One per dungeon. Needs Datajack 3.13. |
 | `[step sound: footstep]`, `[bump sound: thud]`, `[door sound: creak]` | The sounds of the dungeon written last above, played for each step, each bump into a wall or locked door, and each door opened, a walk being silent otherwise; files found in Cast & files like any sound. One each per dungeon. Needs Datajack 3.13. |
 | `[stop walking: Fled]` | In a scene a mark or every step plays: the walk ends once the scene is over, the dungeon's decision holding the value, as a way out does, and the story goes on after the `[walk]`. The value is offered to every dungeon's decision. Elsewhere it does nothing. Needs Datajack 3.13. |
-| `[at H: "Someone has scratched a tally into the wall." when observed]`, `[at E: play Old carving, once, when observed]`, `[observe: otherwise "Nothing here."]` | `when observed`, among a mark's phrases: its scene or line plays only when observed, never as the party steps on the square. `[observe]`, in a scene the walk plays (a camp's menu, `, menu Camp`), observes the square the party stands on: its scene plays at once, as `[play]` would, or its line is said in the walk's message box once the walk resumes; on a square with nothing to observe, the `otherwise` line, if any. `once` and `only if` count as for any mark, and saves keep the line waiting. A door or a way out is never observed. Outside a walk, `[observe]` does nothing. Needs Datajack 3.13. |
+| `[at H: "Someone has scratched a tally into the wall." when observed]`, `[at E: play Old carving, once, when observed]`, `[observe: otherwise "Nothing here."]` | `when observed`, among a mark's phrases: its scene or line plays only when observed, never as the party steps on the square. `[observe]`, in a scene the walk plays (a camp's menu, `, menu Camp`), observes the square the party stands on: its scene plays at once, as `[play]` would, or its line is said at once, on a page of the scene, which then goes on; on a square with nothing to observe, the `otherwise` line, if any, is said the same way. `once` and `only if` count as for any mark, and a save made on the line resumes there. A door or a way out is never observed. Outside a walk, `[observe]` does nothing. Needs Datajack 3.13. |
 | `[place party: Undercroft 6,2 facing west]` | Puts the party on a square of a dungeon, facing that way (as it faced, or north, unless told), for a pit or a teleport: the walk it is in goes on from there, nothing playing on the square it lands on; in another dungeon, that dungeon's next `[walk: Undercroft]` starts there. The square is written by column and row and must be floor. Needs Datajack 3.13. |
 | `[view: Cellar 2,2 facing east = cellar-corridor]` | A view the author drew: the picture shown from that square, facing that way, a background waiting for its file in Cast & files, shown in place of the composed view until the party opens a door straight ahead, which the composed view then shows open; every other square and facing, and this one while its picture has no file, shows the view composed of the wall set's pieces. The square is written by column and row from 1 at the top left; a square the party never stands on (rock, a door) is reported. Needs Datajack 3.13. |
 | `[choice: Answer 10s]` with `> Yes. = Accept [timeout]` or `> … = Silent [timeout]` | A timed choice: the option marked `[timeout]` is the one waiting takes, offered as the others, the time running out along it; any option may be it, so waiting may mean yes, and silence is an option written when there should be one. A timed choice has exactly one. Players may ask choices to wait for them (Settings, Accessibility): every outcome is then a button away. Needs Datajack 2.0. |
@@ -694,8 +698,11 @@ one per language, of the same shape: another language is one more table each.
 | `[forget: The ghost's name]` | The profile forgets it, for good: a lasting flag the story can also clear, a key used up or a promise broken. Going back does not undo it either. Needs Datajack 2.0. |
 | `[if: remembered The ghost's name]`, `[if: not seen ending Departure]` | Tests what the profile remembers, or the endings it has reached in any playthrough; combines with decisions by `and` / `or`. A memory or ending may be tested before the place naming it; one named nowhere is reported as a typo. |
 
-Story directives (`decision`, `counter`, `choice`, `if`, `else`, `end`, `loop`, `break`, `play`,
-`only if`, `set`, `add`, `unset`, `ask`, `ending`, `remember`) must be alone on their line. Names are compared ignoring case.
+Story directives must be alone on their line: those that declare, change, ask for or show what the story keeps
+(`decision`, `counter`, `list`, `stats`, `character`, `set`, `add`, `unset`, `shuffle`, `sort`, `take`, `ask`, `ask number`,
+`ask code`, `gauge`, `shown`), shape its path (`choice`, `if`, `else if`, `else`, `end`, `loop`, `break`, `play`, `only if`,
+`ending`, `remember`, `forget`) or make a dungeon and its walk (`dungeon`, `at`, `view`, `every step`, `walk`,
+`stop walking`, `place party`, `observe`, `step sound`, `bump sound`, `door sound`). Names are compared ignoring case.
 
 **Decisions.** A decision is what the story remembers of a playthrough: a name and the values it
 may take, `Confession` being `Accept` or `Refuse`. Until a choice or a `[set]` gives it one, a
@@ -842,8 +849,8 @@ looking (never for sprites drawn facing the viewer). Animations not written take
 defaults: entrances and exits fade over 0.4 s, moves glide over 0.6 s.
 
 Characters, expressions, backgrounds, music, sounds, illustrations and videos are created by being
-named in the text, as are endings, memories and counters: nothing needs declaring but decisions and
-styles. They go away once nothing names them any more (`calm` replaced by `loud`, the values of
+named in the text, as are endings, memories and counters: nothing needs declaring but styles, lists,
+dungeons, foes' stats and the decisions no choice makes. They go away once nothing names them any more (`calm` replaced by `loud`, the values of
 options renamed), and no undo could bring them back; one with a file or a setting of the author's is
 offered for removal in Cast & files instead, so that no file is lost unasked (removing it forgets the
 undo steps that would bring back what named it). A
@@ -905,7 +912,7 @@ A **project** holds the whole game. Its screens:
   any level. With the mouse: click selects, Ctrl+click and Shift+click add, dragging moves (onto
   the path above, out of the block). Delete removes the selection; Ctrl+Z undoes. The panel beside
   the board shows the focused card in full, with its staging, or what a block holds, and **In
-  this view** lists the decisions, memories and dungeons the cards shown use: declared, given, emptied,
+  this view** lists the decisions, counters, memories and dungeons the cards shown use: declared, given, emptied,
   tested, remembered, walked; a name there opens it in the Index. A walk is a card drawing its
   dungeon small, from above: floor, doors, marks by their letter, ways out lit and the start square
   outlined. In a window narrower than 1000 pixels,
@@ -966,7 +973,7 @@ A **project** holds the whole game. Its screens:
   title too while changes are not saved (●). Nothing written is thrown away unasked: opening
   another card, Esc, another chapter, another tab or leaving the project first asks to **Save**,
   **Discard** or **Keep editing**, and the browser asks before the page is closed.
-- **Definitions**: the project's own decisions, counters and styles, edited as their declarations; those
+- **Definitions**: the project's own decisions, counters, styles, lists, dungeons and foes' stats, edited as their declarations; those
   declared in chapters, each with where it is, to show or to **Move to Definitions**; those made
   by use, to declare here. Then the CSS of the styles, and title cards.
 - **Index**: every decision, counter, memory and dungeon, by kind in sections folded until opened, with a
@@ -1118,10 +1125,12 @@ so an author may offer either for download; installing an archive of a game alre
 merges it.
 
 ```
-game.json                      the project: decisions, counters, names asked for, characters,
-                               backgrounds, music, sounds, illustrations, videos and their
-                               captions, positions, styles and their CSS, title cards, the order
-                               of scenes, dungeons, dates, description, credits; the release;
+game.json                      the project: its languages, decisions, counters, lists, names asked
+                               for, endings, memories, characters, foes' stats, backgrounds,
+                               music, sounds, illustrations, videos and their captions, fonts,
+                               positions, styles and their CSS, title cards, the order of
+                               scenes, dungeons, what the journal shows, dates, description,
+                               credits; the release;
                                every chapter of the game with whether this archive includes it;
                                the scenes and dungeons it leaves out; each asset file and its
                                SHA-256
@@ -1137,6 +1146,7 @@ assets/illustrations/Sunrise.png
 assets/videos/Opening.webm
 assets/videos/Opening.vtt
 assets/frames/text-box.png     the frames of the text box and the name plate, in every archive
+assets/fonts/Cinzel.woff2      the project's fonts, in every archive
 ```
 
 Assets are named after their entries; content used by several entries is stored once. Datajack
@@ -1153,11 +1163,16 @@ has fonts; 1.3, for Datajack 1.2, when the game uses counters, voices or videos;
 1.3, when it asks for names or has captions; 1.5, for Datajack 1.4, when it draws
 numbers, shows counters or decisions in its text (or writes `{{`), frames its text box or name plate,
 or colours a character's name; 2.0, for Datajack 2.0, when it has several languages, times its
-choices, forgets memories or keeps lasting values, which an older player would play wrongly. A game
-of one language that uses none of those keeps opening in Datajack 1.4. An older Datajack
+choices, forgets memories or keeps lasting values, which an older player would play wrongly; then, each for the Datajack of the
+same number, 2.1 for decimals, numbers typed and pictures chosen by a decision, 3.0 for lists, 3.1 for pictures turned over,
+3.2 for `[game mode]`, `[no going back]` and captioned or marked grids, 3.3 for gauges and options `below`, 3.7 for
+counters the journal shows while not zero, 3.13 for dungeons, codes, parties and fights on cards, 3.14 for foes' stats and
+cards named by a value, 3.15 for grammatical gender, 3.16 for a gauge `on the party` and 3.17 for `members of the party`
+(`FORMAT_RULES`, in `packages/core/src/archive/playerFormatVersion.ts`, has the whole list). A game
+of one language that needs nothing newer than format 1.5 keeps opening in Datajack 1.4. An older Datajack
 says a newer game needs an update rather than failing on it, and Datajack 1.0 shows a game's text
-without the CSS and title cards it does not know of. Projects are written in the current format, 2.0, and Datajack 2.0 reads every
-1.x game.
+without the CSS and title cards it does not know of. Projects are written in the current format, 3.17 (`FORMAT_VERSION`), and
+Datajack reads every format up to its own.
 
 An archive leaving scenes or dungeons out (`leftOut` in `game.json`) is of archive format 2, which
 Datajack 3.15 reads; an older Datajack refuses it, saying the game needs a newer Datajack, where it would
@@ -1205,7 +1220,7 @@ no lock, any more than the PIN: the libraries are stored side by side, as files 
 
 At the foot of the library and of the profiles screen, as of Cyberdeck's projects screen: the
 application's version and **About** (the version again, how it runs, the licence), and online, the note that a browser may erase what a site keeps, with what to
-keep as files (in Datajack, the profile, exported to a file). A new version online is offered there too (see
+keep as files (in Datajack, the profile, exported to a file). A new version online is offered at the top of the same screens (see
 [Online, on GitHub Pages](#online-on-github-pages)).
 
 Cyberdeck's About panel links to the licence, the guide and the repository, for authors. Datajack's,
@@ -1401,8 +1416,8 @@ included), says whose profile it holds and when it was exported, then, on **Impo
 new profile with all of it (on the desktop, in the save folder chosen as for a new profile); entering
 it asks its PIN if it has one. An import **always adds a new profile**, with an identifier of its
 own: it never merges into nor replaces a profile already on the device, even the one it was exported
-from. When another profile has the file's name, the next free one is offered (*Pascal is taken: this
-one will be Pascal 2, or choose another name*), which the player may change; a name taken is refused,
+from. When another profile has the file's name, the next free one is offered (*Pascal is already taken:
+this one will be called Pascal 2, unless you choose another name.*), which the player may change; a name taken is refused,
 as on creating a profile. If any part of it cannot be written (storage full, disk error), the new
 profile is removed again and the device stays as it was. A file made by a newer Datajack, a damaged
 one, a game chosen instead, or a profile too large for one file (over 2 GB, on export), is refused in
@@ -1418,9 +1433,10 @@ on the desktop, provided its game is installed. A game's card offers its progres
 (endings, map, gallery, read pages, lasting values), to carry to another computer or another build,
 nothing being online: loaded the same way, it joins what the profile had reached, its lasting values
 and language taken over. Saves are plain
-JSON with decisions, background, music, characters (with their depth), the cover of a fade, the
+JSON with decisions, counters, names given, lists, the party's place in each dungeon, the language played in,
+background, music, characters (with their depth), the party's and foes' cards, gauges, the cover of a fade, the
 tint, the text mode (and in full-screen text, the pages already on the screen) and the illustration
-shown, by name, plus the list of options picked.
+shown, by name, plus the list of options picked and the small picture.
 Loading a save whose page no longer exists (the story was updated) resumes at the start of its
 chapter, or of the story, keeping the decisions. Save files are checked field by field before use.
 
@@ -1442,13 +1458,12 @@ the SHA-256 in their name; and only save folders the player picked in the system
 ## Samples
 
 `docs/sample/` holds stories to import, each a text and a zip of its files, dropped together in Cast &
-files: **Sakura Week**, a week of school before a festival, in `sakura-week/` (its pictures and
-sounds were made outside this repository: the zip is their only source), **Knee-Deep**, a dungeon
+files: **Sakura Week**, a week of school before a festival, in `sakura-week/`, **Knee-Deep**, a dungeon
 crawl in `knee-deep/`, **The Candlewick Undercroft**, a crawler walked square by square, in
 `candlewick/`, and seven mini games in `minigames/`, showing what conditions, loops, scenes,
-counters and decisions can do beyond a story. The pictures and sounds of all but Sakura Week are made by
+counters and decisions can do beyond a story. Their pictures and sounds are made by
 code, `scripts/samples/`, so that nothing is downloaded and all of it is as free as the rest of the
-repository. A sample written in several languages has a text per language beside its own,
+repository; only the sounds and music of Sakura Week have no script, its zip being their only source. A sample written in several languages has a text per language beside its own,
 `candlewick.fr.txt`, imported after it as a translation (`translations` in `sampleArchives.ts`). Online, each is at `https://pnguyen9.github.io/Cyberdeck/sample/` and the same path
 (`sample/knee-deep/knee-deep.txt`, for instance), linked from the guide.
 
@@ -1469,6 +1484,15 @@ number. The service worker keeps the covers, and each script the first time it i
 cut with the width of each character in Georgia
 (`scripts/samples/textWidths.ts`), since Node cannot measure text; `checks/sample-page-cuts.check.mjs`
 imports each sample the normal way and compares every page's end.
+
+- **Sakura Week** (`sakura-week/`), in English and French: a school week in April, from Monday to the
+  cherry blossom festival on Saturday, a chapter a day, the first five ending on `[to be continued]`. The player, who
+  gives their name (`[ask]`), has two stops to make each afternoon, one scene played every day
+  (`[play: Afternoon]`): the library, the Art Club room, the sweet shop, or the riverbank when it doesn't rain, the
+  weather drawn each morning (`random 1 6`). Each place has someone to know better, Sota, Mika, Hayashi or
+  Mochi the cat, a bond apiece kept in a counter and shown in the journal; the bonds decide who may be joined on
+  the evening of the festival, and so which of the six endings is reached. The pictures, chibi characters in
+  a late-2000s anime look, are drawn by `scripts/samples/sakura_week_assets.py`.
 
 - **Knee-Deep** (`knee-deep/`): a very small dwarf, named by the player, goes down into the Delve for
   the town's stolen Great Cheese Wheel; a comic dungeon crawl of half an hour or more, with the dice
@@ -1554,8 +1578,8 @@ imports each sample the normal way and compares every page's end.
   foes in `candlewick_people.py`, the lower floors' foes in `candlewick_foes.py`, walls, doors, floor and ceiling in
   `candlewick_walls.py`, the halls' furnace in `candlewick_furnace.py`, the other things standing in squares in
   `candlewick_curiosities.py`, the lane and its
-  shopfronts in `candlewick_lane.py`, the flame, haze, silk, dazzle and shell overlays in `candlewick_overlays.py`, the gradients every
-  sample shares in `gradients.py`, the view geometry in `dungeon_views.py`), with its strike, flare, shield and chime, the foes' bites, stings and wing beats, and the puzzle doors' lock, seals and humming comb; its steps are silent. Its music is original, in the
+  shopfronts in `candlewick_lane.py`, the smithy in `candlewick_smithy.py`, the stairs in `candlewick_steps.py`, the flame, haze, silk, dazzle and shell overlays in `candlewick_overlays.py`, the gradients
+  shared with Knee-Deep in `gradients.py`, the view geometry in `dungeon_views.py`), with its strike, flare, shield and chime, the foes' bites, stings and wing beats, and the puzzle doors' lock, seals and humming comb; its steps are silent. Its music is original, in the
   manner of the 16-bit role-playing games, scored bar by bar in `candlewick_music.py` and played by
   `sample_music.py`, a small band of pulse lead, counter-melody, pad, triangle bass and noise drums with an echo
   and a room: a town theme for the lane, a loop per floor, a fight and a boss theme (`[music: battle]`,

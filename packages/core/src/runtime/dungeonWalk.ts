@@ -19,7 +19,7 @@ export type WalkOutcome = 'stepped' | 'turned' | 'bumped' | 'opened' | 'locked'
 export interface DungeonWalkState {
     square: SquarePlace
     facing: WalkFacing
-    /** The squares seen so far, for the dungeon map: `seenText` of their indices, row by row. */
+    /** The squares seen so far, for the dungeon map: their indices as `withSquaresSeen` writes them, row by row. */
     seen: string
     /** The squares whose `once` mark has played. */
     played?: readonly string[]

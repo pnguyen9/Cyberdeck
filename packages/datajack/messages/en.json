@@ -164,7 +164,7 @@
     "library.progressOfGameNotInstalled": "{fileName} holds {gameName}’s progress, but that game isn’t installed: add it first.",
     "@library.gameNotInstalled": "A save loaded for a game that is not installed.",
     "library.gameNotInstalled": "{fileName} is a save of {gameName}, but that game isn’t installed: add it first.",
-    "@library.install": "What installing an archive did. {name} is the game's name followed by its release.",
+    "@library.install": "What installing an archive did. {gameName} is the game's name, {release} its release.",
     "@library.install.installed": "A game new to the library, named with its release.",
     "library.install.installed": "{gameName} {release} installed.",
     "@library.install.titledChapters": "The chapters with a title among those added or updated, an item of the list install.added or install.updated holds; {titles} lists the titles and {count} counts them, at least 1. French names the noun before the titles, with its « de » joined to the article (« du chapitre Aube », « des chapitres Aube et Le Port »), so no title is ever elided against.",
