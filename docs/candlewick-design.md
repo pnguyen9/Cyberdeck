@@ -1,8 +1,8 @@
 # The Candlewick Undercroft: four floors, nine foes
 
 The plan for the sample's second half: two new floors under the deep vaults, six new kinds of foe, fights of one to
-three foes, and spare candles. The story text follows this plan, but for the changes listed at the end; the pictures and music it names
-are drawn in `scripts/samples/candlewick_*.py`.
+three foes, and spare candles. The story text follows this plan, but for the changes listed at the end; the pictures
+and music it names are made by `scripts/samples/candlewick_*.py`.
 
 ## The way down
 

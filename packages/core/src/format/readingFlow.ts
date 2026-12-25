@@ -49,13 +49,6 @@ export function readingFlow<Node extends FlowNode>(
     return flow as ReadingFlow<Node>
 }
 
-export function unreachableNodes<Node extends FlowNode>(
-    chapters: readonly (readonly Node[])[],
-    options: FlowOptions<Node> = {},
-): Set<Node> {
-    return readingFlow(chapters, options).unreachable
-}
-
 /** Whether playing the nodes always stops before their end, at an ending: a branch, or a scene, that ends. */
 export function alwaysStops<Node extends FlowNode>(nodes: readonly Node[], playStops?: (play: Node) => boolean): boolean {
     const passage = playThrough(

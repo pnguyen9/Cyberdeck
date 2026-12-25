@@ -36,7 +36,7 @@ export { TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from './shared/textboxLayout'
 export { createBrowserTextboxLayout } from './platform/browserTextboxLayout'
 export { loadTextboxFont } from './platform/browserTextFonts'
 export { keysStartingWith, transactionRunner, type TransactionRun } from './platform/indexedDbTransaction'
-export { createObjectUrlCache, type ObjectUrlCache, type ObjectUrls } from './platform/objectUrlCache'
+export { createObjectUrlCache, type ObjectUrls } from './platform/objectUrlCache'
 export { databaseOpener, type DatabaseShape, type OpeningFailures } from './platform/indexedDbOpening'
 export { desktopBridgeAt } from './platform/desktopBridge'
 export {

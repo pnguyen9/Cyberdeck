@@ -78,11 +78,6 @@ export function identifierWithChanges(identifier: string, changes: ReadonlyMap<s
     return `${prefix}${changed}${identifier.slice(prefix.length + inner.length)}`
 }
 
-/** Whether a counter's identifier is a foe card's, `HP of Rat A` or `HP of {Aim}`. */
-export function isCardCounterId(counterId: string): boolean {
-    return readCardCounterId(counterId) !== null
-}
-
 /** The decision whose value names the card of a foe's counter, `Aim` in `HP of {Aim}`. Undefined for any other counter. */
 export function decisionNamingCardCounter(counterId: string): string | undefined {
     const read = readCardCounterId(counterId)

@@ -28,8 +28,6 @@ export interface LibraryPanelDependencies {
 /** The keys that move between cards, with the modifiers that leave them to the browser. */
 export type CardKey = Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'preventDefault'>
 
-export type LibraryPanel = ReturnType<typeof useLibraryPanel>
-
 export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
     const { games, questions, profileId, openGames, screen, locale, messages } = dependencies
     const { cards } = games

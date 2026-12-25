@@ -42,5 +42,3 @@ export function createObjectUrlCache(objectUrls: ObjectUrls = URL) {
         },
     }
 }
-
-export type ObjectUrlCache = ReturnType<typeof createObjectUrlCache>

@@ -128,8 +128,11 @@ export function useTagTextEditor(options: TagTextEditorOptions) {
         if (!hasFocus.value || caretProblem.value !== null) {
             return null
         }
-        const hintFor = (action: 'enterTagBefore' | 'enterTagAfter') =>
-            options.messages().enterTagHint({ keys: firstKeysOf(options.shortcuts(), action, options.locale()) })
+        const hintFor = (action: 'enterTagBefore' | 'enterTagAfter') => {
+            const keys = firstKeysOf(options.shortcuts(), action, options.locale())
+
+            return keys === '' ? options.messages().enterTagHintClick : options.messages().enterTagHint({ keys })
+        }
 
         if (tagEndingAt(text.value, caret.value) !== null) {
             return hintFor('enterTagBefore')

@@ -22,7 +22,7 @@ export {
     withTextOf,
     type ChapterView,
 } from './format/languages'
-export { readingFlow, unreachableNodes, type FlowNode, type ReadingFlow } from './format/readingFlow'
+export { readingFlow, type FlowNode, type ReadingFlow } from './format/readingFlow'
 export {
     addFontFile,
     assignAsset,
@@ -239,7 +239,6 @@ export { describeStageCommand } from './storyboard/stageCommandText'
 export type { StoryWords } from './storyboard/storyWords'
 export {
     branchEntryId,
-    CHAPTER_START,
     endEntryId,
     moveBranch,
     moveNodes,

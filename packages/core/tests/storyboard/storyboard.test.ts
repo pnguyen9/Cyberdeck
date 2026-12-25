@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
     applyImport,
     branchEntryId,
-    CHAPTER_START,
     createProject,
     endEntryId,
     flattenStoredNodes,
@@ -17,6 +16,8 @@ import {
 import { monospaceLayout } from '../monospaceLayout'
 import { englishStoryWords } from '../englishStoryWords'
 import { required } from '../../src/shared/required'
+
+const CHAPTER_START = { containerId: null, index: 0 }
 
 const NOW = '2026-10-26T12:00:00.000Z'
 

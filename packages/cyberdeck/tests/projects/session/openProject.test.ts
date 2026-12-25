@@ -1,5 +1,4 @@
 import {
-    CHAPTER_START,
     countingEnvironment,
     flattenStoredNodes,
     moveNodes,
@@ -28,6 +27,8 @@ import {
 import { errorText } from '../../../src/projects/session/authorError'
 import { memoryProjectStore } from '../../../src/platform/memoryProjectStore'
 import { storyWords } from '../../../src/i18n/storyWords'
+
+const CHAPTER_START = { containerId: null, index: 0 }
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const NOW = '2026-10-26T12:00:00.000Z'

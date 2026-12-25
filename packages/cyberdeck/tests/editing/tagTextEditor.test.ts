@@ -48,7 +48,7 @@ function memoryField(initial: string, onInput: (value: string) => void) {
 }
 
 /** An editor over `textWithCaret`, the caret where `|` is, focused. */
-function editorOver(textWithCaret: string) {
+function editorOver(textWithCaret: string, shortcuts = DEFAULT_SHORTCUTS) {
     const caret = textWithCaret.indexOf('|')
     const text = ref(textWithCaret.replace('|', ''))
     const submit = vi.fn()
@@ -64,7 +64,7 @@ function editorOver(textWithCaret: string) {
         vocabulary: () => VOCABULARY,
         layout: () => layout,
         locale: () => 'en',
-        shortcuts: () => DEFAULT_SHORTCUTS,
+        shortcuts: () => shortcuts,
         messages: () => messagesIn('en').tagText,
         submit,
         cancel,
@@ -206,6 +206,12 @@ describe('useTagTextEditor', () => {
         right.editor.blur()
         expect(right.editor.tagHint.value).toBeNull()
         expect(right.editor.pieces.value.some(piece => piece.type === 'caret')).toBe(false)
+    })
+
+    it('says to click inside the tag when no shortcut steps into it', () => {
+        const { editor } = editorOver('[shake]|', { ...DEFAULT_SHORTCUTS, enterTagBefore: [] })
+
+        expect(editor.tagHint.value).toBe(messagesIn('en').tagText.enterTagHintClick)
     })
 })
 

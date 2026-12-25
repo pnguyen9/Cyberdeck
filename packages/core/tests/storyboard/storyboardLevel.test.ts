@@ -12,7 +12,6 @@ import {
     type LevelElement,
     type LevelLane,
     readingFlow,
-    unreachableNodes,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { englishStoryWords as words } from '../englishStoryWords'
@@ -141,7 +140,7 @@ describe('endings in the storyboard', () => {
 
     it('marks blocks whose routes end, and what comes after a block they all end in', () => {
         const { project, chapter } = chapterOf(lines)
-        const unreachableIds = new Set([...unreachableNodes([chapter.nodes])].map(node => node.id))
+        const unreachableIds = new Set([...readingFlow([chapter.nodes]).unreachable].map(node => node.id))
         const level = required(storyboardLevel(chapter, project, null, { blockPageLimit: 5, unreachableIds, words }))
         const [, block, after] = required(level.lanes[0]).elements
 
@@ -157,7 +156,7 @@ describe('endings in the storyboard', () => {
     it('counts the pages a block holds that no path reaches', () => {
         const withDeadPage = [...lines.slice(0, 6), 'Lost after the ending.', ...lines.slice(6)]
         const { project, chapter } = chapterOf(withDeadPage)
-        const unreachableIds = new Set([...unreachableNodes([chapter.nodes])].map(node => node.id))
+        const unreachableIds = new Set([...readingFlow([chapter.nodes]).unreachable].map(node => node.id))
         const level = required(storyboardLevel(chapter, project, null, { blockPageLimit: 1, unreachableIds, words }))
         const [, block] = required(level.lanes[0]).elements
 
@@ -172,7 +171,7 @@ describe('endings in the storyboard', () => {
             storyboardLevel(chapter, project, null, {
                 blockPageLimit: 5,
                 words,
-                unreachableIds: new Set([...unreachableNodes([chapter.nodes])].map(node => node.id)),
+                unreachableIds: new Set([...readingFlow([chapter.nodes]).unreachable].map(node => node.id)),
             }),
         )
         const [, block, after] = required(level.lanes[0]).elements

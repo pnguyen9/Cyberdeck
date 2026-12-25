@@ -193,5 +193,3 @@ export function useGamesFolder(dependencies: GamesFolderDependencies) {
         openFolder,
     }
 }
-
-export type GamesFolderPresenter = ReturnType<typeof useGamesFolder>

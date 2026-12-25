@@ -112,8 +112,6 @@ export interface NameInView {
     indexTitle: string
 }
 
-export type StoryboardLabels = ReturnType<typeof useStoryboardLabels>
-
 /** What the storyboard's cards and panel write in place of identifiers: names, conditions, colours and the names in view. */
 export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) {
     const { project, chapters, scenes, board, editing, locale, keysOf, messages, common, indexKinds } = dependencies

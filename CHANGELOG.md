@@ -5,6 +5,7 @@
 ### Cyberdeck
 - The message about an unknown style word also lists `fade-in`, `rise` and `glow`, and the one about something other than
   a declaration in Definitions names lists, dungeons and foes' stats.
+- With no shortcut left for stepping into a tag, the hint beside one says to click inside it: it named no keys.
 
 ### Documentation
 - README and guide checked against the applications: Sakura Week's pictures are drawn by a script of the repository, and

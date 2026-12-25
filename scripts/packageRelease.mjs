@@ -11,6 +11,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { join } from 'node:path'
 import { guideFolder, isPublishedGuideFile } from './guideLayout.mjs'
 import { repositoryRoot as root } from './repositoryLayout.mjs'
+import { isPublishedSampleFile } from './sampleFiles.mjs'
 import { APPLICATIONS, runWorkspaceScript } from './workspaces.mjs'
 
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
@@ -79,7 +80,7 @@ const sampleZips = [
 for (const { folder, zipName } of sampleZips) {
     const sampleName = `Cyberdeck-${version}-sample-${zipName}`
 
-    cpSync(join(root, 'docs', 'sample', folder), join(workFolder, sampleName), { recursive: true })
+    cpSync(join(root, 'docs', 'sample', folder), join(workFolder, sampleName), { recursive: true, filter: isPublishedSampleFile })
     zipFolder(workFolder, sampleName, `${sampleName}.zip`)
 }
 

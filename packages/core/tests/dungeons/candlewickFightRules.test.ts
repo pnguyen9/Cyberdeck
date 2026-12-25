@@ -66,7 +66,7 @@ function memberActing(text: string): string | null {
 describe('the Candlewick Undercroft sample’s levels', () => {
     const runs: Playthrough[] = SEEDS.map(seed => playThrough(seed))
 
-    it('reaches level 2–3 on the deep vaults, 3–5 on the halls and 4–6 in the hive, as DESIGN.md plans', () => {
+    it('reaches level 2–3 on the deep vaults, 3–5 on the halls and 4–6 in the hive, as docs/candlewick-design.md plans', () => {
         const outside = (floor: string, lowest: number, highest: number) => runs.filter(run => {
             const level = run.levels[floor]
 

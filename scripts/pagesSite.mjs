@@ -9,6 +9,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { guideFolder, isPublishedGuideFile } from './guideLayout.mjs'
 import { repositoryRoot as root } from './repositoryLayout.mjs'
+import { isPublishedSampleFile } from './sampleFiles.mjs'
 import { APPLICATIONS, runWorkspaceScript } from './workspaces.mjs'
 
 const site = join(root, 'site')
@@ -27,7 +28,7 @@ for (const { workspace } of APPLICATIONS) {
     cpSync(join(root, 'packages', workspace, 'dist'), join(site, workspace), { recursive: true })
 }
 cpSync(join(root, guideFolder), join(site, 'guide'), { recursive: true, filter: isPublishedGuideFile })
-cpSync(join(root, 'docs', 'sample'), join(site, 'sample'), { recursive: true })
+cpSync(join(root, 'docs', 'sample'), join(site, 'sample'), { recursive: true, filter: isPublishedSampleFile })
 writeFileSync(join(site, 'index.html'), rootRedirect())
 console.log(`The site of ${version} is in ${site}`)
 

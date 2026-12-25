@@ -32,8 +32,6 @@ export interface DropSlot {
     index: number
 }
 
-export const CHAPTER_START: DropSlot = { containerId: null, index: 0 }
-
 /** The id of the entry opening a condition's branch: the condition's own for its first branch. */
 export function branchEntryId(conditionId: string, branchIndex: number, branchId: string): string {
     return branchIndex === 0 ? conditionId : `${conditionId}/${branchId}`
