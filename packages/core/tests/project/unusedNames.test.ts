@@ -76,4 +76,33 @@ describe('names nothing uses any more', () => {
 
         expect(listed(unusedNames(project, withoutGrid))).toEqual(['background Beach', 'character tile', 'counter Cell'])
     })
+
+    it('leave out the counters and decisions lists and grids read or are taken into, once nothing else names them', () => {
+        const story = storyFromText([
+            '[counter: Place]',
+            '[counter: Got]',
+            '[counter: Total]',
+            '[counter: Wide]',
+            '[counter: Limit]',
+            '[decision: Card = ace | king]',
+            '[list: Hand = 1 | 2]',
+            '[list: Deck = ace | king]',
+            '[set: Total = {Hand Place}]',
+            '[take: Got = first of Hand]',
+            '[take: Card = first of Deck]',
+            '[if: Hand size < {Limit}]',
+            'Few.',
+            '[end]',
+            '[choice: Total grid {Wide} × 1 from Deck with tile]',
+        ])
+        // Without their declarations, as names made by use alone are.
+        const project = {
+            ...story.project,
+            counters: story.project.counters.map(counter => ({ ...counter, implicit: true as const })),
+            decisions: story.project.decisions.map(decision => ({ ...decision, implicit: true as const })),
+        }
+        const chapters = story.chapters.map(chapter => ({ ...chapter, nodes: chapter.nodes.filter(node => node.type !== 'definition') }))
+
+        expect(unusedNames(project, chapters).filter(name => name.kind === 'counter' || name.kind === 'decision')).toEqual([])
+    })
 })

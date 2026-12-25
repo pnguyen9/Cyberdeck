@@ -274,6 +274,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     function goUpToStory() {
         settleEdit(unsavedQuestion(), () => {
             editing.value = null
+            isPanelShown.value = false
             isStoryLevel.value = true
         })
     }

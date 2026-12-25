@@ -101,7 +101,7 @@ export function useStoryCards(dependencies: StoryCardsDependencies) {
 
     /** The titles of the chapters and scenes playing a scene. */
     const playersOf = (scene: ChapterDocument) => playsOf(documents.value, scene.id).map(titleOf)
-    /** The names of the dungeons whose marks play a scene. */
+    /** The names of the dungeons whose marks or every step play a scene. */
     const dungeonsPlayingOf = (scene: ChapterDocument) => dungeonsPlaying(project.value, scene.id).map(dungeon => dungeon.name)
     const sceneCards = computed((): SceneCard[] => scenes.value.map(scene => {
         const playedBy = [...playersOf(scene), ...dungeonsPlayingOf(scene).map(name => common().dungeonLabel({ name }))]

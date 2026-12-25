@@ -1,6 +1,7 @@
 import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTags'
 import { placeholdersOfStoredNode } from '../format/textValues'
 import { dungeonPictures, dungeonSounds, dungeonsOf, markConditions } from '../format/dungeons'
+import { idsReadBy } from '../format/lists'
 import { normalizeName } from '../format/names'
 import {
     characterAimedAt,
@@ -100,12 +101,6 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
                 used.add(condition.valueId)
                 break
             case 'counter':
-                used.add(condition.counterId)
-
-                if (condition.otherCounterId !== undefined) {
-                    used.add(condition.otherCounterId)
-                }
-                break
             case 'listItem':
             case 'listSize':
                 testedIdsIn(condition).forEach(id => used.add(id))
@@ -120,6 +115,7 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
         commandsOf(node).forEach(useCommand)
         valuePicturesOf(node, project.characters).forEach(({ expression }) => used.add(expression.id))
         walkingUses(project, node).forEach(id => used.add(id))
+        listUses(node).forEach(id => used.add(id))
 
         switch (node.type) {
             case 'page':
@@ -333,6 +329,23 @@ export function withoutNames(project: ProjectDocument, names: readonly UnusedNam
         decisions: kept(project.decisions).map(decision => ({ ...decision, values: kept(decision.values) })),
         counters: kept(project.counters),
         shown: [...removed].reduce((shown, id) => withShown(shown, id, null), project.shown),
+    }
+}
+
+/** What a node reading or changing a list names: the counters of its places, the values it writes, what it takes a value into. */
+function listUses(node: StoredNode): string[] {
+    switch (node.type) {
+        case 'count':
+            return idsReadBy(node.fromItem?.place ?? null, null)
+        case 'list':
+            return node.change.type === 'set' ? idsReadBy(node.change.place, node.change.value)
+                : node.change.type === 'add' ? idsReadBy(null, node.change.value) : []
+        case 'take':
+            return [node.into.type === 'counter' ? node.into.counterId : node.into.decisionId]
+        case 'grid':
+            return [node.columnsFrom, node.rowsFrom].filter(id => id !== undefined)
+        default:
+            return []
     }
 }
 

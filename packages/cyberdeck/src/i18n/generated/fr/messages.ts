@@ -206,7 +206,7 @@ export const messages: Messages = {
         inlineStaging: (parameters) => String(parameters.command) + ", après « …" + String(parameters.textBefore) + " »",
         scene: "Scène",
         playedFrom: "Appelée depuis :",
-        playedFromNowhere: "Rien n’appelle encore cette scène.",
+        playedFromNowhere: "Aucun chapitre ne mène encore à cette scène.",
         openScene: "Ouvrir la scène",
         chapter: "Chapitre",
         chapters: "Chapitres",

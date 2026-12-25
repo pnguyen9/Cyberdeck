@@ -364,7 +364,7 @@
     "@storyboard.playedFrom": "Before the places that play a scene.",
     "storyboard.playedFrom": "Played from:",
     "@storyboard.playedFromNowhere": "When nothing plays a scene yet.",
-    "storyboard.playedFromNowhere": "Nothing plays this scene yet.",
+    "storyboard.playedFromNowhere": "No chapter leads to this scene yet.",
     "@storyboard.openScene": "The button opening a scene played from a card.",
     "storyboard.openScene": "Open the scene",
     "@storyboard.chapter": "The label of the menu of chapters.",

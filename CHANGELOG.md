@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.17.3 — 2026-12-25
 
 ### Cyberdeck
 - **Scenes a dungeon plays are no longer called unplayed**: the story's level counts the scene of a walk's menu and the
@@ -11,6 +11,7 @@
   - the player's clock (`hour`, `now`, `time away`), and counters copied or compared with that never change;
   - a counter a list's size is compared with;
   - the one value left once every other is tested, such as *Yes* beside `[if: Again is No]`.
+- **Counters only a list or a grid reads are kept** when the chapter that made them is removed.
 - **The story's level keeps its panel in view** beside the cards as the page scrolls, as a chapter's does; in a
   narrow window, it slides in from the right for the card clicked, by its handle or Alt+P.
 - **The tree's sideways scrollbar stays at the bottom of the window**, without scrolling down to the end of the tree.

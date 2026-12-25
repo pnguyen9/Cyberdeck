@@ -37,6 +37,8 @@ export interface NameUse {
      * of it. A counter that never changes serves there as well as another, and every value of a decision matters.
      */
     readWhole?: true
+    /** The decision whose value is copied, for a decision set to what another holds: any value of the same name it may hold. */
+    copiedFrom?: string
     /**
      * The letter of the dungeon's mark making the use, at a walk: `[at R: play Rats]` plays its scene wherever
      * the dungeon is walked.
@@ -52,7 +54,7 @@ export interface IndexedName {
 }
 
 /** What a use adds to its role and place: the value of a decision concerned, a test with an `[else]`, a name read whole. */
-type UseDetails = Pick<NameUse, 'valueId' | 'withElse' | 'readWhole' | 'mark'>
+type UseDetails = Pick<NameUse, 'valueId' | 'withElse' | 'readWhole' | 'copiedFrom' | 'mark'>
 
 /** Records the uses of names made at one place: a node, or a chapter's `[only if]`. */
 export interface UseRecorder {
@@ -63,8 +65,6 @@ export interface UseRecorder {
     readonly listRead: (place: ListPlace | null, value: ListValue | null) => void
     /** A decision that may be given any of its values: a random draw, a value taken from a list. */
     readonly givenAnyValue: (decisionId: string) => void
-    /** A decision given what another holds: any of its values the other has by name. */
-    readonly copied: (decisionId: string, fromDecisionId: string) => void
     readonly tested: (condition: StoredCondition, withElse?: boolean) => void
     /** A walk: the dungeon walked, what its marks use, each use marked with its letter, and what its every step uses. */
     readonly walked: (dungeonId: string) => void
@@ -130,18 +130,6 @@ export function useRecorders(project: ProjectDocument, names: NamesByKey): (docu
                 for (const value of project.decisions.find(decision => decision.id === decisionId)?.values ?? []) {
                     use('decision', decisionId, 'set', { valueId: value.id })
                 }
-            },
-            copied: (decisionId, fromDecisionId) => {
-                const valuesOf = (id: string) => project.decisions.find(decision => decision.id === id)?.values ?? []
-                const namesCopied = new Set(valuesOf(fromDecisionId).map(value => normalizeName(value.name)))
-                const given = valuesOf(decisionId).filter(value => namesCopied.has(normalizeName(value.name)))
-
-                given.forEach(value => { use('decision', decisionId, 'set', { valueId: value.id }) })
-
-                if (given.length === 0) {
-                    use('decision', decisionId, 'set')
-                }
-                use('decision', fromDecisionId, 'tested', READ_WHOLE)
             },
             tested: (condition, withElse = false) => { recordTest(condition, recorder, withElse) },
             walked: dungeonId => {
@@ -332,7 +320,10 @@ const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
         }
     },
     grid: gridUses,
-    copy: (node, recorder) => { recorder.copied(node.decisionId, node.fromDecisionId) },
+    copy: (node, recorder) => {
+        recorder.use('decision', node.decisionId, 'set', { copiedFrom: node.fromDecisionId })
+        recorder.use('decision', node.fromDecisionId, 'tested', READ_WHOLE)
+    },
     draw: (node, recorder) => {
         recorder.givenAnyValue(node.decisionId)
 

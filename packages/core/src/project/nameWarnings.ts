@@ -34,10 +34,11 @@ export interface NameWarning {
     valueName?: string
 }
 
-/** What the checks of a name read beside its uses: the project, and the nodes no path reaches. */
+/** What the checks of a name read beside its uses: the project, the nodes no path reaches, and the decisions it may copy. */
 interface WarningContext {
     project: ProjectDocument
     unreachableIds: ReadonlySet<string>
+    decisionsById: ReadonlyMap<string, IndexedName>
 }
 
 type NameCheck = (name: IndexedName, context: WarningContext) => NameWarning[]
@@ -55,11 +56,31 @@ function isShown(name: IndexedName, project: ProjectDocument): boolean {
     return has(name, 'shown') || shownWhen(project, name.id) !== null
 }
 
+const valueIdsOf = (name: IndexedName, ...roles: UseRole[]) =>
+    new Set(name.uses.filter(entry => roles.includes(entry.role)).flatMap(entry => entry.valueId ?? []))
+
+/** The names of the values a decision may be given, those of the decisions it copies included, each decision read once. */
+function valueNamesGiven(name: IndexedName, context: WarningContext, read = new Set<string>()): ReadonlySet<string> {
+    read.add(name.id)
+    const values = context.project.decisions.find(candidate => candidate.id === name.id)?.values ?? []
+    const givenIds = valueIdsOf(name, 'chosen', 'set')
+    const given = new Set(values.filter(value => givenIds.has(value.id)).map(value => normalizeName(value.name)))
+
+    for (const { copiedFrom } of name.uses) {
+        const source = copiedFrom === undefined || read.has(copiedFrom) ? undefined : context.decisionsById.get(copiedFrom)
+
+        if (source !== undefined) {
+            valueNamesGiven(source, context, read).forEach(valueName => given.add(valueName))
+        }
+    }
+    return given
+}
+
 /**
  * Whether the values of a decision given and not tested still matter: the player reads them, a place takes whichever
  * the decision holds, or, for a decision holding one value, the tests or an `[else]` tell the value from the others.
  */
-function untestedValuesMatter(name: IndexedName, project: ProjectDocument, givenIds: ReadonlySet<string>, testedIds: ReadonlySet<string>): boolean {
+function untestedValuesMatter(name: IndexedName, project: ProjectDocument, untestedCount: number, isEveryTestedGiven: boolean): boolean {
     if (isShown(name, project) || name.uses.some(entry => entry.readWhole === true)) {
         return true
     }
@@ -69,34 +90,34 @@ function untestedValuesMatter(name: IndexedName, project: ProjectDocument, given
     }
     // `> No = No` tested and `> Yes = Yes` left: the one value left is what the tests failing means. A test of a value
     // never given is likelier a name misspelt.
-    const isOneLeft = [...givenIds].filter(valueId => !testedIds.has(valueId)).length === 1 && [...testedIds].every(valueId => givenIds.has(valueId))
-
-    return isOneLeft || name.uses.some(entry => entry.role === 'tested' && entry.withElse === true)
+    return (untestedCount === 1 && isEveryTestedGiven) || name.uses.some(entry => entry.role === 'tested' && entry.withElse === true)
 }
 
 /** The values of a decision given but never tested, or tested but never given. */
-function valueWarnings(name: IndexedName, project: ProjectDocument, isGiven: boolean): NameWarning[] {
-    const warnings: NameWarning[] = []
-    const decision = project.decisions.find(candidate => candidate.id === name.id)
-    const valueIdsOf = (...roles: UseRole[]) => new Set(name.uses.filter(entry => roles.includes(entry.role)).flatMap(entry => entry.valueId ?? []))
-    const givenValueIds = valueIdsOf('chosen', 'set')
-    const testedValueIds = valueIdsOf('tested')
-    const isForgettable = has(name, 'tested') && !untestedValuesMatter(name, project, givenValueIds, testedValueIds)
+function valueWarnings(name: IndexedName, context: WarningContext, isGiven: boolean): NameWarning[] {
+    const { project } = context
+    const values = project.decisions.find(candidate => candidate.id === name.id)?.values ?? []
+    const givenIds = valueIdsOf(name, 'chosen', 'set')
+    const testedIds = valueIdsOf(name, 'tested')
+    const namesGiven = valueNamesGiven(name, context)
+    const neverGiven = values.filter(value => testedIds.has(value.id) && !namesGiven.has(normalizeName(value.name)))
+    // Values a copy may bring are the copied decision's to test: only those given here can be left over.
+    const untested = values.filter(value => givenIds.has(value.id) && !testedIds.has(value.id))
+    const isForgettable = has(name, 'tested') && !untestedValuesMatter(name, project, untested.length, neverGiven.length === 0)
 
-    for (const value of decision?.values ?? []) {
-        if (isGiven && testedValueIds.has(value.id) && !givenValueIds.has(value.id)) {
-            warnings.push({ severity: 'warning', code: 'valueTestedNeverGiven', name, valueName: value.name })
+    // In the order of the decision's values.
+    return values.flatMap((value): NameWarning[] => {
+        if (isGiven && neverGiven.includes(value)) {
+            return [{ severity: 'warning', code: 'valueTestedNeverGiven', name, valueName: value.name }]
         }
 
         // A decision tested as a whole may still have values nothing tests: an option renamed, a value left over.
-        if (isForgettable && givenValueIds.has(value.id) && !testedValueIds.has(value.id)) {
-            warnings.push({ severity: 'notice', code: 'valueGivenNeverTested', name, valueName: value.name })
-        }
-    }
-    return warnings
+        return isForgettable && untested.includes(value) ? [{ severity: 'notice', code: 'valueGivenNeverTested', name, valueName: value.name }] : []
+    })
 }
 
-const decisionWarnings: NameCheck = (name, { project }) => {
+const decisionWarnings: NameCheck = (name, context) => {
+    const { project } = context
     // Which way out the party took matters only where the story asks: a dungeon's decision may go untested,
     // and a dungeon nobody walks says so itself.
     const isDungeonsOwn = dungeonsOf(project).some(dungeon => dungeon.decisionId === name.id)
@@ -117,7 +138,7 @@ const decisionWarnings: NameCheck = (name, { project }) => {
         ? [{ severity: 'notice', code: 'givenNeverTested', name }]
         : []
 
-    return [...wholeWarnings, ...valueWarnings(name, project, isGiven)]
+    return [...wholeWarnings, ...valueWarnings(name, context, isGiven)]
 }
 
 const counterWarnings: NameCheck = (name, { project }) => {
@@ -187,7 +208,11 @@ export function nameWarnings(
     project: ProjectDocument,
     flow: { unreachableIds: ReadonlySet<string> },
 ): NameWarning[] {
-    const context: WarningContext = { project, unreachableIds: flow.unreachableIds }
+    const context: WarningContext = {
+        project,
+        unreachableIds: flow.unreachableIds,
+        decisionsById: new Map(index.filter(name => name.kind === 'decision').map(name => [name.id, name])),
+    }
 
     return index.flatMap(name => NAME_CHECKS[name.kind](name, context))
 }

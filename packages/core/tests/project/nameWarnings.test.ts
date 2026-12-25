@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { IndexedName, NameKind, UseRole } from '../../src/project/nameUses'
 import { nameWarnings } from '../../src/project/nameWarnings'
 import { namedProject } from '../namedProject'
+import { indexNames, storyFlow } from '../../src/project/nameIndex'
+import { storyFromText } from '../runtime/storyFromText'
 
 type UseWritten = [UseRole, (string | undefined)?, string?]
 
@@ -61,6 +63,31 @@ describe('nameWarnings', () => {
         expect(warned(readWhole(named('counter', 'trust', 'Trust', [['declared']])))).toEqual([])
         expect(warned(readWhole(named('counter', 'trust', 'Trust', [['tested']])))).toEqual(['warning counterTestedNeverChanged'])
         expect(warned(readWhole(named('decision', 'clues', 'Clues', [['set', 'key'], ['set', 'letter'], ['tested', 'key']])))).toEqual([])
+    })
+
+    it('gives a decision copied the values its source may hold, and calls none of them left over', () => {
+        const warningsOf = (condition: string) => {
+            const story = storyFromText([
+                '[decision: Tool = Hammer | Saw | Rope]',
+                '[decision: Kept = Hammer | Saw | Rope]',
+                '[decision: Last = Hammer | Saw | Rope]',
+                '[choice: Tool]',
+                '> Hammer = Hammer',
+                '> Saw = Saw',
+                '[set: Kept = {Tool}]',
+                '[set: Last = {Kept}]',
+                '[set: Tool = {Last}]',
+                `[if: ${condition}]`,
+                'Yes.',
+                '[end]',
+            ])
+
+            return nameWarnings(indexNames(story.project, story.chapters), story.project, storyFlow(story.chapters, []))
+                .map(warning => `${warning.name.name} ${warning.valueName ?? ''} ${warning.code}`)
+        }
+
+        expect(warningsOf('Last is Hammer')).toEqual([])
+        expect(warningsOf('Last is Rope')).toEqual(['Last Rope valueTestedNeverGiven'])
     })
 
     it('leaves alone the counters of the player\'s clock, which nothing in the story changes', () => {

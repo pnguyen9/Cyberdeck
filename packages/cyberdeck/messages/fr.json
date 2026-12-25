@@ -178,7 +178,7 @@
     "storyboard.inlineStaging": "{command}, après «\u00a0…{textBefore}\u00a0»",
     "storyboard.scene": "Scène",
     "storyboard.playedFrom": "Appelée depuis\u00a0:",
-    "storyboard.playedFromNowhere": "Rien n’appelle encore cette scène.",
+    "storyboard.playedFromNowhere": "Aucun chapitre ne mène encore à cette scène.",
     "storyboard.openScene": "Ouvrir la scène",
     "storyboard.chapter": "Chapitre",
     "storyboard.chapters": "Chapitres",

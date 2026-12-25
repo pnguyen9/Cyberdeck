@@ -19,6 +19,7 @@ const scroll = useEditorSurroundings().sidewaysScroll({ content: () => content.v
     <div
         ref="content"
         class="content"
+        tabindex="-1"
         @scroll="scroll.contentScrolled"
     >
         <div
