@@ -178,6 +178,7 @@ describe('the shelf of samples', () => {
         const storage = memoryStorage()
         const record = createSampleRecord(() => storage)
         const entries = shallowRef<LibraryEntry[]>([])
+        const isLoaded = shallowRef(true)
         const checks: string[] = []
         const refreshed: string[] = []
         const { screen, focused } = fakeScreen()
@@ -185,6 +186,7 @@ describe('the shelf of samples', () => {
         const shelf = inScope(() => useSampleShelf({
             samples: [sample],
             entries,
+            isLoaded,
             library: () => ({ install }),
             record,
             loadSample: options.loadSample ?? (() => Promise.resolve(new Uint8Array([1]))),
@@ -200,8 +202,19 @@ describe('the shelf of samples', () => {
             screen,
         }))
 
-        return { shelf, record, entries, checks, refreshed, focused }
+        return { shelf, record, entries, isLoaded, checks, refreshed, focused }
     }
+
+    it('waits for the library to be read before saying where the samples stand, one installed never offered meanwhile', () => {
+        const { shelf, record, entries, isLoaded } = shelfOver(() => Promise.resolve(outcome))
+
+        isLoaded.value = false
+        expect(shelf.shelf.value).toEqual([])
+        record.write(ME, sample.id, sample.hash)
+        entries.value = [{ ...someGame('Knee Deep').entry, id: sampleGameId(sample.id) }]
+        isLoaded.value = true
+        expect(shelf.shelf.value.map(({ state }) => state)).toEqual(['update'])
+    })
 
     it('adds a sample, noting what it installed, telling it by its card, and focusing it', async () => {
         const { shelf, record, entries, refreshed, focused } = shelfOver(() => {

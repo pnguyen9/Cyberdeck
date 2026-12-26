@@ -9,13 +9,19 @@ import type { PageLayout } from '../pagination/paginate'
 const speakerSuspectedIn = (text: string) => parseLine(text).problems.find(problem => problem.code === 'speakerWithoutDash')?.subject
 
 /**
- * The names that open a page of the chapter only because the import cut a paragraph there. In
+ * The names that open a page of the documents only because the import cut a paragraph there. In
  * `Level 2! Max HP: 12.`, cut after its first sentence, the second page starts with `Max HP:`, which
  * nobody wrote as the start of a line.
  */
-function openingsMadeByCuts(project: ProjectDocument, chapter: ChapterDocument, layout: PageLayout, language: string): Set<string> {
+function openingsMadeByCuts(
+    project: ProjectDocument,
+    documents: readonly ChapterDocument[],
+    layout: PageLayout,
+    language: string,
+): Set<string> {
     const joins = pageJoiner(project, layout, language)
-    const lists = [chapter.nodes, ...flattenStoredNodes(chapter.nodes).flatMap(node => innerListsOf(node).map(list => list.nodes))]
+    const lists = documents.flatMap(({ nodes }) =>
+        [nodes, ...flattenStoredNodes(nodes).flatMap(node => innerListsOf(node).map(list => list.nodes))])
 
     return new Set(lists.flatMap(nodes => nodes.flatMap((node, index) => {
         const previous = nodes[index - 1]
@@ -29,18 +35,18 @@ function openingsMadeByCuts(project: ProjectDocument, chapter: ChapterDocument, 
     })))
 }
 
-/** The problems of the chapter's text edited, but the dashes missing where the import itself cut the page. */
+/** The problems of a text written over the documents, but the dashes missing where the import itself cut their pages. */
 export function withoutCutPageOpenings(
     problems: ImportProblem[],
     project: ProjectDocument,
-    chapter: ChapterDocument,
+    documents: readonly ChapterDocument[],
     layout: PageLayout,
     language: string,
 ): ImportProblem[] {
     if (!problems.some(problem => problem.code === 'speakerWithoutDash')) {
         return problems
     }
-    const openings = openingsMadeByCuts(project, chapter, layout, language)
+    const openings = openingsMadeByCuts(project, documents, layout, language)
 
     return problems.filter(problem => problem.code !== 'speakerWithoutDash' || !openings.has(problem.subject ?? ''))
 }

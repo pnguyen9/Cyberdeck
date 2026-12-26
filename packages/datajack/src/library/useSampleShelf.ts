@@ -16,6 +16,8 @@ import { installSample } from './sampleRecord'
 export interface SampleShelfDependencies {
     samples: readonly SampleIndexEntry[]
     entries: Readonly<Ref<readonly LibraryEntry[]>>
+    /** Whether the library was read: until then, nothing tells which samples are in it. */
+    isLoaded: Readonly<Ref<boolean>>
     library: () => Pick<GameLibrary, 'install'>
     /** What the shelf installed in each profile's library. */
     record: Pick<SampleRecord, 'read' | 'write'>
@@ -44,7 +46,7 @@ export interface ShownSampleReport {
 }
 
 export function useSampleShelf(dependencies: SampleShelfDependencies) {
-    const { samples, entries, record, profileId, about, messages, describeError, screen } = dependencies
+    const { samples, entries, isLoaded, record, profileId, about, messages, describeError, screen } = dependencies
     /** What the shelf installed, read again after each installation. */
     const installed = ref(record.read(profileId()))
     /** The sample being loaded, whose button waits. */
@@ -60,7 +62,11 @@ export function useSampleShelf(dependencies: SampleShelfDependencies) {
         return state === 'add' ? messages().addToLibrary : messages().updateSample
     }
 
+    /** The samples with where each stands, none until the library was read: one installed would be offered as if it were not. */
     const shelf = computed(() => {
+        if (!isLoaded.value) {
+            return []
+        }
         const libraryIds = new Set(entries.value.map(entry => entry.id))
 
         return samples.map(sample => {

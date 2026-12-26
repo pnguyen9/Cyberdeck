@@ -14,6 +14,7 @@ import type { PageLayout } from '../pagination/paginate'
 import { storeImport, type KnownScene, type StoredImport } from '../storing/storeImport'
 import { omit } from '../shared/omit'
 import { required } from '../shared/required'
+import { withoutCutPageOpenings } from './cutPageOpenings'
 import { knownNamesFor, type NamePlaces } from './importNames'
 
 export interface ImportPreview {
@@ -98,8 +99,10 @@ export function previewImport(
         knownCharacterNames: project.characters.map(character => character.name),
         knownPositionNames: project.positions.map(position => position.name),
     })
+    const language = result.language ?? options.language ?? firstLanguageOf(project)
     const problems = [
-        ...result.problems,
+        // A chapter exported as text comes back with each page on its own line, those the import had cut included.
+        ...withoutCutPageOpenings(result.problems, project, options.places?.documents ?? [], layout, language),
         ...checkReferences(result, {
             ...(options.knownNames ?? knownNamesFor(project, options.places)),
             styleClasses: checkAuthorCss(project.css).classes,
@@ -113,7 +116,7 @@ export function previewImport(
         problems,
         hasErrors: problems.some(problem => problem.severity === 'error'),
         knownScenes: scenes.map(scene => ({ name: scene.title ?? '', id: scene.id, stopValues: stopWalkingValues([scene]) })),
-        language: result.language ?? options.language ?? firstLanguageOf(project),
+        language,
     }
 }
 

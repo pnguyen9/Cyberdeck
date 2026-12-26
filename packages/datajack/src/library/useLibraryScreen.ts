@@ -83,7 +83,14 @@ export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
         tell: status.tellPin,
     })
     const panel = useLibraryPanel({ games, questions, profileId, openGames, screen, locale, messages })
-    const sampleShelf = useSampleShelf({ ...dependencies, profileId, entries: games.entries, record: sampleRecord, refresh: games.refresh })
+    const sampleShelf = useSampleShelf({
+        ...dependencies,
+        profileId,
+        entries: games.entries,
+        isLoaded: games.isLoaded,
+        record: sampleRecord,
+        refresh: games.refresh,
+    })
 
     return { status, questions, games, files, folderGames, pin, panel, sampleShelf, pinAsked: asked, pinDone, pinClosed }
 }

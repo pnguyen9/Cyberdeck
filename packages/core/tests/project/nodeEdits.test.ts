@@ -3,6 +3,7 @@ import {
     applyImport,
     applyNodeEdit,
     createProject,
+    exportText,
     flattenStoredNodes,
     NodeEditError,
     nodesText,
@@ -108,6 +109,17 @@ describe('editing a page as text', () => {
         expect(codesOf({ type: 'whole' }, nodesText(state.project, chapter.nodes))).toEqual([])
         expect(codesOf({ type: 'replace', nodeId: page.id }, nodesText(state.project, [page]))).toEqual([])
         expect(codesOf({ type: 'replace', nodeId: page.id }, 'Max HP: twelve.\nMarie: Well done.')).toEqual(['speakerWithoutDash'])
+    })
+
+    it('takes such a page as narration too when its chapter, exported as text, is imported back', () => {
+        const { project, chapters } = projectFrom(['# One', 'The whole party has gained a level at last. Max HP: twelve for Wren and nineteen for Bryn.'])
+        const text = exportText(project, chapters, { declareDecisions: false })
+        const places = { documents: chapters, words: englishStoryWords }
+        const codesOf = (written: string) => previewImport(written, project, monospaceLayout, { places }).problems.map(problem => problem.code)
+
+        expect(text).toContain('\nMax HP: twelve')
+        expect(codesOf(text)).toEqual([])
+        expect(codesOf(`${text}Marie: Well done.`)).toEqual(['speakerWithoutDash'])
     })
 
     it('points out a dash forgotten after a page written on its own', () => {

@@ -75,7 +75,7 @@ export function previewNodeEdit(
     })
     const preview = chapter === undefined
         ? imported
-        : { ...imported, problems: withoutCutPageOpenings(imported.problems, project, chapter, layout, imported.language) }
+        : { ...imported, problems: withoutCutPageOpenings(imported.problems, project, [chapter], layout, imported.language) }
     // A page edited lies inside a chapter: a heading or a condition on the whole chapter has no place there.
     const onlyIfLine = preview.result.chapters.some(edited => edited.condition !== undefined)
         ? text.split('\n').findIndex(line => /\[\s*only if\s*:/i.test(line))
