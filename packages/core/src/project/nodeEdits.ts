@@ -6,7 +6,6 @@ import type { PageLayout } from '../pagination/paginate'
 import { insertNodes, replaceNode, type DropSlot } from '../storyboard/storyboard'
 import type { KnownNames } from '../importer/knownNames'
 import type { StoryWords } from '../storyboard/storyWords'
-import { withoutCutPageOpenings } from './cutPageOpenings'
 import { previewImport, type ImportPreview } from './importEdits'
 import { knownNamesFor } from './importNames'
 
@@ -68,14 +67,12 @@ export function previewNodeEdit(
     knownNames?: KnownNames,
 ): ImportPreview {
     const chapter = chapters.find(candidate => candidate.id === chapterId)
-    const imported = previewImport(text, project, layout, {
+    const preview = previewImport(text, project, layout, {
         isInsideLoop: chapter !== undefined && editsInsideLoop(chapter, target),
         scenes: chapters,
+        places: { documents: chapter === undefined ? [] : [chapter], words },
         knownNames: knownNames ?? knownNamesForEdit(project, chapters, chapterId, target, words),
     })
-    const preview = chapter === undefined
-        ? imported
-        : { ...imported, problems: withoutCutPageOpenings(imported.problems, project, [chapter], layout, imported.language) }
     // A page edited lies inside a chapter: a heading or a condition on the whole chapter has no place there.
     const onlyIfLine = preview.result.chapters.some(edited => edited.condition !== undefined)
         ? text.split('\n').findIndex(line => /\[\s*only if\s*:/i.test(line))

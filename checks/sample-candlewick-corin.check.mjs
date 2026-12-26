@@ -12,6 +12,7 @@ import {
     cards,
     clickOptionHolding,
     COCOON_ROUTE,
+    enterUndercroft,
     face,
     hasOptions,
     isOnStreet,
@@ -19,6 +20,7 @@ import {
     partyGaugeLabels,
     placeName,
     playOn,
+    startAtStreet,
     startPinned,
     UNDERCROFT_ROUTE,
     walk,
@@ -187,24 +189,14 @@ async function switchToEnglishWhileWalking(page) {
 async function freeCorin(page, url) {
     await createProfile(page, url, 'Pascal')
     await addSample(page, CANDLEWICK)
-    await openGame(page, CANDLEWICK)
-    await startPinned(page)
-    await page.waitFor('.viewport .text')
-    await pause(600)
     // The first floor's check records the picks, the held buttons and the struck card: none are recorded here.
     const freeing = {
         pages: [], picks: [{}, {}, {}], held: true, struck: true, foesInside: true, cocoon: null, corinOptions: null,
         preferred: ['Corin throws lamp oil'], burning: null,
     }
 
-    await playOn(page, freeing, isOnStreet)
-    await page.press('ArrowUp')
-    await pause(800)
-    await playOn(page, freeing, isOnStreet)
-    await face(page, 'The undercroft door')
-    await page.press('ArrowUp')
-    await pause(400)
-    await playOn(page, freeing)
+    await startAtStreet(page, freeing)
+    await enterUndercroft(page, freeing)
     await walk(page, COCOON_ROUTE, freeing)
     page.check('at the west corridor\'s dead end, the lamplighter hangs in a cocoon, to free or leave', freeing.cocoon, ['Cut him free', 'Leave him for now'])
     page.check('freed from the moth guarding him, Corin joins as a fourth card, filling the right column, weak from the silk', [

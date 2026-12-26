@@ -72,26 +72,32 @@ function drawUpright(context: CanvasRenderingContext2D, picture: UprightPicture,
     context.restore()
 }
 
-/** The side of the square a picture lying on the floor is turned on before it is laid flat, in pixels. */
-const FLOOR_SIDE = 1024
+/** The largest side of the square a picture lying on the floor is turned on before it is laid flat, in pixels. */
+const LARGEST_FLOOR_SIDE = 1024
 
-/** Draws a picture flat on a square's floor: turned the way the party faces on a canvas of its own, then laid down strip by strip. */
+/**
+ * Draws a picture flat on a square's floor: turned the way the party faces on a canvas of its own, as wide as the square's
+ * near edge on the sheet, then laid down strip by strip.
+ */
 function drawOnFloor(context: CanvasRenderingContext2D, { place }: FloorPicture, image: HTMLImageElement) {
+    const strips = floorStrips(place, SKETCH_HEIGHT / context.canvas.height)
+    const nearEdge = (strips.at(-1)?.width ?? 0) / SKETCH_WIDTH * context.canvas.width
+    const side = Math.min(LARGEST_FLOOR_SIDE, Math.ceil(nearEdge))
     const turned = document.createElement('canvas')
 
-    turned.width = FLOOR_SIDE
-    turned.height = FLOOR_SIDE
+    turned.width = side
+    turned.height = side
     const turnedContext = turned.getContext('2d', { willReadFrequently: true })
 
-    if (turnedContext === null) {
+    if (turnedContext === null || side === 0) {
         return
     }
-    turnedContext.translate(FLOOR_SIDE / 2, FLOOR_SIDE / 2)
+    turnedContext.translate(side / 2, side / 2)
     turnedContext.rotate(-place.quarterTurns * Math.PI / 2)
-    turnedContext.drawImage(image, -FLOOR_SIDE / 2, -FLOOR_SIDE / 2, FLOOR_SIDE, FLOOR_SIDE)
+    turnedContext.drawImage(image, -side / 2, -side / 2, side, side)
 
-    for (const { from, to, left, top, width, height } of floorStrips(place, SKETCH_HEIGHT / context.canvas.height)) {
-        context.drawImage(turned, 0, from * FLOOR_SIDE, FLOOR_SIDE, (to - from) * FLOOR_SIDE, left, top, width, height)
+    for (const { from, to, left, top, width, height } of strips) {
+        context.drawImage(turned, 0, from * side, side, (to - from) * side, left, top, width, height)
     }
     // Sized to nothing, it gives its memory back at once.
     turned.width = 0

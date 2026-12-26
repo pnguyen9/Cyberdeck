@@ -284,6 +284,15 @@ describe('marks played also when observed', () => {
         expect(withMark('play Carving, when observed, also when observed')).toEqual(['6 invalidMark C: play Carving, when observed, also when observed'])
     })
 
+    it('is left out with the line in a language the line is not written in, so that the text imports back', () => {
+        const { project, chapters } = storyFromText(CORRIDOR.map(line =>
+            line.startsWith('[at L') ? '[at L: shown on the map, "Wax runs down the wall.", also when observed]' : line))
+        const french = exportText(project, chapters, { declareDecisions: true, language: 'fr' })
+
+        expect(french).toContain('[at L: shown on the map]')
+        expect(problemsOf(french.split('\n')).filter(problem => problem.includes('invalidMark'))).toEqual([])
+    })
+
     it('is written back as written, and needs Datajack 3.18', () => {
         const { project, chapters } = story()
 

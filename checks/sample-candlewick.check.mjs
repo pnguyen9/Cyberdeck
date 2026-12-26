@@ -12,7 +12,7 @@
 // halls, their seal door pressed in the ledger's order, and to the wax hive, its comb humming the tune of its door, where
 // a spare candle is lit at camp. The moths beaten leave wax pennies and experience, and the party reaches level 2, its
 // experience shown in the party check and on no card. Corin and the French game are sample-candlewick-corin's.
-import { addSample, createProfile, openGame, pause, shownStep } from './harness.mjs'
+import { addSample, createProfile, pause, shownStep } from './harness.mjs'
 import { isWalking } from './walking.mjs'
 import {
     arrow,
@@ -36,7 +36,7 @@ import {
     placeName,
     playOn,
     sign,
-    startPinned,
+    startAtStreet,
     targets,
     topLeftGauges,
     turnAround,
@@ -93,17 +93,13 @@ async function climbBackAndDown(page, seen) {
 export default async function check(page, { url, output }) {
     await createProfile(page, url, 'Pascal')
     await addSample(page, CANDLEWICK)
-    await openGame(page, CANDLEWICK)
-    await startPinned(page)
-    await page.waitFor('.viewport .text')
-    await pause(600)
     const seen = {
         pages: [], picks: [], confirm: null, held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null,
         corinOptions: null, targetsMet: new Set(), pageShots: PAGE_SHOTS, levelCard: null, beaten: [], loneSprite: null, pairSprites: null,
         pairBeaten: null,
     }
 
-    await playOn(page, seen, isOnStreet)
+    await startAtStreet(page, seen)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
     page.check('no candle is counted before Hesper hands one over', await topLeftGauges(page), [])
     await page.screenshot('street')

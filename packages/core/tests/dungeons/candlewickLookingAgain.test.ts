@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { marksByLetter } from '../../src/format/dungeons'
+import { marksByLetter, squaresMarked } from '../../src/format/dungeons'
 import { StoryRuntime, type PlayableStory } from '../../src/index'
 import { playOn, type Played } from './candlewickPlay'
 import { candlewick, candlewickInFrench, CHECK_SEED, chooser, counterOf, readOn, required, setCounter } from './candlewickStory'
@@ -59,9 +59,8 @@ function onFloor(floor: FloorName, values: Readonly<Record<string, string>> = {}
         /** Puts the party on a mark's square, nothing playing, then makes camp there and looks around. */
         look: (letter: string) => {
             const dungeon = required(story.project.dungeons?.find(candidate => candidate.name === floor))
-            const row = dungeon.rows.findIndex(squares => squares.includes(letter))
 
-            runtime.change({ type: 'party', square: { column: required(dungeon.rows[row]).indexOf(letter) + 1, row: row + 1 } })
+            runtime.change({ type: 'party', square: required(squaresMarked(dungeon, letter)[0]) })
             runtime.openWalkMenu()
             read()
             pick('Look')
@@ -140,7 +139,7 @@ describe('looking around the Candlewick Undercroft', () => {
 
     it('gives what a square holds once, however often the party looks', () => {
         const run = onFloor('Undercroft')
-        const before = required(counterOf(run.runtime, story, 'Salve') ?? 0)
+        const before = counterOf(run.runtime, story, 'Salve') ?? 0
 
         run.reach('C')
         run.look('C')

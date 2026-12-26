@@ -1,7 +1,6 @@
 import {
     chapterIn,
     definitionsText,
-    knownNamesForEdit,
     nodesText,
     previewDefinitions,
     previewNodeEdit,
@@ -50,8 +49,7 @@ describe.each(SAMPLES)('the sample $id opened in the editor', sample => {
 
                 for (const { target, nodes } of opened) {
                     const text = nodesText(project, nodes, scenesRead, language)
-                    const knownNames = knownNamesForEdit(project, documents, document.id, target, words)
-                    const preview = previewNodeEdit(text, project, documents, document.id, target, PAGE_LAYOUT, words, knownNames)
+                    const preview = previewNodeEdit(text, project, documents, document.id, target, PAGE_LAYOUT, words)
 
                     problems.push(...preview.problems.map(problem => `${language}, ${document.title ?? ''}, ${target.type}: ${JSON.stringify(problem)}`))
                 }

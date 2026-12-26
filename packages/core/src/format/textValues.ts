@@ -7,11 +7,20 @@ import { textsShownBy } from './storyNodes'
 /** Names given by players are cut to this many characters, so that pages written with them still fit. */
 export const MAXIMUM_ASKED_NAME_LENGTH = 12
 
+/** The digits a counter is measured as, for one without decimals, and for the whole part of one with some. */
+export interface CounterRoom {
+    plain: string
+    beforeDecimals: string
+}
+
 /**
- * A counter is measured as this many digits: what most stories count. A page showing a longer number may take one more
- * line, which the text box grows to hold; room kept for one everywhere would cut pages that fit.
+ * What most stories count. A page showing a longer number may take one more line, which the text box grows to hold;
+ * room kept for one everywhere would cut pages that fit.
  */
-const COUNTER_WIDTH = '0000'
+const COUNTER_ROOM: CounterRoom = { plain: '0000', beforeDecimals: '0,000' }
+
+/** The room pages imported before Cyberdeck 3.18 were cut with: a stored page stays cut as it was until edited. */
+export const COUNTER_ROOM_BEFORE_3_18: CounterRoom = { plain: '-0000000', beforeDecimals: '-0,000,000' }
 
 /**
  * `{Hour}` in a text: where a value the story keeps goes. The value may be a name the player gave, a
@@ -51,12 +60,12 @@ export function placeholdersAsWritten(text: string): string[] {
 /** The texts each value may show, by name normalised: pages are cut for the widest of them. */
 export type PossibleValues = ReadonlyMap<string, readonly string[]>
 
-/** What each value of the project may show: a counter's numbers, a decision's values, a name given. */
-export function possibleValues(project: ProjectDocument): Map<string, string[]> {
+/** What each value of the project may show: a counter's numbers, with room for `counterRoom`, a decision's values, a name given. */
+export function possibleValues(project: ProjectDocument, counterRoom: CounterRoom = COUNTER_ROOM): Map<string, string[]> {
     const possible = new Map<string, string[]>()
 
     for (const counter of project.counters) {
-        possible.set(normalizeName(counter.name), counterTexts(writtenAmount(counter.initial, counter), counter.decimals ?? 0))
+        possible.set(normalizeName(counter.name), counterTexts(writtenAmount(counter.initial, counter), counter.decimals ?? 0, counterRoom))
     }
 
     for (const decision of project.decisions) {
@@ -77,8 +86,8 @@ export function possibleValues(project: ProjectDocument): Map<string, string[]> 
  * What a counter may show: its first number, or one as long as most stories count.
  * With decimals, it is written as languages write them, with a thousands separator.
  */
-export function counterTexts(initial: string, decimals = 0): string[] {
-    return [decimals === 0 ? COUNTER_WIDTH : `0,000.${'0'.repeat(decimals)}`, initial]
+export function counterTexts(initial: string, decimals = 0, room: CounterRoom = COUNTER_ROOM): string[] {
+    return [decimals === 0 ? room.plain : `${room.beforeDecimals}.${'0'.repeat(decimals)}`, initial]
 }
 
 /** Adds what a value may also show to `possible`, keeping what it had. */

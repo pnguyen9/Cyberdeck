@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Cyberdeck
+- **A dash forgotten before a character is always pointed out**, even when the character's name also opens a page cut
+  from a longer paragraph.
+- **Pages with counters cut by an earlier version are no longer taken for dialogue missing its dash** either: 3.18.0
+  only recognised those it had cut itself.
+- **A story exported in a language where a square's line is not translated yet imports back**: `once` and
+  `also when observed`, written without the line, were refused.
+
+### Datajack
+- **Pictures lying on the floor take less memory to draw**, on phones above all.
+
 ## 3.18.0 — 2026-12-26
 
 ### Writing

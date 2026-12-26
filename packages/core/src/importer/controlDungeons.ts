@@ -219,7 +219,7 @@ export function playsTogether(parts: PlayedParts): boolean {
 /** The phrases of a sentence, read in order. Null when one does not read, or when they do not go together. */
 function readMarkParts(sentence: string): MarkParts | null {
     // `play Old carving when observed` reads as the phrases `play Old carving` and `when observed`, `also` going with the latter.
-    const parts = readPhrases(sentence.replace(/(?<=[^,\s])\s+(?<!(?:^|[,\s])also\s+)((?:also\s+)?when\s+observed)\s*(?=,|$)/gi, ', $1'), PHRASES, {})
+    const parts = readPhrases(sentence.replace(/(?:\s*,\s*|\s+)((?:also\s+)?when\s+observed)\s*(?=,|$)/gi, ', $1'), PHRASES, {})
 
     if (parts === null) {
         return null

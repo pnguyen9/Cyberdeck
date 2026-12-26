@@ -1,6 +1,6 @@
 import { firstLanguageOf } from '../format/languages'
 import type { ChapterDocument, ProjectDocument, StoredNode, StoredPage } from '../format/storyFormat'
-import { possibleValues } from '../format/textValues'
+import { possibleValues, type PossibleValues } from '../format/textValues'
 import { measuringValues } from '../pagination/measuringValues'
 import type { PageLayout } from '../pagination/paginate'
 import { splitClauses, splitSentences } from '../pagination/splitText'
@@ -47,7 +47,7 @@ export function exportText(project: ProjectDocument, chapters: readonly ChapterD
     const writer = new TextWriter(
         project,
         [...(options.allScenes ?? []), ...(options.scenes ?? [])],
-        options.paragraphsAsWrittenFor === undefined ? null : pageJoiner(project, options.paragraphsAsWrittenFor, language),
+        options.paragraphsAsWrittenFor === undefined ? null : pageJoiner(options.paragraphsAsWrittenFor, language, possibleValues(project)),
         language,
     )
 
@@ -122,8 +122,9 @@ type PageJoiner = (previous: StoredPage, next: StoredPage) => boolean
 /** The end of a sentence: its mark, then any closing quote or bracket. */
 const SENTENCE_END = /[.!?…。！？][)"'»”’」』]*\s*$/u
 
-export function pageJoiner(project: ProjectDocument, layout: PageLayout, language: string): PageJoiner {
-    const measureText = measuringValues(layout.measureText, possibleValues(project))
+/** The joiner of pages cut in a layout, each `{…}` measured as the widest of its `possible` values. */
+export function pageJoiner(layout: PageLayout, language: string, possible: PossibleValues): PageJoiner {
+    const measureText = measuringValues(layout.measureText, possible)
 
     return (previous, next) => {
         if (next.commandsBefore.length > 0 || previous.kind !== next.kind || previous.speakerId !== next.speakerId) {

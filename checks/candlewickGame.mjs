@@ -428,11 +428,9 @@ export async function walk(page, route, seen, shots = {}) {
 
 /**
  * Opens the sample in the library and starts it, then plays on to the lane's street. What was seen on the way, as `playOn`
- * keeps it.
+ * keeps it, in `seen` when given.
  */
-export async function startAtStreet(page) {
-    const seen = { pages: [], picks: [], confirm: null, held: null, struck: null, foesInside: null, foeCards: null }
-
+export async function startAtStreet(page, seen = { pages: [], picks: [], confirm: null, held: null, struck: null, foesInside: null, foeCards: null }) {
     await openGame(page, CANDLEWICK)
     await startPinned(page)
     await page.waitFor('.viewport .text')

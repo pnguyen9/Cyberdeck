@@ -122,6 +122,26 @@ describe('editing a page as text', () => {
         expect(codesOf(`${text}Marie: Well done.`)).toEqual(['speakerWithoutDash'])
     })
 
+    it('points out a dash forgotten before a character, even one whose name opens a page cut from its paragraph', () => {
+        const state = projectFrom(['— Marie: Hello.', 'The whole party stops at the foot of the stairs. Marie: that was the name on the door they had found.'])
+        const chapter = required(state.chapters[0])
+        const page = required(flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text.startsWith('Marie:')))
+        const written = `${nodesText(state.project, chapter.nodes)}\nMarie: Well done.`
+
+        expect(page).toBeDefined()
+        expect(edit(state, { type: 'whole' }, written).preview.problems.at(-1)?.code).toBe('speakerWithoutDash')
+    })
+
+    it('takes as narration a page cut while counters were given room for seven digits and a sign', () => {
+        const state = projectFrom(['[counter: Level = 1]', '[counter: Wren = 12]', 'First.', 'Second.'])
+        const chapter = required(state.chapters[0])
+        const texts = ['Level {Level} for {Wren}, all of you!', 'Max HP: {Wren} for Wren, and not one more.']
+        const pages = flattenStoredNodes(chapter.nodes).filter((node): node is StoredPage => node.type === 'page')
+        const cut = { ...chapter, nodes: pages.map((page, index) => ({ ...page, text: required(texts[index]) })) }
+
+        expect(edit({ ...state, chapters: [cut] }, { type: 'whole' }, nodesText(state.project, cut.nodes)).preview.problems).toEqual([])
+    })
+
     it('points out a dash forgotten after a page written on its own', () => {
         const state = projectFrom(['Hello.', 'Bye.'])
         const chapter = required(state.chapters[0])

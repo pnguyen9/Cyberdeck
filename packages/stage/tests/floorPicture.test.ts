@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { required } from '@cyberdeck/core'
 import { floorStrips } from '../src/player/floorPicture'
-
-const required = <Value>(value: Value | undefined): Value => {
-    if (value === undefined) {
-        throw new Error('Missing value')
-    }
-    return value
-}
 
 describe('a picture laid on a square’s floor', () => {
     it('shows the whole picture, its top at the square’s far edge, each strip meeting the next', () => {

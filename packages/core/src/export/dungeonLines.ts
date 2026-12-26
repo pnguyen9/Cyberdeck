@@ -72,6 +72,9 @@ export function markPhrases(
 ): string[] {
     const shown = project.characters.find(character => character.id === mark.showCharacterId)
     const wayOut = project.decisions.find(decision => decision.id === dungeon.decisionId)?.values.find(value => value.id === mark.wayOutValueId)
+    // `once` and `also when observed` tell when something plays: they go with a line the language does not have yet.
+    const played = playedPhrases(mark, project, documents, language)
+    const isPlayed = played.length > 0
 
     return [
         ...(mark.door === undefined ? [] : ['door']),
@@ -80,10 +83,10 @@ export function markPhrases(
         ...(shown === undefined ? [] : [shownPhrase(shown.name, mark, project)]),
         ...(mark.onMap === undefined ? [] : ['shown on the map']),
         ...namedPhrase(mark.named, language),
-        ...playedPhrases(mark, project, documents, language).map(phrase => mark.observed === true ? `${phrase} when observed` : phrase),
-        ...(mark.once === undefined ? [] : ['once']),
+        ...played.map(phrase => mark.observed === true ? `${phrase} when observed` : phrase),
+        ...(mark.once === undefined || !isPlayed ? [] : ['once']),
         ...(mark.condition === undefined ? [] : [`only if ${conditionText(mark.condition, project)}`]),
-        ...(mark.alsoObserved === undefined ? [] : ['also when observed']),
+        ...(mark.alsoObserved === undefined || !isPlayed ? [] : ['also when observed']),
     ]
 }
 
