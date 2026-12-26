@@ -811,6 +811,10 @@ export interface Messages {
             readonly whenObserved: string
             /** Section 28, “Dungeons to walk”, under “Something to look at”: a paragraph following an example of story text, which stays in English. */
             readonly partySquare: string
+            /** Section 28, “Dungeons to walk”, under “Something to look at”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly alsoObserved: string
+            /** Section 28, “Dungeons to walk”, under “Something to look at”: a paragraph following an example of story text, which stays in English. */
+            readonly sceneTells: string
         }
         /** The part of section 28, “Dungeons to walk”, headed “A door that waits for its key”. */
         readonly lockedDoor: {
@@ -869,6 +873,8 @@ export interface Messages {
             readonly showPicture: string
             /** Section 28, “Dungeons to walk”, under “Things standing in squares”: a paragraph leading into the example of story text below it, which stays in English. */
             readonly onlyWhile: string
+            /** Section 28, “Dungeons to walk”, under “Things standing in squares”: a paragraph leading into the example of story text below it, which stays in English. */
+            readonly onFloor: string
         }
         /** The part of section 28, “Dungeons to walk”, headed “The map”. */
         readonly theMap: {

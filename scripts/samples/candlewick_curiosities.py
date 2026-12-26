@@ -27,6 +27,8 @@ TALLOW = '#f2e4b6'
 SILK = '#ddd6ca'
 CANDLE = '#ffcf7a'
 FLOOR = -0.5
+# The side of a picture lying on the floor, which the engine lays flat on its square.
+FLOOR_SIDE = 1024
 
 
 def place(across, height, depth=0.0):
@@ -119,19 +121,24 @@ def wax_crate():
 
 
 def wax_drips():
-    """A trail of wax drips on the floor, still soft and glossy, leading away down the passage."""
+    """
+    A trail of wax drips lying on the floor, drawn from above as the map is, north at the top: it runs from west to east,
+    each drip drawn out to a tail the way the moths went, still soft and glossy.
+    """
     defs = Defs('drips-')
     wax = defs.radial('wax', '#fffaf0', '#c8b48a', 0.4, 0.35, 0.8)
+    drip = ('<path d="M{0:.1f} {1:.1f} C{0:.1f} {2:.1f} {3:.1f} {2:.1f} {4:.1f} {5:.1f} C{3:.1f} {6:.1f} {0:.1f} {6:.1f} {0:.1f} {1:.1f} Z" '
+            'fill="{7}" stroke="#6a5a3a" stroke-width="5" stroke-linejoin="round"/>{8}')
     drips = ''
-    for index in range(11):
-        depth = 0.02 + index * 0.16
-        across = 0.06 * ((index % 3) - 1) + 0.04 * (index % 2)
-        centre_x, centre_y = place(across, FLOOR, depth)
-        size = scale_at(depth)
-        drips += ('<ellipse cx="{0:.1f}" cy="{1:.1f}" rx="{2:.1f}" ry="{3:.1f}" fill="{4}" stroke="#6a5a3a" stroke-width="{5:.1f}"/>{6}').format(
-            centre_x, centre_y, (34 + (index * 7) % 18) * size, (11 + index % 3 * 2) * size, wax, 3 * size,
-            shine(centre_x - 8 * size, centre_y - 3 * size, 9 * size, 3 * size, -5, 0.7))
-    return picture(defs, drips)
+    for index in range(9):
+        left = 60 + index * 104
+        middle = FLOOR_SIDE / 2 + (-58, 46, -14, 62, -40, 20)[index % 6]
+        length, half = 74 + index * 7 % 26, 22 + index % 3 * 5
+        drips += drip.format(left, middle, middle - half * 1.5, left + length * 0.5, left + length, middle, middle + half * 1.5, wax,
+                             shine(left + length * 0.28, middle - half * 0.4, 13, 6, 0, 0.7))
+        drips += '<circle cx="{0:.1f}" cy="{1:.1f}" r="{2}" fill="{3}" stroke="#6a5a3a" stroke-width="4"/>'.format(
+            left + length + 14, middle + (index % 2 * 2 - 1) * 26, 7 + index % 3 * 2, wax)
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{0}" viewBox="0 0 {0} {0}">{1}{2}</svg>'.format(FLOOR_SIDE, defs.svg(), drips)
 
 
 # ------------------------------------------------------------------------------------------ the deep vaults

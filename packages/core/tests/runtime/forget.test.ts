@@ -54,6 +54,6 @@ describe('format 2.0', () => {
                 '1.0', '1.1', '1.5', '2.0', '2.1', '2.2', '3.0', '3.1', '3.2', '3.3', '3.4', '3.7', '3.8', '3.13', '3.14', '3.15', '3.16', '3.17',
                 '3.18', '3.19', '4.0', '0.9', 'two',
             ].map(isSupportedFormatVersion),
-        ).toEqual([true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false])
+        ).toEqual([...Array.from({ length: 19 }, () => true), false, false, false, false])
     })
 })

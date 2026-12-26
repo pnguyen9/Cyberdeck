@@ -22,8 +22,10 @@ import {
     type StageDefaults,
     type VideoClip,
 } from './stageFormat'
+import type { DungeonSounds, DungeonView, WalkFacing } from './dungeonParts'
 
 export * from './stageFormat'
+export * from './dungeonParts'
 export * from './shownToPlayers'
 /**
  * Version of the stored documents, shared by Cyberdeck projects and Datajack games.
@@ -193,18 +195,6 @@ export interface StoredDungeon {
     sounds?: DungeonSounds
 }
 
-/** The moments a dungeon may give a sound of its own: a step, a bump into rock or a locked door, a door opening. */
-export const DUNGEON_SOUND_KINDS = ['step', 'bump', 'door'] as const
-export type DungeonSoundKind = typeof DUNGEON_SOUND_KINDS[number]
-/** The directive giving a dungeon's sound for each moment: `step sound`, `bump sound`, `door sound`. */
-export const DUNGEON_SOUND_DIRECTIVES: Readonly<Record<DungeonSoundKind, string>> = {
-    step: 'step sound',
-    bump: 'bump sound',
-    door: 'door sound',
-}
-/** The sound a dungeon gives a moment, by the moment: a sound of the project. */
-export type DungeonSounds = Partial<Record<DungeonSoundKind, string>>
-
 /**
  * `[every step: set Danger = random 1 20, play Wandering foe, only if Danger is 1]`: what each step forward or back
  * does, a turn or a bump being no step. The changes play first, in the order written, then the scene or the line,
@@ -222,14 +212,6 @@ export interface DungeonEveryStep {
     line?: Record<string, string>
     /** `only if Danger is 1`: the scene plays, or the line is said, only while this holds; the changes always play. */
     condition?: StoredCondition
-}
-
-/** A picture drawn by the author for what the party sees from a square, facing one way: a background of the project. */
-export interface DungeonView {
-    /** The square as authors write it, `4,2`. */
-    square: string
-    facing: WalkFacing
-    backgroundId: string
 }
 
 /**
@@ -275,10 +257,6 @@ export interface DungeonMark {
      */
     named?: Record<string, string>
 }
-
-/** The ways the party may face in a dungeon, north being the top of the map, in the order turning right goes. */
-export const WALK_FACINGS = ['north', 'east', 'south', 'west'] as const
-export type WalkFacing = typeof WALK_FACINGS[number]
 
 /**
  * `[walk: Undercroft from S facing north]`: the party walks a dungeon, the story waiting there as at a

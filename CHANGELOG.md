@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### Writing
+- **Marks looked at again**: `also when observed`, among a mark's phrases (`[at C: play Sealed crate, once, also when
+  observed]`): the scene or the line plays as the party arrives, as `once` and `only if` say, and again each time the
+  camp looks around there, whatever they say. The scene picks its words by what was done: an offer made again, or what
+  is left to see. Needs Datajack 3.18.
+- **Pictures lying on the floor**: `[at W: show footprints on the floor]` lays a picture flat on its square, turning as
+  the party does. It is drawn square, seen from above as the map is, north at its top. Needs Datajack 3.18.
+
+### Samples
+- **Candlewick: nothing is lost by saying no.** Look around, at camp, plays again what a square held: the shrine's
+  candle, the moths' eggs or Corin left behind are offered again, and what is done has a line of its own.
+- **Candlewick: Corin's flasks are filled at the oil cellar** when the party comes back with him.
+- **Candlewick: a bridge crossed in a hurry and lost to the beetle can be crossed again** for what lies behind it.
+- **Candlewick: a new game keeps your progress**: the level, the gear, the purse, Corin, and what was found, beaten and
+  opened below. After the ending, another Moth Mother waits. Erasing the game's progress starts from nothing.
+- **Candlewick: the trail of wax lies on the floor**, leading east whichever way the party faces, and the old well has a
+  reason to be tried.
+
 ## 3.17.3 — 2026-12-25
 
 ### Cyberdeck

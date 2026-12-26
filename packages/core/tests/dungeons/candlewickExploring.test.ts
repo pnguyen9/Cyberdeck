@@ -173,6 +173,7 @@ describe('the Candlewick Undercroft sample’s places, walked again', () => {
     it('finds something to say about each floor when looking around at camp', () => {
         const run = intoHalls(['Lit'])
 
+        run.runtime.walk('forward')
         expect(run.runtime.openWalkMenu()).toBe(true)
         run.read()
         run.pick('Look')

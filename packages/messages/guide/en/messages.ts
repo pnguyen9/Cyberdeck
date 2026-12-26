@@ -447,7 +447,9 @@ export const messages: Messages = {
         observe: {
             heading: "Something to look at",
             whenObserved: "A mark can wait for the party to look around, for what only a careful eye finds: with <code>when observed</code>, stepping on the square plays nothing until the camp looks around:",
-            partySquare: "<code>[observe]</code>, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said at once, on a page of the scene, which then goes on: a camp in a loop offers its menu again. On a square with nothing to find, the <code>otherwise</code> line is said the same way. A door or a way out is never observed, and squares that play on arrival stay the simple way.",
+            partySquare: "<code>[observe]</code>, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said at once, on a page of the scene, which then goes on: a camp in a loop offers its menu again. On a square with nothing to find, the <code>otherwise</code> line is said the same way. A door or a way out is never observed.",
+            alsoObserved: "What plays as the party arrives can be looked at again: <code>also when observed</code> keeps the arrival as <code>once</code> and <code>only if</code> say, and plays the scene, or says the line, each time the camp looks around there, whatever they say (Datajack 3.18):",
+            sceneTells: "Let the scene choose its words by what was done: an offer turned down is made again, and an empty crate is worth a line of its own. The reward goes with the change that ends it, so that looking twice never pays twice.",
         },
         lockedDoor: {
             heading: "A door that waits for its key",
@@ -480,6 +482,7 @@ export const messages: Messages = {
             heading: "Things standing in squares",
             showPicture: "A statue, a barrel or a brazier can stand in a square, drawn as tall as the square right ahead and smaller farther off, the party walking past it and seeing past it, and close in front of the party on the square it stands on. Draw it on a full-stage transparent picture, filling the passage no more than the thing would: the floor showing around it tells players they can walk on. <code>show</code> names a character, whose picture, here <code>brazier.png</code>, stands there:",
             onlyWhile: "A thing the party takes, burns or breaks should leave the view too. Write <code>only if</code> and a condition right after the picture's name, with no comma: the picture stands there only while the condition holds, checked each time the view is drawn, far off and up close, and in what screen readers hear. An <code>only if</code> after a comma still tells when the square's scene plays (Datajack 3.15; earlier players keep the picture standing):",
+            onFloor: "What stands in a square always faces the party. For footprints, a rug or a chalk circle, add <code>on the floor</code> after the picture's name: it lies flat on the square and turns as the party does. Draw it square, seen from above as on the map, north at the top; an <code>only if</code> still goes right after it (Datajack 3.18):",
         },
         theMap: {
             heading: "The map",

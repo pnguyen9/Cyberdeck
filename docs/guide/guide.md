@@ -986,7 +986,24 @@ A mark can wait for the party to look around, for what only a careful eye finds:
 [end]
 ```
 
-`[observe]`, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said at once, on a page of the scene, which then goes on: a camp in a loop offers its menu again. On a square with nothing to find, the `otherwise` line is said the same way. A door or a way out is never observed, and squares that play on arrival stay the simple way.
+`[observe]`, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said at once, on a page of the scene, which then goes on: a camp in a loop offers its menu again. On a square with nothing to find, the `otherwise` line is said the same way. A door or a way out is never observed.
+
+What plays as the party arrives can be looked at again: `also when observed` keeps the arrival as `once` and `only if` say, and plays the scene, or says the line, each time the camp looks around there, whatever they say (Datajack 3.18):
+
+```text
+[at C: play Sealed crate, only if Crate is not Opened, also when observed]
+…
+# Scene: Sealed crate
+[if: Crate is Opened]
+Nothing left in it but straw.
+[else]
+[set: Crate = Opened]
+[add: Coins 8]
+Under the straw, someone has hidden 8 coins.
+[end]
+```
+
+Let the scene choose its words by what was done: an offer turned down is made again, and an empty crate is worth a line of its own. The reward goes with the change that ends it, so that looking twice never pays twice.
 
 ### A door that waits for its key
 
@@ -1049,6 +1066,12 @@ A thing the party takes, burns or breaks should leave the view too. Write `only 
 
 ```text
 [at N: show Moth eggs only if Nest is not Burnt, play Moth nest, only if Nest is not Burnt]
+```
+
+What stands in a square always faces the party. For footprints, a rug or a chalk circle, add `on the floor` after the picture's name: it lies flat on the square and turns as the party does. Draw it square, seen from above as on the map, north at the top; an `only if` still goes right after it (Datajack 3.18):
+
+```text
+[at W: show footprints on the floor]
 ```
 
 ### The map

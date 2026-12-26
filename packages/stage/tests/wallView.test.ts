@@ -174,7 +174,8 @@ describe('the pieces drawn', () => {
     const wallSetId = characterId('stone')
 
     it('takes a piece from the wall set, a right one mirrored from the left, and sketches what the set lacks', () => {
-        const layers = composedLayers(dungeon, party.facing, viewLayers(dungeon, party, sight), pictures(wallSetId, ['left 0', 'front far left 3', 'door front 3']))
+        const files = pictures(wallSetId, ['left 0', 'front far left 3', 'door front 3'])
+        const layers = composedLayers(dungeon, party.facing, viewLayers(dungeon, party, sight), files)
 
         expect(layers.map(layer => layer.kind === 'piece' ? `${layer.url}${layer.isMirrored ? ' mirrored' : ''}`
             : layer.kind === 'sketch' ? `sketch ${layer.shapes.map(shape => shape.id).join(', ')}`
@@ -192,9 +193,11 @@ describe('the pieces drawn', () => {
 
     it('lays a picture on the floor turned as the party faces, and names one without a file as it does one standing', () => {
         const lying = hallWalk(3, line => line.replace('show barrel', 'show barrel on the floor'))
-        const layersFacing = (facing: WalkFacing, files: WalkPictures) => composedLayers(
-            lying.dungeon, facing, viewLayers(lying.dungeon, { ...lying.party, square: { column: 4, row: 4 }, facing }, sight), files,
-        ).filter(layer => layer.kind === 'floor' || layer.kind === 'standing')
+        const layersFacing = (facing: WalkFacing, files: WalkPictures) => {
+            const seen = viewLayers(lying.dungeon, { ...lying.party, square: { column: 4, row: 4 }, facing }, sight)
+
+            return composedLayers(lying.dungeon, facing, seen, files).filter(layer => layer.kind === 'floor' || layer.kind === 'standing')
+        }
         const withFile: WalkPictures = { ...pictures(wallSetId, []), picture: (_characterId, name) => name === 'normal' ? 'barrel.svg' : null }
 
         expect(layersFacing('north', withFile)).toMatchObject([{ kind: 'floor', url: 'barrel.svg', place: { depth: 0, lane: 0, quarterTurns: 0 } }])

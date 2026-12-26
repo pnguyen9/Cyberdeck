@@ -933,6 +933,18 @@ You set the lamp down and rest a moment.
 [observe: otherwise "Nothing here but dust."]
 [end]</pre>
 <p>{{ dungeons.observe.partySquare }}</p>
+<p>{{ dungeons.observe.alsoObserved }}</p>
+<pre>[at C: play Sealed crate, only if Crate is not Opened, also when observed]
+…
+# Scene: Sealed crate
+[if: Crate is Opened]
+Nothing left in it but straw.
+[else]
+[set: Crate = Opened]
+[add: Coins 8]
+Under the straw, someone has hidden 8 coins.
+[end]</pre>
+<p>{{ dungeons.observe.sceneTells }}</p>
 
 <h3>{{ dungeons.lockedDoor.heading }}</h3>
 <p>{{ dungeons.lockedDoor.doorOpens }}</p>
@@ -971,6 +983,8 @@ A cold draught bends the flame low.
 <pre>[at B: show brazier]</pre>
 <p>{{ dungeons.standing.onlyWhile }}</p>
 <pre>[at N: show Moth eggs only if Nest is not Burnt, play Moth nest, only if Nest is not Burnt]</pre>
+<p>{{ dungeons.standing.onFloor }}</p>
+<pre>[at W: show footprints on the floor]</pre>
 
 <h3>{{ dungeons.theMap.heading }}</h3>
 <p>{{ dungeons.theMap.mapButton }}</p>

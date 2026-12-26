@@ -73,8 +73,8 @@ beetles graze the drips.
 | `F` | **The rendering furnace** (`great-furnace.svg`, standing in its square). Cold. With Corin in the party and a flask of oil, he lights it (`Furnace = Lit`): the halls warm up and the hoist's boiler hisses. Without Corin, Garran notes it needs lamp oil. Each of those lines is said once: crossing the cold furnace again says nothing until Corin has oil. |
 | `M` | **The drying racks** (fight, once): a wax moth and two ember bats burst from the racks. |
 | `P` | **The moulds** (curious, once). A hundred pewter moulds; in one, a candle shaped like a little old woman with Hesper's nose. Corin: "That's her grandmother. She made one every year. For luck. Sorry, I'll put it back." 15 pennies under the bench. |
-| `W` | **The oil cellar** (once). Barrels of lamp oil: Corin's flasks are filled again (`Oil = 3`). |
-| `E` | **The echo well** (when observed). A penny dropped down the well rings for a long time; then, far below, something hums, like bees. |
+| `W` | **The oil cellar** (once, and whenever Corin's flasks are not full). Barrels of lamp oil: Corin's flasks are filled again (`Oil = 3`). |
+| `E` | **The echo well** (when observed). To learn how deep it goes, Wren drops a chip of tile, which rings for a long time; then, far below, something hums, like bees: something lives down there. |
 | `R` | **The seal door** (locked until `Seals is Open`). Three wax seals in a row, gold, white and green, pressed as choices in the ledger's order. After three wrong tries, Bryn offers to press them. |
 | `B` | **The beetle larder** (fight, once): two tallow beetles over a heap of wax scraps. Loot: 12 pennies. |
 | `X` | **The hoist** (way out to the lane, locked until `Furnace is Lit`). A cage on chains that once lifted wax to the chandlery's cellar. |
@@ -285,6 +285,14 @@ Found while writing the story and playing it through (the core test's seeded run
   presses offered again at once, and tell their intro in full only the first time; the riddle door asks in short after a
   wrong answer. The cold furnace speaks once per state, and the nursery waits for oil (`Nursery = Later`) instead of
   deciding for the party. Camp's Look around has a line of its own on each floor.
+- **Everything can be looked at again.** Every square that plays a scene, doors and ways out aside, plays it `also when
+  observed`. Refused, an offer is made again (the shrine's candle, the eggs, Corin's cocoon); done, the scene has a line
+  for what is left. `Camp is Look` tells such a scene it is being looked at, where a step would leave the floor (the
+  Warden's stairs, the hoist). A party that falls in a fight begun from camp leaves the camp's loop.
+- **Progress is lasting.** The level, the gear, the purse, the satchel, Corin and what was done on each floor are
+  `lasting` values, not memories: going back or loading a save brings them back as they were, so that a crate is never
+  empty without its salve in the bag. HP, the candle in the lantern and the maps walked start fresh. The ending sets
+  `Mother = Back`, so that a new game has its ending too, and `Thanked` keeps the lane from telling twice of the same find.
 - **The candle warns before it fails.** Every step plays `Each step`, which says once when the candle burns down to 1
   (a stub: light a spare at camp, or head back up without one) and once when it goes out, then plays the floor's
   wandering foes. `Candle warned` remembers what was said, back to 0 with each fresh candle.

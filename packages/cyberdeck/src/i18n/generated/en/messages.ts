@@ -528,7 +528,7 @@ export const messages: Messages = {
             list: "declares a list, values in numbered places: Board = 16 × none",
             stats: "gives each foe’s card of a character its own counters: Rat has HP 12, Speed 4, then HP of Rat A",
             dungeon: "draws a dungeon square by square, up to [end]: # rock, . floor, + door, a capital letter for a mark; after its name, walls of stone, seeing 2 squares and map top right (a small map in that corner)",
-            at: "says what a mark of the dungeon above holds: [at R: play Rats, once], a line between quotation marks, door, locked until …, way out = Drain, show barrel, shown on the map",
+            at: "says what a mark of the dungeon above holds: [at R: play Rats, once], a line between quotation marks, door, locked until …, way out = Drain, show barrel, show footprints on the floor, shown on the map",
             walk: "sends the party into a dungeon until it leaves by a way out: Undercroft from S facing north, or Undercroft alone to resume",
             view: "a picture drawn for what the party sees from a square of a dungeon, facing one way: Undercroft 4,2 facing north = cellar-door",
             "every-step": "what each step forward or back does in the dungeon above: add Steps, set Danger = random 1 20, play Wandering foe, only if Danger is 1",
@@ -1124,7 +1124,7 @@ export const messages: Messages = {
         raggedDungeon: (parameters) => "This row of “" + String(parameters.subject) + "” is not as long as the first: every row of a map has as many squares.",
         invalidMark: {
             blank: "[at] needs a letter of the map, then what its squares hold: [at R: play Rats, once].",
-            written: (parameters) => "“" + String(parameters.subject) + "” should look like: R: play Rats, once, a capital letter drawn on the map, then what its squares hold, between commas: play and a scene, or a line between quotation marks, \"Something gnaws the candles.\" (once for one time only), door (locked until and a condition), way out = a value, show and a picture, shown on the map, named and the place’s name from that square on, only if and a condition, when observed after a scene or a line that plays only when the party observes the square.",
+            written: (parameters) => "“" + String(parameters.subject) + "” should look like: R: play Rats, once, a capital letter drawn on the map, then what its squares hold, between commas: play and a scene, or a line between quotation marks, \"Something gnaws the candles.\" (once for one time only), door (locked until and a condition), way out = a value, show and a picture, shown on the map, named and the place’s name from that square on, only if and a condition, when observed after a scene or a line that plays only when the party observes the square, also when observed after one that plays on arrival too.",
         },
         markConditionUnused: {
             picture: (parameters) => "“only if " + String(parameters.subject) + "” changes nothing: between commas, it tells when the square’s scene, line or way out plays, and this square has none. For the picture to stand only while it holds, write it after the picture’s name, with no comma: show " + String(parameters.suggestion) + " only if " + String(parameters.subject) + ".",

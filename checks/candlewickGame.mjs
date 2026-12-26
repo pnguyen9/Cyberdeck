@@ -2,7 +2,7 @@
 // cards, the options, the map), and playing on, page after page and fight after fight, along a walk's route.
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { isEnded, pause, pickOption, shownStep } from './harness.mjs'
+import { isEnded, openGame, pause, pickOption, shownStep } from './harness.mjs'
 import { isWalking, viewLayers, withPinnedRandom } from './walking.mjs'
 
 /** The sample's name in the library. */
@@ -424,6 +424,48 @@ export async function walk(page, route, seen, shots = {}) {
             await page.screenshot(shots[index])
         }
     }
+}
+
+/**
+ * Opens the sample in the library and starts it, `start` pressing its button, then plays on to the lane's street. What was
+ * seen on the way, as `playOn` keeps it.
+ */
+export async function startAtStreet(page, start = startPinned) {
+    const seen = { pages: [], picks: [], confirm: null, held: null, struck: null, foesInside: null, foeCards: null }
+
+    await openGame(page, CANDLEWICK)
+    await start(page)
+    await page.waitFor('.viewport .text')
+    await pause(600)
+    await playOn(page, seen, isOnStreet)
+    return seen
+}
+
+/** From the lane, the chandlery faced, down through the undercroft door, Hesper's candle taken first when it is needed. */
+export async function enterUndercroft(page, seen, { isCandleNeeded = true } = {}) {
+    if (isCandleNeeded) {
+        await page.press('ArrowUp')
+        await pause(800)
+        await playOn(page, seen, isOnStreet)
+    }
+    await face(page, 'The undercroft door')
+    await page.press('ArrowUp')
+    await pause(800)
+    await playOn(page, seen)
+}
+
+/** Makes camp where the party stands, looks around, and goes on. The last page said. */
+export async function lookAround(page, seen) {
+    await page.press('e')
+    await pause(400)
+    await playOn(page, seen, hasOptions)
+    await clickOption(page, 'Look around')
+    await playOn(page, seen, hasOptions)
+    const said = seen.pages.at(-1)
+
+    await clickOption(page, 'Go on')
+    await playOn(page, seen)
+    return said
 }
 
 /** The labels of the party's own gauges in the party check, each with whether it shows whole, uncropped. */
