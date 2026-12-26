@@ -1,19 +1,6 @@
 # Changelog
 
-## Unreleased
-
-### Cyberdeck
-- **A dash forgotten before a character is always pointed out**, even when the character's name also opens a page cut
-  from a longer paragraph.
-- **Pages with counters cut by an earlier version are no longer taken for dialogue missing its dash** either: 3.18.0
-  only recognised those it had cut itself.
-- **A story exported in a language where a square's line is not translated yet imports back**: `once` and
-  `also when observed`, written without the line, were refused.
-
-### Datajack
-- **Pictures lying on the floor take less memory to draw**, on phones above all.
-
-## 3.18.0 — 2026-12-26
+## 3.18.0 — 2026-12-27
 
 ### Writing
 - **Marks looked at again**: `also when observed`, among a mark's phrases (`[at C: play Sealed crate, once, also when
@@ -27,6 +14,9 @@
 - **A page cut from a longer paragraph is no longer taken for dialogue missing its dash** when it is edited or opened in
   the Text view: `Level 2! Max HP: 12.`, cut after its first sentence, asked for a dash before *Max HP*. Nor
   is it when its chapter, exported as text, is imported back into its project.
+  A dash forgotten before a character's name is still pointed out.
+- **A story exported in a language where a square's line is not translated yet imports back**: `once`, written without
+  the line, was refused.
 - **Lines showing several counters are no longer cut in two when they fit.** Pages kept room for a number in the millions
   at every `{…}` of a counter; they now keep it for four digits, or as many as the counter starts with. A longer number may
   take a third line, which the text box grows to hold. Pages already in a project stay as they are until edited or imported again.

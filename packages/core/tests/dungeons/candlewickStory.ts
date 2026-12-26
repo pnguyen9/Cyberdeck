@@ -6,12 +6,12 @@ import {
     createProject,
     previewImport,
     projectIn,
+    StoryRuntime,
     withTextOf,
     type ChapterDocument,
     type Environment,
     type PlayableStory,
     type ProjectDocument,
-    type StoryRuntime,
 } from '../../src/index'
 import { englishStoryWords } from '../englishStoryWords'
 import { storyFromText } from '../runtime/storyFromText'
@@ -97,6 +97,49 @@ export function readOn(runtime: StoryRuntime, pages: string[]) {
     for (let step = runtime.snapshot.step; step.type === 'page'; step = runtime.snapshot.step) {
         pages.push(runtime.withValues(step.page.text))
         runtime.next()
+    }
+}
+
+/** The values given to decisions by name, one each or several, as the preview's State panel sets them. */
+export function decide(runtime: StoryRuntime, story: PlayableStory, values: Readonly<Record<string, string | readonly string[]>>) {
+    for (const [name, given] of Object.entries(values)) {
+        const decision = required(story.project.decisions.find(candidate => candidate.name === name))
+        const valueIds = [given].flat().map(value => required(decision.values.find(each => each.name === value)).id)
+
+        runtime.change({ type: 'decision', decisionId: decision.id, valueIds })
+    }
+}
+
+/** A run of the sample with its pages read so far, and the ways to drive it. */
+export function started(story: PlayableStory = candlewick()) {
+    const runtime = new StoryRuntime(story)
+    const pages: string[] = []
+    const { offered, pick } = chooser(runtime, story)
+    const read = () => {
+        const start = pages.length
+
+        readOn(runtime, pages)
+        return pages.slice(start)
+    }
+
+    runtime.start(CHECK_SEED)
+    read()
+    return {
+        story,
+        runtime,
+        pages,
+        offered,
+        pick,
+        read,
+        decide: (name: string, ...values: string[]) => {
+            decide(runtime, story, { [name]: values })
+        },
+        /** Steps onto a mark's square, and reads what it plays. */
+        reach: (letter: string) => {
+            runtime.reachMark(letter)
+            return read()
+        },
+        counter: (name: string) => counterOf(runtime, story, name),
     }
 }
 

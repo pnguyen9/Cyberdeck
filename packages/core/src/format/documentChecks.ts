@@ -63,6 +63,14 @@ export function withFlag<Shape extends object, Field extends string>(field: Fiel
     return (value, path) => (record(value, path)[field] === true ? { ...check(value, path), [field]: true } : check(value, path))
 }
 
+/** Several marks only ever true when present, as `withFlag` keeps one. */
+export function withFlags<Shape extends object, Field extends string>(
+    fields: readonly Field[],
+    check: Check<Shape>,
+): Check<Shape & { [Key in Field]?: true }> {
+    return fields.reduce<Check<Shape & { [Key in Field]?: true }>>((checked, field) => withFlag(field, checked), check)
+}
+
 /** A field kept only when there is one: a later version's, which earlier documents do not have. */
 export function withOptional<Shape extends object, Field extends string, Value>(
     field: Field,

@@ -2,35 +2,27 @@ import { describe, expect, it } from 'vitest'
 import { marksByLetter, squaresMarked } from '../../src/format/dungeons'
 import { StoryRuntime, type PlayableStory } from '../../src/index'
 import { playOn, type Played } from './candlewickPlay'
-import { candlewick, candlewickInFrench, CHECK_SEED, chooser, counterOf, readOn, required, setCounter } from './candlewickStory'
+import {
+    candlewick,
+    candlewickInFrench,
+    CHECK_SEED,
+    chooser,
+    counterOf,
+    decide,
+    readOn,
+    required,
+    setCounter,
+    started,
+} from './candlewickStory'
 
 const story = candlewick()
-
-/** The values given to decisions by name, as the preview's State panel sets them. */
-function decide(runtime: StoryRuntime, played: PlayableStory, values: Readonly<Record<string, string>>) {
-    for (const [name, value] of Object.entries(values)) {
-        const decision = required(played.project.decisions.find(candidate => candidate.name === name))
-
-        runtime.change({ type: 'decision', decisionId: decision.id, valueIds: [required(decision.values.find(each => each.name === value)).id] })
-    }
-}
 
 type FloorName = 'Undercroft' | 'Deep' | 'Halls' | 'Hive'
 
 /** The party on a floor, down from the lane with what the values say it did before, no wandering foe about. */
 function onFloor(floor: FloorName, values: Readonly<Record<string, string>> = {}) {
-    const runtime = new StoryRuntime(story)
-    const pages: string[] = []
-    const { pick, offered } = chooser(runtime, story)
-    const read = () => {
-        const start = pages.length
+    const { runtime, pick, offered, read, reach } = started(story)
 
-        readOn(runtime, pages)
-        return pages.slice(start)
-    }
-
-    runtime.start(CHECK_SEED)
-    read()
     decide(runtime, story, { Quest: 'Given' })
     pick('Door')
     read()
@@ -51,11 +43,7 @@ function onFloor(floor: FloorName, values: Readonly<Record<string, string>> = {}
         pick,
         offered,
         read,
-        /** Steps onto a mark's square, and reads what it plays. */
-        reach: (letter: string) => {
-            runtime.reachMark(letter)
-            return read()
-        },
+        reach,
         /** Puts the party on a mark's square, nothing playing, then makes camp there and looks around. */
         look: (letter: string) => {
             const dungeon = required(story.project.dungeons?.find(candidate => candidate.name === floor))

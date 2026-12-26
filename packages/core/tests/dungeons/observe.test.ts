@@ -286,7 +286,7 @@ describe('marks played also when observed', () => {
 
     it('is left out with the line in a language the line is not written in, so that the text imports back', () => {
         const { project, chapters } = storyFromText(CORRIDOR.map(line =>
-            line.startsWith('[at L') ? '[at L: shown on the map, "Wax runs down the wall.", also when observed]' : line))
+            line.startsWith('[at L') ? '[at L: shown on the map, "Wax runs down the wall.", once, also when observed]' : line))
         const french = exportText(project, chapters, { declareDecisions: true, language: 'fr' })
 
         expect(french).toContain('[at L: shown on the map]')

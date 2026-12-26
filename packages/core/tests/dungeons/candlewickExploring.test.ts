@@ -1,33 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { journalOf, StoryRuntime, type PlayableStory } from '../../src/index'
-import { candlewick, candlewickInFrench, CHECK_SEED, chooser, counterOf, readOn, required, setCounter } from './candlewickStory'
-
-/** A run of the sample with its pages read so far, and the ways to drive it. */
-function started(story: PlayableStory = candlewick()) {
-    const runtime = new StoryRuntime(story)
-    const pages: string[] = []
-    const { offered, pick } = chooser(runtime, story)
-    const decision = (name: string) => required(story.project.decisions.find(each => each.name === name))
-    const decide = (name: string, ...values: string[]) => {
-        const valueIds = values.map(value => required(decision(name).values.find(each => each.name === value)).id)
-
-        runtime.change({ type: 'decision', decisionId: decision(name).id, valueIds })
-    }
-    const read = () => {
-        const start = pages.length
-
-        readOn(runtime, pages)
-        return pages.slice(start)
-    }
-    const reach = (letter: string) => {
-        runtime.reachMark(letter)
-        return read()
-    }
-
-    runtime.start(CHECK_SEED)
-    read()
-    return { story, runtime, pages, offered, pick, decide, read, reach, counter: (name: string) => counterOf(runtime, story, name) }
-}
+import { journalOf } from '../../src/index'
+import { candlewickInFrench, setCounter, started } from './candlewickStory'
 
 type Run = ReturnType<typeof started>
 

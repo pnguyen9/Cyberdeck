@@ -36,6 +36,7 @@ import {
     string,
     withDecimals,
     withFlag,
+    withFlags,
     withOptional,
     type Check,
 } from './documentChecks'
@@ -102,32 +103,23 @@ const decisionValue: Check<DecisionValue> = withFormerNames(withOptional('gender
 const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
 
 /** What a dungeon's letter stands for: each part kept only when the mark has it. */
-const dungeonMark: Check<DungeonMark> = withFlag('alsoObserved', withFlag('showOnFloor', withFlag(
-    'observed',
-    withOptional('named', byLanguage(string), withOptional('line', byLanguage(string), withFlag(
-        'onMap',
+const dungeonMark: Check<DungeonMark> = withFlags(['onMap', 'once', 'observed', 'alsoObserved', 'showOnFloor'], withOptional(
+    'named',
+    byLanguage(string),
+    withOptional('line', byLanguage(string), withOptional('sceneId', string, withOptional(
+        'condition',
+        storedCondition,
         withOptional(
-            'sceneId',
-            string,
-            withFlag(
-                'once',
-                withOptional(
-                    'condition',
-                    storedCondition,
-                    withOptional(
-                        'door',
-                        withOptional('lockedUntil', storedCondition, object({})),
-                        withOptional(
-                            'wayOutValueId',
-                            string,
-                            withOptional('showCharacterId', string, withOptional('showCondition', storedCondition, object({ letter: string }))),
-                        ),
-                    ),
-                ),
+            'door',
+            withOptional('lockedUntil', storedCondition, object({})),
+            withOptional(
+                'wayOutValueId',
+                string,
+                withOptional('showCharacterId', string, withOptional('showCondition', storedCondition, object({ letter: string }))),
             ),
-        )
+        ),
     ))),
-)))
+))
 
 /** What each step does in a dungeon: its changes, then a scene or a line, and the condition they wait for. */
 const everyStep: Check<DungeonEveryStep> = withOptional('sceneId', string, withOptional('line', byLanguage(string), withOptional(

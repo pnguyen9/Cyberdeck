@@ -184,15 +184,14 @@ Once a version's features are all in (not between them), in this order:
    hide (shared code, new interaction logic), not the whole diff; checks, docs and samples already
    exercised by their checks need none. A usability review only when a new screen or interaction
    was not designed with the maintainer beforehand.
-3. Two reviews of the whole diff since the previous tag, run in parallel:
-   - `/code-review high --max-findings all <previous tag>...HEAD`, without `--fix`: bugs,
-     optimisation (efficiency, dead code, duplication, reuse of existing helpers) and the
-     `CLAUDE.md` conventions. Its opening line must show cleanup angles (`3+5 angles`); a bugs-only
-     run needs a separate optimisation review. `/simplify` is not run on top: these cleanup angles
-     are its review;
+3. Three reviews of the whole diff since the previous tag, before any push:
+   - `/code-review high --max-findings all <previous tag>...HEAD`, without `--fix`: bugs
+     and the `CLAUDE.md` conventions. Reproduce each finding with a failing test before fixing it;
+   - `/simplify <previous tag>...HEAD`: optimisation (efficiency, dead code, duplication, reuse of
+     existing helpers), which `/code-review` leaves out. It applies its fixes itself;
    - usability and GUI, with a fresh eye (an agent: `/code-review` does not cover it).
 
-   Pool the findings of both, then fix them by package, not by review: one worker for `core` and `stage`, one for
+   Pool the findings of all three, then fix them by package, not by review: one worker for `core` and `stage`, one for
    `cyberdeck`, one for `datajack` and `desktop`, so each owns its files and none carries every fix.
    A finding spanning two groups goes to one worker. A small round of fixes can stay with one worker.
 4. Rerun the tests and checks after the review fixes.
