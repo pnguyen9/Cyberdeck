@@ -22,9 +22,17 @@ export interface SketchShape {
     depth: number
 }
 
+/** How fast the lane narrows with each square on. */
+const NARROWING = 0.85
+
 /** How much smaller a square's far edge is drawn than its near one: 1 at the party's eyes. */
-function scaleAt(depth: number): number {
-    return 1 / (1 + depth * 0.85)
+export function scaleAt(depth: number): number {
+    return 1 / (1 + depth * NARROWING)
+}
+
+/** How many squares on the lane is drawn at a scale: `scaleAt` the other way round. */
+export function depthAtScale(scale: number): number {
+    return (1 / scale - 1) / NARROWING
 }
 
 /** The rectangle of the party's lane at a depth, its left, right, top and bottom; another lane is as wide, beside it. */

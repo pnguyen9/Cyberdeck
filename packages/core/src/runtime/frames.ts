@@ -103,9 +103,10 @@ function sceneFramesLeadingTo(
     return null
 }
 
-/** The scenes an `[observe]` may play: those of every dungeon's marks played only when observed. */
+/** The scenes an `[observe]` may play: those of every dungeon's marks played when observed. */
 function observedSceneIds(dungeons: readonly StoredDungeon[]): string[] {
-    return dungeons.flatMap(dungeon => dungeon.marks.flatMap(mark => mark.observed === true && mark.sceneId !== undefined ? [mark.sceneId] : []))
+    return dungeons.flatMap(dungeon => dungeon.marks.flatMap(mark =>
+        (mark.observed === true || mark.alsoObserved === true) && mark.sceneId !== undefined ? [mark.sceneId] : []))
 }
 
 /** The index of the frame of the innermost scene a walk plays, among the walks the parties are in. -1 outside a walk. */

@@ -36,6 +36,20 @@ describe('the parts of a dungeon’s view', () => {
         })
     })
 
+    it('draw a picture lying on the floor, dimmed as the walls beside it, even one that moves by itself', () => {
+        const place = { depth: 2, lane: 0, quarterTurns: 1 }
+        const [part, ...others] = viewParts(
+            scene({ layers: [piece('left 2', 0.3), { id: 'standing 2 0', light: 0.3, kind: 'floor', url: 'steps.gif', place }] }),
+            SIZE,
+            url => url === 'steps.gif',
+        )
+
+        expect(others).toEqual([])
+        expect(part?.kind === 'sheet' ? part.sheet.steps.at(-1) : null).toMatchObject({
+            kind: 'dimmed', light: 0.3, pictures: [{ url: 'left 2.svg' }, { url: 'steps.gif', fit: 'floor', place }],
+        })
+    })
+
     it('darken together the pictures as dim as each other, one after the other', () => {
         const layers = [piece('front 3', 0.3), piece('left 2', 0.3), piece('right 2', 0.6), piece('left 1')]
         const [part] = viewParts(scene({ layers }), SIZE, still)

@@ -221,10 +221,15 @@ export function arrivalAt(
 
 /**
  * What observing the party's square does, `[observe]`: the scene or the line of a mark there played only when observed,
- * while its condition holds, a once mark's the first time only. Null when there is nothing to observe.
+ * while its condition holds, a once mark's the first time only; or that of a mark played also when observed, each time,
+ * its condition and `once` telling only of arrivals. Null when there is nothing to observe.
  */
 export function observedAt(dungeon: StoredDungeon, state: DungeonWalkState, holds: (condition: StoredCondition) => boolean): PlayedArrival | null {
     const mark = dungeonSquare(dungeon, state.square).mark
+
+    if (mark?.alsoObserved === true) {
+        return playedArrival(mark, state.square, mark.once === true)
+    }
 
     if (mark?.observed !== true || !holdsIfAny(mark.condition, holds) || isPlayedOut(mark, state, state.square)) {
         return null

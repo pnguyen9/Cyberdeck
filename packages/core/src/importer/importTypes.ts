@@ -705,6 +705,8 @@ export interface MarkSentence {
     show?: string
     /** `only if …` after the picture's name, `show Moth eggs only if Nursery is not Burnt`: when the picture stands there. */
     showCondition?: Condition
+    /** `on the floor` after the picture's name, `show Wax drips on the floor`: the picture lies flat on the square. */
+    showOnFloor?: true
     /** `named The wax store`: the place's name players read from the square on, in the language of the text. */
     named?: string
     /** `"Something has been gnawing the candles."`: the line said on arrival, as written between the quotation marks. */
@@ -713,4 +715,6 @@ export interface MarkSentence {
     onMap?: true
     /** `when observed`, after its scene or its line: they play only when the party observes the square, `[observe]`. */
     observed?: true
+    /** `also when observed`: they play on arrival, and again each time the party observes the square. */
+    alsoObserved?: true
 }

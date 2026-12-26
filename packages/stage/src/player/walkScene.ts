@@ -5,13 +5,16 @@ import {
     moveParty,
     squarePlaceText,
     viewOf,
+    WALK_FACINGS,
     wallPieceName,
     type DungeonWalkState,
     type StoredCondition,
     type StoredDungeon,
     type WalkCommand,
+    type WalkFacing,
 } from '@cyberdeck/core'
 import { viewLayers, type ViewLayer } from './wallView'
+import type { FloorPlace } from './floorPicture'
 import { slotSketch, standingBox, type SketchShape, type StandingBox } from './wallSketch'
 
 /** A dungeon walked, where the party stands in it, and how far it sees (`dungeonSightReach`). */
@@ -60,12 +63,13 @@ function squareOf(layer: ViewLayer): number {
 /**
  * A layer of the view as drawn: a piece of the wall set (flipped when it is the other side's piece mirrored), the
  * engine's sketch of the pieces the set lacks, or a picture standing in a square, its name on a plate while it has
- * no file. `light` is 1 for a layer in sight, less for one in the square past sight that a little light reaches.
+ * no file, or lying on the square's floor. `light` is 1 for a layer in sight, less for one in the square past sight that a little light reaches.
  */
 export type DrawnLayer = { id: string; light: number } & (
     | { kind: 'piece'; url: string; isMirrored: boolean }
     | { kind: 'sketch'; shapes: SketchShape[] }
     | { kind: 'standing'; url: string | null; name: string; box: StandingBox }
+    | { kind: 'floor'; url: string; place: FloorPlace }
 )
 
 /** What the view shows from a square and facing: the author's drawn view, else the view composed of pieces. */
@@ -104,10 +108,12 @@ export interface FadingSquare {
 
 /**
  * The layers of the composed view (`viewLayers`), each piece from the wall set when it holds it, else sketched;
- * sketches side by side and as lit drawn as one. The layers of the `fading` square take its light.
+ * sketches side by side and as lit drawn as one. The layers of the `fading` square take its light. A picture lying on
+ * the floor keeps its north to the map's as the party, looking the way `facing` says, turns around it.
  */
 export function composedLayers(
     dungeon: StoredDungeon,
+    facing: WalkFacing,
     layers: readonly ViewLayer[],
     pictures: WalkPictures,
     fading: FadingSquare | null = null,
@@ -122,6 +128,10 @@ export function composedLayers(
             const url = pictures.picture(layer.characterId, STANDING_PICTURE)
             const name = pictures.characterName(layer.characterId)
 
+            if (layer.isOnFloor && url !== null) {
+                drawn.push({ id, light, kind: 'floor', url, place: { depth: layer.depth, lane: layer.lane, quarterTurns: WALK_FACINGS.indexOf(facing) } })
+                continue
+            }
             drawn.push({ id, light, kind: 'standing', url, name, box: standingBox(layer.depth, layer.lane) })
             continue
         }
@@ -161,7 +171,7 @@ export function walkScene(walking: Walking, layers: readonly ViewLayer[], pictur
         key: `${squarePlaceText(party.square)} ${party.facing} ${String(sight)} ${String(light)} ${(party.opened ?? []).join(' ')}`,
         pictureUrl,
         backdropUrl: pictureUrl === null ? pieceOf(dungeon, BACKDROP_PIECE, pictures)?.url ?? null : null,
-        layers: pictureUrl === null ? composedLayers(dungeon, layers, pictures, fading) : [],
+        layers: pictureUrl === null ? composedLayers(dungeon, party.facing, layers, pictures, fading) : [],
         darkness: sight === 0 ? 1 - light : 0,
     }
 }

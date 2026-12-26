@@ -172,7 +172,7 @@ export const DUNGEON_COMPLETERS: readonly (readonly [string, ArgumentCompleter])
     [
         'at',
         phrasesCompletion(
-            ['play', 'once', 'only if', 'door', 'locked until', 'way out =', 'show', 'shown on the map', 'named', 'when observed'],
+            ['play', 'once', 'only if', 'door', 'locked until', 'way out =', 'show', 'shown on the map', 'named', 'when observed', 'also when observed'],
             MARK_GOES_ON,
             'markPhrase',
         ),

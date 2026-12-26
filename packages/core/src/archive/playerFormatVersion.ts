@@ -118,6 +118,13 @@ function testsCardPicked({ project, nodes, conditions }: GameParts): boolean {
  * and files it does not know: told the game is newer, its player knows to update.
  */
 const FORMAT_RULES: readonly FormatRule[] = [
+    // Datajack 3.17 would find nothing to observe where a mark plays also when observed, and would stand a picture meant
+    // to lie on the floor upright.
+    {
+        format: '3.18',
+        needs: ({ project }) => dungeonsOf(project).some(dungeon =>
+            dungeon.marks.some(mark => mark.alsoObserved === true || mark.showOnFloor === true)),
+    },
     // Datajack 3.16 would refuse a list given the names of the party's members, `members of the party`.
     { format: '3.17', needs: ({ nodes }) => nodes.some(node => node.type === 'list' && node.change.type === 'members') },
     // Datajack 3.15 would show a gauge meant for the party check, `on the party`, in a corner of the stage.

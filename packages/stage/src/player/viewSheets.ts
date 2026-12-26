@@ -1,3 +1,4 @@
+import type { FloorPlace } from './floorPicture'
 import type { DrawnLayer, WalkScene } from './walkScene'
 import { SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
 
@@ -24,16 +25,25 @@ export interface ViewBox {
 /** `cover` fills the box, cut to its shape; `standing` shows whole, its foot on the box's bottom edge. */
 export type PictureFit = 'cover' | 'standing'
 
-/** A picture's file and its place in a view. */
-export interface ViewPicture {
+/** A picture's file and its place in a view, upright. */
+export interface UprightPicture {
     url: string
     box: ViewBox
     fit: PictureFit
     isMirrored: boolean
 }
 
+/** A picture lying on the floor of a square. */
+export interface FloorPicture {
+    url: string
+    fit: 'floor'
+    place: FloorPlace
+}
+
+export type ViewPicture = UprightPicture | FloorPicture
+
 /** A picture in its place, darkened by as much as `light` is under 1. */
-type PlacedPicture = ViewPicture & { light: number }
+type PlacedPicture = UprightPicture & { light: number }
 
 export type ViewStep =
     | { kind: 'fill'; box: ViewBox; colour: Colour }
@@ -144,12 +154,14 @@ class PartsGathered {
         if (this.moves(picture.url)) {
             this.place({ kind: 'moving', ...picture })
         } else {
-            this.drawPicture(layer, picture)
+            const { light, ...upright } = picture
+
+            this.drawPicture(layer, upright, light)
         }
     }
 
-    /** A dim picture joins the one drawn just before it when that one is as dim. */
-    private drawPicture(layer: string, { light, ...picture }: PlacedPicture) {
+    /** Draws a picture, moving or not. A dim one joins the one drawn just before it when that one is as dim. */
+    drawPicture(layer: string, picture: ViewPicture, light: number) {
         const last = this.steps.at(-1)
 
         if (light >= 1) {
@@ -187,6 +199,11 @@ function gatherLayer(layer: DrawnLayer, gathered: PartsGathered) {
 
     if (layer.kind === 'piece') {
         gathered.picture(layerName, { url: layer.url, box: WHOLE_VIEW, fit: 'cover', isMirrored: layer.isMirrored, light })
+        return
+    }
+
+    if (layer.kind === 'floor') {
+        gathered.drawPicture(layerName, { url: layer.url, fit: 'floor', place: layer.place }, light)
         return
     }
     const box = {

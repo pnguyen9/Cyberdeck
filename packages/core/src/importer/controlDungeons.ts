@@ -141,22 +141,29 @@ const PHRASES: readonly SentencePhrase<MarkParts>[] = [
     { pattern: /^show(?:n\s+on\s+the\s+map$|\s+(\S.*)$)/i, read: (picture, parts) => readShown(picture, parts) },
     { pattern: /^named\s+(\S.*)$/i, read: (named, parts) => parts.named === undefined ? { ...parts, named } : null },
     { pattern: /^when\s+observed$/i, read: (_said, parts) => parts.observed === undefined ? { ...parts, observed: true } : null },
+    { pattern: /^also\s+when\s+observed$/i, read: (_said, parts) => parts.alsoObserved === undefined ? { ...parts, alsoObserved: true } : null },
     ...playedPhrases<MarkParts>(),
 ]
 
 /**
  * `show barrel` a picture standing in the square, `show Moth eggs only if Nursery is not Burnt` one standing there
- * while a condition holds, or, with nothing captured, `shown on the map`.
+ * while a condition holds, `show Wax drips on the floor` one lying flat on it, or, with nothing captured, `shown on the map`.
  */
 function readShown(said: string, parts: MarkParts): MarkParts | null {
     if (said === '') {
         return parts.onMap === undefined ? { ...parts, onMap: true } : null
     }
     const onlyIf = /^(.*?\S)\s+only\s+if\s+(\S.*)$/i.exec(said)
-    const show = onlyIf?.[1] ?? said
+    const picture = onlyIf?.[1] ?? said
     const condition = onlyIf?.[2]
+    const lying = /^(.*?\S)\s+on\s+the\s+floor$/i.exec(picture)
 
-    return parts.show !== undefined ? null : { ...parts, show, ...(condition === undefined ? {} : { showCondition: readCondition(condition) }) }
+    return parts.show !== undefined ? null : {
+        ...parts,
+        show: lying?.[1] ?? picture,
+        ...(lying === null ? {} : { showOnFloor: true }),
+        ...(condition === undefined ? {} : { showCondition: readCondition(condition) }),
+    }
 }
 
 /** The quotation marks a line opens with, each with the one closing it. */
@@ -211,8 +218,8 @@ export function playsTogether(parts: PlayedParts): boolean {
 
 /** The phrases of a sentence, read in order. Null when one does not read, or when they do not go together. */
 function readMarkParts(sentence: string): MarkParts | null {
-    // `play Old carving when observed` reads as the phrases `play Old carving` and `when observed`.
-    const parts = readPhrases(sentence.replace(/(?<=[^,\s])\s+when\s+observed\s*(?=,|$)/gi, ', when observed'), PHRASES, {})
+    // `play Old carving when observed` reads as the phrases `play Old carving` and `when observed`, `also` going with the latter.
+    const parts = readPhrases(sentence.replace(/(?<=[^,\s])\s+(?<!(?:^|[,\s])also\s+)((?:also\s+)?when\s+observed)\s*(?=,|$)/gi, ', $1'), PHRASES, {})
 
     if (parts === null) {
         return null
@@ -221,8 +228,9 @@ function readMarkParts(sentence: string): MarkParts | null {
         || parts.show !== undefined || parts.onMap === true || parts.named !== undefined
     // `once` tells how often a scene or a line plays, and `locked until` when a door opens: neither stands alone.
     const isPlayed = parts.play !== undefined || parts.line !== undefined
-    // `when observed` tells when a scene or a line plays, never a door's.
-    const isObservable = parts.observed === undefined || (isPlayed && parts.door === undefined)
+    // `when observed` and `also when observed` tell when a scene or a line plays, one or the other, never a door's.
+    const isObservable = (parts.observed === undefined && parts.alsoObserved === undefined)
+        || (isPlayed && parts.door === undefined && (parts.observed === undefined || parts.alsoObserved === undefined))
     const goesTogether = (parts.once === undefined || isPlayed) && (parts.lockedUntil === undefined || parts.door === true) && playsTogether(parts)
         && isObservable
 

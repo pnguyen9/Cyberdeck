@@ -168,7 +168,7 @@ export class WalkPlay {
     }
 
     /**
-     * `[observe]`, in a scene a walk plays: the party observes its square. A mark there played only when observed plays
+     * `[observe]`, in a scene a walk plays: the party observes its square. A mark there played when observed plays
      * its scene now, or has its line said at once, on a page of the scene; elsewhere that page says the `otherwise` line,
      * when there is one. Nothing happens outside a walk. Whether the story stops there, at the line's page.
      */

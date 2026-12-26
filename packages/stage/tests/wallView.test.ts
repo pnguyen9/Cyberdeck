@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredCondition, type StoredDungeon } from '@cyberdeck/core'
+import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredCondition, type StoredDungeon, type WalkFacing } from '@cyberdeck/core'
 import { composedLayers, drawnSight, fadingLight, walkScene, type WalkPictures } from '../src/player/walkScene'
 import { viewLayers, type ViewLayer } from '../src/player/wallView'
 import { slotSketch } from '../src/player/wallSketch'
@@ -174,10 +174,11 @@ describe('the pieces drawn', () => {
     const wallSetId = characterId('stone')
 
     it('takes a piece from the wall set, a right one mirrored from the left, and sketches what the set lacks', () => {
-        const layers = composedLayers(dungeon, viewLayers(dungeon, party, sight), pictures(wallSetId, ['left 0', 'front far left 3', 'door front 3']))
+        const layers = composedLayers(dungeon, party.facing, viewLayers(dungeon, party, sight), pictures(wallSetId, ['left 0', 'front far left 3', 'door front 3']))
 
         expect(layers.map(layer => layer.kind === 'piece' ? `${layer.url}${layer.isMirrored ? ' mirrored' : ''}`
-            : layer.kind === 'sketch' ? `sketch ${layer.shapes.map(shape => shape.id).join(', ')}` : `${layer.name} ${String(layer.url)}`)).toEqual([
+            : layer.kind === 'sketch' ? `sketch ${layer.shapes.map(shape => shape.id).join(', ')}`
+                : layer.kind === 'standing' ? `${layer.name} ${String(layer.url)}` : layer.kind)).toEqual([
             'file:front far left 3',
             'file:front far left 3 mirrored',
             'sketch front left 3, front right 3',
@@ -189,11 +190,23 @@ describe('the pieces drawn', () => {
         ])
     })
 
+    it('lays a picture on the floor turned as the party faces, and names one without a file as it does one standing', () => {
+        const lying = hallWalk(3, line => line.replace('show barrel', 'show barrel on the floor'))
+        const layersFacing = (facing: WalkFacing, files: WalkPictures) => composedLayers(
+            lying.dungeon, facing, viewLayers(lying.dungeon, { ...lying.party, square: { column: 4, row: 4 }, facing }, sight), files,
+        ).filter(layer => layer.kind === 'floor' || layer.kind === 'standing')
+        const withFile: WalkPictures = { ...pictures(wallSetId, []), picture: (_characterId, name) => name === 'normal' ? 'barrel.svg' : null }
+
+        expect(layersFacing('north', withFile)).toMatchObject([{ kind: 'floor', url: 'barrel.svg', place: { depth: 0, lane: 0, quarterTurns: 0 } }])
+        expect(layersFacing('west', withFile)).toMatchObject([{ kind: 'floor', place: { quarterTurns: 3 } }])
+        expect(layersFacing('north', pictures(wallSetId, []))).toMatchObject([{ kind: 'standing', url: null, name: 'barrel' }])
+    })
+
     it('sketches every piece of a dungeon without a wall set, each door inside its wall', () => {
         const withoutSet: StoredDungeon = { ...dungeon }
 
         delete withoutSet.wallSetId
-        const [sketch] = composedLayers(withoutSet, viewLayers(withoutSet, party, sight), pictures(wallSetId, ['left 0']))
+        const [sketch] = composedLayers(withoutSet, party.facing, viewLayers(withoutSet, party, sight), pictures(wallSetId, ['left 0']))
 
         expect(sketch?.kind === 'sketch' ? sketch.shapes.map(shape => shape.id) : []).toEqual([
             'front far left 3',

@@ -1,5 +1,6 @@
 import type { ViewCanvasPort } from '../player/dungeonViews'
-import type { Colour, ViewBox, ViewPicture, ViewSheet, ViewStep } from '../player/viewSheets'
+import { floorStrips } from '../player/floorPicture'
+import type { Colour, FloorPicture, UprightPicture, ViewBox, ViewSheet, ViewPicture, ViewStep } from '../player/viewSheets'
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
 import { loadCanvasPicture, releaseImage, type CanvasPicture } from './browserPictures'
 
@@ -56,7 +57,7 @@ function fittedBox(image: HTMLImageElement, box: ViewBox, fit: 'cover' | 'standi
     return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) * (fit === 'cover' ? 0.5 : 1), width, height }
 }
 
-function drawImage(context: CanvasRenderingContext2D, picture: ViewPicture, image: HTMLImageElement) {
+function drawUpright(context: CanvasRenderingContext2D, picture: UprightPicture, image: HTMLImageElement) {
     const { left, top, width, height } = fittedBox(image, picture.box, picture.fit)
 
     context.save()
@@ -69,6 +70,40 @@ function drawImage(context: CanvasRenderingContext2D, picture: ViewPicture, imag
     }
     context.drawImage(image, left, top, width, height)
     context.restore()
+}
+
+/** The side of the square a picture lying on the floor is turned on before it is laid flat, in pixels. */
+const FLOOR_SIDE = 1024
+
+/** Draws a picture flat on a square's floor: turned the way the party faces on a canvas of its own, then laid down strip by strip. */
+function drawOnFloor(context: CanvasRenderingContext2D, { place }: FloorPicture, image: HTMLImageElement) {
+    const turned = document.createElement('canvas')
+
+    turned.width = FLOOR_SIDE
+    turned.height = FLOOR_SIDE
+    const turnedContext = turned.getContext('2d', { willReadFrequently: true })
+
+    if (turnedContext === null) {
+        return
+    }
+    turnedContext.translate(FLOOR_SIDE / 2, FLOOR_SIDE / 2)
+    turnedContext.rotate(-place.quarterTurns * Math.PI / 2)
+    turnedContext.drawImage(image, -FLOOR_SIDE / 2, -FLOOR_SIDE / 2, FLOOR_SIDE, FLOOR_SIDE)
+
+    for (const { from, to, left, top, width, height } of floorStrips(place, SKETCH_HEIGHT / context.canvas.height)) {
+        context.drawImage(turned, 0, from * FLOOR_SIDE, FLOOR_SIDE, (to - from) * FLOOR_SIDE, left, top, width, height)
+    }
+    // Sized to nothing, it gives its memory back at once.
+    turned.width = 0
+    turned.height = 0
+}
+
+function drawImage(context: CanvasRenderingContext2D, picture: ViewPicture, image: HTMLImageElement) {
+    if (picture.fit === 'floor') {
+        drawOnFloor(context, picture, image)
+    } else {
+        drawUpright(context, picture, image)
+    }
 }
 
 function drawHalo(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'halo' }>) {

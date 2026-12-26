@@ -9,6 +9,7 @@ import {
     importText,
     matchAssetFile,
     mirroredPieceName,
+    playerFormatVersion,
     standingCharacter,
     StoryRuntime,
     unusedNames,
@@ -274,5 +275,32 @@ describe('the light past sight', () => {
         expect(reached()).toEqual([2, 0.1])
         expect(runtime.walk('forward')).toBe('stepped')
         expect(reached()).toEqual([1, 0.85])
+    })
+})
+
+describe('a picture lying on the floor', () => {
+    const withBarrel = (sentence: string) =>
+        storyFromText(['[decision: Barrel = Whole | Broken]', ...CELLAR.map(line => line === '[at B: show barrel]' ? `[at B: ${sentence}]` : line)])
+
+    it('is the same character’s picture, laid down, with or without a condition', () => {
+        const sentence = 'show barrel on the floor only if Barrel is Whole'
+        const story = withBarrel(sentence)
+        const mark = required(story.project.dungeons?.[0]?.marks.find(candidate => candidate.letter === 'B'))
+
+        expect(mark).toMatchObject({ showOnFloor: true, showCondition: { type: 'is' } })
+        expect(story.project.characters.map(character => character.name)).toContain('barrel')
+        expect(exportText(story.project, story.chapters, { declareDecisions: true, scenes: [] })).toContain(`[at B: ${sentence}]`)
+        expect(checkProjectDocument(JSON.parse(JSON.stringify(story.project)), 'project')).toEqual(story.project)
+    })
+
+    it('needs Datajack 3.18, where one standing does not', () => {
+        const formatOf = (sentence: string) => {
+            const story = withBarrel(sentence)
+
+            return playerFormatVersion(story.project, story.chapters)
+        }
+
+        expect(formatOf('show barrel on the floor')).toBe('3.18')
+        expect(formatOf('show barrel')).toBe('3.13')
     })
 })

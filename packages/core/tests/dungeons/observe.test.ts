@@ -236,3 +236,58 @@ describe('marks played only when observed', () => {
         expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
     })
 })
+
+describe('marks played also when observed', () => {
+    const lines = CORRIDOR.map(line => line.startsWith('[at C') ? '[at C: play Carving, once, also when observed]'
+        : line.startsWith('[at L') ? '[at L: "Wax runs down the wall.", only if Rested is 1, also when observed]' : line)
+    const story = () => storyFromText(['[counter: Rested = 0]', ...lines])
+
+    it('plays on arrival as once and only if tell, and each time its square is observed whatever they tell', () => {
+        const runtime = walking(story())
+
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('Old words are carved in the stone.')
+        runtime.next()
+        expect(camp(runtime)).toEqual(['Old words are carved in the stone.', 'You rest a moment.', 'walk 3,2'])
+        expect(camp(runtime)).toEqual(['Old words are carved in the stone.', 'You rest a moment.', 'walk 3,2'])
+        runtime.walk('forward')
+        expect(shown(runtime)).toBe('walk 4,2')
+        expect(camp(runtime)).toEqual(['Wax runs down the wall.', 'You rest a moment.', 'walk 4,2'])
+        runtime.walk('back')
+        expect(shown(runtime)).toBe('walk 3,2')
+    })
+
+    it('resumes a save made in the scene observed', () => {
+        const played = story()
+        const runtime = walking(played)
+
+        runtime.walk('forward')
+        runtime.next()
+        runtime.openWalkMenu()
+        expect(shown(runtime)).toBe('Old words are carved in the stone.')
+        const save = required(parseSave(JSON.parse(JSON.stringify(toSave(played, runtime.exportState(), '2026-12-26T10:00:00.000Z')))))
+        const resumed = new StoryRuntime(played)
+
+        resumed.restoreState(stateFromSave(played, save, () => 0))
+        expect(shown(resumed)).toBe('Old words are carved in the stone.')
+        resumed.next()
+        expect(shown(resumed)).toBe('You rest a moment.')
+    })
+
+    it('reads with or without a comma, and refuses it on a door, with nothing to play, or beside `when observed`', () => {
+        const withMark = (sentence: string) => problemsOf([...CORRIDOR.slice(0, 5), `[at C: ${sentence}]`, '# Scene: Carving', 'Words.'])
+
+        expect(withMark('play Carving also when observed')).toEqual([])
+        expect(withMark('play Carving, once also when observed')).toEqual([])
+        expect(withMark('show Crate, also when observed')).toEqual(['6 invalidMark C: show Crate, also when observed'])
+        expect(withMark('door, play Carving, also when observed')).toEqual(['6 invalidMark C: door, play Carving, also when observed'])
+        expect(withMark('play Carving, when observed, also when observed')).toEqual(['6 invalidMark C: play Carving, when observed, also when observed'])
+    })
+
+    it('is written back as written, and needs Datajack 3.18', () => {
+        const { project, chapters } = story()
+
+        expect(exportText(project, chapters, { declareDecisions: true })).toContain('[at C: play Carving, once, also when observed]')
+        expect(playerFormatVersion(project, chapters)).toBe('3.18')
+    })
+})

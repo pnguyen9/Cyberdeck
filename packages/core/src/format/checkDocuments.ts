@@ -102,7 +102,7 @@ const decisionValue: Check<DecisionValue> = withFormerNames(withOptional('gender
 const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
 
 /** What a dungeon's letter stands for: each part kept only when the mark has it. */
-const dungeonMark: Check<DungeonMark> = withFlag('observed', withOptional('named', byLanguage(string), withOptional('line', byLanguage(string), withFlag(
+const dungeonMark: Check<DungeonMark> = withFlag('alsoObserved', withFlag('showOnFloor', withFlag('observed', withOptional('named', byLanguage(string), withOptional('line', byLanguage(string), withFlag(
     'onMap',
     withOptional(
         'sceneId',
@@ -124,7 +124,7 @@ const dungeonMark: Check<DungeonMark> = withFlag('observed', withOptional('named
             ),
         ),
     )
-))))
+))))))
 
 /** What each step does in a dungeon: its changes, then a scene or a line, and the condition they wait for. */
 const everyStep: Check<DungeonEveryStep> = withOptional('sceneId', string, withOptional('line', byLanguage(string), withOptional(

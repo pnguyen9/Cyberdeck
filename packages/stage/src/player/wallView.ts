@@ -19,11 +19,17 @@ import {
 
 /**
  * A layer of a composed view, drawn over the ones before it: a piece of wall at its slot, or a picture standing in
- * a square, `depth` squares on and in `lane`, negative to the left.
+ * a square or lying on its floor, `depth` squares on and in `lane`, negative to the left.
  */
 export type ViewLayer =
     | { type: 'piece'; slot: ViewSlot }
-    | { type: 'object'; characterId: string; depth: number; lane: number }
+    | { type: 'object'; characterId: string; depth: number; lane: number; isOnFloor: boolean }
+
+/** The picture a square shows, standing in it or lying on its floor. */
+interface ShownPicture {
+    characterId: string
+    isOnFloor: boolean
+}
 
 /** The party's place and what it opened, as a view reads them. */
 export type PartyPlace = Pick<DungeonWalkState, 'square' | 'facing' | 'opened'>
@@ -59,10 +65,11 @@ export function viewReader(dungeon: StoredDungeon, party: PartyPlace, holds: Hol
             }
             return squareAt(depth, lane).kind === 'door' && opened.has(squarePlaceText(placeAt(depth, lane))) ? 'open' : null
         },
-        shownAt: (depth: number, lane: number): string | null => {
-            const square = squareAt(depth, lane)
+        shownAt: (depth: number, lane: number): ShownPicture | null => {
+            const { kind, mark } = squareAt(depth, lane)
+            const characterId = kind === 'floor' && mark !== null ? standingCharacter(mark, holds) : null
 
-            return square.kind === 'floor' && square.mark !== null ? standingCharacter(square.mark, holds) : null
+            return characterId === null ? null : { characterId, isOnFloor: mark?.showOnFloor === true }
         },
     }
 }
@@ -130,10 +137,10 @@ export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, seen: numb
 
         if (depth < seen) {
             for (const lane of lanes.filter(candidate => Math.abs(candidate) <= 1)) {
-                const characterId = kindAt(depth, lane) === 'open' ? shownAt(depth, lane) : null
+                const picture = kindAt(depth, lane) === 'open' ? shownAt(depth, lane) : null
 
-                if (characterId !== null) {
-                    layers.push({ type: 'object', characterId, depth, lane })
+                if (picture !== null) {
+                    layers.push({ type: 'object', ...picture, depth, lane })
                 }
             }
         }

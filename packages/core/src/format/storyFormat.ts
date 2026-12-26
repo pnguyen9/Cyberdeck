@@ -32,7 +32,7 @@ export * from './shownToPlayers'
  * own, so a game's archive names the oldest format that holds the game (`playerFormatVersion`). A major
  * version changes the structure.
  */
-export const FORMAT_VERSION = '3.17'
+export const FORMAT_VERSION = '3.18'
 
 /**
  * True when this version of the code can read a document written in `version`: any version up to
@@ -253,6 +253,8 @@ export interface DungeonMark {
     showCharacterId?: string
     /** `show Moth eggs only if Nursery is not Burnt`: the picture stands in the square only while this holds. Since 3.15. */
     showCondition?: StoredCondition
+    /** `show Wax drips on the floor`: the picture, drawn from above with north at its top, lies flat on the square. Since 3.18. */
+    showOnFloor?: true
     /**
      * `"Something has been gnawing the candles."`: a line said in the box under the view as the party arrives, where
      * a scene would play, in place of one, by language code, as each language's text writes it.
@@ -262,6 +264,11 @@ export interface DungeonMark {
     onMap?: true
     /** `when observed`: the scene or the line plays only when the party observes the square, `[observe]`, never on arrival. */
     observed?: true
+    /**
+     * `also when observed`: the scene or the line plays on arrival as `once` and `only if` tell, and each time the party
+     * observes the square, whatever they tell. Since 3.18.
+     */
+    alsoObserved?: true
     /**
      * `named The wax store`: from the moment the party steps onto the square, players read this as the place's name, by
      * language code, until another named square renames it.
@@ -315,7 +322,7 @@ export interface StoredPlaceParty {
 
 /**
  * `[observe]`, `[observe: otherwise "Nothing here."]`, in a scene a walk plays (its Menu button's, most often): the party
- * observes its square. A mark there playing only when observed plays its scene now, as `[play]` would, or has its line
+ * observes its square. A mark there playing when observed plays its scene now, as `[play]` would, or has its line
  * said now, on a page of the scene; on any other square that page says `otherwise`, when written. Nothing happens
  * outside a walk. Since 3.13.
  */
