@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.18.0 — 2026-12-26
 
 ### Writing
 - **Marks looked at again**: `also when observed`, among a mark's phrases (`[at C: play Sealed crate, once, also when

@@ -1168,11 +1168,11 @@ choices, forgets memories or keeps lasting values, which an older player would p
 same number, 2.1 for decimals, numbers typed and pictures chosen by a decision, 3.0 for lists, 3.1 for pictures turned over,
 3.2 for `[game mode]`, `[no going back]` and captioned or marked grids, 3.3 for gauges and options `below`, 3.7 for
 counters the journal shows while not zero, 3.13 for dungeons, codes, parties and fights on cards, 3.14 for foes' stats and
-cards named by a value, 3.15 for grammatical gender, 3.16 for a gauge `on the party` and 3.17 for `members of the party`
-(`FORMAT_RULES`, in `packages/core/src/archive/playerFormatVersion.ts`, has the whole list). A game
+cards named by a value, 3.15 for grammatical gender, 3.16 for a gauge `on the party`, 3.17 for `members of the party`
+and 3.18 for marks `also when observed` and pictures `on the floor` (`FORMAT_RULES`, in `packages/core/src/archive/playerFormatVersion.ts`, has the whole list). A game
 of one language that needs nothing newer than format 1.5 keeps opening in Datajack 1.4. An older Datajack
 says a newer game needs an update rather than failing on it, and Datajack 1.0 shows a game's text
-without the CSS and title cards it does not know of. Projects are written in the current format, 3.17 (`FORMAT_VERSION`), and
+without the CSS and title cards it does not know of. Projects are written in the current format, 3.18 (`FORMAT_VERSION`), and
 Datajack reads every format up to its own.
 
 An archive leaving scenes or dungeons out (`leftOut` in `game.json`) is of archive format 2, which
