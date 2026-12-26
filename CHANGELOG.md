@@ -19,8 +19,8 @@
   candle, the moths' eggs or Corin left behind are offered again, and what is done has a line of its own.
 - **Candlewick: Corin's flasks are filled at the oil cellar** when the party comes back with him.
 - **Candlewick: a bridge crossed in a hurry and lost to the beetle can be crossed again** for what lies behind it.
-- **Candlewick: a new game keeps your progress**: the level, the gear, the purse, Corin, and what was found, beaten and
-  opened below. After the ending, another Moth Mother waits. Erasing the game's progress starts from nothing.
+- **Candlewick: a new game keeps the party's level, money and equipment.** The story starts over, and what the cellars
+  hold is there to find again. Erasing the game's progress starts from nothing.
 - **Candlewick: the trail of wax lies on the floor**, leading east whichever way the party faces, and the old well has a
   reason to be tried.
 

@@ -427,27 +427,25 @@ export async function walk(page, route, seen, shots = {}) {
 }
 
 /**
- * Opens the sample in the library and starts it, `start` pressing its button, then plays on to the lane's street. What was
- * seen on the way, as `playOn` keeps it.
+ * Opens the sample in the library and starts it, then plays on to the lane's street. What was seen on the way, as `playOn`
+ * keeps it.
  */
-export async function startAtStreet(page, start = startPinned) {
+export async function startAtStreet(page) {
     const seen = { pages: [], picks: [], confirm: null, held: null, struck: null, foesInside: null, foeCards: null }
 
     await openGame(page, CANDLEWICK)
-    await start(page)
+    await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
     await playOn(page, seen, isOnStreet)
     return seen
 }
 
-/** From the lane, the chandlery faced, down through the undercroft door, Hesper's candle taken first when it is needed. */
-export async function enterUndercroft(page, seen, { isCandleNeeded = true } = {}) {
-    if (isCandleNeeded) {
-        await page.press('ArrowUp')
-        await pause(800)
-        await playOn(page, seen, isOnStreet)
-    }
+/** From the lane, the chandlery faced, down through the undercroft door, Hesper's candle taken first. */
+export async function enterUndercroft(page, seen) {
+    await page.press('ArrowUp')
+    await pause(800)
+    await playOn(page, seen, isOnStreet)
     await face(page, 'The undercroft door')
     await page.press('ArrowUp')
     await pause(800)

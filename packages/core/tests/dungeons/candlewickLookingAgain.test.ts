@@ -181,59 +181,58 @@ function newGameAfter(last: StoryRuntime, played: PlayableStory = story) {
 }
 
 describe('a new game of the Candlewick Undercroft', () => {
-    it('keeps the level, the purse, the gear, Corin and what was done below', () => {
-        const run = onFloor('Undercroft', { 'Lamplighter': 'Freed', 'Bryn wields': 'Sabre' })
+    it.each([['English', story, /^For a month now/u], ['French', candlewickInFrench(), /^Depuis un mois/u]] as const)(
+        'starts the story over with the level, the money and the equipment of the last one, in %s',
+        (_language, played, opening) => {
+            const first = new StoryRuntime(played)
 
-        run.reach('C')
+            first.start(CHECK_SEED)
+            readOn(first, [])
+            decide(first, played, {
+                'Quest': 'Given', 'Lamplighter': 'Freed', 'Crate': 'Opened', 'Mother': 'Beaten', 'Gear': 'Sabre', 'Bryn wields': 'Sabre', 'Corin wields': 'Pike',
+            })
 
-        for (const [name, amount] of [['Level', 3], ['Pennies', 44], ['Bryn max', 40], ['Bryn HP', 5]] as const) {
-            setCounter(run.runtime, story, name, amount)
+            for (const [name, amount] of [
+                ['Level', 3], ['Pennies', 44], ['Salve', 4], ['Bryn max', 40], ['Bryn HP', 5], ['Bryn edge', 2], ['Corin edge', 4],
+            ] as const) {
+                setCounter(first, played, name, amount)
+            }
+            const again = newGameAfter(first, played)
+            const counters = (...names: string[]) => names.map(name => counterOf(again.runtime, played, name))
+            const chosen = (name: string) => {
+                const decision = required(played.project.decisions.find(candidate => candidate.name === name))
+                const valueIds = again.runtime.snapshot.decisions[decision.id] ?? []
+
+                return decision.values.filter(value => valueIds.includes(value.id)).map(value => value.name)
+            }
+
+            expect(again.pages[0]).toMatch(opening)
+            expect(counters('Level', 'Pennies', 'Bryn max', 'Bryn HP', 'Bryn edge', 'Corin edge')).toEqual([3, 44, 40, 40, 2, 4])
+            expect(['Gear', 'Bryn wields', 'Bryn wears', 'Wren wields', 'Corin wields'].flatMap(chosen))
+                .toEqual(['Sabre', 'Sabre', 'Tabard', 'Knife', 'Pike'])
+            expect(['Quest', 'Lamplighter', 'Crate', 'Mother'].flatMap(chosen)).toEqual([])
+            expect(counterOf(again.runtime, played, 'Salve') ?? 0).toBe(0)
+            expect(again.runtime.snapshot.stage.party).toHaveLength(3)
+        },
+    )
+
+    it('leaves Corin the pike he had when he joins again, and gives him his pole the first time', () => {
+        const joinedWith = (values: Readonly<Record<string, string>>, edge: number) => {
+            const run = onFloor('Undercroft', values)
+
+            setCounter(run.runtime, story, 'Corin edge', edge)
+            run.reach('L')
+            run.pick('Free')
+            const played: Played = { story, buildings: [], pages: [], moves: 0 }
+
+            playOn(run.runtime, played)
+            const wields = required(story.project.decisions.find(candidate => candidate.name === 'Corin wields'))
+            const held = run.runtime.lastingValues.decisions[wields.id] ?? []
+
+            return wields.values.filter(value => held.includes(value.id)).map(value => value.name)
         }
-        const again = newGameAfter(run.runtime)
 
-        expect(again.pages).toEqual([expect.stringMatching(/^Another evening falls/u)])
-        expect(['Level', 'Pennies', 'Bryn max', 'Bryn HP'].map(name => counterOf(again.runtime, story, name))).toEqual([3, 44, 40, 40])
-        expect(again.runtime.snapshot.stage.party).toHaveLength(4)
-        expect(again.runtime.lastingValues.decisions).toEqual(run.runtime.lastingValues.decisions)
-        // The undercroft door is open at once, and the crate already emptied.
-        again.pick('Door')
-        readOn(again.runtime, again.pages)
-        again.runtime.reachMark('C')
-        expect(again.runtime.snapshot.step.type).toBe('walk')
-    })
-
-    it('brings another Moth Mother after the ending, what was found told of only once', () => {
-        const ending = (runtime: StoryRuntime) => {
-            const played: Played = { story, buildings: ['Door'], pages: [], moves: 0 }
-
-            decide(runtime, story, { Quest: 'Given', Mother: 'Beaten', Pip: 'Found', Lamplighter: 'Freed' })
-            playOn(runtime, played)
-            runtime.walk('back')
-            playOn(runtime, played)
-            expect(runtime.snapshot.step.type).toBe('end')
-            return played.pages
-        }
-        const first = new StoryRuntime(story)
-
-        first.start(CHECK_SEED)
-        readOn(first, [])
-        const told = ending(first)
-        const again = newGameAfter(first)
-
-        expect(told).toEqual(expect.arrayContaining([expect.stringMatching(/^A hive, built/u), expect.stringMatching(/^Bryn sets down the bundle/u)]))
-        expect(again.pages[0]).toMatch(/^Hesper's shelves were filling up again/u)
-        const toldAgain = ending(again.runtime)
-
-        expect(toldAgain).toEqual(expect.arrayContaining([expect.stringMatching(/^Every block of it/u), expect.stringMatching(/^Come in, all four/u)]))
-        expect(toldAgain.filter(page => /^(A hive, built|Bryn sets down)/u.test(page))).toEqual([])
-    })
-
-    it('starts in French too', () => {
-        const french = candlewickInFrench()
-        const first = new StoryRuntime(french)
-
-        first.start(CHECK_SEED)
-        decide(first, french, { Quest: 'Given' })
-        expect(newGameAfter(first, french).pages).toEqual([expect.stringMatching(/^Un autre soir tombe/u)])
+        expect(joinedWith({ 'Corin wields': 'Pike' }, 4)).toEqual(['Pike'])
+        expect(joinedWith({}, 0)).toEqual(['Pole'])
     })
 })

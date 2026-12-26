@@ -289,10 +289,10 @@ Found while writing the story and playing it through (the core test's seeded run
   observed`. Refused, an offer is made again (the shrine's candle, the eggs, Corin's cocoon); done, the scene has a line
   for what is left. `Camp is Look` tells such a scene it is being looked at, where a step would leave the floor (the
   Warden's stairs, the hoist). A party that falls in a fight begun from camp leaves the camp's loop.
-- **Progress is lasting.** The level, the gear, the purse, the satchel, Corin and what was done on each floor are
-  `lasting` values, not memories: going back or loading a save brings them back as they were, so that a crate is never
-  empty without its salve in the bag. HP, the candle in the lantern and the maps walked start fresh. The ending sets
-  `Mother = Back`, so that a new game has its ending too, and `Thanked` keeps the lane from telling twice of the same find.
+- **The level, the money and the equipment are lasting.** A new game starts the story over with them; salve, candles,
+  Corin and what was done on each floor start fresh. They are `lasting` values, not memories: going back or loading a
+  save brings them back as they were. The opening hands out the starting gear only where nothing better is worn (its
+  `edge` or `ward` still 0), as Corin's does when he joins again.
 - **The candle warns before it fails.** Every step plays `Each step`, which says once when the candle burns down to 1
   (a stub: light a spare at camp, or head back up without one) and once when it goes out, then plays the floor's
   wandering foes. `Candle warned` remembers what was said, back to 0 with each fresh candle.

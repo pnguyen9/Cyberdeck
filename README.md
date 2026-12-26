@@ -1574,9 +1574,9 @@ imports each sample the normal way and compares every page's end.
   blows; and the square
   looked around (`[observe]`): in the first floor's room, a trail of wax drips lying on the floor (`show Wax drips on
   the floor`, `when observed`), and everywhere something happened, what was turned down offered again or what is left
-  told of (`also when observed`). A new game keeps what the last one reached, the level, the gear, the purse, Corin and
-  what was done below, all in `lasting` values, which a save loaded brings back as they were, where a memory
-  (`[remember]`) would stay; after the ending, another Moth Mother waits below. The struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
+  told of (`also when observed`). A new game starts the story over with the level, the money and the equipment of the
+  last one, in `lasting` values, which a save loaded brings back as they were, where a memory (`[remember]`) would
+  stay. The struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a
   bronze frame (`[frame: border on rat]`), breathe and flap in a loop, SVG animations, and lunge in
   their `attack` pose; all of it drawn by `scripts/samples/candlewick_assets.py` (the party and

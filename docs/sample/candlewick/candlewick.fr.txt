@@ -25,16 +25,16 @@
 [decision: Garran action = Strike as frappe | Bind as panse | Done]
 [decision: Corin action = Strike as frappe | Oil as lance de l’huile sur | Done]
 [decision: Undo = Wren as Revenir à Wren | Bryn as Revenir à Bryn | Garran as Revenir à Garran | Corin as Revenir à Corin | Round as Revenir aux actions du tour]
-[decision: Wren wields = Knife as couteau à mèches | Snuffer as crochet à moucher | Taper as fer à cierges]
-[decision: Wren wears = Apron as tablier de toile | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli]
-[decision: Bryn wields = Sword as épée du guet | Sabre as sabre de ronde | Blackened as épée d’armes noircie]
-[decision: Bryn wears = Tabard as tabard du guet | Studded as justaucorps clouté | Mail as chemise de mailles]
-[decision: Garran wields = Axe as vieille hache de guerre | Honed as hache de guerre réaffûtée | Bearded as hache barbue]
-[decision: Garran wears = Gambeson as vieux gambison | Brigandine as brigandine | Breastplate as cuirasse de sergent]
-[decision: Corin wields = Pole as perche d’allumeur | Shod as perche ferrée | Pike as pique d’allumeur]
-[decision: Corin wears = Coat as long manteau | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
+[decision lasting: Wren wields = Knife as couteau à mèches | Snuffer as crochet à moucher | Taper as fer à cierges]
+[decision lasting: Wren wears = Apron as tablier de toile | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli]
+[decision lasting: Bryn wields = Sword as épée du guet | Sabre as sabre de ronde | Blackened as épée d’armes noircie]
+[decision lasting: Bryn wears = Tabard as tabard du guet | Studded as justaucorps clouté | Mail as chemise de mailles]
+[decision lasting: Garran wields = Axe as vieille hache de guerre | Honed as hache de guerre réaffûtée | Bearded as hache barbue]
+[decision lasting: Garran wears = Gambeson as vieux gambison | Brigandine as brigandine | Breastplate as cuirasse de sergent]
+[decision lasting: Corin wields = Pole as perche d’allumeur | Shod as perche ferrée | Pike as pique d’allumeur]
+[decision lasting: Corin wears = Coat as long manteau | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
 [decision multi: Clues = Ledger as les sceaux du registre : blanc – vert – doré | Tune as l’air des rayons : dom di di dom di]
-[decision multi: Gear = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
+[decision multi lasting: Gear = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
 [decision: Ware = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu | Back]
 [shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Spare candles as Bougies de rechange, Wren wields as Arme de Wren, Wren wears as Armure de Wren, Bryn wields as Arme de Bryn, Bryn wears as Armure de Bryn, Garran wields as Arme de Garran, Garran wears as Armure de Garran, Corin wields as Arme de Corin, Corin wears as Armure de Corin, Gear as Équipement acheté, Clues as Indices]
 
@@ -147,21 +147,30 @@
 
 # La ruelle des Mèches
 [game mode]
-[if: Quest is not Given]
+[if: Wren edge < 1]
 [set: Wren wields = Knife]
+[end]
+[if: Wren ward < 1]
 [set: Wren wears = Apron]
+[end]
+[if: Bryn edge < 1]
 [set: Bryn wields = Sword]
+[end]
+[if: Bryn ward < 1]
 [set: Bryn wears = Tabard]
+[end]
+[if: Garran edge < 1]
 [set: Garran wields = Axe]
+[end]
+[if: Garran ward < 1]
 [set: Garran wears = Gambeson]
 [end]
+[set: Wren HP = {Wren max}]
+[set: Bryn HP = {Bryn max}]
+[set: Garran HP = {Garran max}]
 [bg: lane]
 [music: lane]
-[if: Lamplighter is Freed]
-[party: Wren, Bryn, Garran, Corin]
-[else]
 [party: Wren, Bryn, Garran]
-[end]
 [gauge: Wren HP / {Wren max} numbers on Wren = PV]
 [gauge: Bryn HP / {Bryn max} numbers on Bryn = PV]
 [gauge: Garran HP / {Garran max} numbers on Garran = PV]
@@ -170,24 +179,9 @@
 [else]
 [gauge: XP / {Next XP} blue numbers on the party = Niveau {Level}]
 [end]
-[if: Lamplighter is Freed]
-[gauge: Corin HP / {Corin max} numbers on Corin = PV]
-[end]
-[if: Quest is Given]
-[gauge: Candle / 4 top left gold = Bougie]
-[gauge: Spare candles / 6 top left gold numbers = Réserve]
-[play: Rest]
-[end]
-[if: Mother is Back]
-Les étagères de Hesper se remplissaient de nouveau. Puis, ce matin, un bloc de cire manquait, et une fine poussière grise s’étalait à sa place.
-Une autre Mère-Teigne a trouvé la ruche vide. Cette fois, au moins, vous connaissez le chemin.
-[else if: Quest is Given]
-Un autre soir tombe sur la ruelle des Mèches, et la cire disparaît toujours de chez Hesper. En bas, les caves sont comme vous les avez laissées : ce que vous avez ouvert reste ouvert, et ce que vous avez trouvé reste trouvé.
-[else]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
 Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier. Garran, le sergent à la retraite qui l’a formée, apporte sa hache de guerre et sa vieille trousse de soldat.
 En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier. Le groupe partage un même niveau, que montre le bouton Groupe.
-[end]
 [loop]
 [choice: Visit as a street of shopfront]
 > Chez Hesper, chandelière = Chandler
@@ -244,44 +238,29 @@ Vous remontez dans la ruelle des Mèches. L’air de la nuit est frais, après l
 [music: lane]
 [play: Rest]
 Vous ressortez dans la ruelle des Mèches alors que le ciel pâlit. Derrière vous, les caves se taisent enfin.
-[if: Dawns > 0]
-— Hesper : Toute la cire est revenue, jusqu’au dernier bloc. Il va falloir que je m’habitue aux teignes. Et vous, aux petits déjeuners.
-[else]
 — Hesper : Une ruche, bâtie avec ma cire ? Alors il y a là-dessous de quoi faire des chandelles pendant un an.
-[end]
-[if: Lamps is Found and Thanked is not Lamps]
-[set: Thanked = Lamps]
+[if: Lamps is Found]
 — Hesper : Et les mèches des réverbères, jusqu’à la dernière ! Voilà pourquoi la ruelle restait dans le noir. Les teignes s’allumaient leur petit ciel à elles, là-dessous.
 [end]
-[if: Pip is Found and Thanked is not Pip]
-[set: Thanked = Pip]
+[if: Pip is Found]
 Bryn pose le paquet qu’elle a porté tout le long de la remontée. Pip, la chatte de l’auberge, bâille, s’étire et repart vers la Lanterne comme si elle ne l’avait jamais quittée.
 [end]
-[if: Shrine is Leave and Thanked is not Shrine]
-[set: Thanked = Shrine]
+[if: Shrine is Leave]
 — Wren : Il y a une bougie qui brûle encore dans les salles, sous la marque des chandeliers. Cent ans, et on l’a laissée allumée.
 — Hesper : Alors j’irai la voir. Ma grand-mère m’en avait parlé, de celle-là.
 [end]
-[if: Nursery is Leave and Thanked is not Nursery]
-[set: Thanked = Nursery]
+[if: Nursery is Leave]
 — Garran : On a laissé les œufs. Toute une ruche de teignes qui savent où trouver la cire, sous nos pieds.
 — Hesper : Alors on leur laissera un bloc de temps en temps, et elles laisseront la boutique tranquille. De la cire contre la paix. Ça me va.
 [end]
 [if: Lamplighter is Freed]
-[if: Thanked is Corin]
-— Hesper : Entrez, tous les quatre. Corin, ton thé est sur la table, et cette fois, tu vas le boire chaud.
-[else]
-[set: Thanked = Corin]
 — Hesper : Et Corin ! On croyait que les caves t’avaient gardé pour de bon. Entrez, tous les quatre. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
 — Corin : Oh, je… merci. Seulement, les réverbères d’abord, je crois. Ensuite le petit déjeuner. Ensuite, enfin… encore les réverbères, sans doute.
-[end]
 [bg: lane-dawn-lit]
 Le long de la ruelle, un à un, les réverbères se rallument.
 [else]
 — Hesper : Entrez, tous les trois. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
 [end]
-[set: Mother = Back]
-[add: Dawns]
 [ending: The wax runs true = La cire retrouvée]
 
 # Scene: Way down
@@ -613,8 +592,12 @@ Bryn tranche la soie, et il en roule un homme maigre en long manteau, qui serre 
 Il boit une gorgée au bec de la bouilloire, grimace en trouvant le thé tout froid, et se range derrière Bryn.
 [exit: corin fade]
 [set: Lamplighter = Freed]
+[if: Corin edge < 1]
 [set: Corin wields = Pole]
+[end]
+[if: Corin ward < 1]
 [set: Corin wears = Coat]
+[end]
 [set: Corin HP = {Corin max} * 0.6]
 [set: Corin poison = 0]
 [set: Oil = 3]
