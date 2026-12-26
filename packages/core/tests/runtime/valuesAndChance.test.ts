@@ -57,7 +57,7 @@ describe('values in the text', () => {
     })
 
     it('cut pages as if each value were as long as it may be', () => {
-        // A counter is measured as eight characters, a name as twelve: the same line fits with the first, not the second.
+        // A counter's longest text is eight characters here, a name's twelve: the same line fits with the first, not the second.
         const line = 'The clock on the wall said {Hour} and still nobody came to the door at all.'
         const pagesWith = (declaration: string) =>
             required(
@@ -71,6 +71,19 @@ describe('values in the text', () => {
                 node => node.type === 'page',
             ),
         ).toHaveLength(2)
+    })
+
+    it('keep room for counters of four digits, more only for one that starts longer', () => {
+        // On two lines of 40, the text leaves its three values room for four digits each, not for eight.
+        const line = 'Level {Level}! Wren has {Wren} and Bryn has {Bryn}, and each blow hits harder now.'
+        const pagesWith = (wren: string) =>
+            required(importText(
+                ['[counter: Level = 1]', `[counter: Wren = ${wren}]`, '[counter: Bryn = 9]', line].join('\n'),
+                { layout: monospaceLayout, locale: 'en' },
+            ).chapters[0]).nodes.filter(node => node.type === 'page').length
+
+        expect(pagesWith('12')).toBe(1)
+        expect(pagesWith('120000000000000')).toBe(2)
     })
 
     it('make a game for Datajack 1.4, which an older one would show as written', () => {

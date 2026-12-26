@@ -1,7 +1,7 @@
 // A long story, the Candlewick sample, in the storyboard: scrolled down, the story's level keeps its panel in the
 // window; the tree's sideways bar is in the window before any scrolling down, and moves with the tree; no other view
 // overflows sideways. Its scenes are all played, by plays, marks, steps and menus; its Index points at nothing, nor does
-// the Text view of a scene whose pages the import cut.
+// the Text view of a scene whose line shows six counters.
 import { pause } from './harness.mjs'
 
 const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 1000, height: 640 }]
@@ -128,15 +128,15 @@ async function checkTree(page) {
     await page.screenshot('tree-bar')
 }
 
-/** A long paragraph is cut into pages where its text fits: a page starting `Max HP:` is no dialogue missing its dash. */
-async function checkCutPageOpened(page) {
+/** A line showing six counters stays one page, and its `Max HP:` is no dialogue missing its dash. */
+async function checkCountersOnOnePage(page) {
     await openDocument(page, 'Level up')
     await showView(page, 'Text', '.text-view textarea')
-    page.check('the Text view of Level up has the page cut before its Max HP', await page.evaluate(
-        `/^Max HP:/m.test(document.querySelector('.text-view textarea').value)`,
+    page.check('the Text view of Level up has its line whole, six counters in it', await page.evaluate(
+        `/^Level \\{Level\\}! Max HP: .*Corin .*damage\\.$/m.test(document.querySelector('.text-view textarea').value)`,
     ), true)
     page.check('and points at no problem', await page.evaluate(`[...document.querySelectorAll('.text-view .problems li')].map(item => item.textContent)`), [])
-    await page.screenshot('cut-page-text')
+    await page.screenshot('level-up-text')
     await showView(page, 'Grid', '.board .grid')
     await page.clickButton('↑ Story', '.story-button')
     await page.waitFor('.story-level .scene')
@@ -150,7 +150,7 @@ export default async function check(page, { url }) {
     page.check('a scene played from elsewhere links there', await page.evaluate(`document.querySelectorAll('.played-from .link-button').length > 0`), true)
     await page.clickButton('↑ Story', '.story-button')
     await page.waitFor('.story-level .scene')
-    await checkCutPageOpened(page)
+    await checkCountersOnOnePage(page)
     await openDocument(page, 'Candlewick Lane')
     await showView(page, 'Tree', TREE)
     await checkTree(page)

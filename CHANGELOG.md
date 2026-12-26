@@ -14,12 +14,16 @@
 - **A page cut from a longer paragraph is no longer taken for dialogue missing its dash** when it is edited or opened in
   the Text view: `Level 2! Max HP: 12.`, cut after its first sentence, asked for a dash before *Max HP*. Nor
   is it when its chapter, exported as text, is imported back into its project.
+- **Lines showing several counters are no longer cut in two when they fit.** Pages kept room for a number in the millions
+  at every `{…}` of a counter; they now keep it for four digits, or as many as the counter starts with. A longer number may
+  take a third line, which the text box grows to hold. Pages already in a project stay as they are until edited or imported again.
 
 ### Datajack
 - **The Samples shelf waits for the library to be read**: opening it, a sample already installed no longer offers *Add to
   library* for a moment.
 
 ### Samples
+- **Candlewick's level gained and Knee-Deep's rolls are told on one page**, where each took two.
 - **Candlewick: nothing is lost by saying no.** Look around, at camp, plays again what a square held: the shrine's
   candle, the moths' eggs or Corin left behind are offered again, and what is done has a line of its own.
 - **Candlewick: Corin's flasks are filled at the oil cellar** when the party comes back with him.
