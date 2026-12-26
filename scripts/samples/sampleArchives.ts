@@ -139,7 +139,7 @@ export interface BuiltSample {
 }
 
 /** How wide the pages may run: the text box of the stage, measured by the width of each character in Georgia. */
-const PAGE_LAYOUT: PageLayout = {
+export const PAGE_LAYOUT: PageLayout = {
     lineWidth: 1520 - 22,
     maxLines: 2,
     measureText: text => Array.from(text).reduce((total, character) => total + (GEORGIA_WIDTHS[character] ?? FALLBACK_WIDTH), 0),

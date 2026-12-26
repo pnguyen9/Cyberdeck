@@ -122,7 +122,7 @@ type PageJoiner = (previous: StoredPage, next: StoredPage) => boolean
 /** The end of a sentence: its mark, then any closing quote or bracket. */
 const SENTENCE_END = /[.!?…。！？][)"'»”’」』]*\s*$/u
 
-function pageJoiner(project: ProjectDocument, layout: PageLayout, language: string): PageJoiner {
+export function pageJoiner(project: ProjectDocument, layout: PageLayout, language: string): PageJoiner {
     const measureText = measuringValues(layout.measureText, possibleValues(project))
 
     return (previous, next) => {

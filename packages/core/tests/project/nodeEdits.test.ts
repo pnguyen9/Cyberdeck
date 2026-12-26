@@ -99,6 +99,28 @@ describe('editing a page as text', () => {
         expect(required(applied).nodeIds).toHaveLength(pageTexts(required(applied).chapter).length)
     })
 
+    it('takes a page the import cut from its paragraph as narration, whatever its first words, and still points out a dash forgotten', () => {
+        const state = projectFrom(['[loop]', 'The whole party has gained a level at last. Max HP: twelve for Wren and nineteen for Bryn.', '[break]', '[end]'])
+        const chapter = required(state.chapters[0])
+        const page = required(flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text.startsWith('Max HP:')))
+        const codesOf = (target: NodeEditTarget, text: string) => edit(state, target, text).preview.problems.map(problem => problem.code)
+
+        expect(codesOf({ type: 'whole' }, nodesText(state.project, chapter.nodes))).toEqual([])
+        expect(codesOf({ type: 'replace', nodeId: page.id }, nodesText(state.project, [page]))).toEqual([])
+        expect(codesOf({ type: 'replace', nodeId: page.id }, 'Max HP: twelve.\nMarie: Well done.')).toEqual(['speakerWithoutDash'])
+    })
+
+    it('points out a dash forgotten after a page written on its own', () => {
+        const state = projectFrom(['Hello.', 'Bye.'])
+        const chapter = required(state.chapters[0])
+        const forgotten = edit(state, { type: 'whole' }, 'Hello.\nMarie: Bye.')
+        const saved = [required(forgotten.applied).chapter]
+        const again = previewNodeEdit('Hello.\nMarie: Bye.', state.project, saved, chapter.id, { type: 'whole' }, monospaceLayout, englishStoryWords)
+
+        expect(forgotten.preview.problems.map(problem => problem.code)).toEqual(['speakerWithoutDash'])
+        expect(again.problems.map(problem => problem.code)).toEqual(['speakerWithoutDash'])
+    })
+
     it('inserts new pages at a slot, creating the characters they name', () => {
         const state = projectFrom(['First.', 'Last.'])
         const { applied } = edit(state, { type: 'insert', slot: { containerId: null, index: 1 } }, '— Jules: I am new here.')

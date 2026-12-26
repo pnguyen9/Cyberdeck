@@ -10,6 +10,10 @@
 - **Pictures lying on the floor**: `[at W: show footprints on the floor]` lays a picture flat on its square, turning as
   the party does. It is drawn square, seen from above as the map is, north at its top. Needs Datajack 3.18.
 
+### Cyberdeck
+- **A page cut from a longer paragraph is no longer taken for dialogue missing its dash** when it is edited or opened in
+  the Text view: `Level 2! Max HP: 12.`, cut after its first sentence, asked for a dash before *Max HP*.
+
 ### Samples
 - **Candlewick: nothing is lost by saying no.** Look around, at camp, plays again what a square held: the shrine's
   candle, the moths' eggs or Corin left behind are offered again, and what is done has a line of its own.
