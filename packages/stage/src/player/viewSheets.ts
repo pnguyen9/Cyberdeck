@@ -67,8 +67,8 @@ export type ViewStep =
     | ImageStep
     /** Walls and pictures under the same shade, the farthest first, drawn together and darkened once: darkening each costs as much as the whole view. */
     | { kind: 'darkened'; shade: Shade; drawn: readonly (PolygonStep | ImageStep)[] }
-    /** The floor and the ceiling, with all drawn so far, darkened where the light falls off. */
-    | { kind: 'floorShade' } & FloorShade
+    /** The floor and the ceiling, with all drawn so far, darkened where the light falls off, by shades side by side. */
+    | { kind: 'floorShades'; shades: readonly FloorShade[] }
 
 /** One picture of a view, drawn from its steps at a size in the screen's pixels. */
 export interface ViewSheet {
@@ -102,7 +102,10 @@ const DISTANCE: Colour = [12, 9, 6, 1]
 const SHADE_PER_SQUARE = 0.17
 const SIDE_LIGHT = 0.85
 
-/** Beyond sight, the far middle of the engine's own floor and ceiling sinks into the dark. */
+/**
+ * Beyond a written sight, the far middle of the engine's own floor and ceiling sinks into the dark. A counter's sight
+ * has its light fall off instead, alike all across the view.
+ */
 const GLOOM: ViewStep = {
     kind: 'halo',
     radiusX: 0.3,
@@ -269,7 +272,7 @@ export function viewParts(scene: WalkScene, size: { width: number; height: numbe
         gathered.draw('sketch backdrop', [
             { kind: 'fill', box: WHOLE_VIEW, colour: CEILING },
             { kind: 'fill', box: { ...WHOLE_VIEW, top: SKETCH_HEIGHT / 2, height: SKETCH_HEIGHT / 2 }, colour: FLOOR },
-            GLOOM,
+            ...(scene.lightFall === null ? [GLOOM] : []),
         ])
     }
 
@@ -282,7 +285,7 @@ export function viewParts(scene: WalkScene, size: { width: number; height: numbe
         scene.layers.filter(layer => layer.kind === 'floor').forEach(layer => {
             gatherLayer({ ...layer, light: 1 }, gathered)
         })
-        gathered.draw('black', floorShades(scene.lightFall).map(shade => ({ kind: 'floorShade', ...shade })))
+        gathered.draw('black', [{ kind: 'floorShades', shades: floorShades(scene.lightFall) }])
         scene.layers.filter(layer => layer.kind !== 'floor').forEach(layer => {
             gatherLayer(layer, gathered)
         })

@@ -298,13 +298,12 @@ def ceiling_point(across, depth):
 
 
 def backdrop(kind):
-    """The floor of flagstones and the beamed ceiling behind every piece, sinking into the dark far ahead."""
+    """The floor of flagstones and the beamed ceiling behind every piece. The engine darkens them as the candle's light falls off."""
     defs = Defs('{0}-backdrop-'.format(kind['name']))
     floor = defs.between('floor', (0, HEIGHT), (0, HEIGHT / 2), [(0, tone(kind['floor'], 1.2)), (0.55, tone(kind['floor'], 0.6)), (1, '#050403')])
     pool = defs.around('pool', (WIDTH / 2, HEIGHT), WIDTH * 0.42, [(0, '#ffcf7a', 0.28), (1, '#ffcf7a', 0)], 0.45)
     ceiling = defs.between('ceiling', (0, 0), (0, HEIGHT / 2), [(0, tone(kind['ceiling'], 1.6)), (1, '#020101')])
     beam = defs.bands('beam', [(0, tone(kind['ceiling'], 1.2)), (0.7, tone(kind['ceiling'], 2.6)), (1, tone(kind['ceiling'], 0.6))])
-    gloom = defs.around('gloom', (WIDTH / 2, HEIGHT / 2), WIDTH * 0.32, [(0.35, '#030202'), (1, '#030202', 0)], 0.5625)
     rows = ''.join(line(floor_point(-6, depth), floor_point(6, depth), kind['mortar'], max(1.5, 4 - depth)) for depth in (0.5, 1.5, 2.5, 3.5, 4.5))
     joints = ''.join(line(floor_point(across, 0), floor_point(across, 8), kind['mortar'], 3) for across in (-2.5, -1.5, -0.5, 0, 0.5, 1.5, 2.5))
     beams = ''
@@ -313,9 +312,16 @@ def backdrop(kind):
         far_left, far_right = ceiling_point(-6, depth + 0.12), ceiling_point(6, depth + 0.12)
         beams += polygon([far_left, far_right, near_right, near_left], beam, 'stroke="#000" stroke-width="2"')
     body = ('<rect width="{0}" height="{1}" fill="{2}"/><rect y="{1}" width="{0}" height="{1}" fill="{3}"/>{4}{5}'
-            '<rect y="{1}" width="{0}" height="{1}" fill="{6}"/>{7}<rect width="{0}" height="{8}" fill="{9}"/>').format(
-        WIDTH, HEIGHT / 2, ceiling, floor, rows, joints, pool, beams, HEIGHT, gloom)
+            '<rect y="{1}" width="{0}" height="{1}" fill="{6}"/>{7}').format(
+        WIDTH, HEIGHT / 2, ceiling, floor, rows, joints, pool, beams)
     return full_stage(defs.svg() + body)
+
+
+def far_dark(kind):
+    """The dark far ahead in a view drawn whole, which the engine shows as it is."""
+    defs = Defs('{0}-far-'.format(kind['name']))
+    gloom = defs.around('gloom', (WIDTH / 2, HEIGHT / 2), WIDTH * 0.32, [(0.35, '#030202'), (1, '#030202', 0)], 0.5625)
+    return defs.svg() + '<rect width="{0}" height="{1}" fill="{2}"/>'.format(WIDTH, HEIGHT, gloom)
 
 
 def inner(svg):
@@ -338,5 +344,5 @@ def corridor(kind, depth, end):
     """A corridor `depth` squares long seen from inside, its walls on both sides, ended by `end` (a picture's body)."""
     piece = piece_of(kind)
     sides = ''.join(inner(piece(left_side_corners(square), square + 0.5, None)) for square in range(depth))
-    return inner(backdrop(kind)) + sides + mirrored(without_defs(sides)) + end
+    return inner(backdrop(kind)) + far_dark(kind) + sides + mirrored(without_defs(sides)) + end
 

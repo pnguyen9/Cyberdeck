@@ -96,7 +96,7 @@ describe('the parts of a dungeon’s view', () => {
 
         expect(layersOf(part)).toEqual(['backdrop', 'black', 'piece left 0', 'sketch right 0', 'piece front 1'])
         expect(steps.map(step => step.kind === 'darkened' ? step.drawn.map(wall => wall.kind) : step.kind)).toEqual([
-            'image', 'floorShade', ['image', 'polygon'], 'image',
+            'image', 'floorShades', ['image', 'polygon'], 'image',
         ])
     })
 

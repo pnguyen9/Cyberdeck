@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Datajack
+- **No dark patch in the middle of a room by candlelight**: with no wall right beside the party, the floor and ceiling
+  straight ahead sank into an oval of black while they stayed lit on both sides. The light now falls off alike all across.
+- **No bright edge beside the party's lane** where the light ends sooner than a wall beside it: the one passes smoothly
+  into the other.
+
+### Samples
+- **The Candlewick Undercroft**: the backdrops of its four floors hold no dark of their own far ahead, the candle's light falling off in its place.
+
 ## 3.18.2 — 2026-12-27
 
 ### Datajack

@@ -40,7 +40,10 @@ export function isSameFalloff(first: Falloff, second: Falloff): boolean {
         && first.stops.every(({ at, light }, stop) => second.stops[stop]?.at === at && second.stops[stop].light === light)
 }
 
-/** A shade over the floor and the ceiling: over every lane, or those between a left and a right edge, in lanes from the middle. */
+/**
+ * A shade over the floor and the ceiling: over every lane, or those between a left and a right edge, in lanes from the
+ * middle. The shades of one view stand side by side.
+ */
 export interface FloorShade {
     falloff: Falloff
     between?: { left: number; right: number }
@@ -51,6 +54,10 @@ const STRETCHES = 8
 
 /** How far past the middle the outermost lanes go on, in lanes: past the sides of the view at any depth drawn. */
 const OUTERMOST_EDGE = 20
+
+/** How much of a lane the light passes over from its own fall to that of the lane beside it, and in how many strips. */
+const BLEND_WIDTH = 0.4
+const BLEND_STRIPS = 16
 
 /**
  * The light falling off along a lane for a party seeing `sight` whole squares, `light` reaching the one after. The light
@@ -112,12 +119,63 @@ function floorFalloff(fall: LightFall): Falloff {
 /** Whether the light falls off alike along two lanes. */
 const isSameFall = (first: LightFall, second: LightFall) => first.every(({ far }, index) => second[index]?.far === far)
 
+/** Lanes side by side the light falls off alike along, between two edges in lanes from the middle. */
+interface LaneRun {
+    left: number
+    right: number
+    fall: LightFall
+}
+
+/** Whether the light stays level along the first of two lanes where they part: a wall stands across it there. */
+function isLitFarther(first: LightFall, second: LightFall): boolean {
+    const parting = first.findIndex(({ far }, index) => second[index]?.far !== far)
+
+    return (first[parting]?.far ?? 0) > (second[parting]?.far ?? 0)
+}
+
+const between = (from: number, to: number, share: number) => from + (to - from) * share
+
+/** The light at a share of the way from one lane's fall to another's. */
+const mixedFall = (from: LightFall, to: LightFall, share: number): LightFall => from.map((fall, index) => ({
+    square: fall.square,
+    near: between(fall.near, to[index]?.near ?? fall.near, share),
+    far: between(fall.far, to[index]?.far ?? fall.far, share),
+}))
+
+/**
+ * The runs of lanes with strips between them, along which the light passes from one's fall to the other's. The strips
+ * lie in the lane a wall stands across, which hides the floor past the square where the two part.
+ */
+function blendedRuns(runs: readonly LaneRun[]): LaneRun[] {
+    const blended: LaneRun[] = []
+
+    for (const run of runs) {
+        const last = blended.at(-1)
+
+        if (last === undefined) {
+            blended.push({ ...run })
+            continue
+        }
+        const start = isLitFarther(last.fall, run.fall) ? run.left - BLEND_WIDTH : run.left
+        const edgeAt = (strip: number) => start + BLEND_WIDTH * strip / BLEND_STRIPS
+        const { fall } = last
+
+        last.right = start
+        blended.push(...Array.from({ length: BLEND_STRIPS }, (_, strip) => ({
+            left: edgeAt(strip),
+            right: edgeAt(strip + 1),
+            fall: mixedFall(fall, run.fall, (strip + 0.5) / BLEND_STRIPS),
+        })), { ...run, left: edgeAt(BLEND_STRIPS) })
+    }
+    return blended
+}
+
 /**
  * The shades over the floor and the ceiling of every lane: one for all when the light falls off alike along them, else
- * one for each run of lanes alike, over the black past the light, which keeps the seams between them from showing there.
+ * one for each run of lanes alike, and strips blending each run into the next.
  */
 export function floorShades(falls: readonly LaneFall[]): FloorShade[] {
-    const runs: { left: number; right: number; fall: LightFall }[] = []
+    const runs: LaneRun[] = []
 
     for (const { lane, fall } of falls) {
         const last = runs.at(-1)
@@ -128,22 +186,16 @@ export function floorShades(falls: readonly LaneFall[]): FloorShade[] {
             runs.push({ left: lane - 0.5, right: lane + 0.5, fall })
         }
     }
-    const [first] = runs
 
-    if (first === undefined || runs.length === 1) {
+    if (runs.length <= 1) {
         return runs.map(({ fall }) => ({ falloff: floorFalloff(fall) }))
     }
-    const end = endOf(first.fall)
-    const pastLight: Falloff = {
-        axis: 'down',
-        reach: SKETCH_HEIGHT / 2,
-        stops: [{ at: 0, light: 0 }, { at: end, light: 0 }, { at: end, light: 1 }, { at: 1, light: 1 }],
-    }
+    const blended = blendedRuns(runs)
 
-    return [{ falloff: pastLight }, ...runs.map(({ left, right, fall }, index) => ({
+    return blended.map(({ left, right, fall }, index) => ({
         falloff: floorFalloff(fall),
-        between: { left: index === 0 ? -OUTERMOST_EDGE : left, right: index === runs.length - 1 ? OUTERMOST_EDGE : right },
-    }))]
+        between: { left: index === 0 ? -OUTERMOST_EDGE : left, right: index === blended.length - 1 ? OUTERMOST_EDGE : right },
+    }))
 }
 
 /** The shade over the walls along a square, on both sides: those of the party's lane, or of the lanes beside it (`lane` 2 or -2). */

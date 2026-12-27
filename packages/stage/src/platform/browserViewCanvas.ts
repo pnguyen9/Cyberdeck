@@ -151,7 +151,7 @@ function falloffGradient(context: CanvasRenderingContext2D, { axis, reach, stops
     return gradient
 }
 
-/** Darkens the floor and the ceiling, whole or only the lanes the shade is between, which meet in the middle of the view. */
+/** Draws a shade over the floor and the ceiling, whole or only the lanes it is between, which meet in the middle of the view. */
 function drawFloorShade(context: CanvasRenderingContext2D, { falloff, between }: FloorShade) {
     context.save()
 
@@ -232,6 +232,27 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
         return context
     }
 
+    /** Darkens the floor and the ceiling. Shades side by side are added up on their own first, so that no seam shows where their edges meet. */
+    function drawFloorShades(context: CanvasRenderingContext2D, shades: readonly FloorShade[], sheet: ViewSheet) {
+        const isWhole = shades.every(({ between }) => between === undefined)
+        const shadeContext = isWhole ? context : clearedShade(sheet)
+
+        if (shadeContext === null) {
+            return
+        }
+
+        if (!isWhole) {
+            shadeContext.globalCompositeOperation = 'lighter'
+        }
+        shades.forEach(floorShade => {
+            drawFloorShade(shadeContext, floorShade)
+        })
+
+        if (!isWhole) {
+            context.drawImage(shade, 0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+        }
+    }
+
     /** Draws walls and pictures on their own, darkens them, then joins them to the view. */
     function drawDarkened(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'darkened' }>, sheet: ViewSheet) {
         const shadeContext = clearedShade(sheet)
@@ -258,8 +279,8 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
             drawPolygon(context, step)
         } else if (step.kind === 'image') {
             drawPicture(context, step)
-        } else if (step.kind === 'floorShade') {
-            drawFloorShade(context, step)
+        } else if (step.kind === 'floorShades') {
+            drawFloorShades(context, step.shades, sheet)
         } else {
             drawDarkened(context, step, sheet)
         }

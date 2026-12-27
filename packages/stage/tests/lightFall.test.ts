@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { floorShades, laneFalls, lightFall, sideFalloff, type SquareFloor } from '../src/player/lightFall'
+import { floorShades, laneFalls, lightFall, sideFalloff, type FloorShade, type SquareFloor } from '../src/player/lightFall'
 import { scaleAt } from '../src/player/wallSketch'
 
 const goesOn = () => false
 const endsAt = (last: number) => (square: number) => square === last
+
+/** The light left on the floor at a place, in lanes from the middle, at the far edge of the square before `depth`. */
+function lightAt(shades: readonly FloorShade[], lane: number, depth: number): number {
+    const shade = shades.find(({ between }) => between === undefined || (between.left <= lane && lane < between.right))
+    const light = shade?.falloff.stops.filter(({ at }) => at === scaleAt(depth)).at(-1)?.light
+
+    return light === undefined ? NaN : Math.round(light * 1000) / 1000
+}
 
 describe('the light falling off', () => {
     it('goes from lit to black over the last square in sight and the dim one after it', () => {
@@ -39,10 +47,25 @@ describe('the light falling off', () => {
         const falls = laneFalls(2, 0, (square, lane) => lane === 0 ? towardsPillar(square) : 'goesOn')
 
         expect(falls.map(({ fall }) => fall[0]?.far)).toEqual([0, 0, 1, 0, 0])
-        const [pastLight, ...lanes] = floorShades(falls)
+        const shades = floorShades(falls)
 
-        expect(pastLight?.falloff.stops.map(({ light }) => light)).toEqual([0, 0, 1, 1])
-        expect(lanes.map(({ between }) => between)).toEqual([{ left: -20, right: -0.5 }, { left: -0.5, right: 0.5 }, { left: 0.5, right: 20 }])
+        expect(lightAt(shades, 0, 2)).toBe(1)
+        expect([-0.51, 0.51].map(lane => lightAt(shades, lane, 2))).toEqual([0, 0])
+    })
+
+    it('passes little by little from a lane going on to the lit floor before the walls beside it, within their own lanes', () => {
+        const crossing = (square: number, lane: number): SquareFloor =>
+            lane === 0 ? 'goesOn' : Math.abs(lane) === 1 && square === 0 ? 'endsAtWall' : 'hidden'
+        const shades = floorShades(laneFalls(1, 0.5, crossing))
+        // Places inside the strips, none on an edge between two.
+        const places = Array.from({ length: 50 }, (_, step) => (step + 0.3) / 50)
+        const lights = places.map(place => lightAt(shades, place, 1))
+
+        expect(lights[0]).toBe(0.5)
+        expect(lightAt(shades, 0.49, 1)).toBe(0.5)
+        expect(lightAt(shades, 0.95, 1)).toBe(1)
+        expect(Math.max(...lights.slice(1).map((light, step) => light - (lights[step] ?? NaN)))).toBeLessThan(0.05)
+        expect(places.map(place => lightAt(shades, -place, 1))).toEqual(lights)
     })
 
     it('shades a corridor all at once, its walls hiding the lanes beside, whether it goes on or ends', () => {
