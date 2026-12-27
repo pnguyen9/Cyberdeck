@@ -6,7 +6,7 @@ import type { WalkScene } from '../src/player/walkScene'
 import { inScope } from './effectScopes'
 import { createFakeTimers, type FakeTimers } from './fakeTimers'
 
-const sceneOf = (name: string): WalkScene => ({ key: name, pictureUrl: `${name}.png`, backdropUrl: null, layers: [], darkness: 0, blackPast: null })
+const sceneOf = (name: string): WalkScene => ({ key: name, pictureUrl: `${name}.png`, backdropUrl: null, layers: [], darkness: 0, lightFall: null })
 
 const viewsAround = (names: readonly string[]) => ({ here: sceneOf('here'), around: names.map(sceneOf) })
 

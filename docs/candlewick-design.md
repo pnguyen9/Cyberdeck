@@ -195,7 +195,8 @@ fresh candle, 4.00, walked without a flare:
 | 91–109 | 0 | the first, fading, the dark closing in |
 | 110 | out | dark |
 
-- **Black past the light.** The floor and ceiling fade with the walls, and nothing shows behind them. The map marks what
+- **Black past the light.** The floor, the ceiling and the walls along the lane fade smoothly to black, and nothing shows
+  behind them; a wall facing the party stays lit, and the floor up to it. The map marks what
   is made out: the fading square from three tenths of its light on, and in the dark the walls and doors within reach.
 - **The stub warns, then goes out.** At 1 the candle is a stub, and `Each step` says so once (light a spare at camp, or
   head back up without one). At 0.80 it gutters out: `Each step` sets `Candle` to 0 and says so, and the dark comes,

@@ -1,6 +1,7 @@
 import type { FloorPlace } from './floorPicture'
-import type { DrawnLayer, FadingSquare, WalkScene } from './walkScene'
-import { sectionAt, SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
+import { floorFalloff, type Falloff } from './lightFall'
+import { isSameFalloff, type DrawnLayer, type WalkScene } from './walkScene'
+import { SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
 
 /**
  * A dungeon's view as steps to draw on one picture, whatever the number of its layers, so that the screen has a single
@@ -45,15 +46,26 @@ export type ViewPicture = UprightPicture | FloorPicture
 /** A picture in its place, darkened by as much as `light` is under 1. */
 type PlacedPicture = UprightPicture & { light: number }
 
+/** A wall of the engine's sketch: its corners as `points` writes them, `x,y` between spaces. */
+interface PolygonStep {
+    kind: 'polygon'
+    points: string
+    fill: Colour
+    stroke: Colour
+}
+
+type ImageStep = { kind: 'image' } & ViewPicture
+
 export type ViewStep =
     | { kind: 'fill'; box: ViewBox; colour: Colour }
     /** An ellipse of colours around the middle of the view, its radii in shares of the view's width and height. */
     | { kind: 'halo'; radiusX: number; radiusY: number; stops: readonly { at: number; colour: Colour }[] }
-    /** A wall of the engine's sketch: its corners as `points` writes them, `x,y` between spaces. */
-    | { kind: 'polygon'; points: string; fill: Colour; stroke: Colour }
-    | { kind: 'image' } & ViewPicture
+    | PolygonStep
+    | ImageStep
     /** Pictures as dim as each other, the farthest first, drawn together and darkened once: darkening each costs as much as the whole view. */
     | { kind: 'dimmed'; light: number; pictures: readonly ViewPicture[] }
+    /** Walls the light falls off along, drawn together and shaded once; with none, what is drawn so far is shaded. */
+    | { kind: 'shaded'; falloff: Falloff; walls: readonly (PolygonStep | ImageStep)[] }
 
 /** One picture of a view, drawn from its steps at a size in the screen's pixels. */
 export interface ViewSheet {
@@ -103,7 +115,7 @@ function mixed(from: Colour, to: Colour, share: number): Colour {
     return [between(from[0], to[0]), between(from[1], to[1]), between(from[2], to[2]), between(from[3], to[3])]
 }
 
-function sketchStep(shape: SketchShape, light: number): ViewStep {
+function sketchStep(shape: SketchShape, light: number): PolygonStep {
     const surface = shape.isDoor ? OAK : shape.kind === 'side' ? lit(STONE, SIDE_LIGHT) : STONE
     const fill = mixed(surface, DISTANCE, Math.min(1, shape.depth * SHADE_PER_SQUARE))
 
@@ -121,23 +133,6 @@ function darknessStep(darkness: number): ViewStep {
         radiusY: 0.85,
         stops: [[0.3, 0.97], [0.75, 0.62], [1, 0.4]].map(([at = 0, opacity = 0]) => ({ at, colour: [3, 2, 1, opacity * darkness] })),
     }
-}
-
-/** The floor and ceiling from `depth` squares on to the horizon, under a black of that opacity. */
-function blackFrom(depth: number, opacity: number): ViewStep {
-    const { top, bottom } = sectionAt(depth)
-
-    return { kind: 'fill', box: { ...WHOLE_VIEW, top, height: bottom - top }, colour: [0, 0, 0, opacity] }
-}
-
-/**
- * The black past the light: the floor and ceiling of the fading square as dim as its walls, then black. The party's own
- * square, fading at a sight of 0, is left to `darknessStep`.
- */
-function blackSteps({ square, light }: FadingSquare): ViewStep[] {
-    const pastLight = blackFrom(square + 1, 1)
-
-    return square > 0 ? [blackFrom(square, 1 - light), pastLight] : [pastLight]
 }
 
 /** The size a view is drawn at to fill a window `windowWidth` of the screen's pixels wide: never wider than the pieces are. */
@@ -191,6 +186,23 @@ class PartsGathered {
         }
     }
 
+    /** Draws walls the light falls off along. They join those drawn just before them when they take the same shade. */
+    drawShaded(layer: string, walls: readonly (PolygonStep | ImageStep)[], falloff: Falloff) {
+        const last = this.steps.at(-1)
+
+        if (last?.kind === 'shaded' && last.walls.length > 0 && isSameFalloff(last.falloff, falloff)) {
+            this.steps[this.steps.length - 1] = { ...last, walls: [...last.walls, ...walls] }
+            this.layers.push(layer)
+        } else {
+            this.draw(layer, [{ kind: 'shaded', falloff, walls }])
+        }
+    }
+
+    /** Whether a picture moves by itself. */
+    isMoving(url: string): boolean {
+        return this.moves(url)
+    }
+
     place(part: ViewPart) {
         this.endSheet()
         this.parts.push(part)
@@ -210,12 +222,22 @@ function gatherLayer(layer: DrawnLayer, gathered: PartsGathered) {
     const layerName = `${layer.kind === 'standing' ? '' : `${layer.kind} `}${layer.id}${light < 1 ? ` at ${String(light)}` : ''}`
 
     if (layer.kind === 'sketch') {
-        gathered.draw(layerName, layer.shapes.map(shape => sketchStep(shape, light)))
+        if (layer.falloff === undefined) {
+            gathered.draw(layerName, layer.shapes.map(shape => sketchStep(shape, light)))
+        } else {
+            gathered.drawShaded(layerName, layer.shapes.map(shape => sketchStep(shape, 1)), layer.falloff)
+        }
         return
     }
 
     if (layer.kind === 'piece') {
-        gathered.picture(layerName, { url: layer.url, box: WHOLE_VIEW, fit: 'cover', isMirrored: layer.isMirrored, light })
+        const picture = { url: layer.url, box: WHOLE_VIEW, fit: 'cover', isMirrored: layer.isMirrored } as const
+
+        if (layer.falloff === undefined || gathered.isMoving(layer.url)) {
+            gathered.picture(layerName, { ...picture, light })
+        } else {
+            gathered.drawShaded(layerName, [{ kind: 'image', ...picture }], layer.falloff)
+        }
         return
     }
 
@@ -254,8 +276,8 @@ export function viewParts(scene: WalkScene, size: { width: number; height: numbe
         ])
     }
 
-    if (scene.blackPast !== null) {
-        gathered.draw('black', blackSteps(scene.blackPast))
+    if (scene.lightFall !== null) {
+        gathered.draw('black', [{ kind: 'shaded', falloff: floorFalloff(scene.lightFall), walls: [] }])
     }
     scene.layers.forEach(layer => gatherLayer(layer, gathered))
 

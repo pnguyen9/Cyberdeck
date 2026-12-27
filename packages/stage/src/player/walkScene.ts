@@ -14,8 +14,9 @@ import {
     type WalkCommand,
     type WalkFacing,
 } from '@cyberdeck/core'
-import { viewLayers, type ViewLayer } from './wallView'
+import { viewLayers, viewReader, type ViewLayer } from './wallView'
 import type { FloorPlace } from './floorPicture'
+import { lightFall, sideFalloff, type Falloff, type LightFall } from './lightFall'
 import { slotSketch, standingBox, type SketchShape, type StandingBox } from './wallSketch'
 
 /** A dungeon walked, where the party stands in it, and how far it sees (`dungeonSightReach`). */
@@ -56,20 +57,15 @@ function squareOf(layer: ViewLayer): number {
 /**
  * A layer of the view as drawn: a piece of the wall set (flipped when it is the other side's piece mirrored), the
  * engine's sketch of the pieces the set lacks, or a picture standing in a square, its name on a plate while it has
- * no file, or lying on the square's floor. `light` is 1 for a layer in sight, less for one in the square past sight that a little light reaches.
+ * no file, or lying on the square's floor. `light` is 1 for a layer in sight, less for one in the square past sight that a little light reaches;
+ * a wall along a lane takes `falloff` in its place where the light falls off along it.
  */
 export type DrawnLayer = { id: string; light: number } & (
-    | { kind: 'piece'; url: string; isMirrored: boolean }
-    | { kind: 'sketch'; shapes: SketchShape[] }
+    | { kind: 'piece'; url: string; isMirrored: boolean; falloff?: Falloff }
+    | { kind: 'sketch'; shapes: SketchShape[]; falloff?: Falloff }
     | { kind: 'standing'; url: string | null; name: string; box: StandingBox }
     | { kind: 'floor'; url: string; place: FloorPlace }
 )
-
-/** The light on the square past sight: which square it is, and how much light reaches it (`fadingLight`). */
-export interface FadingSquare {
-    square: number
-    light: number
-}
 
 /** What the view shows from a square and facing: the author's drawn view, else the view composed of pieces. */
 export interface WalkScene {
@@ -86,11 +82,10 @@ export interface WalkScene {
      */
     darkness: number
     /**
-     * Where the black past the light starts, in a dungeon whose sight is a counter's count, such as a candle's: the
-     * first square past sight, the floor and ceiling as dim there as its walls, and all black behind it. Null where the
-     * sight is a written number, the backdrop going on to its horizon, and under the author's drawn view.
+     * How the light falls off to black, in a dungeon whose sight is a counter's count, such as a candle's. Null where
+     * the sight is a written number, the backdrop going on to its horizon, and under the author's drawn view.
      */
-    blackPast: FadingSquare | null
+    lightFall: LightFall | null
 }
 
 /** A piece of the wall set by name, or the other side's mirrored; null when the set holds neither, or there is no set. */
@@ -105,22 +100,48 @@ function pieceOf(dungeon: StoredDungeon, name: string, pictures: WalkPictures): 
     return own !== null ? { url: own, isMirrored: false } : mirrored !== null ? { url: mirrored, isMirrored: true } : null
 }
 
+/** The light a composed view is drawn by: how much reaches the square after the `sight` whole ones, and how it falls off. */
+interface LightShown {
+    sight: number
+    light: number
+    fall: LightFall | null
+}
+
+/** Every layer lit. */
+const LIT: LightShown = { sight: 0, light: 1, fall: null }
+
+/** Whether two walls take the same shade, or both none. */
+export function isSameFalloff(first: Falloff | undefined, second: Falloff | undefined): boolean {
+    return first === second || (first !== undefined && second !== undefined && first.reach === second.reach
+        && first.stops.every(({ at, light }, stop) => second.stops[stop]?.at === at && second.stops[stop].light === light))
+}
+
+/** How many squares on a wall or a shut door stands across the party's lane, null when farther than `reach`. */
+function wallAhead({ dungeon, party }: Walking, reach: number): number | null {
+    const { kindAt } = viewReader(dungeon, party)
+    const depths = Array.from({ length: reach }, (_, index) => index + 1)
+
+    return depths.find(depth => kindAt(depth, 0) !== 'open') ?? null
+}
+
 /**
  * The layers of the composed view (`viewLayers`), each piece from the wall set when it holds it, else sketched;
- * sketches side by side and as lit drawn as one. The layers of the `fading` square take its light. A picture lying on
- * the floor keeps its north to the map's as the party, looking the way `facing` says, turns around it.
+ * sketches side by side and as lit drawn as one. The layers of the square past sight take the light reaching it, and
+ * the walls along the lanes the light falling off along them (`fall`). A picture lying on the floor keeps its north to
+ * the map's as the party, looking the way `facing` says, turns around it.
  */
 export function composedLayers(
     dungeon: StoredDungeon,
     facing: WalkFacing,
     layers: readonly ViewLayer[],
     pictures: WalkPictures,
-    fading: FadingSquare | null = null,
+    { sight, light: lightPast, fall }: LightShown = LIT,
 ): DrawnLayer[] {
     const drawn: DrawnLayer[] = []
 
     for (const layer of layers) {
-        const light = fading !== null && squareOf(layer) === fading.square ? fading.light : 1
+        const square = squareOf(layer)
+        const light = square === sight ? lightPast : 1
 
         if (layer.type === 'object') {
             const id = `standing ${String(layer.depth)} ${String(layer.lane)}`
@@ -137,13 +158,15 @@ export function composedLayers(
         const name = wallPieceName(layer.slot)
         const piece = pieceOf(dungeon, name, pictures)
         const last = drawn.at(-1)
+        const falling = layer.slot.face === 'side' ? fall?.find(candidate => candidate.square === square && candidate.near !== candidate.far) : undefined
+        const falloff = falling === undefined ? {} : { falloff: sideFalloff(falling, layer.slot.lane) }
 
         if (piece !== null) {
-            drawn.push({ id: name, light, kind: 'piece', ...piece })
-        } else if (last?.kind === 'sketch' && last.light === light) {
+            drawn.push({ id: name, light, kind: 'piece', ...piece, ...falloff })
+        } else if (last?.kind === 'sketch' && last.light === light && isSameFalloff(last.falloff, falloff.falloff)) {
             last.shapes.push(...slotSketch(layer.slot, name))
         } else {
-            drawn.push({ id: name, light, kind: 'sketch', shapes: slotSketch(layer.slot, name) })
+            drawn.push({ id: name, light, kind: 'sketch', shapes: slotSketch(layer.slot, name), ...falloff })
         }
     }
     return drawn
@@ -164,15 +187,16 @@ export function walkScene(walking: Walking, layers: readonly ViewLayer[], pictur
     const backgroundId = seesOpenedDoorAhead(layers) ? null : viewOf(dungeon, party.square, party.facing)
     const pictureUrl = backgroundId === null ? null : pictures.background(backgroundId)
     const light = fadingLight(walking.sightFraction)
-    const fading = sight > 0 && light > 0 ? { square: sight, light } : null
+    const fall = pictureUrl === null && dungeon.sightFrom !== undefined ? lightFall(sight, light, wallAhead(walking, sight + 1)) : null
+    const shown = { sight, light: sight > 0 && light > 0 ? light : 1, fall }
 
     return {
         key: `${squarePlaceText(party.square)} ${party.facing} ${String(sight)} ${String(light)} ${(party.opened ?? []).join(' ')}`,
         pictureUrl,
         backdropUrl: pictureUrl === null ? pieceOf(dungeon, BACKDROP_PIECE, pictures)?.url ?? null : null,
-        layers: pictureUrl === null ? composedLayers(dungeon, party.facing, layers, pictures, fading) : [],
+        layers: pictureUrl === null ? composedLayers(dungeon, party.facing, layers, pictures, shown) : [],
         darkness: sight === 0 ? 1 - light : 0,
-        blackPast: pictureUrl === null && dungeon.sightFrom !== undefined ? { square: sight, light } : null,
+        lightFall: fall,
     }
 }
 

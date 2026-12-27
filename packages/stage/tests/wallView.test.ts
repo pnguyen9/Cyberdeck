@@ -254,13 +254,14 @@ describe('the light past sight', () => {
         expect(litWith(1).lights).toEqual(['left 0 1'])
     })
 
-    it('is black in a dungeon seen by a counter’s count, whatever the light, and goes on to the horizon with a written sight', () => {
-        expect([2, 1.4, 0].map(candle => litWith(candle).scene.blackPast)).toEqual([
-            { square: 2, light: 0 }, { square: 1, light: 0.4 }, { square: 0, light: 0 },
-        ])
+    it('falls off along the lane’s walls in a dungeon seen by a counter’s count, and goes on to the horizon with a written sight', () => {
+        const { scene } = litWith(1.4)
+
+        expect(scene.lightFall).toEqual([{ square: 0, near: 1, far: 0.4 }, { square: 1, near: 0.4, far: 0 }])
+        expect(scene.layers.map(layer => 'falloff' in layer)).toEqual([true, false, true])
         const written = hallWalk(3, line => line.replace('{Candle}', '2'))
 
-        expect(walkScene(written, viewLayers(written.dungeon, written.party, 2), pictures('', [])).blackPast).toBeNull()
+        expect(walkScene(written, viewLayers(written.dungeon, written.party, 2), pictures('', [])).lightFall).toBeNull()
     })
 
     it('takes the light in tenths: a change too small to see keeps the view as it is, the next tenth draws it anew', () => {

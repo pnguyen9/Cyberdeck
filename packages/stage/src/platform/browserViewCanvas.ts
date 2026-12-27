@@ -1,5 +1,6 @@
 import type { ViewCanvasPort } from '../player/dungeonViews'
 import { floorStrips } from '../player/floorPicture'
+import type { Falloff } from '../player/lightFall'
 import type { Colour, FloorPicture, UprightPicture, ViewBox, ViewSheet, ViewPicture, ViewStep } from '../player/viewSheets'
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
 import { loadCanvasPicture, releaseImage, type CanvasPicture } from './browserPictures'
@@ -135,6 +136,21 @@ function drawPolygon(context: CanvasRenderingContext2D, step: Extract<ViewStep, 
     context.stroke(outline)
 }
 
+/** The black a falloff leaves over the view, a gradient alike on both sides of its middle. */
+function falloffGradient(context: CanvasRenderingContext2D, { axis, reach, stops }: Falloff): CanvasGradient {
+    const middleX = SKETCH_WIDTH / 2
+    const middleY = SKETCH_HEIGHT / 2
+    const gradient = axis === 'across'
+        ? context.createLinearGradient(middleX - reach, 0, middleX + reach, 0)
+        : context.createLinearGradient(0, middleY - reach, 0, middleY + reach)
+
+    for (const { at, light } of [...stops].reverse()) {
+        gradient.addColorStop((1 - at) / 2, cssColour([0, 0, 0, 1 - light]))
+    }
+    stops.forEach(({ at, light }) => gradient.addColorStop((1 + at) / 2, cssColour([0, 0, 0, 1 - light])))
+    return gradient
+}
+
 /** The dungeons' views drawn on the browser's canvases, the latest few kept drawn, and their pictures kept loaded. */
 export function createBrowserViewCanvas(): ViewCanvasPort {
     const pictures = new Map<string, CanvasPicture>()
@@ -186,17 +202,41 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
         }
     }
 
-    function drawDimmed(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'dimmed' }>, sheet: ViewSheet) {
+    /** Draws on its own, darkened by `shadeOf`, then joined to the view, what `draw` draws. */
+    function drawDarkened(
+        context: CanvasRenderingContext2D,
+        sheet: ViewSheet,
+        draw: (shadeContext: CanvasRenderingContext2D) => void,
+        shadeOf: (shadeContext: CanvasRenderingContext2D) => string | CanvasGradient,
+    ) {
         const shadeContext = clearedContext(shade, sheet)
 
         if (shadeContext === null) {
             return
         }
-        step.pictures.forEach(picture => drawPicture(shadeContext, picture))
+        draw(shadeContext)
         shadeContext.globalCompositeOperation = 'source-atop'
-        shadeContext.fillStyle = cssColour([0, 0, 0, 1 - step.light])
+        shadeContext.fillStyle = shadeOf(shadeContext)
         shadeContext.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
         context.drawImage(shade, 0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+    }
+
+    function drawShaded(context: CanvasRenderingContext2D, { falloff, walls }: Extract<ViewStep, { kind: 'shaded' }>, sheet: ViewSheet) {
+        if (walls.length === 0) {
+            context.fillStyle = falloffGradient(context, falloff)
+            context.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+            return
+        }
+        drawDarkened(
+            context,
+            sheet,
+            shadeContext => {
+                walls.forEach(wall => {
+                    drawStep(shadeContext, wall, sheet)
+                })
+            },
+            shadeContext => falloffGradient(shadeContext, falloff),
+        )
     }
 
     function drawStep(context: CanvasRenderingContext2D, step: ViewStep, sheet: ViewSheet) {
@@ -209,8 +249,19 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
             drawPolygon(context, step)
         } else if (step.kind === 'image') {
             drawPicture(context, step)
+        } else if (step.kind === 'shaded') {
+            drawShaded(context, step, sheet)
         } else {
-            drawDimmed(context, step, sheet)
+            drawDarkened(
+                context,
+                sheet,
+                shadeContext => {
+                    step.pictures.forEach(picture => {
+                        drawPicture(shadeContext, picture)
+                    })
+                },
+                () => cssColour([0, 0, 0, 1 - step.light]),
+            )
         }
     }
 

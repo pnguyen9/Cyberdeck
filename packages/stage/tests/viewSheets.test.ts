@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { lightFall, sideFalloff } from '../src/player/lightFall'
 import { viewParts, viewSize, type ViewPart } from '../src/player/viewSheets'
 import type { DrawnLayer, WalkScene } from '../src/player/walkScene'
 
@@ -10,7 +11,7 @@ const standing = (id: string, url: string | null): DrawnLayer =>
     ({ id, light: 1, kind: 'standing', url, name: 'Rusty key', box: { left: 25, top: 50, width: 50, height: 25 } })
 
 function scene(given: Partial<WalkScene>): WalkScene {
-    return { key: '1,1 north', pictureUrl: null, backdropUrl: 'backdrop.svg', layers: [], darkness: 0, blackPast: null, ...given }
+    return { key: '1,1 north', pictureUrl: null, backdropUrl: 'backdrop.svg', layers: [], darkness: 0, lightFall: null, ...given }
 }
 
 const layersOf = (part: ViewPart | undefined) => part?.kind === 'sheet' ? part.sheet.layers : part?.kind
@@ -73,17 +74,20 @@ describe('the parts of a dungeon’s view', () => {
         expect(viewParts(scene({ darkness: 0.5 }), SIZE, still).map(layersOf)).toEqual([['backdrop', 'dark']])
     })
 
-    it('are black past the light, the floor and ceiling of the fading square as dim as its walls, all of it behind them', () => {
-        const blacks = (square: number, light: number) => {
-            const [part] = viewParts(scene({ layers: [piece('left 0')], blackPast: { square, light } }), SIZE, still)
-
-            expect(layersOf(part)).toEqual(['backdrop', 'black', 'piece left 0'])
-            return part?.kind === 'sheet' ? part.sheet.steps.flatMap(step => step.kind === 'fill' ? [[Math.round(step.box.height), step.colour[3]]] : []) : []
+    it('shade the floor to black where the light falls off, and once the walls along it alike, those of pieces and sketched', () => {
+        const fall = lightFall(1, 0.4, null)
+        const falloff = sideFalloff({ square: 0, near: 1, far: 0.4 }, 1)
+        const sketched: DrawnLayer = {
+            id: 'right 0', light: 1, kind: 'sketch', shapes: [{ id: 'right 0', points: '0,0 1,0 1,1', kind: 'side', isDoor: false, depth: 0 }], falloff,
         }
+        const layers = [{ ...piece('left 0'), falloff }, sketched, piece('front 1')] as DrawnLayer[]
+        const [part] = viewParts(scene({ lightFall: fall, layers }), SIZE, still)
+        const steps = part?.kind === 'sheet' ? part.sheet.steps : []
 
-        expect(blacks(1, 0.25)).toEqual([[486, 0.75], [333, 1]])
-        expect(blacks(2, 0)).toEqual([[333, 1], [254, 1]])
-        expect(blacks(0, 0)).toEqual([[486, 1]])
+        expect(layersOf(part)).toEqual(['backdrop', 'black', 'piece left 0', 'sketch right 0', 'piece front 1'])
+        expect(steps.map(step => step.kind === 'shaded' ? [step.falloff.axis, step.walls.map(wall => wall.kind)] : step.kind)).toEqual([
+            'image', ['down', []], ['across', ['image', 'polygon']], 'image',
+        ])
     })
 
     it('draw the engine’s sketch darker with distance and with less light', () => {
