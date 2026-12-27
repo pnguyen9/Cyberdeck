@@ -67,7 +67,7 @@ export type ViewStep =
     | ImageStep
     /** Walls and pictures under the same shade, the farthest first, drawn together and darkened once: darkening each costs as much as the whole view. */
     | { kind: 'darkened'; shade: Shade; drawn: readonly (PolygonStep | ImageStep)[] }
-    /** The floor and the ceiling, with all drawn so far, darkened where the light falls off, by shades side by side. */
+    /** The floor and the ceiling, with all drawn so far, darkened where the light falls off, by shades added up. */
     | { kind: 'floorShades'; shades: readonly FloorShade[] }
 
 /** One picture of a view, drawn from its steps at a size in the screen's pixels. */

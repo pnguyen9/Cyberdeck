@@ -153,18 +153,18 @@ function falloffGradient(context: CanvasRenderingContext2D, { axis, reach, stops
 
 /** Draws a shade over the floor and the ceiling, whole or only the lanes it is between, which meet in the middle of the view. */
 function drawFloorShade(context: CanvasRenderingContext2D, { falloff, between }: FloorShade) {
-    context.save()
-
-    if (between !== undefined) {
-        const middleX = SKETCH_WIDTH / 2
-        const [left, right] = [between.left, between.right].map(edge => String(middleX + edge * SKETCH_WIDTH))
-        const middle = `M${String(middleX)},${String(SKETCH_HEIGHT / 2)}`
-
-        context.clip(new Path2D([0, SKETCH_HEIGHT].map(edge => `${middle}L${String(left)},${String(edge)}L${String(right)},${String(edge)}Z`).join('')))
-    }
     context.fillStyle = falloffGradient(context, falloff)
-    context.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
-    context.restore()
+
+    if (between === undefined) {
+        context.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+        return
+    }
+    const middleX = SKETCH_WIDTH / 2
+    const [left, right] = [between.left, between.right].map(edge => String(middleX + edge * SKETCH_WIDTH))
+    const middle = `M${String(middleX)},${String(SKETCH_HEIGHT / 2)}`
+
+    // Filled as a shape of its own: clipping the view to it costs twice the time.
+    context.fill(new Path2D([0, SKETCH_HEIGHT].map(edge => `${middle}L${String(left)},${String(edge)}L${String(right)},${String(edge)}Z`).join('')))
 }
 
 /** The dungeons' views drawn on the browser's canvases, the latest few kept drawn, and their pictures kept loaded. */
@@ -232,25 +232,24 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
         return context
     }
 
-    /** Darkens the floor and the ceiling. Shades side by side are added up on their own first, so that no seam shows where their edges meet. */
+    /** Darkens the floor and the ceiling. Several shades are added up on their own first, so that no seam shows where their edges meet. */
     function drawFloorShades(context: CanvasRenderingContext2D, shades: readonly FloorShade[], sheet: ViewSheet) {
-        const isWhole = shades.every(({ between }) => between === undefined)
-        const shadeContext = isWhole ? context : clearedShade(sheet)
+        const [only] = shades
+
+        if (only !== undefined && shades.length === 1) {
+            drawFloorShade(context, only)
+            return
+        }
+        const shadeContext = clearedShade(sheet)
 
         if (shadeContext === null) {
             return
         }
-
-        if (!isWhole) {
-            shadeContext.globalCompositeOperation = 'lighter'
-        }
+        shadeContext.globalCompositeOperation = 'lighter'
         shades.forEach(floorShade => {
             drawFloorShade(shadeContext, floorShade)
         })
-
-        if (!isWhole) {
-            context.drawImage(shade, 0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
-        }
+        context.drawImage(shade, 0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
     }
 
     /** Draws walls and pictures on their own, darkens them, then joins them to the view. */
