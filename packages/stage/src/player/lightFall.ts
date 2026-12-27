@@ -1,3 +1,4 @@
+import { VIEW_LANES } from '@cyberdeck/core'
 import { SKETCH_HEIGHT, SKETCH_WIDTH, scaleAt } from './wallSketch'
 
 /**
@@ -15,6 +16,15 @@ export interface SquareFall {
 /** The squares the light falls off over, the nearest first, one after the other: all is lit before them, black after. */
 export type LightFall = readonly SquareFall[]
 
+/** How the light falls off along one lane of the view, the party's own being 0, negative to its left. */
+export interface LaneFall {
+    lane: number
+    fall: LightFall
+}
+
+/** What a lane shows of the floor of a square: going on to the next, ending at the foot of a wall or a shut door, or hidden. */
+export type SquareFloor = 'goesOn' | 'endsAtWall' | 'hidden'
+
 /** A shade over a picture, the same on both sides of the view's middle, by how far from it along one axis. */
 export interface Falloff {
     axis: 'across' | 'down'
@@ -22,27 +32,50 @@ export interface Falloff {
     reach: number
     /** The light at each distance from the middle, a share of `reach`, from the middle out. */
     stops: readonly { at: number; light: number }[]
+    /** The lanes of the floor and the ceiling it shades, their left and right edges in lanes from the middle; all of them when left out. */
+    between?: { left: number; right: number }
 }
 
 /** How many straight stretches the curve of the light over one square is drawn in. */
 const STRETCHES = 8
 
-/**
- * The light falling off for a party seeing `sight` whole squares, `light` reaching the one after. `wallAt` is how many
- * squares on a wall or a shut door stands across the party's lane, null past the light: the light does not fall off
- * towards one it shows, which stands lit at the end of a lit floor. At a sight of 0, the dark around the party
- * (`WalkScene.darkness`) takes over from the fall as the light goes.
- */
-export function lightFall(sight: number, light: number, wallAt: number | null): LightFall {
-    const isWallWithin = (squares: number) => wallAt !== null && wallAt <= squares
+/** How far past the middle the outermost lanes go on, in lanes: past the sides of the view at any depth drawn. */
+const OUTERMOST_EDGE = 20
 
+/**
+ * The light falling off along a lane for a party seeing `sight` whole squares, `light` reaching the one after. The light
+ * does not fall off over a square that `endsAtWall`: the wall it shows stands lit at the end of a lit floor. At a sight
+ * of 0, the dark around the party (`WalkScene.darkness`) takes over from the fall as the light goes.
+ */
+export function lightFall(sight: number, light: number, endsAtWall: (square: number) => boolean): LightFall {
     if (sight === 0) {
-        return [{ square: 0, near: 1, far: isWallWithin(1) ? 1 : 1 - light }]
+        return [{ square: 0, near: 1, far: endsAtWall(0) ? 1 : 1 - light }]
     }
     return [
-        { square: sight - 1, near: 1, far: isWallWithin(sight) ? 1 : light },
-        { square: sight, near: light, far: isWallWithin(sight + 1) ? light : 0 },
+        { square: sight - 1, near: 1, far: endsAtWall(sight - 1) ? 1 : light },
+        { square: sight, near: light, far: endsAtWall(sight) ? light : 0 },
     ]
+}
+
+/**
+ * The light falling off along every lane of the view, the leftmost first, `floorAt` telling what each shows. Where a
+ * lane beside the party's is hidden it takes the fall of the party's lane, so that a corridor is shaded all at once.
+ */
+export function laneFalls(sight: number, light: number, floorAt: (square: number, lane: number) => SquareFloor): LaneFall[] {
+    return VIEW_LANES.map(lane => ({
+        lane,
+        fall: lightFall(sight, light, square => floorAt(square, floorAt(square, lane) === 'hidden' ? 0 : lane) === 'endsAtWall'),
+    }))
+}
+
+/** The fall along the lane a wall along the lanes is seen from: walls stand in lanes 1 and -1 beside the party's, 2 and -2 beside those. */
+export function fallBesideWall(falls: readonly LaneFall[], wallLane: number): LightFall {
+    return fallAlong(falls, wallLane - Math.sign(wallLane))
+}
+
+/** The fall along a lane, none where the view shows no such lane. */
+export function fallAlong(falls: readonly LaneFall[], lane: number): LightFall {
+    return falls.find(candidate => candidate.lane === lane)?.fall ?? []
 }
 
 /** The light from a square's near edge, at a share of 0, to its far one, at 1: level at both, so that squares join smoothly. */
@@ -59,15 +92,53 @@ function squareStops(fall: SquareFall): Falloff['stops'] {
     })
 }
 
+/** Where the light ends, on the floor: the far edge of the last square it falls off over. */
+const endOf = (fall: LightFall) => scaleAt(Math.max(...fall.map(({ square }) => square)) + 1)
+
 /** The shade over the floor and the ceiling, black from the end of the last square to the horizon. */
 export function floorFalloff(fall: LightFall): Falloff {
-    const farthest = Math.max(...fall.map(({ square }) => square)) + 1
-
     return {
         axis: 'down',
         reach: SKETCH_HEIGHT / 2,
-        stops: [{ at: 0, light: 0 }, { at: scaleAt(farthest), light: 0 }, ...[...fall].reverse().flatMap(squareStops)],
+        stops: [{ at: 0, light: 0 }, { at: endOf(fall), light: 0 }, ...[...fall].reverse().flatMap(squareStops)],
     }
+}
+
+/** Whether the light falls off alike along two lanes. */
+const isSameFall = (first: LightFall, second: LightFall) => first.every(({ far }, index) => second[index]?.far === far)
+
+/**
+ * The shades over the floor and the ceiling of every lane: one for all when the light falls off alike along them, else
+ * one for each run of lanes alike, over the black past the light, which keeps the seams between them from showing there.
+ */
+export function floorShades(falls: readonly LaneFall[]): Falloff[] {
+    const runs: { left: number; right: number; fall: LightFall }[] = []
+
+    for (const { lane, fall } of falls) {
+        const last = runs.at(-1)
+
+        if (last !== undefined && isSameFall(last.fall, fall)) {
+            last.right = lane + 0.5
+        } else {
+            runs.push({ left: lane - 0.5, right: lane + 0.5, fall })
+        }
+    }
+    const [first] = runs
+
+    if (first === undefined || runs.length === 1) {
+        return runs.map(({ fall }) => floorFalloff(fall))
+    }
+    const end = endOf(first.fall)
+    const pastLight: Falloff = {
+        axis: 'down',
+        reach: SKETCH_HEIGHT / 2,
+        stops: [{ at: 0, light: 0 }, { at: end, light: 0 }, { at: end, light: 1 }, { at: 1, light: 1 }],
+    }
+
+    return [pastLight, ...runs.map(({ left, right, fall }, index) => ({
+        ...floorFalloff(fall),
+        between: { left: index === 0 ? -OUTERMOST_EDGE : left, right: index === runs.length - 1 ? OUTERMOST_EDGE : right },
+    }))]
 }
 
 /** The shade over the walls along a square, on both sides: those of the party's lane, or of the lanes beside it (`lane` 2 or -2). */

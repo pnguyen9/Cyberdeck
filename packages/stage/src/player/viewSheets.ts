@@ -1,5 +1,5 @@
 import type { FloorPlace } from './floorPicture'
-import { floorFalloff, type Falloff } from './lightFall'
+import { floorShades, type Falloff } from './lightFall'
 import { isSameFalloff, type DrawnLayer, type WalkScene } from './walkScene'
 import { SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
 
@@ -64,7 +64,7 @@ export type ViewStep =
     | ImageStep
     /** Pictures as dim as each other, the farthest first, drawn together and darkened once: darkening each costs as much as the whole view. */
     | { kind: 'dimmed'; light: number; pictures: readonly ViewPicture[] }
-    /** Walls the light falls off along, drawn together and shaded once; with none, what is drawn so far is shaded. */
+    /** Walls, or pictures on the floor, the light falls off along, drawn together and shaded once; with none, what is drawn so far is shaded. */
     | { kind: 'shaded'; falloff: Falloff; walls: readonly (PolygonStep | ImageStep)[] }
 
 /** One picture of a view, drawn from its steps at a size in the screen's pixels. */
@@ -186,7 +186,7 @@ class PartsGathered {
         }
     }
 
-    /** Draws walls the light falls off along. They join those drawn just before them when they take the same shade. */
+    /** Draws walls, or pictures on the floor, the light falls off along. They join those drawn just before them when they take the same shade. */
     drawShaded(layer: string, walls: readonly (PolygonStep | ImageStep)[], falloff: Falloff) {
         const last = this.steps.at(-1)
 
@@ -242,7 +242,13 @@ function gatherLayer(layer: DrawnLayer, gathered: PartsGathered) {
     }
 
     if (layer.kind === 'floor') {
-        gathered.drawPicture(layerName, { url: layer.url, fit: 'floor', place: layer.place }, light)
+        const picture = { url: layer.url, fit: 'floor', place: layer.place } as const
+
+        if (layer.falloff === undefined) {
+            gathered.drawPicture(layerName, picture, light)
+        } else {
+            gathered.drawShaded(layerName, [{ kind: 'image', ...picture }], layer.falloff)
+        }
         return
     }
     const box = {
@@ -277,7 +283,7 @@ export function viewParts(scene: WalkScene, size: { width: number; height: numbe
     }
 
     if (scene.lightFall !== null) {
-        gathered.draw('black', [{ kind: 'shaded', falloff: floorFalloff(scene.lightFall), walls: [] }])
+        gathered.draw('black', floorShades(scene.lightFall).map(falloff => ({ kind: 'shaded', falloff, walls: [] })))
     }
     scene.layers.forEach(layer => gatherLayer(layer, gathered))
 

@@ -151,6 +151,24 @@ function falloffGradient(context: CanvasRenderingContext2D, { axis, reach, stops
     return gradient
 }
 
+/** Fills the view with a falloff's black, or only the lanes it is between, which meet in the middle of the view. */
+function fillFalloff(context: CanvasRenderingContext2D, falloff: Falloff) {
+    const { between } = falloff
+
+    context.save()
+
+    if (between !== undefined) {
+        const middleX = SKETCH_WIDTH / 2
+        const [left, right] = [between.left, between.right].map(edge => String(middleX + edge * SKETCH_WIDTH))
+        const middle = `M${String(middleX)},${String(SKETCH_HEIGHT / 2)}`
+
+        context.clip(new Path2D([0, SKETCH_HEIGHT].map(edge => `${middle}L${String(left)},${String(edge)}L${String(right)},${String(edge)}Z`).join('')))
+    }
+    context.fillStyle = falloffGradient(context, falloff)
+    context.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+    context.restore()
+}
+
 /** The dungeons' views drawn on the browser's canvases, the latest few kept drawn, and their pictures kept loaded. */
 export function createBrowserViewCanvas(): ViewCanvasPort {
     const pictures = new Map<string, CanvasPicture>()
@@ -223,8 +241,7 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
 
     function drawShaded(context: CanvasRenderingContext2D, { falloff, walls }: Extract<ViewStep, { kind: 'shaded' }>, sheet: ViewSheet) {
         if (walls.length === 0) {
-            context.fillStyle = falloffGradient(context, falloff)
-            context.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+            fillFalloff(context, falloff)
             return
         }
         drawDarkened(

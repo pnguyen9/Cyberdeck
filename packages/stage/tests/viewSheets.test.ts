@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lightFall, sideFalloff } from '../src/player/lightFall'
+import { floorFalloff, laneFalls, lightFall, sideFalloff } from '../src/player/lightFall'
 import { viewParts, viewSize, type ViewPart } from '../src/player/viewSheets'
 import type { DrawnLayer, WalkScene } from '../src/player/walkScene'
 
@@ -51,6 +51,14 @@ describe('the parts of a dungeon’s view', () => {
         })
     })
 
+    it('shade a picture lying on the floor as the floor under it where the light falls off', () => {
+        const falloff = floorFalloff(lightFall(1, 0, () => false))
+        const layers: DrawnLayer[] = [{ id: 'standing 0 0', light: 1, kind: 'floor', url: 'steps.svg', place: { depth: 0, lane: 0, quarterTurns: 0 }, falloff }]
+        const [part] = viewParts(scene({ layers }), SIZE, still)
+
+        expect(part?.kind === 'sheet' ? part.sheet.steps.at(-1) : null).toMatchObject({ kind: 'shaded', falloff, walls: [{ url: 'steps.svg', fit: 'floor' }] })
+    })
+
     it('darken together the pictures as dim as each other, one after the other', () => {
         const layers = [piece('front 3', 0.3), piece('left 2', 0.3), piece('right 2', 0.6), piece('left 1')]
         const [part] = viewParts(scene({ layers }), SIZE, still)
@@ -75,13 +83,13 @@ describe('the parts of a dungeon’s view', () => {
     })
 
     it('shade the floor to black where the light falls off, and once the walls along it alike, those of pieces and sketched', () => {
-        const fall = lightFall(1, 0.4, null)
+        const falls = laneFalls(1, 0.4, () => 'goesOn')
         const falloff = sideFalloff({ square: 0, near: 1, far: 0.4 }, 1)
         const sketched: DrawnLayer = {
             id: 'right 0', light: 1, kind: 'sketch', shapes: [{ id: 'right 0', points: '0,0 1,0 1,1', kind: 'side', isDoor: false, depth: 0 }], falloff,
         }
         const layers = [{ ...piece('left 0'), falloff }, sketched, piece('front 1')] as DrawnLayer[]
-        const [part] = viewParts(scene({ lightFall: fall, layers }), SIZE, still)
+        const [part] = viewParts(scene({ lightFall: falls, layers }), SIZE, still)
         const steps = part?.kind === 'sheet' ? part.sheet.steps : []
 
         expect(layersOf(part)).toEqual(['backdrop', 'black', 'piece left 0', 'sketch right 0', 'piece front 1'])

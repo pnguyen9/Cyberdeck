@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredCondition, type StoredDungeon, type WalkFacing } from '@cyberdeck/core'
+import { floorFalloff } from '../src/player/lightFall'
 import { composedLayers, drawnSight, walkScene, type WalkPictures } from '../src/player/walkScene'
 import { viewLayers, type ViewLayer } from '../src/player/wallView'
 import { slotSketch } from '../src/player/wallSketch'
@@ -257,11 +258,20 @@ describe('the light past sight', () => {
     it('falls off along the lane’s walls in a dungeon seen by a counter’s count, and goes on to the horizon with a written sight', () => {
         const { scene } = litWith(1.4)
 
-        expect(scene.lightFall).toEqual([{ square: 0, near: 1, far: 0.4 }, { square: 1, near: 0.4, far: 0 }])
+        expect(scene.lightFall?.find(({ lane }) => lane === 0)?.fall).toEqual([{ square: 0, near: 1, far: 0.4 }, { square: 1, near: 0.4, far: 0 }])
         expect(scene.layers.map(layer => 'falloff' in layer)).toEqual([true, false, true])
         const written = hallWalk(3, line => line.replace('{Candle}', '2'))
 
         expect(walkScene(written, viewLayers(written.dungeon, written.party, 2), pictures('', [])).lightFall).toBeNull()
+    })
+
+    it('falls off over a picture lying on the floor as over the floor under it', () => {
+        const walking = hallWalk(1.4, line => line.replace('show barrel', 'show barrel on the floor'))
+        const files: WalkPictures = { ...pictures('', []), picture: (_, name) => name === 'normal' ? 'barrel.svg' : null }
+        const scene = walkScene(walking, viewLayers(walking.dungeon, walking.party, drawnSight(walking)), files)
+        const barrel = scene.layers.find(layer => layer.kind === 'floor')
+
+        expect(barrel?.falloff).toEqual(floorFalloff([{ square: 0, near: 1, far: 0.4 }, { square: 1, near: 0.4, far: 0 }]))
     })
 
     it('takes the light in tenths: a change too small to see keeps the view as it is, the next tenth draws it anew', () => {
