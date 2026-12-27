@@ -92,6 +92,39 @@ describe('leaving', () => {
         expect(told).toEqual(['leave'])
     })
 
+    it('stops skipping and auto mode by the button too: the page stays the one asked about', async () => {
+        const { game, controls, timers, pageText } = await playerOver(STORY, { skipsUnread: true })
+
+        game.playback.toggleSkipping()
+        expect(game.playback.isSkipping.value).toBe(true)
+        controls.askToLeave()
+        await timers.pass(1000)
+        expect(pageText()).toBe('Hello.')
+        expect(game.playback.isSkipping.value).toBe(false)
+        controls.input.startListening()
+        controls.input.pressKey(escape)
+        game.playback.toggleAuto()
+        controls.askToLeave()
+        expect(game.playback.isAuto.value).toBe(false)
+    })
+
+    it('stops the party walking on by a key held down', async () => {
+        const corridor = ['[dungeon: Cellar]', '# # # # # # # #', '# S . . . . D #', '# # # # # # # #', '[end]', '[at D: way out = Drain]',
+            '[walk: Cellar from S facing east]', 'Out.']
+        const { game, controls, timers } = await playerOver(corridor)
+        const position = () => game.walk.shownScenes.value[0]?.scene.key
+
+        game.walk.hold('forward')
+        await timers.pass(0)
+        controls.askToLeave()
+        const positionAsked = position()
+
+        expect(positionAsked).toBeDefined()
+        await timers.pass(3000)
+        expect(position()).toEqual(positionAsked)
+        expect(game.panels.openPanel.value).toBe('leave')
+    })
+
     it('is done at once when the game is over, or by an author testing the story', async () => {
         const { game, controls, told } = await playerOver(['Hello.'])
 

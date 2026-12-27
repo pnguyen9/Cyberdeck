@@ -70,6 +70,13 @@ export function usePlayerControls(
             panels.close()
         }
     })
+    // A panel covers the view: a movement key still held moves the party no further behind it.
+    watch(panels.openPanel, panel => {
+        if (panel !== 'none') {
+            game.walk.stopMoving()
+            game.street.stopMoving()
+        }
+    }, { flush: 'sync' })
     /** The journal is offered once the story shows the player anything. */
     const isJournalOffered = computed(() => hasJournal(props.story.project, session.remembered.value.endingIds))
     /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */
@@ -116,6 +123,7 @@ export function usePlayerControls(
     /**
      * The key and the button that leave ask first, both easily pressed by accident. Nothing is asked once the game is
      * over, nor of an author testing the story, but in a walk, a street or a fight, where Escape is pressed to back out.
+     * The story waits behind the question: auto mode and skipping stop.
      */
     function askToLeave() {
         const isOver = snapshot.value.step.type === 'end' || playback.errorMessage.value !== null
@@ -124,6 +132,8 @@ export function usePlayerControls(
         if (isOver || (props.canInspect && !isBackingOutPlace)) {
             leave()
         } else {
+            takeOverFromAuto()
+            playback.stopSkipping()
             panels.open('leave')
         }
     }

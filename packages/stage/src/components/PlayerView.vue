@@ -383,6 +383,11 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 @change="game.session.changeHeld"
                 @close="panels.hideState"
             />
+            <!-- Under the panels, which open over a title too. -->
+            <TitleCard
+                :card="titleCard"
+                :title-classes="chapterTitleClasses"
+            />
             <JournalPanel
                 v-if="openPanel === 'journal'"
                 :story="story"
@@ -448,10 +453,6 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             <StageNotice
                 :message="notice"
                 :is-below-view="(walkScenes.length > 0 || streetScenes.length > 0) && isHudShown"
-            />
-            <TitleCard
-                :card="titleCard"
-                :title-classes="chapterTitleClasses"
             />
             <EndScreen
                 v-if="isEndShown"

@@ -60,6 +60,8 @@ export interface SceneMotionPlayer<Scene> {
     /** A movement key pressed down: it moves now, then again at a steady pace until released, one move waiting at most while one plays. */
     hold: (command: WalkCommand) => void
     release: (command: WalkCommand) => void
+    /** Whatever key is held is let go, and the move waiting forgotten: the one playing is the last. */
+    stopMoving: () => void
     /**
      * An animation of the view ended, named by the class that played it: once it is the view coming in (or the frame's
      * shake), the move is over and the move waiting plays.
@@ -129,13 +131,17 @@ export function useSceneMotion<Scene>(dependencies: SceneMotionDependencies<Scen
         repeat = undefined
     }
 
+    function stopMoving() {
+        stopHolding()
+        waiting = null
+    }
+
     /** The view gone (a scene played, a way out, a building entered, going back) stops the moves under way. */
     watch(() => dependencies.scene() === null, isGone => {
         if (isGone) {
-            stopHolding()
+            stopMoving()
             motionEnd?.cancel()
             motionEnd = undefined
-            waiting = null
             motion.value = null
             previousScene.value = null
             dependencies.onGone?.()
@@ -176,6 +182,7 @@ export function useSceneMotion<Scene>(dependencies: SceneMotionDependencies<Scen
                 stopHolding()
             }
         },
+        stopMoving,
         settle: motionClass => {
             if (motion.value !== null && motionClass === settlingClass(motion.value)) {
                 endMotion()
