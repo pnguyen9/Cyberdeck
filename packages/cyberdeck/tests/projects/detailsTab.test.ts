@@ -126,4 +126,20 @@ describe('details tab', () => {
         await settle()
         expect(detailsTab.cutCover.value).toBeNull()
     })
+
+    it('tells when the cover drawn is very large, until another is shown, but not of an SVG', async () => {
+        const { detailsTab } = await detailsTabOver()
+
+        await detailsTab.chooseCover([picked('cover.png', 'image/png')])
+        await settle()
+        detailsTab.measureCover(1600, 900)
+        expect(detailsTab.heavyCover.value).toBeNull()
+        detailsTab.measureCover(6400, 3600)
+        expect(detailsTab.heavyCover.value).toEqual({ width: 6400, height: 3600 })
+        await detailsTab.chooseCover([picked('cover.svg', 'image/svg+xml')])
+        await settle()
+        expect(detailsTab.heavyCover.value).toBeNull()
+        detailsTab.measureCover(6400, 3600)
+        expect(detailsTab.heavyCover.value).toBeNull()
+    })
 })

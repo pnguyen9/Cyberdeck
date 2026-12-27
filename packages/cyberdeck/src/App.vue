@@ -37,6 +37,7 @@ import { computed, ref, watchEffect } from 'vue'
 import { browserCloseWarning } from './platform/browserCloseWarning'
 import { browserDownloadLinks } from './platform/browserDownloadLinks'
 import { browserFontWidth } from './platform/browserFontWidth'
+import { browserPictureSize } from './platform/browserPictureSize'
 import { createBrowserIndexScreen } from './platform/browserIndexScreen'
 import { createBrowserProjectHeaderScreen } from './platform/browserProjectHeaderScreen'
 import { createBrowserProjectsScreen } from './platform/browserProjectsScreen'
@@ -96,6 +97,7 @@ const editorSurroundings: EditorSurroundings = {
     scheduler,
     textboxLayout: createBrowserTextboxLayout(),
     measureFontWidth: browserFontWidth,
+    measurePicture: browserPictureSize,
     warnBeforeClosing: browserCloseWarning,
     downloadLinks: browserDownloadLinks,
     headerScreen: createBrowserProjectHeaderScreen,

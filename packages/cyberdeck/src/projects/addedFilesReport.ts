@@ -54,3 +54,11 @@ export function addedFilesReport(matches: readonly FileMatch[], project: Project
         unknownKind.length === 0 ? '' : messages.filesNotPlayed({ count: unknownKind.length, files: listText(unknownKind, locale) }),
     ])
 }
+
+/** The pictures added that are large enough to weigh on the game, with their sizes. Null when there are none. */
+export function heavyPicturesWarning(matches: readonly FileMatch[], messages: CastMessages, locale: Locale): string | null {
+    const heavy = matches.flatMap(match =>
+        match.target === null || match.heavySize === undefined ? [] : [messages.pictureWithSize({ fileName: match.fileName, ...match.heavySize })])
+
+    return heavy.length === 0 ? null : messages.heavyPictures({ count: heavy.length, files: listText(heavy, locale) })
+}

@@ -9,6 +9,10 @@
 - **The dungeon map marks what the party makes out**: the dimly lit square past the whole ones too, from three tenths of
   its light on, and with no light, the walls and shut doors right beside the party. Screen readers are told the same.
 
+### Cyberdeck
+- **A very large picture is pointed out** as it is added, in Cast & files and under the cover in Details: with more pixels
+  than 3840×2160, it can slow a game down, or be too much for a phone. The file is kept as it is.
+
 ## 3.18.1 — 2026-12-27
 
 ### Datajack

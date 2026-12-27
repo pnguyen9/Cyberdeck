@@ -4,6 +4,7 @@ import { coverShape, type CoverSize } from './coverShape'
 import { readGivenFiles, type PickedFile } from './givenFiles'
 import type { ProjectModel } from './session/projectModel'
 import type { Messages } from '../i18n/messages'
+import { isHeavyPicture, isMadeOfPixels, type PictureSize } from '../model/pictureSize'
 
 export interface DetailsTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'act' | 'language'> {
     messages: () => Pick<Messages['details'], 'saved' | 'coverChanged' | 'coverRemoved' | 'nameIn' | 'descriptionIn'>
@@ -19,7 +20,7 @@ export type DetailsField = 'description' | 'credits' | 'name' | 'descriptionIn'
 
 /**
  * The game's details: its description and credits, saved when a field is left, and its cover, chosen,
- * removed, and measured once drawn to tell the author when the library would cut it.
+ * removed, and measured once drawn to tell the author when the library would cut it or it is heavy.
  */
 export function useDetailsTab(dependencies: DetailsTabDependencies) {
     const { open, project, act, messages, language, locale } = dependencies
@@ -38,6 +39,8 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
     const coverUrl = shallowRef<string | null>(null)
     /** The cover's size when the library would cut it, measured once it is drawn. Null for none. */
     const cutCover = ref<CoverSize | null>(null)
+    /** The cover's size when it is large enough to weigh on the library, measured once it is drawn. Null for none. */
+    const heavyCover = ref<PictureSize | null>(null)
 
     /** Whether the game has a cover, which the author may remove even when its file cannot be read. */
     const hasCover = computed(() => project.value.details.coverAssetId !== null)
@@ -53,6 +56,7 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
 
     watch(coverUrl, () => {
         cutCover.value = null
+        heavyCover.value = null
     })
 
     watch(language, () => {
@@ -94,7 +98,11 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
 
     /** The cover drawn at its natural size, `width` by `height`. */
     function measureCover(width: number, height: number) {
+        const { assets, details } = project.value
+        const mediaType = assets.find(asset => asset.id === details.coverAssetId)?.mediaType ?? ''
+
         cutCover.value = coverShape(width, height)
+        heavyCover.value = isMadeOfPixels(mediaType) && isHeavyPicture({ width, height }) ? { width, height } : null
     }
 
     return {
@@ -107,6 +115,7 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
         coverUrl: readonly(coverUrl),
         hasCover,
         cutCover: readonly(cutCover),
+        heavyCover: readonly(heavyCover),
         save,
         chooseCover,
         removeCover,

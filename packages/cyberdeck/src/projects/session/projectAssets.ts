@@ -16,6 +16,7 @@ import {
 } from '@cyberdeck/core'
 import { AuthorError } from './authorError'
 import type { ProjectStore } from './projectStore'
+import { isHeavyPicture, isMadeOfPixels, type PictureSize } from '../../model/pictureSize'
 
 /** A file the author gave: dropped, or picked in a file dialog. */
 export interface GivenFile {
@@ -29,14 +30,18 @@ export type FileTarget = AssetTarget | { type: 'cover' }
 
 /**
  * What became of a file given: the entry it went to, or that it went nowhere and why, no entry
- * having its name or Datajack playing no file of its kind.
+ * having its name or Datajack playing no file of its kind. A picture large enough to weigh on the
+ * game is kept as it is, its size told.
  */
 export type FileMatch =
-    | { fileName: string; target: FileTarget }
+    | { fileName: string; target: FileTarget; heavySize?: PictureSize }
     | { fileName: string; target: null; unused: 'noEntry' | 'unknownKind' }
 
 /** Measures a font file: how much wider it draws than the text box's font. */
 export type MeasureFont = (bytes: Uint8Array<ArrayBuffer>) => Promise<number>
+
+/** Measures a picture's file: its size, or null when it cannot be read. */
+export type MeasurePicture = (bytes: Uint8Array<ArrayBuffer>) => Promise<PictureSize | null>
 
 /** What the files of an open project are kept through. */
 export interface ProjectAssetsDependencies {
@@ -59,9 +64,14 @@ export class ProjectAssets {
     /**
      * Gives each file to the entry it is named after, replacing the file it had. Files of no entry are
      * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
-     * draws than the text box's font, so that pages in it fit.
+     * draws than the text box's font, so that pages in it fit. A picture `measurePicture` finds heavy is
+     * told as such.
      */
-    async addFiles(files: readonly GivenFile[], measureFont: MeasureFont): Promise<FileMatch[]> {
+    async addFiles(
+        files: readonly GivenFile[],
+        measureFont: MeasureFont,
+        measurePicture: MeasurePicture = () => Promise.resolve(null),
+    ): Promise<FileMatch[]> {
         let project = this.dependencies.project()
         const matches: FileMatch[] = []
 
@@ -72,7 +82,7 @@ export class ProjectAssets {
                 : await this.withFont(project, file, fontMediaType, measureFont)
 
             project = added.project
-            matches.push(added.match)
+            matches.push(await withHeavySize(added.match, file, measurePicture))
         }
         await this.saveWithoutUnusedFiles(project)
         return matches
@@ -181,6 +191,16 @@ export class ProjectAssets {
         await this.dependencies.store.writeAsset(project.id, assetId, file.bytes, mediaType)
         return assetId
     }
+}
+
+/** What became of a file, with its size when it is a picture an entry shows, large enough to weigh on the game. */
+async function withHeavySize(match: FileMatch, file: GivenFile, measurePicture: MeasurePicture): Promise<FileMatch> {
+    if (match.target === null || !isMadeOfPixels(mediaTypeOfFile(file.name, file.mediaType))) {
+        return match
+    }
+    const size = await measurePicture(file.bytes)
+
+    return size !== null && isHeavyPicture(size) ? { ...match, heavySize: size } : match
 }
 
 /**

@@ -63,7 +63,7 @@ import {
     type Renaming,
 } from '@cyberdeck/core'
 import { AuthorError } from './authorError'
-import { ProjectAssets, type FileMatch, type GivenFile, type MeasureFont } from './projectAssets'
+import { ProjectAssets, type FileMatch, type GivenFile, type MeasureFont, type MeasurePicture } from './projectAssets'
 import type { PreviewNote } from '../../model/previewNote'
 import { ProjectExport } from './projectExport'
 import { ProjectLanguages } from './projectLanguages'
@@ -364,10 +364,10 @@ export class OpenProject {
     /**
      * Gives each file to the entry it is named after, replacing the file it had. Files of no entry are
      * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
-     * draws than the text box's font, so that pages in it fit.
+     * draws than the text box's font, so that pages in it fit. A picture `measurePicture` finds heavy is told as such.
      */
-    addFiles(files: readonly GivenFile[], measureFont: MeasureFont = () => Promise.resolve(1)): Promise<FileMatch[]> {
-        return this.assets.addFiles(files, measureFont)
+    addFiles(files: readonly GivenFile[], measureFont: MeasureFont = () => Promise.resolve(1), measurePicture?: MeasurePicture): Promise<FileMatch[]> {
+        return this.assets.addFiles(files, measureFont, measurePicture)
     }
 
     /** A null file removes the cover. */

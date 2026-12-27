@@ -59,6 +59,28 @@ describe('a project’s files', () => {
         expect([...files.keys()]).toEqual([`${project().id}/${String(second?.id)}`])
     })
 
+    it('tell the size of a heavy picture an entry shows, not of an SVG, an unused or an unreadable one', async () => {
+        const { assets, files } = assetsOf('[bg: street]\n[bg: alley]\n[bg: roof]\n[bg: field]\nHello.')
+        const sizes = [null, { width: 6000, height: 4000 }, { width: 1920, height: 1080 }]
+        const given = [
+            file('street.png', '', 1),
+            file('alley.png', '', 2),
+            file('roof.svg', '', 1),
+            file('field.png', '', 0),
+            file('nowhere.png', '', 1),
+        ]
+        const matches = await assets.addFiles(given, () => Promise.resolve(1), bytes => Promise.resolve(sizes[bytes[0] ?? 0] ?? null))
+
+        expect(matches.map(match => [match.fileName, match.target !== null && match.heavySize])).toEqual([
+            ['street.png', { width: 6000, height: 4000 }],
+            ['alley.png', undefined],
+            ['roof.svg', undefined],
+            ['field.png', undefined],
+            ['nowhere.png', false],
+        ])
+        expect([...files.values()]).toHaveLength(4)
+    })
+
     it('make a picture named cover the cover of a game that has none, and only then', async () => {
         const { assets, project } = assetsOf('Hello.')
         const covers = [file('Cover.png', 'image/png', 1), file('cover.webp', 'image/webp', 2)]

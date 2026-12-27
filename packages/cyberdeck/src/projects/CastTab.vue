@@ -1,30 +1,17 @@
 <script setup lang="ts">
-import { code, styledMessage, useLocale } from '@cyberdeck/stage'
-import { computed } from 'vue'
-import CodeList from './CodeList.vue'
+import { useLocale } from '@cyberdeck/stage'
+import CastDropZone from './CastDropZone.vue'
 import { useEditorSurroundings } from './editorSurroundings'
 import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
-import { ACCEPTED_CAST_FILES, DROP_EXAMPLES, FONT_FILE_EXTENSIONS, useCastTab } from './useCastTab'
+import { useCastTab } from './useCastTab'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const common = useCyberdeckMessages('common')
 const text = useCyberdeckMessages('cast')
 const locale = useLocale()
-/** The lists of names the drop zone's help shows as code, by the value of its message that stands for each. */
-const DROP_HELP_LISTS: Readonly<Record<string, readonly string[]>> = {
-    files: DROP_EXAMPLES.files,
-    captions: [DROP_EXAMPLES.captions],
-    fonts: FONT_FILE_EXTENSIONS,
-}
-/** The drop zone's help, cut around its lists: each value is worded as its own name, then shown as its list. */
-const dropHelp = computed(() => {
-    const cut = styledMessage(text.value.dropHelp, { files: code('files'), captions: code('captions'), fonts: code('fonts') })
-
-    return { runs: cut.runs.map(run => ({ before: run.before, items: DROP_HELP_LISTS[run.value] ?? [] })), after: cut.after }
-})
-const { measureFontWidth } = useEditorSurroundings()
+const { measureFontWidth, measurePicture } = useEditorSurroundings()
 const {
     projectFraming,
     asProjectText,
@@ -48,6 +35,7 @@ const {
     isShown,
     isOpen,
     toggleSection,
+    heavyWarning,
     isDraggingOver,
     dragOver,
     dragLeave,
@@ -60,6 +48,7 @@ const {
 } = useCastTab({
     ...useProjectModel(),
     measureFontWidth,
+    measurePicture,
     locale: () => locale.value,
     messages: () => text.value,
 })
@@ -67,26 +56,14 @@ const {
 
 <template>
     <section class="cast">
-        <label
-            class="drop-zone"
-            :class="{ dragging: isDraggingOver }"
-            @dragover.prevent="dragOver"
-            @dragleave="dragLeave"
-            @drop.prevent="drop($event.dataTransfer?.files ?? [])"
-        >
-            <input
-                class="file-input"
-                type="file"
-                multiple
-                :accept="ACCEPTED_CAST_FILES"
-                @change="addFiles(($event.target as HTMLInputElement).files ?? [])"
-            >
-            <strong>{{ text.dropTitle }}</strong>
-            <span class="muted"><template
-                v-for="(run, runIndex) in dropHelp.runs"
-                :key="runIndex"
-            >{{ run.before }}<CodeList :items="run.items" /></template>{{ dropHelp.after }}</span>
-        </label>
+        <CastDropZone
+            :is-dragging-over="isDraggingOver"
+            :heavy-warning="heavyWarning"
+            @drag-over="dragOver"
+            @drag-leave="dragLeave"
+            @drop-files="drop"
+            @choose-files="addFiles"
+        />
 
         <p
             v-if="hasNoEntries"
@@ -427,29 +404,6 @@ const {
 </template>
 
 <style scoped>
-.drop-zone {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 20px;
-  border: 2px dashed var(--look-border-colour);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.drop-zone.dragging,
-.drop-zone:focus-within {
-  border-color: var(--look-accent);
-}
-
-.file-input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
 .group {
   margin-bottom: 12px;
 }

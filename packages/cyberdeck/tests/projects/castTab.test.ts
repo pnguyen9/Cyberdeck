@@ -16,8 +16,8 @@ const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Arra
 /** A file as the page hands it over, holding one byte. */
 const picked = (name: string, type: string) => ({ name, type, arrayBuffer: () => Promise.resolve(new Uint8Array([1]).buffer) })
 
-/** The cast tab over a project of the text given, held in memory. */
-async function castTabOver(text: string) {
+/** The cast tab over a project of the text given, held in memory, every picture given measuring `pictureSize`. */
+async function castTabOver(text: string, pictureSize = { width: 1920, height: 1080 }) {
     let nextId = 1
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
     const memory = memoryProjectStore()
@@ -29,6 +29,7 @@ async function castTabOver(text: string) {
     const castTab = inScope(() => useCastTab({
         ...model,
         measureFontWidth: () => Promise.resolve(1.25),
+        measurePicture: () => Promise.resolve(pictureSize),
         locale: () => 'en',
         messages: () => messagesIn('en').cast,
     }))
@@ -66,6 +67,20 @@ describe('cast tab', () => {
 
         expect([street?.fileName, street?.fileText, street?.fileStatus, street?.imageUrl?.startsWith('memory:')])
             .toEqual(['street.png', 'street.png', 'present', true])
+    })
+
+    it('warns of a very large picture until files are given again, keeping it as it is', async () => {
+        const { castTab, model } = await castTabOver('# One\n[bg: street]\nHello.', { width: 6000, height: 4000 })
+
+        await castTab.addFiles([picked('street.png', 'image/png')])
+        expect(model.message.value).toBe('1 file added: street.png → Background street.')
+        expect(castTab.heavyWarning.value).toBe(
+            'Very large picture: street.png (6000×4000). Games are shown at 1920×1080: '
+            + 'with more pixels than 3840×2160, a picture can slow the game down, or be too much for a phone.',
+        )
+        expect(castTab.backgrounds.value.map(entry => entry.fileStatus)).toEqual(['present'])
+        await castTab.addFiles([picked('notes.txt', 'text/plain')])
+        expect(castTab.heavyWarning.value).toBeNull()
     })
 
     it('shows the thumbnails it can read when a picture cannot be', async () => {

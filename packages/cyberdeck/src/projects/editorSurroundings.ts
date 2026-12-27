@@ -10,6 +10,7 @@ import type { StoryboardDrag, StoryboardScreenFactory } from './storyboard/story
 import type { StoryLevelScreenFactory } from './storyboard/useStoryLevel'
 import type { IndexScreenFactory } from './useIndexTab'
 import type { StoryGraphPointer, StoryGraphScreenFactory } from './useStoryGraph'
+import type { PictureSize } from '../model/pictureSize'
 
 /** The date the work on the open project is dated with: its edits, backups and exports. */
 export type EditorClock = () => Date
@@ -19,6 +20,9 @@ export type EditorClock = () => Date
  * cut by this.
  */
 export type FontWidthMeasurer = (bytes: Uint8Array<ArrayBuffer>) => Promise<number>
+
+/** The size of a picture, its file's bytes given. Null for a file that cannot be read. */
+export type PictureMeasurer = (bytes: Uint8Array<ArrayBuffer>) => Promise<PictureSize | null>
 
 /**
  * Has the page ask before it is closed or reloaded whenever `hasChanges` says there is unsaved work.
@@ -34,6 +38,7 @@ export interface EditorSurroundings {
     /** The text box's measures, which pages are cut by. */
     textboxLayout: PageLayout
     measureFontWidth: FontWidthMeasurer
+    measurePicture: PictureMeasurer
     warnBeforeClosing: CloseWarning
     downloadLinks: DownloadLinks
     headerScreen: ProjectHeaderScreenFactory

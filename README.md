@@ -1033,7 +1033,9 @@ A **project** holds the whole game. Its screens:
   is deleted). A file's kind is known by its extension, whatever type the system gives it (`.ogg`
   arrives as `audio/ogg`, `application/ogg` or nothing at all); a file Datajack does not play is
   said so, apart from one no entry is named after. A `.zip` of files goes in as if unzipped and its
-  files dropped, its folders passed over and what systems add beside them left out. Each kind is a section folded until opened, saying how many entries lack a file,
+  files dropped, its folders passed over and what systems add beside them left out. A picture of more
+  pixels than 3840 × 2160 (an SVG apart) is pointed out with its size as it is added, since it can slow a game down or
+  be too much for a phone; its file is kept as it is. Each kind is a section folded until opened, saying how many entries lack a file,
   with a filter by kind; names the story no longer uses but that keep a file come last, to remove.
   **Dungeons** lists the pictures each dungeon is drawn with, the views drawn for a square and
   facing (`View from 2,2, facing east`), which are backgrounds too, the pieces of its wall set
@@ -1052,7 +1054,7 @@ A **project** holds the whole game. Its screens:
 - **Details**: description, credits and cover, shown in players' libraries. While a language other
   than the first is shown, two more fields give the game's name and description in that language,
   which a library in that language shows (Datajack 3.13); left empty, the first language's show.
-  The cover is shown at 16:9, cut to fill it; Details says when an image is far from that shape. A picture named `cover`
+  The cover is shown at 16:9, cut to fill it; Details says when an image is far from that shape, or very large. A picture named `cover`
   dropped in Cast & files, alone or in a zip, becomes the cover of a project that has none.
 - **Export**: the release label, the chapters to include (of those left out, players see their
   titles, only how many there are, or nothing at all, as the author chooses) and, in a story of several languages, the

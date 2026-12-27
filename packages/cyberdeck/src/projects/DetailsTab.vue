@@ -16,6 +16,7 @@ const {
     coverUrl,
     hasCover,
     cutCover,
+    heavyCover,
     save,
     chooseCover,
     removeCover,
@@ -112,6 +113,11 @@ function onCoverLoad(event: Event) {
                         class="warning"
                         role="note"
                     >{{ text.coverCut({ width: cutCover.width, height: cutCover.height }) }}</span>
+                    <span
+                        v-if="heavyCover !== null"
+                        class="warning"
+                        role="note"
+                    >{{ text.coverHeavy({ width: heavyCover.width, height: heavyCover.height }) }}</span>
                 </div>
             </div>
         </div>
@@ -157,6 +163,10 @@ function onCoverLoad(event: Event) {
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
+}
+
+.warning {
+  color: var(--look-warning);
 }
 
 p {

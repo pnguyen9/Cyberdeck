@@ -10,10 +10,11 @@ import {
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, ref, shallowRef, watch } from 'vue'
-import { addedFilesReport } from './addedFilesReport'
-import type { FontWidthMeasurer } from './editorSurroundings'
+import { addedFilesReport, heavyPicturesWarning } from './addedFilesReport'
+import type { FontWidthMeasurer, PictureMeasurer } from './editorSurroundings'
 import { useFoldedSections } from './foldedSections'
 import { readGivenFiles, type PickedFile } from './givenFiles'
+import type { FileMatch } from './session/projectAssets'
 import type { ProjectModel } from './session/projectModel'
 import type { Messages } from '../i18n/messages'
 
@@ -39,6 +40,7 @@ export const DROP_EXAMPLES = {
 
 export interface CastTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'everyText' | 'act'> {
     measureFontWidth: FontWidthMeasurer
+    measurePicture: PictureMeasurer
     /** The editor's language, which lists are joined in. */
     locale: () => Locale
     messages: () => Messages['cast']
@@ -83,7 +85,7 @@ const facingOf = (value: string): Facing | null => value === 'left' || value ===
  * them no longer, and the files the author gives, matched to the entries named like them.
  */
 export function useCastTab(dependencies: CastTabDependencies) {
-    const { open, project, everyText, act, measureFontWidth, messages } = dependencies
+    const { open, project, everyText, act, measureFontWidth, measurePicture, messages } = dependencies
 
     /** Addresses of the image files, for thumbnails. A file that cannot be read has none, the others still shown. */
     const imageUrls = shallowRef<ReadonlyMap<string, string>>(new Map())
@@ -243,6 +245,10 @@ export function useCastTab(dependencies: CastTabDependencies) {
     const folding = useFoldedSections(kindsPresent)
     const filterKinds = computed(() => kindsPresent.value.map(kind => ({ kind, label: messages()[SECTION_TITLES[kind]] })))
 
+    /** What became of the files given last. */
+    const lastMatches = shallowRef<readonly FileMatch[]>([])
+    const heavyWarning = computed(() => heavyPicturesWarning(lastMatches.value, messages(), dependencies.locale()))
+
     /** Gives each file to the entry named like it, then says what became of them. */
     async function addFiles(picked: Iterable<PickedFile>) {
         const files = await readGivenFiles(picked)
@@ -254,9 +260,10 @@ export function useCastTab(dependencies: CastTabDependencies) {
         let report = () => ''
 
         await act(async () => {
-            const matches = await open.addFiles(files, measureFontWidth)
+            const matches = await open.addFiles(files, measureFontWidth, measurePicture)
             const { project: added } = open
 
+            lastMatches.value = matches
             report = () => addedFilesReport(matches, added, messages(), dependencies.locale())
         }, () => report())
     }
@@ -318,6 +325,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
         isShown: folding.isShown,
         isOpen: folding.isOpen,
         toggleSection: folding.toggleSection,
+        heavyWarning,
         isDraggingOver,
         dragOver,
         dragLeave,

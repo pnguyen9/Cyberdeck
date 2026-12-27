@@ -1286,6 +1286,10 @@ export interface Messages {
         readonly filesUnused: (parameters: { readonly count: number; readonly files: string | number }) => string
         /** Said for files added that Datajack cannot play; {files} lists them, {count} counts them. */
         readonly filesNotPlayed: (parameters: { readonly count: number; readonly files: string | number }) => string
+        /** Said for pictures added that are large enough to slow a game down; they are kept as they are. {files} lists them with their sizes, {count} counts them. */
+        readonly heavyPictures: (parameters: { readonly count: number; readonly files: string | number }) => string
+        /** A picture in that list, with its size in pixels. */
+        readonly pictureWithSize: (parameters: { readonly fileName: string | number; readonly width: string | number; readonly height: string | number }) => string
         /** The drop zone's heading. */
         readonly dropTitle: string
         /** Under it. {files} are example file names, {captions} a captions file and {fonts} the font extensions, each shown as code. */
@@ -1450,6 +1454,8 @@ export interface Messages {
         readonly coverRatio: string
         /** Under a cover that is not 16:9; {width} and {height} are its size in pixels. */
         readonly coverCut: (parameters: { readonly width: string | number; readonly height: string | number }) => string
+        /** Under a cover large enough to slow the library down; {width} and {height} are its size in pixels. */
+        readonly coverHeavy: (parameters: { readonly width: string | number; readonly height: string | number }) => string
         /** Said once the cover is changed. */
         readonly coverChanged: string
         /** Said once the cover is removed. */
