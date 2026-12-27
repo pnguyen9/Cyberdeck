@@ -95,8 +95,8 @@ export interface ShownParts {
     grid: ComputedRef<ShownGrid | null>
     /** The field of the name, the number or the code asked. */
     askedField: ComputedRef<AskedField | null>
-    /** The quick menu stays mounted under an open panel, hidden, so that closing the panel can give the focus back to its button. */
-    isQuickMenuMounted: ComputedRef<boolean>
+    /** The menu and the walk stay on the page, hidden, while a panel is open: closing it gives the focus back to the button that opened it. */
+    isHudMounted: ComputedRef<boolean>
     /** Over full-screen text the menu sits low, in its corner; under a text box, above it. */
     isQuickMenuLow: ComputedRef<boolean>
     quickMenuStyle: ComputedRef<Record<string, string>>
@@ -148,7 +148,7 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
             ? null
             : { ...grid.value, start: wholeCountIn(dependencies.counters(), dependencies.snapshot().counters, grid.value.grid.counterId) }),
         askedField: inHud(dependencies.askedField),
-        isQuickMenuMounted: computed(() => isHudShown() || dependencies.openPanel() !== 'none'),
+        isHudMounted: computed(() => isHudShown() || dependencies.openPanel() !== 'none'),
         isQuickMenuLow: isFullScreen,
         quickMenuStyle: computed(() => ({
             '--menu-right': `${String(dependencies.menuRight())}px`,

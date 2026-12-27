@@ -215,6 +215,22 @@ async function dungeonMap(page) {
     )
     await page.press('m')
     await pause(300)
+
+    for (let press = 0; press < 30 && !await page.evaluate(`document.activeElement.classList.contains('corner-map')`); press++) {
+        await page.press('Tab')
+    }
+    await page.press('Enter', { text: '\r' })
+    await pause(300)
+    const isOpened = await page.evaluate(`!!document.querySelector('.viewport .dungeon-map')`)
+
+    await page.press('Escape')
+    await pause(300)
+    page.check(
+        'the keyboard opens it from the corner map too, which has the focus back once it closes',
+        [isOpened, await page.evaluate(`document.activeElement.classList.contains('corner-map')`)],
+        [true, true],
+    )
+    await page.evaluate(`document.activeElement.blur()`)
     page.check(
         'during the walk the menu offers the map, and no routes beside it',
         await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')]

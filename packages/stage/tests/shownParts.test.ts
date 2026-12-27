@@ -166,9 +166,9 @@ describe('the parts of the player shown', () => {
         expect(parts.quickMenuStyle.value).toEqual({ '--menu-right': '40px', bottom: '120px' })
         expect(parts.isQuickMenuLow.value).toBe(false)
         state.isHudShown.value = false
-        expect(parts.isQuickMenuMounted.value).toBe(false)
+        expect(parts.isHudMounted.value).toBe(false)
         state.openPanel.value = 'log'
-        expect(parts.isQuickMenuMounted.value).toBe(true)
+        expect(parts.isHudMounted.value).toBe(true)
         state.fullScreenPages.value = [FULL_PAGE]
         expect(parts.quickMenuStyle.value).toEqual({ '--menu-right': '40px' })
         expect(parts.isQuickMenuLow.value).toBe(true)

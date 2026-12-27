@@ -67,17 +67,18 @@ const messages = useStageMessages()
   outline-offset: 2px;
 }
 
-/* The party stands in the middle of the map, clear of its corner. */
+/* Over the corner of the frame, clear of the squares: the party and the letters stand in the outermost ones too. */
 .enlarge {
   position: absolute;
-  right: 6px;
-  bottom: 6px;
-  width: 40px;
-  height: 40px;
+  right: -20px;
+  bottom: -20px;
+  width: 36px;
+  height: 36px;
   box-sizing: border-box;
-  padding: 6px;
+  padding: 5px;
+  border: 2px solid rgb(158 234 255 / 0.55);
   border-radius: 6px;
-  background: rgb(5 7 11 / 0.8);
+  background: #05070b;
   fill: none;
   stroke: #9eeaff;
   stroke-width: 2.5;
@@ -86,6 +87,7 @@ const messages = useStageMessages()
 }
 
 .corner-map:hover .enlarge {
+  border-color: #9eeaff;
   background: #0e2a36;
 }
 

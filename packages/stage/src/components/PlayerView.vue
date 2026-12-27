@@ -118,7 +118,7 @@ const {
 } = layout
 const {
     gauges, party, checkedParty, partyGauges, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, keptPage, gridCaption, choice, isStreetShown,
-    grid, askedField, cardMove, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
+    grid, askedField, cardMove, isHudMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = shown
 /** What the choice menu shows, in either of its two places: null when no choice is shown. */
 const choiceMenu = computed(() => choice.value === null ? null : {
@@ -264,8 +264,10 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 @pick="controls.pickCell"
                 @mark="controls.markCell"
             />
+            <!-- Hidden while a panel is open, as the menu is, a move under way ending behind it. -->
             <WalkView
-                v-if="walkScenes.length > 0 && isHudShown"
+                v-if="walkScenes.length > 0 && isHudMounted"
+                :style="{ visibility: isHudShown ? 'visible' : 'hidden' }"
                 :scenes="walkScenes"
                 :views="dungeonViews"
                 :motion="walkMotion"
@@ -339,7 +341,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             />
             <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
             <QuickMenu
-                v-if="isQuickMenuMounted"
+                v-if="isHudMounted"
                 v-show="isHudShown"
                 ref="quickMenu"
                 :class="{ low: isQuickMenuLow }"
