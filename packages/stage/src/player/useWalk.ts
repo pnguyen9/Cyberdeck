@@ -1,5 +1,6 @@
 import { computed, ref, watch, type ComputedRef } from 'vue'
 import {
+    DARK_REACH,
     amountIn,
     dungeonSightReach,
     squaresMadeOut,
@@ -16,7 +17,7 @@ import type { DungeonViews } from './dungeonViews'
 import { useSceneMotion, type SceneMotion, type SceneMotionPlayer } from './useSceneMotion'
 import { drawnSight, scenesAround, walkScene, type Walking, type WalkPictures, type WalkScene } from './walkScene'
 import { walkSight } from './walkSight'
-import { DARK_REACH, viewLayers, type ViewLayer } from './wallView'
+import { viewLayers, type ViewLayer } from './wallView'
 
 /** What a move did, as the message box and screen readers say it. */
 export type WalkOutcomeWords = Parameters<Messages['player']['walkOutcome']>[0]['outcome']

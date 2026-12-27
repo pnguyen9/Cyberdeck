@@ -201,6 +201,7 @@ export {
     MAXIMUM_SIGHT,
     dungeonSightReach,
     fadingLight,
+    DARK_REACH,
     squaresMadeOut,
     sightPhrase,
     VIEW_LANES,

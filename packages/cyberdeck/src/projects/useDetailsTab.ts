@@ -1,6 +1,6 @@
 import { computed, readonly, ref, shallowRef, watch } from 'vue'
 import { firstLanguageOf, languageNameOrCode, type GameWordsInLanguage } from '@cyberdeck/core'
-import { coverShape, type CoverSize } from './coverShape'
+import { coverShape } from './coverShape'
 import { readGivenFiles, type PickedFile } from './givenFiles'
 import type { ProjectModel } from './session/projectModel'
 import type { Messages } from '../i18n/messages'
@@ -37,10 +37,17 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
         description: messages().descriptionIn({ language: languageName.value }),
     }))
     const coverUrl = shallowRef<string | null>(null)
-    /** The cover's size when the library would cut it, measured once it is drawn. Null for none. */
-    const cutCover = ref<CoverSize | null>(null)
-    /** The cover's size when it is large enough to weigh on the library, measured once it is drawn. Null for none. */
-    const heavyCover = ref<PictureSize | null>(null)
+    /** The cover's size, measured once it is drawn. */
+    const coverSize = shallowRef<PictureSize | null>(null)
+    /** The cover's size when the library would cut it. */
+    const cutCover = computed(() => coverSize.value === null ? null : coverShape(coverSize.value))
+    /** The cover's size when it is large enough to weigh on the library. */
+    const heavyCover = computed(() => {
+        const { assets, details } = project.value
+        const mediaType = assets.find(asset => asset.id === details.coverAssetId)?.mediaType ?? ''
+
+        return coverSize.value !== null && isMadeOfPixels(mediaType) && isHeavyPicture(coverSize.value) ? coverSize.value : null
+    })
 
     /** Whether the game has a cover, which the author may remove even when its file cannot be read. */
     const hasCover = computed(() => project.value.details.coverAssetId !== null)
@@ -55,8 +62,7 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
     }, { immediate: true })
 
     watch(coverUrl, () => {
-        cutCover.value = null
-        heavyCover.value = null
+        coverSize.value = null
     })
 
     watch(language, () => {
@@ -98,11 +104,7 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
 
     /** The cover drawn at its natural size, `width` by `height`. */
     function measureCover(width: number, height: number) {
-        const { assets, details } = project.value
-        const mediaType = assets.find(asset => asset.id === details.coverAssetId)?.mediaType ?? ''
-
-        cutCover.value = coverShape(width, height)
-        heavyCover.value = isMadeOfPixels(mediaType) && isHeavyPicture({ width, height }) ? { width, height } : null
+        coverSize.value = { width, height }
     }
 
     return {
@@ -114,8 +116,8 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
         labels,
         coverUrl: readonly(coverUrl),
         hasCover,
-        cutCover: readonly(cutCover),
-        heavyCover: readonly(heavyCover),
+        cutCover,
+        heavyCover,
         save,
         chooseCover,
         removeCover,

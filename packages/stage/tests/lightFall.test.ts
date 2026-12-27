@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { floorFalloff, floorShades, laneFalls, lightFall, sideFalloff, type SquareFloor } from '../src/player/lightFall'
+import { floorShades, laneFalls, lightFall, sideFalloff, type SquareFloor } from '../src/player/lightFall'
 import { scaleAt } from '../src/player/wallSketch'
 
 const goesOn = () => false
@@ -23,7 +23,7 @@ describe('the light falling off', () => {
     })
 
     it('shades the floor from its horizon, black, to the party, and the walls of the lanes beside three times as wide', () => {
-        const { stops } = floorFalloff(lightFall(1, 0.4, goesOn))
+        const { stops } = floorShades(laneFalls(1, 0.4, () => 'goesOn'))[0]?.falloff ?? { stops: [] }
 
         expect(stops[0]).toEqual({ at: 0, light: 0 })
         expect(stops.find(stop => stop.light > 0)?.at).toBeGreaterThan(scaleAt(2))
@@ -41,7 +41,7 @@ describe('the light falling off', () => {
         expect(falls.map(({ fall }) => fall[0]?.far)).toEqual([0, 0, 1, 0, 0])
         const [pastLight, ...lanes] = floorShades(falls)
 
-        expect(pastLight?.stops.map(({ light }) => light)).toEqual([0, 0, 1, 1])
+        expect(pastLight?.falloff.stops.map(({ light }) => light)).toEqual([0, 0, 1, 1])
         expect(lanes.map(({ between }) => between)).toEqual([{ left: -20, right: -0.5 }, { left: -0.5, right: 0.5 }, { left: 0.5, right: 20 }])
     })
 

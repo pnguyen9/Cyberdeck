@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { floorFalloff, laneFalls, lightFall, sideFalloff } from '../src/player/lightFall'
+import { laneFalls, sideFalloff } from '../src/player/lightFall'
 import { viewParts, viewSize, type ViewPart } from '../src/player/viewSheets'
 import type { DrawnLayer, WalkScene } from '../src/player/walkScene'
 
@@ -47,16 +47,16 @@ describe('the parts of a dungeon’s view', () => {
 
         expect(others).toEqual([])
         expect(part?.kind === 'sheet' ? part.sheet.steps.at(-1) : null).toMatchObject({
-            kind: 'dimmed', light: 0.3, pictures: [{ url: 'left 2.svg' }, { url: 'steps.gif', fit: 'floor', place }],
+            kind: 'darkened', shade: 0.3, drawn: [{ url: 'left 2.svg' }, { url: 'steps.gif', fit: 'floor', place }],
         })
     })
 
-    it('shade a picture lying on the floor as the floor under it where the light falls off', () => {
-        const falloff = floorFalloff(lightFall(1, 0, () => false))
-        const layers: DrawnLayer[] = [{ id: 'standing 0 0', light: 1, kind: 'floor', url: 'steps.svg', place: { depth: 0, lane: 0, quarterTurns: 0 }, falloff }]
-        const [part] = viewParts(scene({ layers }), SIZE, still)
+    it('draw the pictures lying on the floor before its shade where the light falls off, so that they darken with it', () => {
+        const place = { depth: 1, lane: 0, quarterTurns: 0 }
+        const onFloor: DrawnLayer = { id: 'standing 1 0', light: 0.4, kind: 'floor', url: 'steps.svg', place }
+        const [part] = viewParts(scene({ lightFall: laneFalls(1, 0.4, () => 'goesOn'), layers: [piece('front 2', 0.4), onFloor] }), SIZE, still)
 
-        expect(part?.kind === 'sheet' ? part.sheet.steps.at(-1) : null).toMatchObject({ kind: 'shaded', falloff, walls: [{ url: 'steps.svg', fit: 'floor' }] })
+        expect(layersOf(part)).toEqual(['backdrop', 'floor standing 1 0', 'black', 'piece front 2 at 0.4'])
     })
 
     it('darken together the pictures as dim as each other, one after the other', () => {
@@ -64,7 +64,9 @@ describe('the parts of a dungeon’s view', () => {
         const [part] = viewParts(scene({ layers }), SIZE, still)
         const steps = part?.kind === 'sheet' ? part.sheet.steps : []
 
-        expect(steps.map(step => step.kind === 'dimmed' ? [step.light, step.pictures.map(picture => picture.url)] : step.kind)).toEqual([
+        const urlsOf = (drawn: readonly object[]) => drawn.map(picture => 'url' in picture ? picture.url : null)
+
+        expect(steps.map(step => step.kind === 'darkened' ? [step.shade, urlsOf(step.drawn)] : step.kind)).toEqual([
             'image', [0.3, ['front 3.svg', 'left 2.svg']], [0.6, ['right 2.svg']], 'image',
         ])
         expect(layersOf(part)).toEqual(['backdrop', 'piece front 3 at 0.3', 'piece left 2 at 0.3', 'piece right 2 at 0.6', 'piece left 1'])
@@ -93,8 +95,8 @@ describe('the parts of a dungeon’s view', () => {
         const steps = part?.kind === 'sheet' ? part.sheet.steps : []
 
         expect(layersOf(part)).toEqual(['backdrop', 'black', 'piece left 0', 'sketch right 0', 'piece front 1'])
-        expect(steps.map(step => step.kind === 'shaded' ? [step.falloff.axis, step.walls.map(wall => wall.kind)] : step.kind)).toEqual([
-            'image', ['down', []], ['across', ['image', 'polygon']], 'image',
+        expect(steps.map(step => step.kind === 'darkened' ? step.drawn.map(wall => wall.kind) : step.kind)).toEqual([
+            'image', 'floorShade', ['image', 'polygon'], 'image',
         ])
     })
 

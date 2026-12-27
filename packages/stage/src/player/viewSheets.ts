@@ -1,6 +1,6 @@
 import type { FloorPlace } from './floorPicture'
-import { floorShades, type Falloff } from './lightFall'
-import { isSameFalloff, type DrawnLayer, type WalkScene } from './walkScene'
+import { floorShades, isSameFalloff, type Falloff, type FloorShade } from './lightFall'
+import type { DrawnLayer, WalkScene } from './walkScene'
 import { SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
 
 /**
@@ -56,16 +56,19 @@ interface PolygonStep {
 
 type ImageStep = { kind: 'image' } & ViewPicture
 
+/** The light left on what is darkened: the same all over, or falling off. */
+export type Shade = number | Falloff
+
 export type ViewStep =
     | { kind: 'fill'; box: ViewBox; colour: Colour }
     /** An ellipse of colours around the middle of the view, its radii in shares of the view's width and height. */
     | { kind: 'halo'; radiusX: number; radiusY: number; stops: readonly { at: number; colour: Colour }[] }
     | PolygonStep
     | ImageStep
-    /** Pictures as dim as each other, the farthest first, drawn together and darkened once: darkening each costs as much as the whole view. */
-    | { kind: 'dimmed'; light: number; pictures: readonly ViewPicture[] }
-    /** Walls, or pictures on the floor, the light falls off along, drawn together and shaded once; with none, what is drawn so far is shaded. */
-    | { kind: 'shaded'; falloff: Falloff; walls: readonly (PolygonStep | ImageStep)[] }
+    /** Walls and pictures under the same shade, the farthest first, drawn together and darkened once: darkening each costs as much as the whole view. */
+    | { kind: 'darkened'; shade: Shade; drawn: readonly (PolygonStep | ImageStep)[] }
+    /** The floor and the ceiling, with all drawn so far, darkened where the light falls off. */
+    | { kind: 'floorShade' } & FloorShade
 
 /** One picture of a view, drawn from its steps at a size in the screen's pixels. */
 export interface ViewSheet {
@@ -149,13 +152,17 @@ export function sceneFiles(scene: WalkScene): string[] {
     return [...new Set([scene.pictureUrl, scene.backdropUrl, ...layerFiles].filter(url => url !== null))]
 }
 
+/** Whether what takes two shades can be darkened at once. */
+const isSameShade = (first: Shade, second: Shade) =>
+    typeof first === 'number' || typeof second === 'number' ? first === second : isSameFalloff(first, second)
+
 /** A view gathered from its layers in order: what is drawn once joins the sheet under way, what is not ends it. */
 class PartsGathered {
     readonly parts: ViewPart[] = []
     private steps: ViewStep[] = []
     private layers: string[] = []
 
-    constructor(private readonly size: { width: number; height: number }, private readonly moves: (url: string) => boolean) {}
+    constructor(private readonly size: { width: number; height: number }, readonly moves: (url: string) => boolean) {}
 
     draw(layer: string, steps: readonly ViewStep[]) {
         this.steps.push(...steps)
@@ -172,35 +179,25 @@ class PartsGathered {
         }
     }
 
-    /** Draws a picture, moving or not. A dim one joins the one drawn just before it when that one is as dim. */
+    /** Draws a picture, moving or not. */
     drawPicture(layer: string, picture: ViewPicture, light: number) {
-        const last = this.steps.at(-1)
-
         if (light >= 1) {
             this.draw(layer, [{ kind: 'image', ...picture }])
-        } else if (last?.kind === 'dimmed' && last.light === light) {
-            this.steps[this.steps.length - 1] = { ...last, pictures: [...last.pictures, picture] }
-            this.layers.push(layer)
         } else {
-            this.draw(layer, [{ kind: 'dimmed', light, pictures: [picture] }])
+            this.drawDarkened(layer, [{ kind: 'image', ...picture }], light)
         }
     }
 
-    /** Draws walls, or pictures on the floor, the light falls off along. They join those drawn just before them when they take the same shade. */
-    drawShaded(layer: string, walls: readonly (PolygonStep | ImageStep)[], falloff: Falloff) {
+    /** Draws walls or a picture darkened. They join those drawn just before them when they take the same shade. */
+    drawDarkened(layer: string, drawn: readonly (PolygonStep | ImageStep)[], shade: Shade) {
         const last = this.steps.at(-1)
 
-        if (last?.kind === 'shaded' && last.walls.length > 0 && isSameFalloff(last.falloff, falloff)) {
-            this.steps[this.steps.length - 1] = { ...last, walls: [...last.walls, ...walls] }
+        if (last?.kind === 'darkened' && isSameShade(last.shade, shade)) {
+            this.steps[this.steps.length - 1] = { ...last, drawn: [...last.drawn, ...drawn] }
             this.layers.push(layer)
         } else {
-            this.draw(layer, [{ kind: 'shaded', falloff, walls }])
+            this.draw(layer, [{ kind: 'darkened', shade, drawn }])
         }
-    }
-
-    /** Whether a picture moves by itself. */
-    isMoving(url: string): boolean {
-        return this.moves(url)
     }
 
     place(part: ViewPart) {
@@ -225,7 +222,7 @@ function gatherLayer(layer: DrawnLayer, gathered: PartsGathered) {
         if (layer.falloff === undefined) {
             gathered.draw(layerName, layer.shapes.map(shape => sketchStep(shape, light)))
         } else {
-            gathered.drawShaded(layerName, layer.shapes.map(shape => sketchStep(shape, 1)), layer.falloff)
+            gathered.drawDarkened(layerName, layer.shapes.map(shape => sketchStep(shape, 1)), layer.falloff)
         }
         return
     }
@@ -233,22 +230,16 @@ function gatherLayer(layer: DrawnLayer, gathered: PartsGathered) {
     if (layer.kind === 'piece') {
         const picture = { url: layer.url, box: WHOLE_VIEW, fit: 'cover', isMirrored: layer.isMirrored } as const
 
-        if (layer.falloff === undefined || gathered.isMoving(layer.url)) {
+        if (layer.falloff === undefined || gathered.moves(layer.url)) {
             gathered.picture(layerName, { ...picture, light })
         } else {
-            gathered.drawShaded(layerName, [{ kind: 'image', ...picture }], layer.falloff)
+            gathered.drawDarkened(layerName, [{ kind: 'image', ...picture }], layer.falloff)
         }
         return
     }
 
     if (layer.kind === 'floor') {
-        const picture = { url: layer.url, fit: 'floor', place: layer.place } as const
-
-        if (layer.falloff === undefined) {
-            gathered.drawPicture(layerName, picture, light)
-        } else {
-            gathered.drawShaded(layerName, [{ kind: 'image', ...picture }], layer.falloff)
-        }
+        gathered.drawPicture(layerName, { url: layer.url, fit: 'floor', place: layer.place }, light)
         return
     }
     const box = {
@@ -282,10 +273,20 @@ export function viewParts(scene: WalkScene, size: { width: number; height: numbe
         ])
     }
 
-    if (scene.lightFall !== null) {
-        gathered.draw('black', floorShades(scene.lightFall).map(falloff => ({ kind: 'shaded', falloff, walls: [] })))
+    if (scene.lightFall === null) {
+        scene.layers.forEach(layer => {
+            gatherLayer(layer, gathered)
+        })
+    } else {
+        // The pictures lying on the floor are shaded with it, all at once.
+        scene.layers.filter(layer => layer.kind === 'floor').forEach(layer => {
+            gatherLayer({ ...layer, light: 1 }, gathered)
+        })
+        gathered.draw('black', floorShades(scene.lightFall).map(shade => ({ kind: 'floorShade', ...shade })))
+        scene.layers.filter(layer => layer.kind !== 'floor').forEach(layer => {
+            gatherLayer(layer, gathered)
+        })
     }
-    scene.layers.forEach(layer => gatherLayer(layer, gathered))
 
     if (scene.darkness > 0) {
         gathered.draw('dark', [darknessStep(scene.darkness)])

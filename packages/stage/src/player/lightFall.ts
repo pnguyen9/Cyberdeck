@@ -32,7 +32,17 @@ export interface Falloff {
     reach: number
     /** The light at each distance from the middle, a share of `reach`, from the middle out. */
     stops: readonly { at: number; light: number }[]
-    /** The lanes of the floor and the ceiling it shades, their left and right edges in lanes from the middle; all of them when left out. */
+}
+
+/** Whether two shades are alike. */
+export function isSameFalloff(first: Falloff, second: Falloff): boolean {
+    return first.axis === second.axis && first.reach === second.reach
+        && first.stops.every(({ at, light }, stop) => second.stops[stop]?.at === at && second.stops[stop].light === light)
+}
+
+/** A shade over the floor and the ceiling: over every lane, or those between a left and a right edge, in lanes from the middle. */
+export interface FloorShade {
+    falloff: Falloff
     between?: { left: number; right: number }
 }
 
@@ -70,12 +80,7 @@ export function laneFalls(sight: number, light: number, floorAt: (square: number
 
 /** The fall along the lane a wall along the lanes is seen from: walls stand in lanes 1 and -1 beside the party's, 2 and -2 beside those. */
 export function fallBesideWall(falls: readonly LaneFall[], wallLane: number): LightFall {
-    return fallAlong(falls, wallLane - Math.sign(wallLane))
-}
-
-/** The fall along a lane, none where the view shows no such lane. */
-export function fallAlong(falls: readonly LaneFall[], lane: number): LightFall {
-    return falls.find(candidate => candidate.lane === lane)?.fall ?? []
+    return falls.find(({ lane }) => lane === wallLane - Math.sign(wallLane))?.fall ?? []
 }
 
 /** The light from a square's near edge, at a share of 0, to its far one, at 1: level at both, so that squares join smoothly. */
@@ -96,7 +101,7 @@ function squareStops(fall: SquareFall): Falloff['stops'] {
 const endOf = (fall: LightFall) => scaleAt(Math.max(...fall.map(({ square }) => square)) + 1)
 
 /** The shade over the floor and the ceiling, black from the end of the last square to the horizon. */
-export function floorFalloff(fall: LightFall): Falloff {
+function floorFalloff(fall: LightFall): Falloff {
     return {
         axis: 'down',
         reach: SKETCH_HEIGHT / 2,
@@ -111,7 +116,7 @@ const isSameFall = (first: LightFall, second: LightFall) => first.every(({ far }
  * The shades over the floor and the ceiling of every lane: one for all when the light falls off alike along them, else
  * one for each run of lanes alike, over the black past the light, which keeps the seams between them from showing there.
  */
-export function floorShades(falls: readonly LaneFall[]): Falloff[] {
+export function floorShades(falls: readonly LaneFall[]): FloorShade[] {
     const runs: { left: number; right: number; fall: LightFall }[] = []
 
     for (const { lane, fall } of falls) {
@@ -126,7 +131,7 @@ export function floorShades(falls: readonly LaneFall[]): Falloff[] {
     const [first] = runs
 
     if (first === undefined || runs.length === 1) {
-        return runs.map(({ fall }) => floorFalloff(fall))
+        return runs.map(({ fall }) => ({ falloff: floorFalloff(fall) }))
     }
     const end = endOf(first.fall)
     const pastLight: Falloff = {
@@ -135,8 +140,8 @@ export function floorShades(falls: readonly LaneFall[]): Falloff[] {
         stops: [{ at: 0, light: 0 }, { at: end, light: 0 }, { at: end, light: 1 }, { at: 1, light: 1 }],
     }
 
-    return [pastLight, ...runs.map(({ left, right, fall }, index) => ({
-        ...floorFalloff(fall),
+    return [{ falloff: pastLight }, ...runs.map(({ left, right, fall }, index) => ({
+        falloff: floorFalloff(fall),
         between: { left: index === 0 ? -OUTERMOST_EDGE : left, right: index === runs.length - 1 ? OUTERMOST_EDGE : right },
     }))]
 }

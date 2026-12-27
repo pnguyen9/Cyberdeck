@@ -128,6 +128,9 @@ export function fadingLight(sightFraction: number): number {
     return Math.round(sightFraction * LIGHT_STEPS) / LIGHT_STEPS
 }
 
+/** How many squares on the party still makes out the walls around it in the dark, at a sight of 0: within reach of a hand. */
+export const DARK_REACH = 1
+
 /** The least light by which the party makes out the square past sight; with less, a wall there is lost in the black. */
 const FAINTEST_LIGHT = 0.3
 

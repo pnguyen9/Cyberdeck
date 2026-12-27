@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased
+## 3.18.2 — 2026-12-27
 
 ### Datajack
 - **All is black past the light** in a dungeon seen by a counter's count (`seeing {Candle} squares`): the floor and
   ceiling dim with the walls, the light falling off smoothly over the last squares it reaches, and a wall fading out
-  leaves black behind it, where a lit floor showed going on to the horizon. A written sight (`seeing 2 squares`) keeps the wall set's horizon.
+  leaves black behind it, where a lit floor showed going on to the horizon. In a room, the light falls off lane by lane,
+  the floor staying lit up to a wall it shows, and what lies on the floor darkens with it. A written sight
+  (`seeing 2 squares`) keeps the wall set's horizon.
 - **The dungeon map marks what the party makes out**: the dimly lit square past the whole ones too, from three tenths of
   its light on, and with no light, the walls and shut doors right beside the party. Screen readers are told the same.
 

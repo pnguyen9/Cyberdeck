@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredCondition, type StoredDungeon, type WalkFacing } from '@cyberdeck/core'
-import { floorFalloff } from '../src/player/lightFall'
 import { composedLayers, drawnSight, walkScene, type WalkPictures } from '../src/player/walkScene'
 import { viewLayers, type ViewLayer } from '../src/player/wallView'
 import { slotSketch } from '../src/player/wallSketch'
@@ -47,6 +46,9 @@ function hallWalk(candle = 3, edit: (line: string) => string = line => line) {
 
     return { dungeon: step.dungeon, party, sight: step.sight, sightFraction: step.sightFraction, characterId, runtime }
 }
+
+/** Every layer lit. */
+const LIT = { sight: 0, light: 1, falls: [] }
 
 /** Each layer as the piece it shows, or `barrel at 1,0` for a picture standing `depth,lane`. */
 const named = (layers: readonly ViewLayer[], characterName: (id: string) => string) => layers.map(layer =>
@@ -176,7 +178,7 @@ describe('the pieces drawn', () => {
 
     it('takes a piece from the wall set, a right one mirrored from the left, and sketches what the set lacks', () => {
         const files = pictures(wallSetId, ['left 0', 'front far left 3', 'door front 3'])
-        const layers = composedLayers(dungeon, party.facing, viewLayers(dungeon, party, sight), files)
+        const layers = composedLayers(dungeon, party.facing, viewLayers(dungeon, party, sight), files, LIT)
 
         expect(layers.map(layer => layer.kind === 'piece' ? `${layer.url}${layer.isMirrored ? ' mirrored' : ''}`
             : layer.kind === 'sketch' ? `sketch ${layer.shapes.map(shape => shape.id).join(', ')}`
@@ -197,7 +199,7 @@ describe('the pieces drawn', () => {
         const layersFacing = (facing: WalkFacing, files: WalkPictures) => {
             const seen = viewLayers(lying.dungeon, { ...lying.party, square: { column: 4, row: 4 }, facing }, sight)
 
-            return composedLayers(lying.dungeon, facing, seen, files).filter(layer => layer.kind === 'floor' || layer.kind === 'standing')
+            return composedLayers(lying.dungeon, facing, seen, files, LIT).filter(layer => layer.kind === 'floor' || layer.kind === 'standing')
         }
         const withFile: WalkPictures = { ...pictures(wallSetId, []), picture: (_characterId, name) => name === 'normal' ? 'barrel.svg' : null }
 
@@ -210,7 +212,7 @@ describe('the pieces drawn', () => {
         const withoutSet: StoredDungeon = { ...dungeon }
 
         delete withoutSet.wallSetId
-        const [sketch] = composedLayers(withoutSet, party.facing, viewLayers(withoutSet, party, sight), pictures(wallSetId, ['left 0']))
+        const [sketch] = composedLayers(withoutSet, party.facing, viewLayers(withoutSet, party, sight), pictures(wallSetId, ['left 0']), LIT)
 
         expect(sketch?.kind === 'sketch' ? sketch.shapes.map(shape => shape.id) : []).toEqual([
             'front far left 3',
@@ -263,15 +265,6 @@ describe('the light past sight', () => {
         const written = hallWalk(3, line => line.replace('{Candle}', '2'))
 
         expect(walkScene(written, viewLayers(written.dungeon, written.party, 2), pictures('', [])).lightFall).toBeNull()
-    })
-
-    it('falls off over a picture lying on the floor as over the floor under it', () => {
-        const walking = hallWalk(1.4, line => line.replace('show barrel', 'show barrel on the floor'))
-        const files: WalkPictures = { ...pictures('', []), picture: (_, name) => name === 'normal' ? 'barrel.svg' : null }
-        const scene = walkScene(walking, viewLayers(walking.dungeon, walking.party, drawnSight(walking)), files)
-        const barrel = scene.layers.find(layer => layer.kind === 'floor')
-
-        expect(barrel?.falloff).toEqual(floorFalloff([{ square: 0, near: 1, far: 0.4 }, { square: 1, near: 0.4, far: 0 }]))
     })
 
     it('takes the light in tenths: a change too small to see keeps the view as it is, the next tenth draws it anew', () => {

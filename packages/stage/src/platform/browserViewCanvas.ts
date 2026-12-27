@@ -1,6 +1,6 @@
 import type { ViewCanvasPort } from '../player/dungeonViews'
 import { floorStrips } from '../player/floorPicture'
-import type { Falloff } from '../player/lightFall'
+import type { Falloff, FloorShade } from '../player/lightFall'
 import type { Colour, FloorPicture, UprightPicture, ViewBox, ViewSheet, ViewPicture, ViewStep } from '../player/viewSheets'
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
 import { loadCanvasPicture, releaseImage, type CanvasPicture } from './browserPictures'
@@ -151,10 +151,8 @@ function falloffGradient(context: CanvasRenderingContext2D, { axis, reach, stops
     return gradient
 }
 
-/** Fills the view with a falloff's black, or only the lanes it is between, which meet in the middle of the view. */
-function fillFalloff(context: CanvasRenderingContext2D, falloff: Falloff) {
-    const { between } = falloff
-
+/** Darkens the floor and the ceiling, whole or only the lanes the shade is between, which meet in the middle of the view. */
+function drawFloorShade(context: CanvasRenderingContext2D, { falloff, between }: FloorShade) {
     context.save()
 
     if (between !== undefined) {
@@ -174,7 +172,7 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
     const pictures = new Map<string, CanvasPicture>()
     const loading = new Map<string, Promise<void>>()
     const drawn = new Map<string, DrawnSheet>()
-    /** Where dim pictures are drawn and darkened on their own, before they join the view. */
+    /** Where walls and pictures are drawn and darkened on their own, before they join the view. */
     const shade = document.createElement('canvas')
     /** Counts the games left, so that a picture still loading for one is not kept. */
     let gamesLeft = 0
@@ -220,40 +218,34 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
         }
     }
 
-    /** Draws on its own, darkened by `shadeOf`, then joined to the view, what `draw` draws. */
-    function drawDarkened(
-        context: CanvasRenderingContext2D,
-        sheet: ViewSheet,
-        draw: (shadeContext: CanvasRenderingContext2D) => void,
-        shadeOf: (shadeContext: CanvasRenderingContext2D) => string | CanvasGradient,
-    ) {
-        const shadeContext = clearedContext(shade, sheet)
+    /** The shade's canvas, cleared at the sheet's size: kept as it is when it has that size, as sizing it takes its memory anew. */
+    function clearedShade(sheet: ViewSheet): CanvasRenderingContext2D | null {
+        if (shade.width !== sheet.width || shade.height !== sheet.height) {
+            return clearedContext(shade, sheet)
+        }
+        const context = shade.getContext('2d', { willReadFrequently: true })
+
+        if (context !== null) {
+            context.globalCompositeOperation = 'source-over'
+            context.clearRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
+        }
+        return context
+    }
+
+    /** Draws walls and pictures on their own, darkens them, then joins them to the view. */
+    function drawDarkened(context: CanvasRenderingContext2D, step: Extract<ViewStep, { kind: 'darkened' }>, sheet: ViewSheet) {
+        const shadeContext = clearedShade(sheet)
 
         if (shadeContext === null) {
             return
         }
-        draw(shadeContext)
+        step.drawn.forEach(drawnStep => {
+            drawStep(shadeContext, drawnStep, sheet)
+        })
         shadeContext.globalCompositeOperation = 'source-atop'
-        shadeContext.fillStyle = shadeOf(shadeContext)
+        shadeContext.fillStyle = typeof step.shade === 'number' ? cssColour([0, 0, 0, 1 - step.shade]) : falloffGradient(shadeContext, step.shade)
         shadeContext.fillRect(0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
         context.drawImage(shade, 0, 0, SKETCH_WIDTH, SKETCH_HEIGHT)
-    }
-
-    function drawShaded(context: CanvasRenderingContext2D, { falloff, walls }: Extract<ViewStep, { kind: 'shaded' }>, sheet: ViewSheet) {
-        if (walls.length === 0) {
-            fillFalloff(context, falloff)
-            return
-        }
-        drawDarkened(
-            context,
-            sheet,
-            shadeContext => {
-                walls.forEach(wall => {
-                    drawStep(shadeContext, wall, sheet)
-                })
-            },
-            shadeContext => falloffGradient(shadeContext, falloff),
-        )
     }
 
     function drawStep(context: CanvasRenderingContext2D, step: ViewStep, sheet: ViewSheet) {
@@ -266,19 +258,10 @@ export function createBrowserViewCanvas(): ViewCanvasPort {
             drawPolygon(context, step)
         } else if (step.kind === 'image') {
             drawPicture(context, step)
-        } else if (step.kind === 'shaded') {
-            drawShaded(context, step, sheet)
+        } else if (step.kind === 'floorShade') {
+            drawFloorShade(context, step)
         } else {
-            drawDarkened(
-                context,
-                sheet,
-                shadeContext => {
-                    step.pictures.forEach(picture => {
-                        drawPicture(shadeContext, picture)
-                    })
-                },
-                () => cssColour([0, 0, 0, 1 - step.light]),
-            )
+            drawDarkened(context, step, sheet)
         }
     }
 

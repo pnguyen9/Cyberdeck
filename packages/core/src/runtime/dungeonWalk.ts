@@ -1,6 +1,6 @@
 import { dungeonSquare, marksByLetter, squareIndex, squarePlaceText, squaresMarked, type SquarePlace } from '../format/dungeons'
 import { required } from '../shared/required'
-import { DEFAULT_SIGHT } from '../format/wallSets'
+import { DARK_REACH, DEFAULT_SIGHT } from '../format/wallSets'
 import { WALK_FACINGS, type DungeonMark, type StoredCondition, type StoredDungeon, type StoredWalk, type WalkFacing } from '../format/storyFormat'
 
 /** What the player asks of the party during a walk. Stepping back is a step like any other, never an undo. */
@@ -342,7 +342,7 @@ export function withSightSeen(
 
     if (sight === 0) {
         seen.push(...[state.facing, leftFacing, rightFacing]
-            .map(facing => squareToward(state.square, facing))
+            .map(facing => squareToward(state.square, facing, DARK_REACH))
             .filter(place => squareSight(dungeon, place, opened, marks) !== 'open'))
     }
 
