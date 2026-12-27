@@ -339,13 +339,12 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :is-in-view="viewWindow !== null"
                 @answer="askedField.answer"
             />
-            <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
+            <!-- Hidden but still measured while a panel is open: the walk's view keeps its size, and the focus goes back to the button that opened it. -->
             <QuickMenu
                 v-if="isHudMounted"
-                v-show="isHudShown"
                 ref="quickMenu"
                 :class="{ low: isQuickMenuLow }"
-                :style="quickMenuStyle"
+                :style="[quickMenuStyle, { visibility: isHudShown ? 'visible' : 'hidden' }]"
                 :bindings="bindings"
                 :shows-keys="settings.showKeys"
                 :menu-buttons="settings.menuButtons"

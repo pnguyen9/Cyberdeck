@@ -182,23 +182,23 @@ describe('the routes explored', () => {
 })
 
 describe('the dungeon map', () => {
-    it('is offered during a walk only, even where the application shows no routes', async () => {
-        const walk = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
-        const { game, controls, told } = await playerOver(walk, { canOpenMap: false })
+    const WALK = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
 
-        expect(controls.isMapOffered.value).toBe(true)
+    it('is offered during a walk only, even where the application shows no routes', async () => {
+        const { game, controls, told } = await playerOver(WALK, { canOpenMap: false })
+
+        expect(controls.walkButtons.value.map).toBe('offered')
         expect(controls.isRoutesOffered.value).toBe(false)
         controls.openMap()
         expect(game.panels.openPanel.value).toBe('map')
         expect(told).toEqual([])
         controls.openRoutes()
         expect(told).toEqual(['map'])
-        expect((await playerOver(STORY, { canInspect: true })).controls.isMapOffered.value).toBe(false)
+        expect((await playerOver(STORY, { canInspect: true })).controls.walkButtons.value.map).toBe('hidden')
     })
 
     it('takes the place of the Routes button for the whole walk, the routes still offered by their key and tab', async () => {
-        const walk = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
-        const { game, controls, timers } = await playerOver(walk, { canInspect: true })
+        const { game, controls, timers } = await playerOver(WALK, { canInspect: true })
 
         expect([controls.isRoutesOffered.value, controls.isRoutesButtonShown.value, controls.walkButtons.value.map]).toEqual([true, false, 'offered'])
         game.walk.press('forward')
@@ -207,8 +207,7 @@ describe('the dungeon map', () => {
     })
 
     it('closes once the walk is over', async () => {
-        const walk = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
-        const { game, controls, timers } = await playerOver(walk)
+        const { game, controls, timers } = await playerOver(WALK)
 
         controls.openMap()
         game.walk.press('forward')

@@ -10,7 +10,12 @@ import { useNewGameQuestion } from './useNewGameQuestion'
 import type { PlayerGame } from './usePlayerGame'
 import { storyLanguageNote } from './storyLanguageNote'
 import { useLocale } from '../i18n/locale'
-import type { WalkButtonState } from './walkButtons'
+
+/**
+ * How a button of the menu that serves a walk shows: dimmed while a scene the walk plays goes on, so that the row keeps
+ * its places, and hidden away from a walk.
+ */
+export type WalkButtonState = 'offered' | 'dimmed' | 'hidden'
 
 /**
  * What the player does to the game: the end screen's new game, the menu and what it opens, the log
@@ -44,23 +49,19 @@ export function usePlayerControls(
      */
     const isRoutesOffered = computed(() => props.canOpenMap && (playerProgress.progress.value.points.length > 0 || props.canInspect))
     const isWalking = computed(() => game.walk.walking.value !== null)
-    /** The Map button and its key: the dungeon map, during a walk. */
-    const isMapOffered = isWalking
-
-    /** The Party button and its key: the party's cards full screen, during a walk with a party. */
-    const isPartyOffered = computed(() => isWalking.value && snapshot.value.stage.party.length > 0)
     /** A walk under way, at the walk itself or in a scene it plays: its buttons keep their places, those it alone offers dimmed. */
     const isWalkUnderWay = computed(() => game.walk.underWay.value !== null)
     /** A street of buildings shows, walked along with the movement keys and swipes. */
     const isOnStreet = () => game.street.building.value !== null
     /** The Routes button, which leaves its place to the Map button for a whole walk: the routes are then a tab of the dungeon map. */
     const isRoutesButtonShown = computed(() => isRoutesOffered.value && !isWalkUnderWay.value)
-    const walkButton = (isOffered: boolean, isKept: boolean): WalkButtonState => isOffered ? 'offered' : isKept ? 'dimmed' : 'hidden'
-    /** The Map and Party buttons, dimmed while a scene the walk plays goes on. */
-    const walkButtons = computed(() => ({
-        map: walkButton(isMapOffered.value, isWalkUnderWay.value),
-        party: walkButton(isPartyOffered.value, isWalkUnderWay.value && snapshot.value.stage.party.length > 0),
-    }))
+    /** The Map and Party buttons, and their keys: offered during a walk, Party for a walk with a party. */
+    const walkButtons = computed((): Record<'map' | 'party', WalkButtonState> => {
+        const awayFromWalk = isWalkUnderWay.value ? 'dimmed' : 'hidden'
+        const state = isWalking.value ? 'offered' : awayFromWalk
+
+        return { map: state, party: snapshot.value.stage.party.length > 0 ? state : 'hidden' }
+    })
 
     // The dungeon map shows the walk: once the walk is gone, so is its map, giving the stage back its inputs.
     watch(isWalking, walking => {
@@ -161,8 +162,8 @@ export function usePlayerControls(
             isSkipping: () => isSkipping.value,
             isJournalOffered: () => isJournalOffered.value,
             isRoutesOffered: () => isRoutesOffered.value,
-            isMapOffered: () => isMapOffered.value,
-            isPartyOffered: () => isPartyOffered.value,
+            isMapOffered: () => walkButtons.value.map === 'offered',
+            isPartyOffered: () => walkButtons.value.party === 'offered',
             isAtEnd: () => snapshot.value.step.type === 'end',
             canCancel: () => playback.choice.value?.options.some(option => option.cancel === true) === true,
             isChoiceShown: () => (playback.choice.value !== null && !isOnStreet()) || game.grid.value !== null,
@@ -216,7 +217,7 @@ export function usePlayerControls(
     })
 
     return {
-        bindings, newGameQuestion, isRoutesOffered, isRoutesButtonShown, isMapOffered, walkButtons, isJournalOffered, settingsScope, menuFolding,
+        bindings, newGameQuestion, isRoutesOffered, isRoutesButtonShown, walkButtons, isJournalOffered, settingsScope, menuFolding,
         storyLanguageLine, backlogLines,
         openRoutes, openMap, leave, askToLeave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */

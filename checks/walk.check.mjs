@@ -233,10 +233,8 @@ async function dungeonMap(page) {
     await page.evaluate(`document.activeElement.blur()`)
     page.check(
         'during the walk the menu offers the map, and no routes beside it',
-        await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')]
-    .map(button => button.textContent.trim())
-    .filter(name => ['Map', 'Routes'].includes(name))`),
-        ['Map'],
+        [await quickButton(page, 'Map'), await quickButton(page, 'Routes')],
+        ['on', 'missing'],
     )
 }
 

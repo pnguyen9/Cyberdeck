@@ -19,7 +19,7 @@ export interface DungeonMapDependencies {
 }
 
 export interface DungeonMap {
-    /** The full-screen map the Map button opens during a walk. Null when no walk is shown. */
+    /** The full-screen map, opened during a walk by the Map button, its key or the corner map. Null when no walk is shown. */
     readonly full: ComputedRef<DungeonMapDrawing | null>
     /** The small map following the party in a corner of the stage, when the dungeon asks for one. */
     readonly corner: ComputedRef<{ drawing: DungeonMapDrawing; place: GaugePlace } | null>

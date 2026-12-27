@@ -28,10 +28,7 @@ const messages = useStageMessages()
         :aria-label="messages.player.dungeonMap"
         @click.stop="emit('open')"
     >
-        <DungeonMapTiles
-            :drawing="drawing"
-            aria-hidden="true"
-        />
+        <DungeonMapTiles :drawing="drawing" />
         <svg
             class="enlarge"
             viewBox="0 0 24 24"
@@ -58,7 +55,6 @@ const messages = useStageMessages()
 
 .corner-map:hover,
 .corner-map:focus-visible {
-  outline: none;
   border-color: #9eeaff;
 }
 
