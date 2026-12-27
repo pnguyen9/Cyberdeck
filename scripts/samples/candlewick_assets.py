@@ -45,7 +45,7 @@ from candlewick_furnace import furnace
 from candlewick_curiosities import curiosities
 from candlewick_floors import floor_pictures
 from gradients import Defs, shine
-from dungeon_views import HEIGHT, WIDTH, along, candle_glow, front_corners, full_stage, glow_layer, polygon, section, shaded, wall_set
+from dungeon_views import WIDTH, along, candle_glow, front_corners, full_stage, glow_layer, polygon, section, shaded, wall_set
 from candlewick_music import PIECES
 from sample_music import tune_bytes
 from sample_sounds import glide, noise, ogg_bytes, sequence, tone

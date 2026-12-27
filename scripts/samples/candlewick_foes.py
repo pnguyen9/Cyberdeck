@@ -8,7 +8,7 @@ The engine measures a picture's drawn box once, from its first frame, and hugs i
 starts at its widest and only shrinks, flickers or sinks towards the shadow under it.
 """
 from candlewick_people import INK, foe_picture, looping, shadow, slash
-from gradients import Defs, shine, tone
+from gradients import Defs, shine
 
 # Where each foe is drawn, as left, top, width and height of the stage, its idle and attack poses alike.
 SPRITE_BOX = (104, 258, 391, 508)

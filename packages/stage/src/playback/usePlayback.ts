@@ -104,6 +104,8 @@ export interface Playback extends Typing {
     readonly isChoiceHeld: ComputedRef<boolean>
     /** A story that loops, or any runtime error, worded in the player's language in place of a frozen page. */
     readonly errorMessage: Readonly<Ref<string | null>>
+    /** The story is at its end, or an error stopped it: the end screen shows. */
+    readonly isOver: ComputedRef<boolean>
     /** The lock holding at this point, `[game mode]` or `[no going back]`. Null while the player is free. */
     readonly lock: ComputedRef<'gameMode' | 'noGoingBack' | null>
     readonly isGameLocked: ComputedRef<boolean>
@@ -420,6 +422,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         choiceTime,
         isChoiceHeld: heldStaging.isPlaying,
         errorMessage,
+        isOver: computed(() => snapshot.value.step.type === 'end' || errorMessage.value !== null),
         lock,
         isGameLocked,
         canGoBackNow,

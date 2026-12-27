@@ -67,10 +67,9 @@ def rotten_boards():
     dark = defs.around('dark', (MIDDLE, MIDDLE), 480, [(0, '#000'), (0.7, '#080605'), (1, '#1c1814')])
     hole = ('<path d="M120 170 L330 120 L560 150 L800 110 L910 240 L890 520 L920 790 L770 910 L500 880 L260 915 L110 800 L140 500 Z" '
             'fill="{0}" stroke="#15110d" stroke-width="16" stroke-linejoin="round"/>').format(dark)
-    boards = ''
+    wood = defs.bands('wood', [(0, '#4e463c'), (0.15, '#81756a'), (0.6, '#6e6355'), (1, '#3e372f')], 1, 0)
 
-    def board(name, left, width, top, bottom, broken_top=False, broken_bottom=False):
-        wood = defs.bands(name, [(0, '#4e463c'), (0.15, '#81756a'), (0.6, '#6e6355'), (1, '#3e372f')], 1, 0)
+    def board(left, width, top, bottom, nail_rows, broken_top=False, broken_bottom=False):
         shares = (0, 0.2, 0.38, 0.55, 0.78, 1)
         jags = (0, 62, 14, 84, 26, 58)
         upper = [(left + width * share, top - (jag if broken_top else 0)) for share, jag in zip(shares, jags)]
@@ -78,19 +77,19 @@ def rotten_boards():
         outline = ' '.join('{0:.1f},{1:.1f}'.format(*point) for point in upper + lower[::-1])
         grain = ''.join('<path d="M{0:.1f} {1:.1f} q{2} {3:.1f} 0 {4:.1f}" stroke="#37302a" stroke-width="5" fill="none" opacity="0.7"/>'.format(
             left + width * share, top + 14, bow, (bottom - top) / 2, bottom - top - 28) for share, bow in ((0.3, 14), (0.52, -10), (0.76, 12)))
-        return '<polygon points="{0}" fill="{1}" stroke="#1a1612" stroke-width="8" stroke-linejoin="round"/>{2}'.format(outline, wood, grain)
+        nails = ''.join('<circle cx="{0:.1f}" cy="{1}" r="9" fill="#1c1713"/>'.format(left + width * share, row) for row in nail_rows for share in (0.2, 0.8))
+        return '<polygon points="{0}" fill="{1}" stroke="#1a1612" stroke-width="8" stroke-linejoin="round"/>{2}{3}'.format(outline, wood, grain, nails)
 
-    def nails(left, width, row):
-        return ''.join('<circle cx="{0:.1f}" cy="{1}" r="9" fill="#1c1713"/>'.format(left + width * share, row) for share in (0.2, 0.8))
-
-    boards += board('first', 70, 158, 60, 966) + nails(70, 158, 100) + nails(70, 158, 926)
-    boards += board('second', 246, 160, 45, 400, broken_bottom=True) + nails(246, 160, 88)
-    boards += board('second-end', 246, 160, 730, 975, broken_top=True) + nails(246, 160, 934)
-    boards += board('third', 436, 152, 62, 268, broken_bottom=True) + nails(436, 152, 104)
-    boards += board('third-end', 436, 152, 800, 960, broken_top=True) + nails(436, 152, 920)
-    boards += board('fourth', 616, 156, 50, 470, broken_bottom=True) + nails(616, 156, 92)
-    boards += board('fourth-end', 616, 156, 690, 978, broken_top=True) + nails(616, 156, 936)
-    boards += board('fifth', 798, 158, 66, 958) + nails(798, 158, 106) + nails(798, 158, 918)
+    boards = ''.join((
+        board(70, 158, 60, 966, (100, 926)),
+        board(246, 160, 45, 400, (88,), broken_bottom=True),
+        board(246, 160, 730, 975, (934,), broken_top=True),
+        board(436, 152, 62, 268, (104,), broken_bottom=True),
+        board(436, 152, 800, 960, (920,), broken_top=True),
+        board(616, 156, 50, 470, (92,), broken_bottom=True),
+        board(616, 156, 690, 978, (936,), broken_top=True),
+        board(798, 158, 66, 958, (106, 918)),
+    ))
     return lying(defs, hole + boards)
 
 
@@ -103,10 +102,10 @@ def silk_ropes():
     drop = defs.between('drop', (190, 0), (830, 0), [(0, '#2c2012'), (0.16, '#0c0805'), (0.5, '#000'), (0.84, '#0c0805'), (1, '#2c2012')])
     west, east = (230, 196, 224, 186, 215, 192, 232), (800, 838, 806, 842, 812, 834, 798)
     rows = [index * FLOOR_SIDE / 6 for index in range(7)]
-    lips = [' '.join('{0},{1:.1f}'.format(across, row) for across, row in zip(side, rows)) for side in (west, east)]
-    crevice = '<polygon points="{0} {1}" fill="{2}"/>'.format(lips[0], ' '.join(reversed(lips[1].split(' '))), drop)
+    west_lip, east_lip = (['{0},{1:.1f}'.format(across, row) for across, row in zip(side, rows)] for side in (west, east))
+    crevice = '<polygon points="{0} {1}" fill="{2}"/>'.format(' '.join(west_lip), ' '.join(reversed(east_lip)), drop)
     edges = ''.join('<polyline points="{0}" fill="none" stroke="#8a6a34" stroke-width="20" stroke-linejoin="round"/>'
-                    '<polyline points="{0}" fill="none" stroke="#e0b060" stroke-width="6" stroke-linejoin="round"/>'.format(lip) for lip in lips)
+                    '<polyline points="{0}" fill="none" stroke="#e0b060" stroke-width="6" stroke-linejoin="round"/>'.format(' '.join(lip)) for lip in (west_lip, east_lip))
 
     def rope(start, end, bow, width):
         middle_x, middle_y = (start[0] + end[0]) / 2, (start[1] + end[1]) / 2 + bow
@@ -117,8 +116,9 @@ def silk_ropes():
     web = ''.join(rope((150, near), (874, far), bow, 7) for near, far, bow in ((150, 400, 40), (330, 120, -30), (880, 620, -40), (700, 900, 30)))
     ties = ''.join(rope((across, 372), (across + 14, 652), 0, 9) for across in range(270, 800, 76))
     walkway = ''.join(rope((130, row), (894, row), bow, 26) for row, bow in ((380, -24), (446, -10), (512, 0), (578, 10), (644, 24)))
+    knot = defs.radial('knot', '#fffaf0', '#9a9284')
     knots = ''.join('<circle cx="{0}" cy="{1}" r="26" fill="{2}" stroke="#4a463e" stroke-width="6"/>'.format(
-        across, row, defs.radial('knot', '#fffaf0', '#9a9284')) for across in (130, 894) for row in (380, 446, 512, 578, 644))
+        across, row, knot) for across in (130, 894) for row in (380, 446, 512, 578, 644))
     glint = '<path d="M948 236 l14 -52 l14 52 l52 14 l-52 14 l-14 52 l-14 -52 l-52 -14 Z" fill="#fff8d0"/>'
     return lying(defs, crevice + edges + web + ties + walkway + knots + glint)
 

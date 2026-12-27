@@ -632,7 +632,6 @@ export function libraryGames(page) {
 /** Leaves the game or the preview played by its ← button, answering the question asked first, if one is. */
 export async function leaveGame(page) {
     await page.evaluate(`document.querySelector('.leave-button')?.click()`)
-    await pause(200)
     await page.evaluate(`document.querySelector('.leave-question .leave')?.click()`)
 }
 

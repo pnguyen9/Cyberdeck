@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 from dungeon_views import HEIGHT, WIDTH, full_stage, polygon, scale_at
-from gradients import Defs, shine, tone
+from gradients import Defs, shine
 
 INK = '#1a100a'
 WOOD = ('#8a5a32', '#3a2212')

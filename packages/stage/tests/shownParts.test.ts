@@ -35,7 +35,7 @@ function partsOver() {
         keptPage: shallowRef<StoredPage | null>(null),
         cardMove: ref<string | null>(null),
         visibleLength: ref(3),
-        errorMessage: ref<string | null>(null),
+        isOver: ref(false),
         fullScreenPages: shallowRef<FullScreenPage[] | null>(null),
         choice: shallowRef<ShownChoice | null>(null),
         isStreet: ref(false),
@@ -53,7 +53,7 @@ function partsOver() {
         keptPage: () => state.keptPage.value,
         cardMove: () => state.cardMove.value,
         visibleLength: () => state.visibleLength.value,
-        errorMessage: () => state.errorMessage.value,
+        isOver: () => state.isOver.value,
         fullScreenPages: () => state.fullScreenPages.value,
         choice: () => state.choice.value,
         isStreet: () => state.isStreet.value,
@@ -174,14 +174,11 @@ describe('the parts of the player shown', () => {
         expect(parts.isQuickMenuLow.value).toBe(true)
     })
 
-    it('show the end screen at the end, or when the story failed', () => {
+    it('show the end screen once the game is over', () => {
         const { state, parts } = partsOver()
 
         expect(parts.isEndShown.value).toBe(false)
-        state.errorMessage.value = 'Broken.'
-        expect(parts.isEndShown.value).toBe(true)
-        state.errorMessage.value = null
-        state.snapshot.value = snapshotOf('end')
+        state.isOver.value = true
         expect(parts.isEndShown.value).toBe(true)
     })
 })

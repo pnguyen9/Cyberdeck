@@ -98,7 +98,7 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
         keptPage: () => screen.keptPage.value,
         cardMove: () => screen.cardMove.value,
         visibleLength: () => playback.visibleLength.value,
-        errorMessage: () => playback.errorMessage.value,
+        isOver: () => playback.isOver.value,
         fullScreenPages: () => screen.fullScreenPages.value,
         choice: () => playback.choice.value,
         isStreet: () => game.street.building.value !== null,

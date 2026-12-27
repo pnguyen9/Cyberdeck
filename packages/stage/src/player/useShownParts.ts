@@ -20,7 +20,7 @@ export interface ShownPartsDependencies {
     keptPage: () => StoredPage | null
     cardMove: () => string | null
     visibleLength: () => number
-    errorMessage: () => string | null
+    isOver: () => boolean
     fullScreenPages: () => FullScreenPage[] | null
     choice: () => ShownChoice | null
     /** The choice shown is a street, drawn one building at a time. */
@@ -154,6 +154,6 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
             '--menu-right': `${String(dependencies.menuRight())}px`,
             ...isFullScreen.value ? {} : { bottom: `${String(dependencies.quickMenuBottom())}px` },
         })),
-        isEndShown: computed(() => dependencies.snapshot().step.type === 'end' || dependencies.errorMessage() !== null),
+        isEndShown: computed(dependencies.isOver),
     }
 }

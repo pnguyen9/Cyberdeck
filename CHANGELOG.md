@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.18.1 — 2026-12-27
 
 ### Datajack
 - **Leaving a game asks first**, by Escape or by the ← button, in every game: *Stay* has the focus, and Escape again
@@ -8,6 +8,9 @@
   left at once. Cyberdeck's preview asks only during a walk, along a street or in a fight.
 - **A game left in the middle of a fight and continued keeps the foes' health bars**: a save left out a bar counting a
   foe card's own counter, `[gauge: HP of Rat A / 12 on Rat A]`. A save made before does not have them: they come back at the next fight.
+- **The game waits behind an open panel**: opened from the menu, a panel left text being skipped passing by behind it, and
+  a movement key still held kept the party walking under the map or the settings.
+- **A panel opened as a chapter starts covers its title**, which was drawn over it.
 
 ### Samples
 - **Candlewick: more lies flat on its floor**, staying put as the party turns: the rotten boards, broken over their hole,

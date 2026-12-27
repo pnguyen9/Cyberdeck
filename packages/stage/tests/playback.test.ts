@@ -433,6 +433,7 @@ describe('errors', () => {
             throw new RuntimeError('storyLoops')
         })
         expect(playback.errorMessage.value).toBe('The story stopped: it loops without showing any page or choice.')
+        expect(playback.isOver.value).toBe(true)
         expect(playback.isHudShown.value).toBe(false)
         playback.clearError()
         expect(playback.isHudShown.value).toBe(true)

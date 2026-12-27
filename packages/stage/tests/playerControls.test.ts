@@ -140,6 +140,17 @@ describe('leaving', () => {
     })
 })
 
+describe('a panel opened from the menu', () => {
+    it('stops skipping, so that the page stays the one it was opened on', async () => {
+        const { game, controls, timers, pageText } = await playerOver(STORY, { skipsUnread: true })
+
+        game.playback.toggleSkipping()
+        controls.openLog()
+        await timers.pass(1000)
+        expect(pageText()).toBe('Hello.')
+    })
+})
+
 describe('the map', () => {
     it('is offered once a choice was reached', async () => {
         const { game, controls, readUntil } = await playerOver(STORY)
