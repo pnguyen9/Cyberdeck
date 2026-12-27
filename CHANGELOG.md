@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.18.3 — 2026-12-27
 
 ### Datajack
 - **No dark patch in the middle of a room by candlelight**: with no wall right beside the party, the floor and ceiling

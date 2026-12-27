@@ -1,7 +1,7 @@
 import type { FloorPlace } from './floorPicture'
 import { floorShades, isSameFalloff, type Falloff, type FloorShade } from './lightFall'
 import type { DrawnLayer, WalkScene } from './walkScene'
-import { SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
+import { partWay, SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
 
 /**
  * A dungeon's view as steps to draw on one picture, whatever the number of its layers, so that the screen has a single
@@ -116,9 +116,7 @@ const GLOOM: ViewStep = {
 const lit = ([red, green, blue, opacity]: Colour, light: number): Colour => [red * light, green * light, blue * light, opacity]
 
 function mixed(from: Colour, to: Colour, share: number): Colour {
-    const between = (first: number, second: number) => first + (second - first) * share
-
-    return [between(from[0], to[0]), between(from[1], to[1]), between(from[2], to[2]), between(from[3], to[3])]
+    return [partWay(from[0], to[0], share), partWay(from[1], to[1], share), partWay(from[2], to[2], share), partWay(from[3], to[3], share)]
 }
 
 function sketchStep(shape: SketchShape, light: number): PolygonStep {

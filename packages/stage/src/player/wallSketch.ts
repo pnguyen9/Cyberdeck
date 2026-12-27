@@ -46,7 +46,10 @@ function sectionAt(depth: number, lane = 0) {
 
 const pointsText = (points: readonly Point[]) => points.map(([across, down]) => `${across.toFixed(1)},${down.toFixed(1)}`).join(' ')
 
-const along = (from: Point, to: Point, share: number): Point => [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]
+/** The number a share of the way from one to another. */
+export const partWay = (from: number, to: number, share: number) => from + (to - from) * share
+
+const along = (from: Point, to: Point, share: number): Point => [partWay(from[0], to[0], share), partWay(from[1], to[1], share)]
 
 /** A door drawn inside a wall: a narrower opening standing on the wall's foot, its corners head left, head right, foot right, foot left. */
 function doorInside(points: readonly Point[]): Point[] {

@@ -1,5 +1,5 @@
 import { VIEW_LANES } from '@cyberdeck/core'
-import { SKETCH_HEIGHT, SKETCH_WIDTH, scaleAt } from './wallSketch'
+import { partWay, SKETCH_HEIGHT, SKETCH_WIDTH, scaleAt } from './wallSketch'
 
 /**
  * How the light of a dungeon seen by a counter's count, such as a candle's, falls off over the last squares it reaches:
@@ -95,7 +95,7 @@ export function fallBesideWall(falls: readonly LaneFall[], wallLane: number): Li
 
 /** The light from a square's near edge, at a share of 0, to its far one, at 1: level at both, so that squares join smoothly. */
 function lightWithin({ near, far }: SquareFall, share: number): number {
-    return near + (far - near) * share * share * (3 - 2 * share)
+    return partWay(near, far, share * share * (3 - 2 * share))
 }
 
 /** The stops over a square, from its far edge to its near one. */
@@ -119,42 +119,39 @@ function floorFalloff(fall: LightFall): Falloff {
     }
 }
 
-/** Whether the light falls off alike along two lanes. */
-const isSameFall = (first: LightFall, second: LightFall) => first.every(({ far }, index) => second[index]?.far === far)
+/** The first square the light falls off differently over along two lanes, -1 when it falls off alike along them. */
+const partingOf = (first: LightFall, second: LightFall) => first.findIndex(({ far }, index) => second[index]?.far !== far)
 
-/** Lanes side by side the light falls off alike along, between two edges in lanes from the middle. */
+/** Lanes side by side the light falls off alike along, from the first to the last. */
 interface LaneRun {
-    left: number
-    right: number
-    fall: LightFall
-    /** The squares seen along its first lane and its last. */
-    seenLeft: readonly boolean[]
-    seenRight: readonly boolean[]
+    first: LaneFall
+    last: LaneFall
 }
 
 /** A strip of the view the light falls off alike along, between two edges in lanes from the middle. */
-type Strip = Pick<LaneRun, 'left' | 'right' | 'fall'>
+interface Strip {
+    left: number
+    right: number
+    fall: LightFall
+}
 
-const between = (from: number, to: number, share: number) => from + (to - from) * share
-
-/** The light at a share of the way from one lane's fall to another's. */
-const mixedFall = (from: LightFall, to: LightFall, share: number): LightFall => from.map((fall, index) => ({
-    square: fall.square,
-    near: between(fall.near, to[index]?.near ?? fall.near, share),
-    far: between(fall.far, to[index]?.far ?? fall.far, share),
-}))
+/** The light at a share of the way from one lane's fall to another's: they differ only at the squares' far edges. */
+const mixedFall = (from: LightFall, to: LightFall, share: number): LightFall =>
+    from.map((fall, index) => ({ ...fall, far: partWay(fall.far, to[index]?.far ?? fall.far, share) }))
 
 /**
  * Where the light starts passing from a run's fall to the next one's, null where a wall between them hides the seam. It
  * passes within the lane a wall stands across, which hides the floor past the square where the two part.
  */
-function blendStart(run: LaneRun, next: LaneRun): number | null {
-    const parting = run.fall.findIndex(({ far }, index) => next.fall[index]?.far !== far)
+function blendStart({ last }: LaneRun, { first }: LaneRun): number | null {
+    const parting = partingOf(last.fall, first.fall)
 
-    if (run.seenRight[parting] !== true || next.seenLeft[parting] !== true) {
+    if (last.seen[parting] !== true || first.seen[parting] !== true) {
         return null
     }
-    return (run.fall[parting]?.far ?? 0) > (next.fall[parting]?.far ?? 0) ? next.left - BLEND_WIDTH : next.left
+    const seam = first.lane - 0.5
+
+    return (last.fall[parting]?.far ?? 0) > (first.fall[parting]?.far ?? 0) ? seam - BLEND_WIDTH : seam
 }
 
 /** The strips the light passes over from one run's fall to the next one's. */
@@ -166,7 +163,7 @@ function blendStrips(run: LaneRun, next: LaneRun): Strip[] {
         : Array.from({ length: BLEND_STRIPS }, (_, strip) => ({
             left: start + BLEND_WIDTH * strip / BLEND_STRIPS,
             right: start + BLEND_WIDTH * (strip + 1) / BLEND_STRIPS,
-            fall: mixedFall(run.fall, next.fall, (strip + 0.5) / BLEND_STRIPS),
+            fall: mixedFall(run.last.fall, next.first.fall, (strip + 0.5) / BLEND_STRIPS),
         }))
 }
 
@@ -174,10 +171,11 @@ function blendStrips(run: LaneRun, next: LaneRun): Strip[] {
 function blendedRuns(runs: readonly LaneRun[]): Strip[] {
     const blends = runs.slice(1).map((next, index) => blendStrips(runs[index] ?? next, next))
 
-    return runs.flatMap(({ left, right, fall }, index) => {
+    return runs.flatMap(({ first, last }, index) => {
         const after = blends[index] ?? []
+        const left = blends[index - 1]?.at(-1)?.right ?? first.lane - 0.5
 
-        return [{ left: blends[index - 1]?.at(-1)?.right ?? left, right: after[0]?.left ?? right, fall }, ...after]
+        return [{ left, right: after[0]?.left ?? last.lane + 0.5, fall: first.fall }, ...after]
     })
 }
 
@@ -189,22 +187,21 @@ function blendedRuns(runs: readonly LaneRun[]): Strip[] {
 export function floorShades(falls: readonly LaneFall[]): FloorShade[] {
     const runs: LaneRun[] = []
 
-    for (const { lane, fall, seen } of falls) {
-        const last = runs.at(-1)
+    for (const laneFall of falls) {
+        const run = runs.at(-1)
 
-        if (last !== undefined && isSameFall(last.fall, fall)) {
-            last.right = lane + 0.5
-            last.seenRight = seen
+        if (run !== undefined && partingOf(run.last.fall, laneFall.fall) === -1) {
+            run.last = laneFall
         } else {
-            runs.push({ left: lane - 0.5, right: lane + 0.5, fall, seenLeft: seen, seenRight: seen })
+            runs.push({ first: laneFall, last: laneFall })
         }
     }
-    const [first] = runs
+    const [firstRun] = runs
 
-    if (first === undefined || runs.length === 1) {
-        return runs.map(({ fall }) => ({ falloff: floorFalloff(fall) }))
+    if (firstRun === undefined || runs.length === 1) {
+        return runs.map(({ first }) => ({ falloff: floorFalloff(first.fall) }))
     }
-    const end = endOf(first.fall)
+    const end = endOf(firstRun.first.fall)
     const pastLight: Falloff = {
         axis: 'down',
         reach: SKETCH_HEIGHT / 2,
