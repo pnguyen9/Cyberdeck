@@ -72,7 +72,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'erasing the progress of one game keeps its saves',
         [await page.statusText(), (await buttons()).includes('Continue'), await hasProgress()],
-        ['Erasable’s progress was erased: its endings, map, gallery, pages read and memories.', true, false],
+        ['Erasable’s progress was erased: its endings, routes, gallery, pages read and memories.', true, false],
     )
     await eraseOne('Its saves')
     page.check(

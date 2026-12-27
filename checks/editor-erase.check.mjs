@@ -55,7 +55,7 @@ export default async function check(page, { url }) {
     page.check(
         "erasing the progress of one project's previews",
         await page.statusText(),
-        'The progress of the previews of Coins was erased: endings, map, gallery, pages read and memories.',
+        'The progress of the previews of Coins was erased: endings, routes, gallery, pages read and memories.',
     )
     await page.evaluate(`document.querySelector('.open-project').click()`)
     await pause(800)
