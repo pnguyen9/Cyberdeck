@@ -120,7 +120,21 @@ export function dungeonSightReach(dungeon: Pick<StoredDungeon, 'sight' | 'sightF
     return { squares, fraction: amount - squares }
 }
 
-/** How many whole squares the party sees in a dungeon (`dungeonSightReach`): what it marks as seen for the dungeon map. */
-export function dungeonSight(dungeon: Pick<StoredDungeon, 'sight' | 'sightFrom'>, amountOf: (counterId: string) => number): number {
-    return dungeonSightReach(dungeon, amountOf).squares
+/** How many steps the light on the square past sight takes from dark to lit: a change too small to see redraws nothing. */
+const LIGHT_STEPS = 10
+
+/** The light the view draws on the square past sight, in steps of `LIGHT_STEPS`: 0 for none, 1 for as lit as the rest. */
+export function fadingLight(sightFraction: number): number {
+    return Math.round(sightFraction * LIGHT_STEPS) / LIGHT_STEPS
+}
+
+/** The least light by which the party makes out the square past sight; with less, a wall there is lost in the black. */
+const FAINTEST_LIGHT = 0.3
+
+/**
+ * How many squares on the party makes out: those in sight, and the square after them once enough light reaches it. The
+ * dungeon map marks these, and the words of the view tell them, so that both follow what the view shows.
+ */
+export function squaresMadeOut({ squares, fraction }: DungeonSightReach): number {
+    return fadingLight(fraction) >= FAINTEST_LIGHT ? squares + 1 : squares
 }

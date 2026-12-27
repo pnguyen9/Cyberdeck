@@ -10,7 +10,7 @@ const standing = (id: string, url: string | null): DrawnLayer =>
     ({ id, light: 1, kind: 'standing', url, name: 'Rusty key', box: { left: 25, top: 50, width: 50, height: 25 } })
 
 function scene(given: Partial<WalkScene>): WalkScene {
-    return { key: '1,1 north', pictureUrl: null, backdropUrl: 'backdrop.svg', layers: [], darkness: 0, ...given }
+    return { key: '1,1 north', pictureUrl: null, backdropUrl: 'backdrop.svg', layers: [], darkness: 0, blackPast: null, ...given }
 }
 
 const layersOf = (part: ViewPart | undefined) => part?.kind === 'sheet' ? part.sheet.layers : part?.kind
@@ -71,6 +71,19 @@ describe('the parts of a dungeon’s view', () => {
     it('are the author’s drawn view alone where there is one, and the dark over all in the dark', () => {
         expect(viewParts(scene({ pictureUrl: 'door.png', backdropUrl: null }), SIZE, still).map(layersOf)).toEqual([['picture']])
         expect(viewParts(scene({ darkness: 0.5 }), SIZE, still).map(layersOf)).toEqual([['backdrop', 'dark']])
+    })
+
+    it('are black past the light, the floor and ceiling of the fading square as dim as its walls, all of it behind them', () => {
+        const blacks = (square: number, light: number) => {
+            const [part] = viewParts(scene({ layers: [piece('left 0')], blackPast: { square, light } }), SIZE, still)
+
+            expect(layersOf(part)).toEqual(['backdrop', 'black', 'piece left 0'])
+            return part?.kind === 'sheet' ? part.sheet.steps.flatMap(step => step.kind === 'fill' ? [[Math.round(step.box.height), step.colour[3]]] : []) : []
+        }
+
+        expect(blacks(1, 0.25)).toEqual([[486, 0.75], [333, 1]])
+        expect(blacks(2, 0)).toEqual([[333, 1], [254, 1]])
+        expect(blacks(0, 0)).toEqual([[486, 1]])
     })
 
     it('draw the engine’s sketch darker with distance and with less light', () => {

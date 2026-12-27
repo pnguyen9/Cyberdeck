@@ -200,6 +200,8 @@ export {
     BACKDROP_PIECE,
     MAXIMUM_SIGHT,
     dungeonSightReach,
+    fadingLight,
+    squaresMadeOut,
     sightPhrase,
     VIEW_LANES,
     mirroredPieceName,

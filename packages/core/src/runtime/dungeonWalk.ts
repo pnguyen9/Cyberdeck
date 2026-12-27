@@ -325,9 +325,9 @@ export function squareSight(
 }
 
 /**
- * What the party sees from its square: up to `sight` squares ahead (`dungeonSight`) and the squares on either side
- * of each, as far as rock or a shut door, which are seen but hide what lies behind. With no sight, the view is dark
- * and only the square the party stands on is seen: a turn in the dark shows no more.
+ * What the party sees from its square: up to `sight` squares ahead (`squaresMadeOut`) and the squares on either
+ * side of each, as far as rock or a shut door, which are seen but hide what lies behind. With no sight, the party makes
+ * out the walls and shut doors within reach, ahead and on either side: an open square there stays unseen in the dark.
  */
 export function withSightSeen(
     dungeon: StoredDungeon,
@@ -336,7 +336,15 @@ export function withSightSeen(
     marks: ReadonlyMap<string, DungeonMark> = marksByLetter(dungeon),
 ): DungeonWalkState {
     const opened = new Set(state.opened ?? [])
+    const leftFacing = turnedFacing(state.facing, false)
+    const rightFacing = turnedFacing(state.facing, true)
     const seen: SquarePlace[] = []
+
+    if (sight === 0) {
+        seen.push(...[state.facing, leftFacing, rightFacing]
+            .map(facing => squareToward(state.square, facing))
+            .filter(place => squareSight(dungeon, place, opened, marks) !== 'open'))
+    }
 
     for (let distance = 0; distance <= sight; distance++) {
         const ahead = squareToward(state.square, state.facing, distance)
@@ -344,7 +352,7 @@ export function withSightSeen(
         seen.push(ahead)
 
         if (sight > 0) {
-            seen.push(squareToward(ahead, turnedFacing(state.facing, false)), squareToward(ahead, turnedFacing(state.facing, true)))
+            seen.push(squareToward(ahead, leftFacing), squareToward(ahead, rightFacing))
         }
 
         if (distance > 0 && squareSight(dungeon, ahead, opened, marks) !== 'open') {

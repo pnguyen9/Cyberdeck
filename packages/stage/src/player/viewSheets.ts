@@ -1,6 +1,6 @@
 import type { FloorPlace } from './floorPicture'
-import type { DrawnLayer, WalkScene } from './walkScene'
-import { SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
+import type { DrawnLayer, FadingSquare, WalkScene } from './walkScene'
+import { sectionAt, SKETCH_HEIGHT, SKETCH_WIDTH, type SketchShape } from './wallSketch'
 
 /**
  * A dungeon's view as steps to draw on one picture, whatever the number of its layers, so that the screen has a single
@@ -123,6 +123,23 @@ function darknessStep(darkness: number): ViewStep {
     }
 }
 
+/** The floor and ceiling from `depth` squares on to the horizon, under a black of that opacity. */
+function blackFrom(depth: number, opacity: number): ViewStep {
+    const { top, bottom } = sectionAt(depth)
+
+    return { kind: 'fill', box: { ...WHOLE_VIEW, top, height: bottom - top }, colour: [0, 0, 0, opacity] }
+}
+
+/**
+ * The black past the light: the floor and ceiling of the fading square as dim as its walls, then black. The party's own
+ * square, fading at a sight of 0, is left to `darknessStep`.
+ */
+function blackSteps({ square, light }: FadingSquare): ViewStep[] {
+    const pastLight = blackFrom(square + 1, 1)
+
+    return square > 0 ? [blackFrom(square, 1 - light), pastLight] : [pastLight]
+}
+
 /** The size a view is drawn at to fill a window `windowWidth` of the screen's pixels wide: never wider than the pieces are. */
 export function viewSize(windowWidth: number): { width: number; height: number } {
     const width = Math.min(WIDEST_VIEW, Math.max(WIDTH_STEP, Math.ceil(windowWidth / WIDTH_STEP) * WIDTH_STEP))
@@ -235,6 +252,10 @@ export function viewParts(scene: WalkScene, size: { width: number; height: numbe
             { kind: 'fill', box: { ...WHOLE_VIEW, top: SKETCH_HEIGHT / 2, height: SKETCH_HEIGHT / 2 }, colour: FLOOR },
             GLOOM,
         ])
+    }
+
+    if (scene.blackPast !== null) {
+        gathered.draw('black', blackSteps(scene.blackPast))
     }
     scene.layers.forEach(layer => gatherLayer(layer, gathered))
 

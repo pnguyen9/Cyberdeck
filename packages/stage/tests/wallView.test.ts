@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { StoryRuntime, wallPieceName, type DungeonWalkState, type StoredCondition, type StoredDungeon, type WalkFacing } from '@cyberdeck/core'
-import { composedLayers, drawnSight, fadingLight, walkScene, type WalkPictures } from '../src/player/walkScene'
+import { composedLayers, drawnSight, walkScene, type WalkPictures } from '../src/player/walkScene'
 import { viewLayers, type ViewLayer } from '../src/player/wallView'
 import { slotSketch } from '../src/player/wallSketch'
 import { storyFromText } from './storyFromText'
@@ -254,10 +254,18 @@ describe('the light past sight', () => {
         expect(litWith(1).lights).toEqual(['left 0 1'])
     })
 
+    it('is black in a dungeon seen by a counter’s count, whatever the light, and goes on to the horizon with a written sight', () => {
+        expect([2, 1.4, 0].map(candle => litWith(candle).scene.blackPast)).toEqual([
+            { square: 2, light: 0 }, { square: 1, light: 0.4 }, { square: 0, light: 0 },
+        ])
+        const written = hallWalk(3, line => line.replace('{Candle}', '2'))
+
+        expect(walkScene(written, viewLayers(written.dungeon, written.party, 2), pictures('', [])).blackPast).toBeNull()
+    })
+
     it('takes the light in tenths: a change too small to see keeps the view as it is, the next tenth draws it anew', () => {
         expect(litWith(1.41).scene.key).toBe(litWith(1.4).scene.key)
         expect(litWith(1.46).scene.key).not.toBe(litWith(1.4).scene.key)
-        expect([0.04, 0.45, 0.96].map(fadingLight)).toEqual([0, 0.5, 1])
         expect(drawnSight({ sight: 1, sightFraction: 0.04 })).toBe(1)
     })
 

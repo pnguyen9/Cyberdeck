@@ -1,5 +1,5 @@
 import { dungeonSquare, dungeonsOf, squarePlaceText, type SquarePlace } from '../format/dungeons'
-import { dungeonSightReach, type DungeonSightReach } from '../format/wallSets'
+import { dungeonSightReach, squaresMadeOut, type DungeonSightReach } from '../format/wallSets'
 import { normalizeName } from '../format/names'
 import { wordsIn } from '../format/wordsByLanguage'
 import type {
@@ -85,7 +85,8 @@ export class WalkPlay {
         const isResumed = previous?.walkId === walk.id
         const { squares: sight, fraction: sightFraction } = this.sightIn(dungeon)
         // Coming back from a scene, the party sees as far as its sight reaches now: a candle lit in the scene shows more at once.
-        const party = isResumed ? withSightSeen(dungeon, omit(previous, 'said'), sight) : startingState(dungeon, walk, previous, sight)
+        const madeOut = this.madeOutIn(dungeon)
+        const party = isResumed ? withSightSeen(dungeon, omit(previous, 'said'), madeOut) : startingState(dungeon, walk, previous, madeOut)
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.holds(condition))
@@ -102,7 +103,7 @@ export class WalkPlay {
             return null
         }
         const holds = (condition: StoredCondition) => this.holds(condition)
-        const moved = moveParty(walking.dungeon, walking.party, command, mark => isLockedDoor(mark, holds), this.sightIn(walking.dungeon).squares)
+        const moved = moveParty(walking.dungeon, walking.party, command, mark => isLockedDoor(mark, holds), this.madeOutIn(walking.dungeon))
         const isBump = moved.outcome === 'locked'
         const isStep = moved.outcome === 'stepped'
 
@@ -113,7 +114,7 @@ export class WalkPlay {
         if (isStep) {
             this.host.setSnapshot(playValueNodes(this.host.values, this.host.snapshot(), walking.dungeon.everyStep?.changes ?? []))
             // The squares seen from the new square are those in the sight the step's changes leave, a candle burnt down included.
-            this.withParty(walking.dungeon, withSightSeen(walking.dungeon, { ...moved.state, seen: walking.party.seen }, this.sightIn(walking.dungeon).squares))
+            this.withParty(walking.dungeon, withSightSeen(walking.dungeon, { ...moved.state, seen: walking.party.seen }, this.madeOutIn(walking.dungeon)))
             this.seeAsFarAsNow(walking.dungeon)
         }
 
@@ -262,7 +263,7 @@ export class WalkPlay {
         this.host.moveOn()
 
         if (!reached.isBump) {
-            this.withParty(walking.dungeon, placedParty(walking.dungeon, walking.party, reached.square, this.sightIn(walking.dungeon).squares))
+            this.withParty(walking.dungeon, placedParty(walking.dungeon, walking.party, reached.square, this.madeOutIn(walking.dungeon)))
         }
         this.arrive(reached.arrival)
     }
@@ -288,7 +289,7 @@ export class WalkPlay {
         if (square !== undefined && dungeonSquare(dungeon, square).kind === 'floor') {
             const facing = placed.facing ?? party?.facing ?? 'north'
 
-            this.withParty(dungeon, placedParty(dungeon, { ...party, seen: party?.seen ?? '', square, facing }, square, this.sightIn(dungeon).squares))
+            this.withParty(dungeon, placedParty(dungeon, { ...party, seen: party?.seen ?? '', square, facing }, square, this.madeOutIn(dungeon)))
         }
     }
 
@@ -316,6 +317,11 @@ export class WalkPlay {
     /** How far the party sees in a dungeon now, a counter's count read as it stands, its decimals kept. */
     private sightIn(dungeon: StoredDungeon): DungeonSightReach {
         return dungeonSightReach(dungeon, counterId => this.host.values.amountOf(this.host.snapshot(), counterId))
+    }
+
+    /** How many squares on the party makes out in a dungeon now, which its map marks as seen. */
+    private madeOutIn(dungeon: StoredDungeon): number {
+        return squaresMadeOut(this.sightIn(dungeon))
     }
 
     /** The walk shown, its dungeon and where the party stands in it. Null at any other stop. */

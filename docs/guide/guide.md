@@ -1028,7 +1028,7 @@ A cold draught bends the flame low.
 [add: Candle -1]
 ```
 
-The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Its whole part is how many squares the party sees, and what is left over lights the square after them dimly: at 2.4, two squares are lit and the third shows at four tenths of its light, so a candle burning a little each step dims the view step by step. Below 1, it is too dark to see past the party’s own square: at 0 the view sinks into the dark, only the walls within reach dimly made out, and the dark lifts as the count climbs toward 1. The map marks only the squares seen whole, at 0 only the squares the party stands on. What the party could not see stays off its map.
+The count is read each time the walk is reached, so the view darkens as the party comes back from the scene. Its whole part is how many squares the party sees, and what is left over lights the square after them dimly: at 2.4, two squares are lit and the third shows at four tenths of its light, so a candle burning a little each step dims the view step by step. Below 1, it is too dark to see past the party’s own square: at 0 the view sinks into the dark, only the walls within reach dimly made out, and the dark lifts as the count climbs toward 1. Past the light, all is black: a wall too far to be lit cannot be told from a corridor going on. The map marks what the party makes out: the squares lit, the dim one after them from three tenths of its light on, and in the dark the walls and shut doors right beside the party. What the party could not see stays off its map.
 
 ### Walls drawn from pieces
 

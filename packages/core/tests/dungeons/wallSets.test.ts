@@ -15,7 +15,7 @@ import {
     unusedNames,
     wallPieceName,
 } from '../../src/index'
-import { dungeonSight, dungeonSightReach, isWallPieceName, MAXIMUM_SIGHT, OWN_DOORWAY } from '../../src/format/wallSets'
+import { dungeonSightReach, fadingLight, isWallPieceName, MAXIMUM_SIGHT, OWN_DOORWAY, squaresMadeOut } from '../../src/format/wallSets'
 import { isSquareSeen } from '../../src/runtime/dungeonWalk'
 import { required } from '../../src/shared/required'
 import { monospaceLayout } from '../monospaceLayout'
@@ -191,6 +191,7 @@ describe('the pieces of a wall set', () => {
 describe('how far the party sees', () => {
     it('is the number written, else 3; a counter’s count kept from 0 to the farthest', () => {
         const countOf = (count: number) => () => count
+        const dungeonSight = (...asked: Parameters<typeof dungeonSightReach>) => dungeonSightReach(...asked).squares
 
         expect(dungeonSight({}, countOf(0))).toBe(3)
         expect(dungeonSight({ sight: 2 }, countOf(0))).toBe(2)
@@ -222,12 +223,19 @@ describe('how far the party sees', () => {
         expect(seenWith(0)).toEqual([false, false, false])
         expect(seenWith(1)).toEqual([true, false, false])
         expect(seenWith(3)).toEqual([true, true, true])
-        // The square only a little light reaches is not seen: 1.9 marks what 1 does.
-        expect(seenWith(1.9)).toEqual([true, false, false])
+        // A square dimly lit is seen once enough light reaches it.
+        expect(seenWith(1.2)).toEqual([true, false, false])
+        expect(seenWith(1.3)).toEqual([true, true, false])
     })
 })
 
 describe('the light past sight', () => {
+    it('is taken in tenths, and makes out the square it reaches from three tenths on', () => {
+        expect([0.04, 0.45, 0.96].map(fadingLight)).toEqual([0, 0.5, 1])
+        // 2.30 - 2 falls just short of 0.3, and shows as three tenths all the same.
+        expect([0, 0.2, 2.30 - 2, 0.9].map(fraction => squaresMadeOut({ squares: 2, fraction }))).toEqual([2, 2, 3, 3])
+    })
+
     const reachOf = (count: number) => {
         const reach = dungeonSightReach({ sightFrom: 'candle' }, () => count)
 
@@ -240,7 +248,7 @@ describe('the light past sight', () => {
         expect(reachOf(3)).toEqual([3, 0])
         // The whole part is taken down, as a whole count is: 2.99 still lights 2 squares.
         expect(reachOf(2.99)).toEqual([2, 0.99])
-        expect(dungeonSight({ sightFrom: 'candle' }, () => 2.99)).toBe(2)
+        expect(dungeonSightReach({ sightFrom: 'candle' }, () => 2.99).squares).toBe(2)
     })
 
     it('is kept from no light at all to the farthest sight, which has no square after it', () => {

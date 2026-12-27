@@ -247,23 +247,21 @@ describe('the dungeon map', () => {
     const seenOnMap = (runtime: StoryRuntime) => mapOf(runtime).flatMap((row, rowIndex) =>
         row.flatMap((square, columnIndex) => square === 'unseen' ? [] : [`${String(columnIndex + 1)},${String(rowIndex + 1)}`]))
 
-    it('draws only the party’s own squares in the dark, a candle below 1 lighting nothing, however the party turns', () => {
-        const runtime = byCandle('0.40')
+    it('draws in the dark the party’s own squares and the walls within its reach, an open square beside it left unseen', () => {
+        const runtime = byCandle('0.20')
 
         expect(runtime.snapshot.step).toMatchObject({ type: 'walk', sight: 0 })
-        expect(seenOnMap(runtime)).toEqual(['2,2'])
-
-        for (const turn of ['turnRight', 'turnRight', 'turnLeft', 'turnLeft', 'turnLeft'] as const) {
-            runtime.walk(turn)
-            expect(seenOnMap(runtime)).toEqual(['2,2'])
-        }
+        expect(seenOnMap(runtime)).toEqual(['2,1', '2,2', '2,3'])
         runtime.walk('turnRight')
+        expect(seenOnMap(runtime)).toEqual(['2,1', '1,2', '2,2', '2,3'])
+        runtime.walk('turnLeft')
         runtime.walk('forward')
-        expect(seenOnMap(runtime)).toEqual(['2,2', '3,2'])
+        expect(seenOnMap(runtime)).toContain('3,2')
+        expect(seenOnMap(runtime)).not.toContain('4,2')
     })
 
     it('draws the squares beside the party and one ahead by a candle of 1, and more once a scene lights it', () => {
-        const runtime = byCandle('1.90')
+        const runtime = byCandle('1.20')
 
         expect(runtime.snapshot.step).toMatchObject({ type: 'walk', sight: 1 })
         expect(seenOnMap(runtime)).toEqual(['2,1', '3,1', '2,2', '3,2', '2,3', '3,3'])

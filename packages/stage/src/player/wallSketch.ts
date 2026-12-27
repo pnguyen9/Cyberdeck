@@ -36,7 +36,7 @@ export function depthAtScale(scale: number): number {
 }
 
 /** The rectangle of the party's lane at a depth, its left, right, top and bottom; another lane is as wide, beside it. */
-function sectionAt(depth: number, lane = 0) {
+export function sectionAt(depth: number, lane = 0) {
     const scale = scaleAt(depth)
     const width = SKETCH_WIDTH * scale
     const left = SKETCH_WIDTH / 2 - width / 2 + lane * width

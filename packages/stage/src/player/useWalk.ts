@@ -2,6 +2,7 @@ import { computed, ref, watch, type ComputedRef } from 'vue'
 import {
     amountIn,
     dungeonSightReach,
+    squaresMadeOut,
     type Counter,
     type PlayerSnapshot,
     type StoredCondition,
@@ -15,7 +16,7 @@ import type { DungeonViews } from './dungeonViews'
 import { useSceneMotion, type SceneMotion, type SceneMotionPlayer } from './useSceneMotion'
 import { drawnSight, scenesAround, walkScene, type Walking, type WalkPictures, type WalkScene } from './walkScene'
 import { walkSight } from './walkSight'
-import { viewLayers, type ViewLayer } from './wallView'
+import { DARK_REACH, viewLayers, type ViewLayer } from './wallView'
 
 /** What a move did, as the message box and screen readers say it. */
 export type WalkOutcomeWords = Parameters<Messages['player']['walkOutcome']>[0]['outcome']
@@ -88,22 +89,22 @@ function motionOf(command: WalkCommand, outcome: WalkOutcome): SceneMotion | nul
 
 /**
  * What the party sees, in words: the way it faces, what ends its lane and stands on either side of it, and the
- * pictures standing in the squares of its lane and those beside it, nearest first; in the dark, that it is dark.
+ * pictures standing in the squares of its lane and those beside it, nearest first; in the dark, that it is dark and
+ * what stands within reach, no picture made out.
  */
 function sightWords(
-    { dungeon, party, sight }: Walking,
+    { dungeon, party, sight, sightFraction }: Walking,
     layers: readonly ViewLayer[],
     messages: WalkMessages,
     pictures: WalkPictures,
 ): string[] {
     const facing = messages.walkFacing({ facing: party.facing })
 
-    if (sight === 0) {
-        return [facing, messages.walkDark]
-    }
-    const seen = walkSight(dungeon, party, sight)
+    const madeOut = squaresMadeOut({ squares: sight, fraction: sightFraction })
+    const isDark = madeOut === 0
+    const seen = walkSight(dungeon, party, Math.max(madeOut, DARK_REACH))
     const [here] = seen.squares
-    const standing = layers
+    const standing = isDark ? [] : layers
         .flatMap(layer => layer.type === 'object' && Math.abs(layer.lane) <= 1 && layer.depth < seen.end.distance ? [layer] : [])
         .reverse()
         .map(layer => messages.walkStanding({
@@ -114,6 +115,7 @@ function sightWords(
 
     return [
         facing,
+        isDark ? messages.walkDark : '',
         messages.walkAhead({ kind: seen.end.kind, distance: seen.end.distance }),
         here === undefined ? '' : messages.walkSides({ left: here.left, right: here.right }),
         ...standing,

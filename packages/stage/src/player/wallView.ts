@@ -90,7 +90,7 @@ function openBeside(kindAt: (depth: number, lane: number) => SquareSight, lane: 
 }
 
 /** How far the party still makes out the walls around it in the dark, at a sight of 0: within reach of a hand. */
-const DARK_REACH = 1
+export const DARK_REACH = 1
 
 /**
  * The layers of the view from where the party stands, the farthest first: at each depth, the walls along the lanes

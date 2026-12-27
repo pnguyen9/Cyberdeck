@@ -1,5 +1,6 @@
 import {
     BACKDROP_PIECE,
+    fadingLight,
     isLockedDoor,
     mirroredPieceName,
     moveParty,
@@ -39,14 +40,6 @@ export interface WalkPictures {
 /** The picture a character standing in a square shows: the one a file named like the character alone goes to. */
 const STANDING_PICTURE = 'normal'
 
-/** How many steps the light on the square past sight takes from dark to lit: a change too small to see redraws nothing. */
-const LIGHT_STEPS = 10
-
-/** The light the view draws on the square past sight, in steps of `LIGHT_STEPS`: 0 for none, 1 for as lit as the rest. */
-export function fadingLight(sightFraction: number): number {
-    return Math.round(sightFraction * LIGHT_STEPS) / LIGHT_STEPS
-}
-
 /** How many squares on the view is composed of: those in sight, and the square after them while any light reaches it. */
 export function drawnSight({ sight, sightFraction }: Pick<Walking, 'sight' | 'sightFraction'>): number {
     return fadingLight(sightFraction) > 0 ? sight + 1 : sight
@@ -72,6 +65,12 @@ export type DrawnLayer = { id: string; light: number } & (
     | { kind: 'floor'; url: string; place: FloorPlace }
 )
 
+/** The light on the square past sight: which square it is, and how much light reaches it (`fadingLight`). */
+export interface FadingSquare {
+    square: number
+    light: number
+}
+
 /** What the view shows from a square and facing: the author's drawn view, else the view composed of pieces. */
 export interface WalkScene {
     /** The same for the same square, facing, doors opened, sight and light past it: the view drawn anew when it changes. */
@@ -86,6 +85,12 @@ export interface WalkScene {
      * at all, less as light reaches the party's own square; 0 while the party sees past its own square.
      */
     darkness: number
+    /**
+     * Where the black past the light starts, in a dungeon whose sight is a counter's count, such as a candle's: the
+     * first square past sight, the floor and ceiling as dim there as its walls, and all black behind it. Null where the
+     * sight is a written number, the backdrop going on to its horizon, and under the author's drawn view.
+     */
+    blackPast: FadingSquare | null
 }
 
 /** A piece of the wall set by name, or the other side's mirrored; null when the set holds neither, or there is no set. */
@@ -98,12 +103,6 @@ function pieceOf(dungeon: StoredDungeon, name: string, pictures: WalkPictures): 
     const mirrored = own === null && mirroredName !== name ? pictures.picture(dungeon.wallSetId, mirroredName) : null
 
     return own !== null ? { url: own, isMirrored: false } : mirrored !== null ? { url: mirrored, isMirrored: true } : null
-}
-
-/** The light on the square past sight: which square it is, and how much light reaches it (`fadingLight`). */
-export interface FadingSquare {
-    square: number
-    light: number
 }
 
 /**
@@ -173,6 +172,7 @@ export function walkScene(walking: Walking, layers: readonly ViewLayer[], pictur
         backdropUrl: pictureUrl === null ? pieceOf(dungeon, BACKDROP_PIECE, pictures)?.url ?? null : null,
         layers: pictureUrl === null ? composedLayers(dungeon, party.facing, layers, pictures, fading) : [],
         darkness: sight === 0 ? 1 - light : 0,
+        blackPast: pictureUrl === null && dungeon.sightFrom !== undefined ? { square: sight, light } : null,
     }
 }
 

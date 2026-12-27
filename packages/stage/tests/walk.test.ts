@@ -226,6 +226,21 @@ describe('the walk presenter', () => {
         expect(walk.description.value).toBe('You step forward. Facing east. A door 2 squares ahead. A wall on the left, a way on the right.')
     })
 
+    it('tells screen readers what the light makes out: a dim square once light enough, and in the dark what stands within reach', () => {
+        const toldBy = (candle: string) => walkTheCellar({
+            story: [`[counter: Candle = ${candle}]`, ...CELLAR.map(line => line === '[dungeon: Cellar]' ? '[dungeon: Cellar, seeing {Candle} squares]' : line)],
+        }).walk
+
+        expect(toldBy('2.40').description.value).toContain('A door 3 squares ahead.')
+        expect(toldBy('2.10').description.value).toContain('The way goes on as far as you can see.')
+        const dark = toldBy('0')
+
+        expect(dark.description.value)
+            .toBe('Facing east. Too dark to see beyond arm’s reach. The way goes on as far as you can see. A wall on the left, a wall on the right.')
+        dark.press('turnLeft')
+        expect(dark.description.value).toContain('Too dark to see beyond arm’s reach. A wall just ahead. A wall on the left, a way on the right.')
+    })
+
     it('tells screen readers what stands in the square the party stands on', () => {
         const { walk } = walkTheCellar({
             lessMotion: true,
