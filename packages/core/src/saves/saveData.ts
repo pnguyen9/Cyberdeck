@@ -2,7 +2,7 @@ import { savedAmount, unitsFromSaved } from '../format/counterNumbers'
 import { listsOf } from '../format/lists'
 import { entryNamed } from '../format/formerNames'
 import { cardName, cardNamed } from '../format/cardNames'
-import { cardCounterNamed, cardCounterOf, cardValueId, cardValueNames } from '../format/foeCounters'
+import { cardCounterNamed, cardCounterOf, cardValueId, cardValueNames, counterById } from '../format/foeCounters'
 import { givenName, withValues } from '../format/textValues'
 import { valuesReader } from '../runtime/storyValues'
 import type { Counter, Facing, FadeColor, GaugeColor, GaugePlace, ProjectDocument, StoredAskBound, TintName } from '../format/storyFormat'
@@ -143,7 +143,6 @@ export function savedValues(
 export function toSave(story: PlayableStory, state: RuntimeState, savedAt: string): SaveData {
     const { project } = story
     const decisionsById = new Map(project.decisions.map(decision => [decision.id, decision]))
-    const countersById = new Map(project.counters.map(counter => [counter.id, counter]))
     const listEntries = Object.entries(state.lists ?? {}).flatMap(([listId, items]) => {
         const list = listsOf(project).find(candidate => candidate.id === listId)
 
@@ -200,9 +199,9 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
             ...(state.stage.illustrationId === null ? {} : { illustration: illustrationShown?.name ?? '' }),
             ...savedCharacterLayers(project, state.stage),
             ...(state.stage.gauges.length === 0 ? {} : { gauges: state.stage.gauges.flatMap(({ counterId, look }): SavedGauge[] => {
-                const counter = countersById.get(counterId)
+                const counter = counterById(project, counterId)
                 const maximum = look.maximum
-                const maximumCounter = maximum.type === 'amount' ? undefined : countersById.get(maximum.counterId)
+                const maximumCounter = maximum.type === 'amount' ? undefined : counterById(project, maximum.counterId)
                 const of = counter === undefined ? undefined
                     : maximum.type === 'amount' ? savedAmount(maximum.amount, counter)
                         : maximumCounter === undefined ? undefined : { counter: maximumCounter.name }
@@ -274,7 +273,7 @@ function countersFromSave(project: ProjectDocument, save: SaveData): Record<stri
     const counters: Record<string, number> = {}
 
     for (const [counterName, count] of Object.entries(save.counters ?? {})) {
-        const counter = entryNamed(project.counters, counterName) ?? foeCounterFromSave(project, counterName)
+        const counter = counterFromSave(project, counterName)
 
         if (counter !== undefined) {
             counters[counter.id] = unitsFromSaved(count, counter)
@@ -283,11 +282,12 @@ function countersFromSave(project: ProjectDocument, save: SaveData): Record<stri
     return counters
 }
 
-/** A foe card's counter a save names, `HP of Rat A`: never one named by a value, which a save does not keep. */
-function foeCounterFromSave(project: ProjectDocument, name: string): Counter | undefined {
-    const counterId = cardCounterNamed(project, name)
+/** A counter a save names: the project's, or a foe card's, `HP of Rat A`, never one named by a value, which a save does not keep. */
+function counterFromSave(project: ProjectDocument, name: string): Counter | undefined {
+    const counter = entryNamed(project.counters, name)
+    const cardCounterId = counter === undefined ? cardCounterNamed(project, name) : undefined
 
-    return counterId === undefined ? undefined : cardCounterOf(project, counterId)
+    return cardCounterId === undefined ? counter : cardCounterOf(project, cardCounterId)
 }
 
 /** A card a save names as a decision's value, `Rat A`, picked on the cards: the value it stands for. */
@@ -379,8 +379,8 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
             ...characterLayersFromSave(project, save.stage),
             illustrationId: save.stage.illustration === undefined ? null : findNamed(project.illustrations, save.stage.illustration)?.id ?? null,
             gauges: (save.stage.gauges ?? []).flatMap((saved): GaugeOnStage[] => {
-                const counter = findNamed(project.counters, saved.counter)
-                const maximumCounter = typeof saved.of === 'number' ? undefined : findNamed(project.counters, saved.of.counter)
+                const counter = counterFromSave(project, saved.counter)
+                const maximumCounter = typeof saved.of === 'number' ? undefined : counterFromSave(project, saved.of.counter)
 
                 if (counter === undefined || (typeof saved.of !== 'number' && maximumCounter === undefined)) {
                     return []

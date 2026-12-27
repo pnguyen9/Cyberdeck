@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Datajack
+- **A game left in the middle of a fight and continued keeps the foes' health bars**: a save left out a bar counting a
+  foe card's own counter, `[gauge: HP of Rat A / 12 on Rat A]`. A save made before does not have them: they come back at the next fight.
+
 ## 3.18.0 — 2026-12-27
 
 ### Writing

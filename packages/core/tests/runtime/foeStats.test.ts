@@ -120,6 +120,28 @@ describe('stats of foes', () => {
         expect(runtime.snapshot.stage.foes).toEqual([])
     })
 
+    it('is kept by saves with the bars on the cards, filled out of a number or of a counter, a card\'s included', () => {
+        const story = storyFromText([
+            '[stats: Rat has HP 12, Top 12]',
+            '[counter: Best = 12]',
+            '[foes: Rat, Rat]',
+            '[gauge: HP of Rat A / {Best} numbers on Rat A = HP]',
+            '[gauge: HP of Rat B / 12 numbers on Rat B = HP]',
+            '[gauge: Best / {Top of Rat A} numbers]',
+            '[add: HP of Rat B -5]',
+            'Squeak.',
+        ])
+        const runtime = new StoryRuntime(story)
+
+        runtime.start(0)
+        playedTo(runtime, 'Squeak.')
+        const resumed = new StoryRuntime(story)
+
+        resumed.restoreState(stateFromSave(story, saved(story, runtime), () => 0))
+        expect(runtime.gaugesShown().map(gauge => [gauge.letter, gauge.numbers?.held])).toEqual([['A', '12'], ['B', '7'], [null, '12']])
+        expect(resumed.gaugesShown()).toEqual(runtime.gaugesShown())
+    })
+
     it('is kept by saves, the cards counters by their names', () => {
         const runtime = new StoryRuntime(story)
 
