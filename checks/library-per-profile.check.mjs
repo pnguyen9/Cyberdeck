@@ -10,6 +10,7 @@ import {
     createProjectWithStory,
     exportGame,
     installGame,
+    leaveGame,
     libraryGames,
     openGame,
     pause,
@@ -117,7 +118,7 @@ export default async function check(page, { url, serve }) {
     await page.waitFor('.viewport .text')
     await pause(500)
     page.check('and plays it', await shownStep(page), 'The first page of the diary.')
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     await page.evaluate(`[...${gamePanel}.querySelectorAll('.link-button')].find(button => button.textContent.trim() === 'Remove').click()`)
     await pause(300)

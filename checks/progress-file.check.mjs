@@ -1,6 +1,6 @@
 // A game's progress to a file and back, as a player carries it to another computer: the endings reached
 // come back once the file is loaded, joined to what the profile has.
-import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, leaveGame, openGame, pause } from './harness.mjs'
 
 const STORY = `# One
 The only page.
@@ -23,7 +23,7 @@ export default async function check(page, { url, serve }) {
         await page.press(' ')
         await pause(400)
     }
-    await page.evaluate(`document.querySelector('.leave-button')?.click()`)
+    await leaveGame(page)
     await pause(800)
 
     if (await page.evaluate(`!document.querySelector('.library')`)) {

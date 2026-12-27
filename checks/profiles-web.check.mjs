@@ -5,6 +5,7 @@ import {
     createProjectWithSample,
     exportGame,
     installGame,
+    leaveGame,
     openGame,
     pause,
     playProfile,
@@ -43,7 +44,7 @@ export default async function check(page, { url, serve }) {
     await page.press(' ')
     await page.press(' ')
     await pause(300)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(500)
     page.check('Continue is offered from the autosave of the profile', await hasContinue(), true)
 

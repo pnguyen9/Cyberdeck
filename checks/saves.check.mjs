@@ -1,7 +1,7 @@
 // The log, save slots, saves as files and the autosave of the player: a game exported from Cyberdeck,
 // played in Datajack.
 import { writeFileSync } from 'node:fs'
-import { advanceUntil, createProfile, createProjectWithSample, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
+import { advanceUntil, createProfile, createProjectWithSample, exportGame, installGame, leaveGame, openGame, pause, shownStep } from './harness.mjs'
 
 export default async function check(page, { url, serve, output }) {
     await createProjectWithSample(page, url, 'The Letter')
@@ -49,13 +49,34 @@ export default async function check(page, { url, serve, output }) {
     const pageBeforeLeaving = await shownStep(page)
 
     await page.press('Escape')
+    await pause(300)
+    page.check(
+        'Esc asks before leaving, the focus on Stay',
+        await page.evaluate(`[
+  document.querySelector('.leave-question p')?.textContent,
+  [...document.querySelectorAll('.leave-question button')].map(button => button.firstChild.textContent.trim()),
+  document.activeElement.classList.contains('stay'),
+]`),
+        ['Leave the game? You can pick it up again where you are.', ['Stay', 'Leave'], true],
+    )
+    await page.screenshot('leave-question')
+    await page.press('Escape')
+    await pause(300)
+    page.check(
+        'Esc again stays, the page as it was',
+        [await page.evaluate(`document.querySelector('.leave-question') === null`), await shownStep(page)],
+        [true, pageBeforeLeaving],
+    )
+    await page.press('Escape')
+    await pause(300)
+    await page.clickButton('Leave', '.leave-question button')
     await pause(500)
-    page.check('Esc leaves for the library, which offers Continue', await page.clickButton('Continue', '.button'), true)
+    page.check('Leave goes to the library, which offers Continue', await page.clickButton('Continue', '.button'), true)
     await page.waitFor('.viewport .text')
     await pause(300)
     page.check('Continue resumes the last page', await shownStep(page), pageBeforeLeaving)
 
-    await page.press('Escape')
+    await leaveGame(page)
     await page.reload()
     await page.waitFor('.game-card')
     await openGame(page)
@@ -95,13 +116,13 @@ export default async function check(page, { url, serve, output }) {
     await pause(300)
     await page.press('Escape')
     await advanceUntil(page, step => step === 'CHOICE')
-    await page.press('Escape')
+    await leaveGame(page)
     await pause(500)
     await page.setFiles('.load-button .file-input', [saveFile])
     await page.waitFor('.viewport .text')
     await pause(400)
     page.check('a save file opens the game where it was saved', await shownStep(page), savedPage)
-    await page.press('Escape')
+    await leaveGame(page)
     await pause(500)
     writeFileSync(`${output}/not-a-save.json`, '{"game": 3}')
     await page.setFiles('.load-button .file-input', [`${output}/not-a-save.json`])

@@ -1,5 +1,5 @@
 // Previewing from a card of the storyboard: a path is found to it, and the stage follows that path.
-import { createProjectWithSample, openChapterBoard, pause } from './harness.mjs'
+import { createProjectWithSample, leaveGame, openChapterBoard, pause } from './harness.mjs'
 
 export default async function check(page, { url }) {
     const clickCard = async test => {
@@ -31,7 +31,7 @@ export default async function check(page, { url }) {
     )
     page.check('with the stage of the path to it', await page.evaluate(`document.querySelectorAll('.viewport .character').length`), 1)
     await page.screenshot('preview-from-page')
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     page.check(
         'leaving comes back to the storyboard',

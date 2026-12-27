@@ -73,6 +73,40 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
     return { timers, game, controls, told, pageText, readUntil, settings: options.settings }
 }
 
+const escape = { code: 'Escape', timeStamp: Number.POSITIVE_INFINITY, isRepeat: false, isPlain: true, focus: 'other' } as const
+
+describe('leaving', () => {
+    it('is asked about first, by the key or the button, and Escape again stays', async () => {
+        const { game, controls, told, pageText } = await playerOver(STORY)
+
+        controls.input.startListening()
+        controls.input.pressKey(escape)
+        expect(game.panels.openPanel.value).toBe('leave')
+        controls.input.pressKey(escape)
+        expect(game.panels.openPanel.value).toBe('none')
+        controls.askToLeave()
+        expect(game.panels.openPanel.value).toBe('leave')
+        expect(told).toEqual([])
+        expect(pageText()).toBe('Hello.')
+        controls.leave()
+        expect(told).toEqual(['leave'])
+    })
+
+    it('is done at once when the game is over, or by an author testing the story', async () => {
+        const { game, controls, told } = await playerOver(['Hello.'])
+
+        game.playback.advance()
+        expect(game.playback.snapshot.value.step.type).toBe('end')
+        controls.askToLeave()
+        expect(told).toEqual(['leave'])
+
+        const preview = await playerOver(STORY, { canInspect: true })
+
+        preview.controls.askToLeave()
+        expect(preview.told).toEqual(['leave'])
+    })
+})
+
 describe('the map', () => {
     it('is offered once a choice was reached', async () => {
         const { game, controls, readUntil } = await playerOver(STORY)
@@ -94,7 +128,7 @@ describe('the map', () => {
         expect(controls.isMapOffered.value).toBe(false)
     })
 
-    it('is opened by the application, and so is leaving', async () => {
+    it('is opened by the application, and so is leaving once confirmed', async () => {
         const { controls, told } = await playerOver(STORY)
 
         controls.openMap()
@@ -134,7 +168,6 @@ describe('a scene a walk plays', () => {
         '[walk: Cellar from S facing east, menu Camp]', 'Out.',
         '# Scene: Camp', 'The party rests.',
     ]
-    const escape = { code: 'Escape', timeStamp: Number.POSITIVE_INFINITY, isRepeat: false, isPlain: true, focus: 'other' } as const
 
     it('keeps the Map and Party buttons shown, dimmed until the walk comes back', async () => {
         const { game, controls, timers } = await playerOver(CAMP)
@@ -148,13 +181,18 @@ describe('a scene a walk plays', () => {
         expect([controls.isMapOffered.value, controls.isPartyOffered.value]).toEqual([false, false])
     })
 
-    it('never leaves the game by Escape during the walk or its scenes, and leaves by it once the walk is over', async () => {
-        const { game, controls, timers, told } = await playerOver(CAMP)
+    it('asks an author before leaving the preview during the walk or its scenes, and no more once the walk is over', async () => {
+        const { game, controls, timers, told } = await playerOver(CAMP, { canInspect: true })
 
         controls.input.startListening()
         controls.input.pressKey(escape)
+        expect(game.panels.openPanel.value).toBe('leave')
+        controls.input.pressKey(escape)
+        expect(game.panels.openPanel.value).toBe('none')
         game.walk.openMenu()
         await timers.pass(0)
+        controls.input.pressKey(escape)
+        expect(game.panels.openPanel.value).toBe('leave')
         controls.input.pressKey(escape)
         expect(told).toEqual([])
         game.playback.advance()

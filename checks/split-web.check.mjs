@@ -1,6 +1,6 @@
 // Cyberdeck and Datajack apart: the engine previews with the stage they share and exports the game,
 // the player has no editing of its own and plays the archive as the preview did.
-import { createProfile, createProjectWithSample, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithSample, exportGame, installGame, leaveGame, openGame, pause, shownStep } from './harness.mjs'
 
 export default async function check(page, { url, serve }) {
     await page.navigate(url)
@@ -19,7 +19,7 @@ export default async function check(page, { url, serve }) {
         await page.evaluate(`document.querySelector('.leave-button')?.textContent.trim()`),
         '← Project',
     )
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(500)
     page.check('on the tab it was left from', await page.evaluate(`document.querySelector('.tab.current')?.textContent.trim()`), 'Storyboard')
     const archive = await exportGame(page, 'The Letter 1.0.zip')

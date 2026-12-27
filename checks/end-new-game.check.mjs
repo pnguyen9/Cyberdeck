@@ -8,6 +8,7 @@ import {
     exportGame,
     installGame,
     isEnded,
+    leaveGame,
     openGame,
     pause,
     pickOption,
@@ -78,7 +79,7 @@ export default async function check(page, { url, serve }) {
         (await shownStep(page))?.startsWith('You have been here 1 times'),
         true,
     )
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
 
     await page.clickButton('Export', '.tab')
@@ -185,7 +186,7 @@ export default async function check(page, { url, serve }) {
     )
 
     // Back in the library, the story is played from its first page.
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     await page.clickButton('Continue', '.button')
     await page.waitFor('.viewport .text')

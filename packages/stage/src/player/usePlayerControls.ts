@@ -113,6 +113,21 @@ export function usePlayerControls(
         outputs.leave()
     }
 
+    /**
+     * The key and the button that leave ask first, both easily pressed by accident. Nothing is asked once the game is
+     * over, nor of an author testing the story, but in a walk, a street or a fight, where Escape is pressed to back out.
+     */
+    function askToLeave() {
+        const isOver = snapshot.value.step.type === 'end' || playback.errorMessage.value !== null
+        const isBackingOutPlace = isWalkUnderWay.value || isOnStreet() || snapshot.value.stage.foes.length > 0
+
+        if (isOver || (props.canInspect && !isBackingOutPlace)) {
+            leave()
+        } else {
+            panels.open('leave')
+        }
+    }
+
     function openLog() {
         backlogLines.value = screen.logLines()
         panels.open('log')
@@ -142,7 +157,6 @@ export function usePlayerControls(
             isAtEnd: () => snapshot.value.step.type === 'end',
             canCancel: () => playback.choice.value?.options.some(option => option.cancel === true) === true,
             isChoiceShown: () => (playback.choice.value !== null && !isOnStreet()) || game.grid.value !== null,
-            keepsPlayerIn: () => isWalkUnderWay.value || isOnStreet() || snapshot.value.stage.foes.length > 0,
         },
         commands: {
             advance: playback.advance,
@@ -159,7 +173,7 @@ export function usePlayerControls(
             openMap,
             checkParty: () => panels.open('party'),
             toggleFullscreen,
-            leave,
+            leave: askToLeave,
             cancelNewGame: () => void newGameQuestion.cancelNewGame(),
             cancelChoice: game.cancelChoice,
         },
@@ -194,7 +208,7 @@ export function usePlayerControls(
     return {
         bindings, newGameQuestion, isMapOffered, isPartyOffered, shownWalkButtons, isRoutesMapOffered, isJournalOffered, settingsScope, menuFolding,
         storyLanguageLine, backlogLines,
-        openMap, openRoutesMap, leave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
+        openMap, openRoutesMap, leave, askToLeave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {
             const shownChoice = playback.choice.value

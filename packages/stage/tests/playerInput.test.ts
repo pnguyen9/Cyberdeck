@@ -32,7 +32,6 @@ function playerInput(
         isAtEnd: false,
         canCancel: false,
         isChoiceShown: false,
-        keepsPlayerIn: false,
         ...shown,
     }
     const given: string[] = []
@@ -70,7 +69,6 @@ function playerInput(
         isAtEnd: () => flags.isAtEnd,
         canCancel: () => flags.canCancel,
         isChoiceShown: () => flags.isChoiceShown,
-        keepsPlayerIn: () => flags.keepsPlayerIn,
     }
     const panels = usePanels()
     const { openPanel } = panels
@@ -431,17 +429,14 @@ describe('choices that back out, cards to pick and a walk\'s menu', () => {
         expect(actions()).toEqual(['cancelChoice', 'cancelChoice', 'cancelChoice', 'leave'])
     })
 
-    it('never leaves by Escape during a walk, a street or a fight: it backs out where it can, and does nothing else', () => {
-        const { input, actions, flags } = playerInput({ keepsPlayerIn: true, canCancel: true })
+    it('asks to leave by Escape at a choice that cannot back out, once however long it is held', () => {
+        const { input, actions, flags } = playerInput({ canCancel: true })
 
-        expect(input.pressKey(key('Escape'))).toBe(true)
+        input.pressKey(key('Escape'))
+        expect(actions()).toEqual(['cancelChoice'])
         flags.canCancel = false
         expect(input.pressKey(key('Escape'))).toBe(true)
-        expect(input.pressKey(key('Escape', { focus: 'textField' }))).toBe(true)
-        input.perform('leave')
-        expect(actions()).toEqual(['cancelChoice'])
-        flags.keepsPlayerIn = false
-        input.pressKey(key('Escape'))
+        expect(input.pressKey(key('Escape', { isRepeat: true }))).toBe(true)
         expect(actions()).toEqual(['cancelChoice', 'leave'])
     })
 

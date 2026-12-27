@@ -1,7 +1,7 @@
 // What is played of a story counts in all its languages: Sakura Week played in French to its first choice and past
 // it, a save made there; then in English, the map shows that choice and the option taken, skipping read text passes
 // what was read in French, and the French save resumes at its page, in English.
-import { addSample, createProfile, openGame, pause, pickOption, shownStep } from './harness.mjs'
+import { addSample, createProfile, leaveGame, openGame, pause, pickOption, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -51,7 +51,7 @@ export default async function check(page, { url }) {
     page.check('saved there in French', await page.evaluate(`document.querySelector('.notice')?.textContent`), 'Saved in slot 1.')
     await page.press(' ')
     await pause(STEP_PAUSE)
-    await page.press('Escape')
+    await leaveGame(page)
     await pause(800)
 
     await chooseLanguage('en')

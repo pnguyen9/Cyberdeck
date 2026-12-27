@@ -4,7 +4,7 @@
 import { join } from 'node:path'
 import { copyFileSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { createProject, pause } from './harness.mjs'
+import { createProject, leaveGame, pause } from './harness.mjs'
 
 /** Firefox plays an animated picture once per page: the stage must play it itself there. */
 export const firefox = true
@@ -82,7 +82,7 @@ export default async function check(page, { url, output }) {
     await pause(1500)
     page.check('the second fall plays again from the start', await fall(), ['Kai, falling', true, true, false])
 
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .character .sprite')
@@ -90,7 +90,7 @@ export default async function check(page, { url, output }) {
     page.check('and the first fall of a new preview too', await fall(), ['Kai, falling', true, true, false])
 
     // Backgrounds and illustrations too: an animated one is played by the stage, a still one stays a picture.
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     copyFileSync(join(example, 'kai-falling.webp'), join(output, 'pond.webp'))
     copyFileSync(join(example, 'kai-standing.webp'), join(output, 'shore.webp'))

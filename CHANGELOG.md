@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Datajack
+- **Leaving a game asks first**, by Escape or by the ← button, in every game: *Stay* has the focus, and Escape again
+  stays. Escape now asks during a walk, along a street and in a fight too, where it did nothing. A game that is over is
+  left at once. Cyberdeck's preview asks only during a walk, along a street or in a fight.
 - **A game left in the middle of a fight and continued keeps the foes' health bars**: a save left out a bar counting a
   foe card's own counter, `[gauge: HP of Rat A / 12 on Rat A]`. A save made before does not have them: they come back at the next fight.
 

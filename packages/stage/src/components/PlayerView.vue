@@ -29,6 +29,7 @@ import StageLayers from './StageLayers.vue'
 import StageNotice from './StageNotice.vue'
 import PartyPanel from './PartyPanel.vue'
 import LeaveButton from './LeaveButton.vue'
+import LeaveQuestion from './LeaveQuestion.vue'
 import { SIDE_MARGIN, VIEW_BORDER } from '../player/framedLayout'
 
 const props = defineProps<{
@@ -437,6 +438,13 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 @close="panels.close"
                 @pick="game.saves.pickSlot"
             />
+            <LeaveQuestion
+                v-if="openPanel === 'leave'"
+                :is-preview="canInspect"
+                :shows-keys="settings.showKeys"
+                @stay="panels.close"
+                @leave="controls.leave"
+            />
             <StageNotice
                 :message="notice"
                 :is-below-view="(walkScenes.length > 0 || streetScenes.length > 0) && isHudShown"
@@ -469,7 +477,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             ref="leaveButton"
             :label="leaveLabel"
             :key-name="settings.showKeys ? escapeKey : null"
-            @leave="controls.leave"
+            @leave="controls.askToLeave"
         />
     </div>
 </template>

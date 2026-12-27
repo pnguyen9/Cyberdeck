@@ -471,6 +471,14 @@ export interface Messages {
         readonly partyMemberPutBack: (parameters: { readonly name: string | number; readonly place: string | number; readonly count: string | number }) => string
         /** The end screen's button playing the game again from its start. */
         readonly newGame: string
+        /** Asked before leaving a game under way, by its key or its button. The game is saved as it is played. */
+        readonly confirmLeave: string
+        /** Asked before leaving the preview of a story in Cyberdeck, during a walk, along a street or in a fight. */
+        readonly confirmLeavePreview: string
+        /** The button answering no to leaving the game. */
+        readonly stay: string
+        /** The button answering yes to leaving the game. */
+        readonly leave: string
         /** Asked before a new game at the story's end. */
         readonly confirmNewGame: string
         /** Asked before a new game at the end of a story to be continued: the autosave is where the next chapters take it on. */

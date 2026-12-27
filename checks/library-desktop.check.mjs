@@ -2,7 +2,7 @@
 // assets stored by content and served to the page, played, resumed after a restart, removed with their files but not the saves;
 // then a sample added from the shelf.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { exportSampleGame, installGame, libraryGames, openGame, pause } from './harness.mjs'
+import { exportSampleGame, installGame, leaveGame, libraryGames, openGame, pause } from './harness.mjs'
 
 export const app = 'datajack-desktop'
 
@@ -87,7 +87,7 @@ export default async function check(page, { home, output, assets, serve }) {
     await page.waitFor('.viewport .text')
     await pause(800)
     page.check('Continue resumes the same page', await shownText(), textBeforeLeaving)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     await page.clickButton('Remove', '.link-button')
     await pause(200)

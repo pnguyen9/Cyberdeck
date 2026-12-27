@@ -1,6 +1,6 @@
 // The preview's State panel, for an author: a memory ticked by hand, as on a second playthrough, and a
 // counter given a number; what follows reads them, and the memory is kept for the next previews.
-import { createProjectWithStory, pause, shownStep } from './harness.mjs'
+import { createProjectWithStory, leaveGame, pause, shownStep } from './harness.mjs'
 
 const STORY = `[counter: Coins = 0]
 The gate.
@@ -36,7 +36,7 @@ export default async function check(page, { url }) {
     await page.press(' ')
     await pause(700)
     page.check('a counter given a number by hand is read by what follows', await shownStep(page), 'Rich already.')
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
 
     // A new preview: no memory yet; ticked by hand, the cat knows you, as on a second playthrough.

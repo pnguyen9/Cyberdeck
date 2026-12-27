@@ -9,6 +9,7 @@ import {
     createProfile,
     exportSampleGame,
     installGame,
+    leaveGame,
     libraryGames,
     openGame,
     pause,
@@ -62,7 +63,7 @@ async function pascalWithEverything(page, { archive }, { hasContinue, profileId,
     await page.press(' ')
     await page.press(' ')
     await pause(400)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(600)
     await page.clickButton('Settings', '.header-tools .button')
     await page.waitFor('.settings-screen .overlay')

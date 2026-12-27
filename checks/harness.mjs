@@ -629,6 +629,13 @@ export function libraryGames(page) {
     return page.evaluate(`[...document.querySelectorAll('.games .card-name')].map(name => name.textContent.trim()).join()`)
 }
 
+/** Leaves the game or the preview played by its ← button, answering the question asked first, if one is. */
+export async function leaveGame(page) {
+    await page.evaluate(`document.querySelector('.leave-button')?.click()`)
+    await pause(200)
+    await page.evaluate(`document.querySelector('.leave-question .leave')?.click()`)
+}
+
 /**
  * In Datajack's library, unfolds the card of the game whose name starts with `name` (the first game
  * when none is named), showing its panel and buttons. A card already unfolded stays so.

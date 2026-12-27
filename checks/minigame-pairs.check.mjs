@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createProject, exportGame, pause, shownStep } from './harness.mjs'
+import { createProject, exportGame, leaveGame, pause, shownStep } from './harness.mjs'
 
 const sample = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample', 'minigames', 'pairs')
 /** Each tile as its label says it: what it shows, `back` for one face down. */
@@ -103,7 +103,7 @@ export default async function check(page, { url }) {
     await pause(800)
     page.check('every pair found ends the game, the turns counted', /^Every pair found, in \d+ turns!$/.test(await shownStep(page)), true)
 
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     const archive = await exportGame(page, 'pairs.zip')
     const tilePictures = execFileSync('unzip', ['-Z1', archive], { encoding: 'utf8' })

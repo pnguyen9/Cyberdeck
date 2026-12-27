@@ -1,6 +1,6 @@
 // Illustrations: made in Cyberdeck with their file, shown over the stage when Datajack plays the game,
 // and collected in the game's gallery, those not seen yet locked.
-import { createProfile, exportGame, installGame, openGame, shownStep } from './harness.mjs'
+import { createProfile, exportGame, installGame, leaveGame, openGame, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -64,7 +64,7 @@ export default async function check(page, { url, assets, serve }) {
         ['The sun came up over the city.', 'Rooftop sunrise'],
     )
     await page.screenshot('illustration')
-    await page.press('Escape')
+    await leaveGame(page)
     await page.checkSoon(
         'back in the library, one is seen',
         async () => (await page.evaluate(`document.querySelector('.chapters')?.textContent`))?.includes('illustrations seen: 1 of 2'),

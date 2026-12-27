@@ -2,7 +2,7 @@
 // place and the one not translated yet hollow; the language shown switched in the editor; the game
 // exported with both once complete, then played in French in Datajack, the prompt of its choice on cards in French
 // under an English interface, its ending named in French and counted in English too.
-import { advanceUntil, createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, showStory, shownStep } from './harness.mjs'
+import { advanceUntil, createProfile, createProjectWithStory, exportGame, installGame, leaveGame, openGame, pause, shownStep, showStory } from './harness.mjs'
 
 const ENGLISH = `[import: story en]
 # The Letter
@@ -186,7 +186,7 @@ export default async function check(page, { url, serve }) {
     page.check('its ending named in French', (await shownStep(page)).includes('La Chambre vide'), true)
 
     // The ending reached in French is reached in English too.
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     await page.evaluate(`(() => {
     const select = document.querySelector('.story-language select')

@@ -1,7 +1,7 @@
 // The editor end to end: projects, import, problems, cast and files, details, chapters, preview,
 // reload, partial export, backup and restore; then the partial export installed in Datajack.
 import { readdirSync } from 'node:fs'
-import { createProfile, createProject, focusStoryCard, installGame, openGame, pause, showStory, shownStep } from './harness.mjs'
+import { createProfile, createProject, focusStoryCard, installGame, leaveGame, openGame, pause, shownStep, showStory } from './harness.mjs'
 
 const titlesShown = `[...document.querySelectorAll('.story-level .chapter:not(.scene) .title')].map(title => title.textContent).join(' | ')`
 
@@ -183,7 +183,7 @@ async function movingAndPreviewingChapters(page, { chapterTitles, chapterAction 
         true,
     )
     await page.screenshot('editor-preview')
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await page.checkSoon(
         'leaving the preview comes back to the same tab',
         () => page.evaluate(`document.querySelector('.tab.current')?.textContent.trim()`),

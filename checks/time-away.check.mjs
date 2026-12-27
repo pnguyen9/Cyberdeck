@@ -1,7 +1,7 @@
 // The time away counts from when the player last decided something or left the game, in Datajack:
 // continuing days later, rereading the last page to the end screen is no play, so a new game started
 // from there still counts the days away.
-import { createProfile, createProjectWithStory, exportGame, installGame, isEnded, openGame, playUntilStop, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, isEnded, leaveGame, openGame, playUntilStop, shownStep } from './harness.mjs'
 
 const STORY = `# One
 [if: time away > 1440]
@@ -26,7 +26,7 @@ export default async function check(page, { url, serve }) {
     page.check('the first visit counts no time away', await shownStep(page), 'Back at once.')
     await playUntilStop(page)
     page.check('the game ends', await isEnded(page), true)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     // Back in the library, the game's panel still open, offering to continue from its autosave.
     await page.waitUntil(`[...document.querySelectorAll('.games .button')].some(button => button.textContent.trim() === 'Continue')`)
 

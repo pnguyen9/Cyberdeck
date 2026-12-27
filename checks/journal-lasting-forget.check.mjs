@@ -2,7 +2,7 @@
 // forgotten, the journal showing what the author chose, a counter there only while it is not zero, a
 // timed choice whose waiting answers "yes", offered as the others, the time running out on it; and a
 // text exported with its paragraphs as written.
-import { advanceUntil, createProjectWithStory, pause, shownStep } from './harness.mjs'
+import { advanceUntil, createProjectWithStory, leaveGame, pause, shownStep } from './harness.mjs'
 
 /** A long paragraph, which the exported text gives back as written. */
 const LONG_PARAGRAPH =
@@ -80,13 +80,13 @@ export default async function check(page, { url }) {
     )
     await page.screenshot('waiting')
 
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .text')
     await pause(800)
     page.check('a new playthrough starts with what the last one left', (await shownStep(page)).startsWith('You have 5 coins'), true)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
 
     // Exported as written, the paragraph the import cut into three pages is one again.

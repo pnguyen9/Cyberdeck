@@ -1,7 +1,7 @@
 // Erasing what Cyberdeck keeps, from the projects page: the saves and progress of the previews, so
 // that a story plays from a clean start, its lasting values back to what it declares; or every
 // project with them; or, from a project's row, the progress of its previews alone.
-import { createProjectWithStory, pause, shownStep } from './harness.mjs'
+import { createProjectWithStory, leaveGame, pause, shownStep } from './harness.mjs'
 
 const STORY = `[counter lasting: Coins = 0]
 You have {Coins} coins.
@@ -20,7 +20,7 @@ export default async function check(page, { url }) {
             await page.press(' ')
             await pause(300)
         }
-        await page.evaluate(`document.querySelector('.leave-button').click()`)
+        await leaveGame(page)
         await pause(800)
         return shown
     }

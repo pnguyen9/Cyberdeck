@@ -1,7 +1,7 @@
 // Rename on an Index entry: a counter and a decision's value renamed, the text following them, a name refused with
 // its reason, a value naming a picture noted as leaving it named as it is; a preview save made before the renaming still
 // loads both values, and the old name goes back by Undo.
-import { advanceUntil, createProjectWithStory, openChapterBoard, pause, shownStep } from './harness.mjs'
+import { advanceUntil, createProjectWithStory, leaveGame, openChapterBoard, pause, shownStep } from './harness.mjs'
 
 export const app = 'cyberdeck'
 
@@ -36,7 +36,7 @@ export default async function check(page, { url }) {
     await pause(300)
     await page.evaluate(`document.querySelectorAll('.slot')[0].click()`)
     await page.checkSoon('saved in slot 1', () => page.evaluate(`document.querySelector('.notice')?.textContent`), 'Saved in slot 1.')
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(STEP_PAUSE)
 
     /** Opens an entry, and the section it is listed in, folded until opened. */
@@ -121,7 +121,7 @@ export default async function check(page, { url }) {
         () => shownStep(page),
         'You feel low, with 5 gold.',
     )
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(STEP_PAUSE)
 
     await page.clickButton('Index', '.tab')

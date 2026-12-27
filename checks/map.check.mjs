@@ -1,5 +1,5 @@
 // Endings, memories, the map of the routes explored and skipping: a story written in Cyberdeck, played in Datajack.
-import { createProfile, createProjectWithStory, exportGame, installGame, openChapterBoard, openGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, leaveGame, openChapterBoard, openGame, pause, shownStep } from './harness.mjs'
 
 const STORY = `# Night
 The station was empty.
@@ -125,7 +125,7 @@ export default async function check(page, { url, serve }) {
         await page.evaluate(`!!document.querySelector('.viewport .text') || !!document.querySelector('.viewport .end-screen')`),
         true,
     )
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     page.check('the card shows the endings reached', (await cardChapters())?.endsWith('endings reached: 2 of 2'), true)
 

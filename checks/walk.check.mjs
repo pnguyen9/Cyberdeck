@@ -14,7 +14,7 @@
 // dungeon's for players, told to screen readers as the walk shows, and a compass whose needle points the way faced;
 // the room's entrance names it from there on.
 import { openCellarProject, playCellar, previewUntilWalking } from './cellarGame.mjs'
-import { isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
+import { isEnded, leaveGame, openGame, pause, playProfile, shownStep } from './harness.mjs'
 import { isWalking, placeParty, untilWalking, viewLayers } from './walking.mjs'
 
 export const app = 'datajack'
@@ -228,7 +228,7 @@ async function reloadMidWalk(page) {
 
 /** Datajack: leaving and continuing, the party where it stood, then out by the iron door. */
 async function continueAndLeave(page) {
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     await openGame(page, 'Cellar')
     await page.clickButton('Continue', '.button')

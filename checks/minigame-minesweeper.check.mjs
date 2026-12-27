@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createProject, pause } from './harness.mjs'
+import { createProject, leaveGame, pause } from './harness.mjs'
 
 const sample = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample', 'minigames', 'minesweeper')
 const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
@@ -98,7 +98,7 @@ export default async function check(page, { url }) {
     await page.screenshot('beginner')
 
     // An expert board: the mines placed, counted and an area opened between two picks.
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .text')

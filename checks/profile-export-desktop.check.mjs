@@ -7,6 +7,7 @@ import {
     askProfileRemoval,
     exportSampleGame,
     installGame,
+    leaveGame,
     libraryGames,
     newProfile,
     openGame,
@@ -36,7 +37,7 @@ export default async function check(page, { home, output, assets, serve }) {
     await page.press(' ')
     await page.press(' ')
     await pause(400)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(600)
     const pascalId = profiles()[0].id
 

@@ -1,7 +1,7 @@
 // The library of Datajack's web build: a game made in Cyberdeck with its details, cover and files,
 // installed, played, resumed after a reload, started over, removed; files that are not games refused.
 import { readdirSync } from 'node:fs'
-import { createProfile, createProjectWithSample, exportGame, installGame, libraryGames, openGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithSample, exportGame, installGame, leaveGame, libraryGames, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -83,7 +83,7 @@ export default async function check(page, { url, assets, serve }) {
         await page.evaluate(`document.querySelector('.leave-button')?.textContent.trim()`),
         '← Library',
     )
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     page.check('Continue is offered after playing', await buttonShown('Continue'), true)
 
@@ -96,7 +96,7 @@ export default async function check(page, { url, assets, serve }) {
     await page.waitFor('.viewport .text')
     await pause(300)
     page.check('Continue resumes the same page', await shownStep(page), textBeforeLeaving)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
 
     await page.clickButton('New game', '.button')

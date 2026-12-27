@@ -1,7 +1,7 @@
 // Erasing what Datajack keeps, from the library: the games alone, the saves kept for when they come
 // back; or the games with the profile's saves and progress. And one game's own, from its card: its
 // progress alone, its saves alone, the game staying installed.
-import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, leaveGame, openGame, pause } from './harness.mjs'
 
 const STORY = `# One
 The first page.
@@ -27,7 +27,7 @@ export default async function check(page, { url, serve }) {
     await pause(600)
     await page.press(' ')
     await pause(600)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     page.check('a game played can be continued', (await buttons()).includes('Continue'), true)
 
@@ -65,7 +65,7 @@ export default async function check(page, { url, serve }) {
     await pause(600)
     await page.press(' ')
     await pause(600)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
     page.check('played again: a save to continue, and progress', [(await buttons()).includes('Continue'), await hasProgress()], [true, true])
     await eraseOne('Its progress')

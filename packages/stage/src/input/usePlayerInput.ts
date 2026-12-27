@@ -68,11 +68,6 @@ export interface PlayerInputState {
      * on there. Not a street, walked along with them.
      */
     isChoiceShown: () => boolean
-    /**
-     * A walk, a street or a fight goes on, where a key pressed to back out would throw the player out of the game: the
-     * action that leaves does nothing there. The leave button still leaves.
-     */
-    keepsPlayerIn: () => boolean
 }
 
 /** What the player's actions do, beyond opening a panel or hiding the text. */
@@ -91,6 +86,7 @@ export interface PlayerInputCommands {
     openMap: () => void
     checkParty: () => void
     toggleFullscreen: () => void
+    /** Leaves the game, or asks first. */
     leave: () => void
     cancelNewGame: () => void
     /** Picks the option of the choice shown that backs out, `[cancel]`. */
@@ -316,9 +312,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
                 commands.toggleFullscreen()
                 break
             case 'leave':
-                if (!state.keepsPlayerIn()) {
-                    commands.leave()
-                }
+                commands.leave()
                 break
         }
     }

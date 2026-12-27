@@ -2,7 +2,7 @@
 // installed until one is picked; "Add to library" installs it and the shelf then says it is in the
 // library, no game being played from the shelf; a game of the library played from its own card; a sample
 // whose content differs from what the shelf installed offers "Update", and one with no record too.
-import { addSample, createProfile, openGame, pause } from './harness.mjs'
+import { addSample, createProfile, leaveGame, openGame, pause } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -78,7 +78,7 @@ export default async function check(page, { url }) {
     await page.clickButton('Play', '.games .button')
     await page.waitFor('.viewport')
     page.check('the game starts from its card', await page.evaluate(`document.querySelector('.viewport') !== null`), true)
-    await page.evaluate(`document.querySelector('.leave-button').click()`)
+    await leaveGame(page)
     await pause(800)
 
     // The record survives a reload; a record of other content offers the update, a missing record too.
