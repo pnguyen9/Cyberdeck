@@ -6,12 +6,12 @@ floor and ceiling, smaller than the passage, the floor showing around it. `place
 of the square, `across` from its middle and `height` from the eye in passage widths and heights, `depth` squares on
 from its middle, as the engine draws the walls.
 
-The undercroft's sealed crate (`wax-crate.svg`) and trail of wax drips (`wax-drips.svg`); the deep's rotten boards
-(`rotten-boards.svg`); the halls' dipping vat (`tallow-vat.svg`), lectern and ledger (`lectern.svg`), drying racks
+The undercroft's sealed crate (`wax-crate.svg`); the halls' dipping vat (`tallow-vat.svg`), lectern and ledger (`lectern.svg`), drying racks
 (`drying-rack.svg`), bench of moulds (`mould-bench.svg`), oil barrels (`oil-barrels.svg`), echo well (`old-well.svg`),
 heap of wax scraps (`wax-scraps.svg`), hoist cage (`iron-cage.svg`) and shrine candle in its niche (`candle-niche.svg`);
 the hive's moth eggs (`moth-eggs.svg`), grub nest (`silk-nest.svg`), weeping candle (`great-candle.svg`), lamp hoard
-(`lamp-heap.svg`), the cat's silk bundle (`silk-bundle.svg`) and the silk bridge over its crevice (`silk-ropes.svg`).
+(`lamp-heap.svg`) and the cat's silk bundle (`silk-bundle.svg`). The pictures lying on the floors are in
+`candlewick_floors.py`.
 
     python3 candlewick_curiosities.py <folder> writes them into the folder, to look at them on their own.
 """
@@ -27,8 +27,6 @@ TALLOW = '#f2e4b6'
 SILK = '#ddd6ca'
 CANDLE = '#ffcf7a'
 FLOOR = -0.5
-# The side of a picture lying on the floor, which the engine lays flat on its square.
-FLOOR_SIDE = 1024
 
 
 def place(across, height, depth=0.0):
@@ -118,46 +116,6 @@ def wax_crate():
             '<path d="M{0:.1f} {5:.1f} q9 -12 0 -22 q-9 10 0 22 Z" fill="#4a0c08"/>{6}').format(
         seal_x, seal_y, seal, seal_x - 7, seal_y - 12, seal_y - 14, shine(seal_x - 14, seal_y - 18, 12, 6, -25, 0.5))
     return picture(defs, floor_shadow(defs, across, half, 0.2) + straw + body + boards + posts + mark)
-
-
-def wax_drips():
-    """
-    A trail of wax drips lying on the floor, drawn from above as the map is, north at the top: it runs from west to east,
-    each drip drawn out to a tail the way the moths went, still soft and glossy.
-    """
-    defs = Defs('drips-')
-    wax = defs.radial('wax', '#fffaf0', '#c8b48a', 0.4, 0.35, 0.8)
-    drip = ('<path d="M{0:.1f} {1:.1f} C{0:.1f} {2:.1f} {3:.1f} {2:.1f} {4:.1f} {5:.1f} C{3:.1f} {6:.1f} {0:.1f} {6:.1f} {0:.1f} {1:.1f} Z" '
-            'fill="{7}" stroke="#6a5a3a" stroke-width="5" stroke-linejoin="round"/>{8}')
-    drips = ''
-    for index in range(9):
-        left = 60 + index * 104
-        middle = FLOOR_SIDE / 2 + (-58, 46, -14, 62, -40, 20)[index % 6]
-        length, half = 74 + index * 7 % 26, 22 + index % 3 * 5
-        drips += drip.format(left, middle, middle - half * 1.5, left + length * 0.5, left + length, middle, middle + half * 1.5, wax,
-                             shine(left + length * 0.28, middle - half * 0.4, 13, 6, 0, 0.7))
-        drips += '<circle cx="{0:.1f}" cy="{1:.1f}" r="{2}" fill="{3}" stroke="#6a5a3a" stroke-width="4"/>'.format(
-            left + length + 14, middle + (index % 2 * 2 - 1) * 26, 7 + index % 3 * 2, wax)
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{0}" viewBox="0 0 {0} {0}">{1}{2}</svg>'.format(FLOOR_SIDE, defs.svg(), drips)
-
-
-# ------------------------------------------------------------------------------------------ the deep vaults
-
-def rotten_boards():
-    """Old boards laid over a hole in the vault's floor, grey with rot, sagging, one split and a dark gap between them."""
-    defs = Defs('boards-')
-    board = defs.bands('board', [(0, '#5a5248'), (0.5, '#7a6e5e'), (1, '#4a4238')], 1, 0)
-    boards = ''
-    for index, (left, right) in enumerate(((-0.32, -0.17), (-0.15, -0.01), (0.03, 0.17), (0.19, 0.33))):
-        sag = -0.012 if index in (1, 2) else 0
-        boards += face([(left, FLOOR, 0.0), (right, FLOOR, 0.0), (right, FLOOR + sag, 0.9), (left, FLOOR + sag, 0.9)], board,
-                       'stroke="#1a1612" stroke-width="5" stroke-linejoin="round"')
-    gap = face([(-0.01, FLOOR, 0.0), (0.03, FLOOR, 0.0), (0.03, FLOOR, 0.9), (-0.01, FLOOR, 0.9)], '#060504', '')
-    split = ('<path d="M{0:.1f} {1:.1f} L{2:.1f} {3:.1f} L{4:.1f} {5:.1f}" stroke="#0a0806" stroke-width="7" fill="none"/>').format(
-        *place(-0.08, FLOOR, 0.05), *place(-0.1, FLOOR, 0.35), *place(-0.07, FLOOR, 0.6))
-    nails = ''.join('<circle cx="{0:.1f}" cy="{1:.1f}" r="{2:.1f}" fill="#2a2420"/>'.format(*place(spot, FLOOR, depth), 6 * scale_at(depth))
-                    for spot in (-0.245, -0.08, 0.1, 0.26) for depth in (0.08, 0.8))
-    return picture(defs, boards + gap + split + nails)
 
 
 # ------------------------------------------------------------------------------------------ the dipping halls
@@ -542,39 +500,10 @@ def lamp_heap():
     return picture(defs, floor_shadow(defs, 0, 0.28, depth) + chimney + coils + jars)
 
 
-def silk_ropes():
-    """A crevice across the passage, a dark drop between its lips, spanned by ropes of grey silk tied to stakes; something glints beyond."""
-    defs = Defs('bridge-')
-    near, far = 0.05, 0.7
-    drop = defs.linear('drop', '#1a120a', '#000')
-    stake = defs.radial('stake', '#f8f4ec', '#8a8478', 0.4, 0.3, 0.85)
-    lip = '#6a6258'
-    crevice = face([(-0.5, FLOOR, near), (0.5, FLOOR, near), (0.5, FLOOR, far), (-0.5, FLOOR, far)], drop, '')
-    edges = ''.join('<line x1="{0:.1f}" y1="{1:.1f}" x2="{2:.1f}" y2="{1:.1f}" stroke="{3}" stroke-width="{4:.1f}" stroke-linecap="round"/>'.format(
-        place(-0.5, 0, depth)[0], place(0, FLOOR, depth)[1], place(0.5, 0, depth)[0], lip, 12 * scale_at(depth)) for depth in (near, far))
-
-    def rope(across, height, sag, width):
-        start, middle, end = place(across, height, near - 0.04), place(across, height - sag, (near + far) / 2), place(across, height, far + 0.04)
-        return '<path d="M{0:.1f} {1:.1f} Q{2:.1f} {3:.1f} {4:.1f} {5:.1f}" stroke="{6}" stroke-width="{7}" fill="none" stroke-linecap="round"/>'.format(
-            *start, middle[0], middle[1] * 2 - (start[1] + end[1]) / 2, *end, SILK, width)
-
-    walkway = ''.join(rope(across, FLOOR, 0.02, 14) for across in (-0.04, 0.0, 0.04))
-    def stakes(depth):
-        return ''.join(face([(side * 0.13 - 0.012, FLOOR, depth), (side * 0.13 + 0.012, FLOOR, depth), (side * 0.13 + 0.012, -0.26, depth),
-                             (side * 0.13 - 0.012, -0.26, depth)], stake, 'stroke="#4a463e" stroke-width="4"') for side in (-1, 1))
-
-    rails = ''.join(rope(side * 0.13, -0.27, 0.05, 8) for side in (-1, 1))
-    glint_x, glint_y = place(0.1, FLOOR, far + 0.2)
-    glint = ('<path d="M{0:.1f} {1:.1f} l6 -22 l6 22 l22 6 l-22 6 l-6 22 l-6 -22 l-22 -6 Z" fill="#fff8d0"/>').format(glint_x - 6, glint_y - 6)
-    return picture(defs, crevice + edges + glint + stakes(far + 0.04) + walkway + rails + stakes(near - 0.04))
-
-
 def curiosities():
     """The pictures standing in the squares, by their file's name."""
     return {
         'wax-crate.svg': wax_crate(),
-        'wax-drips.svg': wax_drips(),
-        'rotten-boards.svg': rotten_boards(),
         'tallow-vat.svg': tallow_vat(),
         'lectern.svg': lectern(),
         'drying-rack.svg': drying_rack(),
@@ -589,7 +518,6 @@ def curiosities():
         'great-candle.svg': great_candle(),
         'lamp-heap.svg': lamp_heap(),
         'silk-bundle.svg': silk_bundle(),
-        'silk-ropes.svg': silk_ropes(),
     }
 
 

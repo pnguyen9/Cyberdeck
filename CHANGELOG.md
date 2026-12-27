@@ -6,6 +6,11 @@
 - **A game left in the middle of a fight and continued keeps the foes' health bars**: a save left out a bar counting a
   foe card's own counter, `[gauge: HP of Rat A / 12 on Rat A]`. A save made before does not have them: they come back at the next fight.
 
+### Samples
+- **Candlewick: more lies flat on its floor**, staying put as the party turns: the rotten boards, broken over their hole,
+  the ropes across the hive's crevice, the stairs down, and the dust of the first floor's moth once it is beaten.
+- **Candlewick: the stairs between floors wind around a pillar**, so that they look right from every side.
+
 ## 3.18.0 — 2026-12-27
 
 ### Writing

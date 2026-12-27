@@ -28,7 +28,7 @@ them: the lane's lamp wicks brought home from the hive's hoard (the reason the l
 Floor 2 keeps its shape. Its `Q` becomes the **Wax Warden**, the old chandlers' watchman, set on the stairs down by
 the moths' wax: the fight plays at `Q` while the Warden stands, and beaten, `Q` is the way down to floor 3 (the
 writer picks the engine's phrasing: a way out at `Q` once `Warden is Beaten`, or a `D` square beside it locked until
-then). `Q` shows the stairs down standing in it (`downstairs.svg`), as every floor's way down does. `H` stays the shaft
+then). `Q` shows the stairs down lying on its floor (`downstairs.svg`), as every floor's way down does. `H` stays the shaft
 back up to the lane.
 
 ### The lane's loop

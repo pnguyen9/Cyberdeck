@@ -11,9 +11,9 @@ from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `br
 `brick-backdrop.svg`), `vault` for the older stone of the deep, `tile` for the dipping halls and `comb` for the wax
 hive, as far as a fresh candle lights (four squares), their doors shut, opened (`brick-open-door-front-1.svg`) and the
 doorway the party stands in (`brick-open-door-front-0.svg`); the carved door that asks the riddle is a view drawn whole
-(`carved-door.svg`), and so are the stairs down to each floor (`stairs.svg` to the deep, `stairs-tile.svg` to the halls, `stairs-comb.svg` to the hive); the steps standing in the ways out, up (`upstairs.svg`) and down (`downstairs.svg`), are drawn in
+(`carved-door.svg`), and so are the stairs down to each floor (`stairs.svg` to the deep, `stairs-tile.svg` to the halls, `stairs-comb.svg` to the hive); the winding steps in the ways out, standing up (`upstairs.svg`) or lying on the floor down (`downstairs.svg`), are drawn in
 `candlewick_steps.py`, the halls' cold furnace standing in its square (`great-furnace.svg`) in `candlewick_furnace.py`, and the other
-curiosities standing in theirs (`tallow-vat.svg`, `lectern.svg`…) in `candlewick_curiosities.py`. A fight plays in the view of the floor it happens on.
+curiosities standing in theirs (`tallow-vat.svg`, `lectern.svg`…) in `candlewick_curiosities.py`, those lying on their floors (`wax-drips.svg`, `rotten-boards.svg`…) in `candlewick_floors.py`. A fight plays in the view of the floor it happens on.
 
 The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
@@ -43,6 +43,7 @@ from candlewick_walls import BRICK, COMB, FADE_FLOOR, FADE_STEP, KINDS, TILE, VA
 from candlewick_foes import lower_foes
 from candlewick_furnace import furnace
 from candlewick_curiosities import curiosities
+from candlewick_floors import floor_pictures
 from gradients import Defs, shine
 from dungeon_views import HEIGHT, WIDTH, along, candle_glow, front_corners, full_stage, glow_layer, polygon, section, shaded, wall_set
 from candlewick_music import PIECES
@@ -254,6 +255,7 @@ def main():
         'carved-door.svg': carved_door(),
         'great-furnace.svg': furnace(),
         **curiosities(),
+        **floor_pictures(),
         'stairs.svg': stairs(VAULT, '#5c6470'),
         'stairs-tile.svg': stairs(TILE, '#6a5844'),
         'stairs-comb.svg': stairs(COMB, '#8a6a34'),

@@ -40,6 +40,7 @@
 
 [character: Wax crate as Caisse scellée]
 [character: Wax drips as Coulures de cire]
+[character: Moth dust as Poussière de teigne]
 [character: Rotten boards as Planches pourries]
 [character: Tallow vat as Cuve de suif]
 [character: Lectern as Lutrin]
@@ -70,12 +71,12 @@
 [end]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at C: play Sealed crate, only if Crate is not Opened, also when observed, show Wax crate]
-[at M: play Wax moth, only if Moth is not Beaten, also when observed]
+[at M: play Wax moth, only if Moth is not Beaten, also when observed, show Moth dust on the floor only if Moth is Beaten]
 [at E: play Old carving, once, also when observed]
 [at L: play Silk cocoon, only if Lamplighter is not Freed, also when observed]
 [at W: play Wax trail, when observed, show Wax drips on the floor]
 [at R: door, locked until Riddle is right, play Carved door, shown on the map]
-[at D: way out = Down, show Downstairs, shown on the map]
+[at D: way out = Down, show Downstairs on the floor, shown on the map]
 [every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 12, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 [view: Undercroft 8,6 facing south = carved-door]
 
@@ -90,8 +91,8 @@
 # # # . . . # H #
 # # # # # # # # #
 [end]
-[at P: play Rotten floor, once, also when observed, show Rotten boards]
-[at Q: play Warden stairs, also when observed, show Downstairs, shown on the map]
+[at P: play Rotten floor, once, also when observed, show Rotten boards on the floor]
+[at Q: play Warden stairs, also when observed, show Downstairs on the floor, shown on the map]
 [at U: way out = Up, show Upstairs, shown on the map]
 [at H: way out = Lane, show Upstairs, shown on the map]
 [every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
@@ -119,7 +120,7 @@
 [at B: play Beetle larder, only if Larder is not Cleared, also when observed, show Wax scraps]
 [at X: play Hoist cage, also when observed, show Iron cage, shown on the map]
 [at K: play Shrine candle, only if Shrine is not Take and Shrine is not Leave, also when observed, show Candle niche only if Shrine is not Take]
-[at D: way out = Down, show Downstairs, shown on the map]
+[at D: way out = Down, show Downstairs on the floor, shown on the map]
 [every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 10, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]
 
 [dungeon: Hive, walls of comb, seeing {Candle} squares, map top right, named La ruche de cire]
@@ -140,7 +141,7 @@
 [at W: play Weeping candle, once, also when observed, show Great candle]
 [at L: play Lamp hoard, only if Lamps is not Found, also when observed, show Lamp heap only if Lamps is not Found]
 [at C: play Sleepy cocoon, only if Pip is not Found, also when observed, show Silk bundle only if Pip is not Found]
-[at B: play Silk bridge, only if Ledge is not Found, also when observed, show Silk ropes]
+[at B: play Silk bridge, only if Ledge is not Found, also when observed, show Silk ropes on the floor]
 [at R: door, locked until Hum is Open, play Comb door, shown on the map]
 [at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
 [every step: add Candle -{Candle} * 0.015, add Safe steps -1, set Danger = random 1 9, play Each step, only if Danger is 1 and Safe steps < 0 or Candle <= 1 and Candle warned < 1 or Candle <= 0.8 and Candle warned < 2]

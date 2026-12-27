@@ -1582,7 +1582,7 @@ imports each sample the normal way and compares every page's end.
   their `attack` pose; all of it drawn by `scripts/samples/candlewick_assets.py` (the party and
   foes in `candlewick_people.py`, the lower floors' foes in `candlewick_foes.py`, walls, doors, floor and ceiling in
   `candlewick_walls.py`, the halls' furnace in `candlewick_furnace.py`, the other things standing in squares in
-  `candlewick_curiosities.py`, the lane and its
+  `candlewick_curiosities.py`, those lying on their floors in `candlewick_floors.py`, the lane and its
   shopfronts in `candlewick_lane.py`, the smithy in `candlewick_smithy.py`, the stairs in `candlewick_steps.py`, the flame, haze, silk, dazzle and shell overlays in `candlewick_overlays.py`, the gradients
   shared with Knee-Deep in `gradients.py`, the view geometry in `dungeon_views.py`), with its strike, flare, shield and chime, the foes' bites, stings and wing beats, and the puzzle doors' lock, seals and humming comb; its steps are silent. Its music is original, in the
   manner of the 16-bit role-playing games, scored bar by bar in `candlewick_music.py` and played by
