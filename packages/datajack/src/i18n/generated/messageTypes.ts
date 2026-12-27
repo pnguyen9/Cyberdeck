@@ -10,7 +10,7 @@ export interface Messages {
         readonly library: string
         /** Where a screen goes back to, named on its button: the game being played. */
         readonly game: string
-        /** Over any screen, when a game's map or gallery cannot open because the profile's progress of the game could not be read. */
+        /** Over any screen, when a game's routes or gallery cannot open because the profile's progress of the game could not be read. */
         readonly progressNotRead: (parameters: { readonly gameName: string | number }) => string
         /** The button closing the sentence app.progressNotRead. */
         readonly closeProblem: string
@@ -141,8 +141,8 @@ export interface Messages {
         readonly storyLanguage: string
         /** On a game's panel: starts again from the beginning. */
         readonly newGame: string
-        /** On a game's panel: opens the game's map. */
-        readonly map: string
+        /** On a game's panel: opens the routes explored in the game. */
+        readonly routes: string
         /** On a game's panel: opens the game's gallery. */
         readonly gallery: string
         /** On a game's panel: shows the game's credits. */

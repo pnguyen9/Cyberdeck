@@ -170,7 +170,8 @@ Capitals, spaces, hyphens and underscores don't matter. Dropping a new file repl
 | Hide the text to see the picture | <kbd>H</kbd> or a right click |
 | Skip what you've already read | <kbd>S</kbd> |
 | Save, load | <kbd>K</kbd>, <kbd>D</kbd> |
-| See the map of the paths taken | <kbd>M</kbd> |
+| See the routes taken | <kbd>R</kbd> |
+| See the dungeon map, during a walk | <kbd>M</kbd> |
 | Settings: text speed, volumes, keys | <kbd>O</kbd> |
 
 In **Accessibility**, *Motion* follows the computer's setting for less motion, unless the player picks one. With less motion, animated pictures stand still, pictures change without turning, a sliding name plate jumps into place, `[shake]` does nothing and `[flash]` becomes a soft glow.
@@ -282,7 +283,7 @@ A counter or a decision can last too: `[counter lasting: Coins = 0]`, or `[decis
 
 Previews remember too, just as players do. To play the story again from a clean start, use **Erase what Cyberdeck keeps…** on the projects screen: it erases the previews' saves and progress, and leaves your projects alone.
 
-To try a branch without playing all the way to it, open **State** in the preview and change what you need: a decision, a counter, or what the player remembers, as if it were their second time. The story then goes on with the new values. The preview has the **Map** too, from the first page, just as players see it: the routes you've tried, and the choices you can preview from again. **Every path** draws the map of the whole story instead, with every option taken, so you can check where each one leads without playing them all. When a loop asks a choice again, the repeat comes after the first, so every line goes forward. An option that only opens with other values has its own ▶, which previews from a path where it's offered.
+To try a branch without playing all the way to it, open **State** in the preview and change what you need: a decision, a counter, or what the player remembers, as if it were their second time. The story then goes on with the new values. The preview has the **Routes** too, from the first page, just as players see them: the paths you've tried, and the choices you can preview from again. **Every path** draws the map of the whole story instead, with every option taken, so you can check where each one leads without playing them all. When a loop asks a choice again, the repeat comes after the first, so every line goes forward. An option that only opens with other values has its own ▶, which previews from a path where it's offered.
 
 Players can see some of this in their **Journal**, but only what you choose:
 
@@ -354,7 +355,7 @@ A picture can move by itself, too: an animated WebP, GIF or PNG plays as it is, 
 
 For games, a **list** keeps values in numbered places: `[list: Board = 16 × none]`, `[set: Board 3 = cat]`, `{Board 3}`, `[shuffle: Board]`. And `[choice: Cell grid 4 × 4 from Board with tile]` shows a grid of picture buttons, one per place; the one picked gives `Cell` its number. Add `, marking Flag`, and a right click or F gives `Flag` the number instead, to mark a tile rather than open it. Players can change those in the settings, under *Mark a tile of a game board*. They only apply on the board: everywhere else, the same keys still hide the text and go full screen. Between the tiles of such a board, a right click or a long press does nothing. Add `, edge to edge` after the tile, as in `with tile, edge to edge, marking Flag`, and the tiles touch with no space between them, each picture drawing its own border if it has one. The Pairs and Minesweeper samples are built this way.
 
-A game inside the story shouldn't let players undo a bad card or a mine. Between `[game mode]` and `[game mode: off]`, they can't go back, save or load (they can still read the log and the journal), and its choices don't appear on the map. If a story's choices are meant to be final, write `[no going back]` instead: it's the same, but its choices stay on the map, without playing from them. Either one can stop once the player has reached an ending, `[no going back: until an ending]`, so a second playthrough is free to explore. Your preview still lets you go back, for testing.
+A game inside the story shouldn't let players undo a bad card or a mine. Between `[game mode]` and `[game mode: off]`, they can't go back, save or load (they can still read the log and the journal), and its choices don't appear in the routes. If a story's choices are meant to be final, write `[no going back]` instead: it's the same, but its choices stay in the routes, without playing from them. Either one can stop once the player has reached an ending, `[no going back: until an ending]`, so a second playthrough is free to explore. Your preview still lets you go back, for testing.
 
 ## 12. Keeping track of decisions
 
@@ -449,7 +450,7 @@ A `[loop]` plays until a `[break]`, so each time round, something must bring the
 
 ### Checking it
 
-In the preview, **State** lets you give the values a branch needs and see what plays (section 10). The Index points out a value tested but never given (section 12), and **Every path** on the map shows where each option leads.
+In the preview, **State** lets you give the values a branch needs and see what plays (section 10). The Index points out a value tested but never given (section 12), and **Every path** in the routes shows where each option leads.
 
 ## 15. Scenes: write once, play anywhere
 
@@ -592,7 +593,7 @@ The **Log** shows what they read and picked. Clicking a line goes back to it. Th
 
 ![The log: past lines with who said them, and the option picked, “Tell her the truth.”, in gold.](images/log.png)
 
-The game saves by itself at every page. Save and Load add six slots, and each save shows a small picture of the stage as it was. **Save to a file** keeps a save as a file, to put aside or take to another computer, where **Load a save or a progress file…** in the library opens it, if the game is installed there. Their progress (endings, map, gallery) travels the same way, with **Export the progress** on the game's card. The **Map** shows each choice they've reached and where each option led, so they can try another from there. Hovering over a choice shows what their journal said at that moment (on a touch screen, its **i** button does). Where a choice branches, each line starts with the option it follows (or its value, when the text is long), and a line passes under any other choice in its way, not through it.
+The game saves by itself at every page. Save and Load add six slots, and each save shows a small picture of the stage as it was. **Save to a file** keeps a save as a file, to put aside or take to another computer, where **Load a save or a progress file…** in the library opens it, if the game is installed there. Their progress (endings, routes, gallery) travels the same way, with **Export the progress** on the game's card. The **Routes** show each choice they've reached and where each option led, so they can try another from there. Hovering over a choice shows what their journal said at that moment (on a touch screen, its **i** button does). Where a choice branches, each line starts with the option it follows (or its value, when the text is long), and a line passes under any other choice in its way, not through it.
 
 Datajack plays on phones and tablets too, and a keyboard or a mouse still works wherever there is one. A tap goes on, like a click; a long press hides the text, like a right click (on a game board that marks tiles, it marks the tile); swiping right goes back a page and swiping left goes on. If the device is held upright, the game asks the player to turn it sideways; then it offers full screen, where the browser keeps it sideways if it can. You have nothing to do for this either.
 
@@ -1076,7 +1077,7 @@ What stands in a square always faces the party. For footprints, a rug or a chalk
 
 ### The map
 
-During a walk, the **Map** button opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. A small corner map can follow the party on the stage too, and a mark can show its letter once seen:
+During a walk, the **Map** button (or <kbd>M</kbd>) opens the dungeon map, headed by the dungeon's name as players read it: the squares seen so far, from above, the party an arrow pointing the way it faces, and where it stands said in words for screen readers. The routes are a tab away. A small corner map can follow the party on the stage too, which players click or tap to open the whole map, and a mark can show its letter once seen:
 
 ```text
 [dungeon: Crypt, map top right]

@@ -80,7 +80,7 @@ export default async function check(page, { url }) {
         await page.evaluate(scrollbarOf('.viewport')),
         'color(srgb 0.470588 0.862745 1 / 0.4) rgba(0, 0, 0, 0)',
     )
-    await page.clickButton('Map', '.viewport .quick-button')
+    await page.clickButton('Routes', '.viewport .quick-button')
     await page.waitFor('.map-screen .node')
     await pause(600)
     page.check(

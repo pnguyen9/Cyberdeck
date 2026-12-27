@@ -72,14 +72,14 @@ describe('the screens over the library', () => {
         expect(screens.playing.value).toEqual({ story, resumeFrom: autosave })
     })
 
-    it('opens neither the map nor the gallery while the progress cannot be read, and says so over the screen shown', async () => {
+    it('opens neither the routes nor the gallery while the progress cannot be read, and says so over the screen shown', async () => {
         const { screens } = screensOver({ progressFails: true })
 
         screens.play(story, null)
         await screens.showMap(story, 'game')
         expect(screens.mapShown.value).toBeNull()
         expect(screens.playing.value).toEqual({ story, resumeFrom: null })
-        expect(screens.notOpenedText.value).toBe('The Letter’s progress couldn’t be read, so its map and gallery can’t open. Try again in a moment.')
+        expect(screens.notOpenedText.value).toBe('The Letter’s progress couldn’t be read, so its routes and gallery can’t open. Try again in a moment.')
         screens.closeNotOpened()
         expect(screens.notOpenedText.value).toBeNull()
         await screens.showGallery(story)

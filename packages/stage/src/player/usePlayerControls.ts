@@ -10,6 +10,7 @@ import { useNewGameQuestion } from './useNewGameQuestion'
 import type { PlayerGame } from './usePlayerGame'
 import { storyLanguageNote } from './storyLanguageNote'
 import { useLocale } from '../i18n/locale'
+import type { WalkButtonState } from './walkButtons'
 
 /**
  * What the player does to the game: the end screen's new game, the menu and what it opens, the log
@@ -38,13 +39,13 @@ export function usePlayerControls(
         focusAsker: () => parts.endScreen()?.focusAsker(),
     })
     /**
-     * The map of the routes, once a choice was reached. For an author testing the story, the map is there from the
+     * The routes explored, once a choice was reached. For an author testing the story, they are there from the
      * start, with every path shown.
      */
-    const isRoutesMapOffered = computed(() => props.canOpenMap && (playerProgress.progress.value.points.length > 0 || props.canInspect))
+    const isRoutesOffered = computed(() => props.canOpenMap && (playerProgress.progress.value.points.length > 0 || props.canInspect))
     const isWalking = computed(() => game.walk.walking.value !== null)
-    /** The Map button and its key: the dungeon map during a walk, else the map of the routes. */
-    const isMapOffered = computed(() => isWalking.value || isRoutesMapOffered.value)
+    /** The Map button and its key: the dungeon map, during a walk. */
+    const isMapOffered = isWalking
 
     /** The Party button and its key: the party's cards full screen, during a walk with a party. */
     const isPartyOffered = computed(() => isWalking.value && snapshot.value.stage.party.length > 0)
@@ -52,10 +53,13 @@ export function usePlayerControls(
     const isWalkUnderWay = computed(() => game.walk.underWay.value !== null)
     /** A street of buildings shows, walked along with the movement keys and swipes. */
     const isOnStreet = () => game.street.building.value !== null
-    /** The Map and Party buttons shown, offered or dimmed while a scene the walk plays goes on. */
-    const shownWalkButtons = computed(() => ({
-        map: isMapOffered.value || isWalkUnderWay.value,
-        party: isPartyOffered.value || (isWalkUnderWay.value && snapshot.value.stage.party.length > 0),
+    /** The Routes button, which leaves its place to the Map button for a whole walk: the routes are then a tab of the dungeon map. */
+    const isRoutesButtonShown = computed(() => isRoutesOffered.value && !isWalkUnderWay.value)
+    const walkButton = (isOffered: boolean, isKept: boolean): WalkButtonState => isOffered ? 'offered' : isKept ? 'dimmed' : 'hidden'
+    /** The Map and Party buttons, dimmed while a scene the walk plays goes on. */
+    const walkButtons = computed(() => ({
+        map: walkButton(isMapOffered.value, isWalkUnderWay.value),
+        party: walkButton(isPartyOffered.value, isWalkUnderWay.value && snapshot.value.stage.party.length > 0),
     }))
 
     // The dungeon map shows the walk: once the walk is gone, so is its map, giving the stage back its inputs.
@@ -98,22 +102,18 @@ export function usePlayerControls(
 
     /**
      * `time away` counts from when the player last decided something or left the game, even after a long
-     * while on its end screen. Opening the map notes the time. So does hiding or closing the window, as
+     * while on its end screen. Opening the routes notes the time. So does hiding or closing the window, as
      * far as the browser lets the write finish: phones often close an app hidden in the background
      * without warning.
      */
-    function openRoutesMap() {
+    function openRoutes() {
         playerProgress.notePlayedNow()
         outputs.map()
     }
 
-    /** During a walk, the dungeon map, with the routes one tab away; else the map of the routes. */
+    /** The dungeon map, with the routes one tab away. */
     function openMap() {
-        if (isWalking.value) {
-            panels.open('map')
-        } else {
-            openRoutesMap()
-        }
+        panels.open('map')
     }
 
     function leave() {
@@ -160,6 +160,7 @@ export function usePlayerControls(
             isTitleCardShown: () => playback.titleCard.value !== null,
             isSkipping: () => isSkipping.value,
             isJournalOffered: () => isJournalOffered.value,
+            isRoutesOffered: () => isRoutesOffered.value,
             isMapOffered: () => isMapOffered.value,
             isPartyOffered: () => isPartyOffered.value,
             isAtEnd: () => snapshot.value.step.type === 'end',
@@ -178,6 +179,7 @@ export function usePlayerControls(
             toggleMenu: menuFolding.toggleMenu,
             openLog,
             openSlots: mode => void saves.openSlots(mode),
+            openRoutes,
             openMap,
             checkParty: () => panels.open('party'),
             toggleFullscreen,
@@ -214,9 +216,9 @@ export function usePlayerControls(
     })
 
     return {
-        bindings, newGameQuestion, isMapOffered, isPartyOffered, shownWalkButtons, isRoutesMapOffered, isJournalOffered, settingsScope, menuFolding,
+        bindings, newGameQuestion, isRoutesOffered, isRoutesButtonShown, isMapOffered, walkButtons, isJournalOffered, settingsScope, menuFolding,
         storyLanguageLine, backlogLines,
-        openMap, openRoutesMap, leave, askToLeave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
+        openRoutes, openMap, leave, askToLeave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {
             const shownChoice = playback.choice.value

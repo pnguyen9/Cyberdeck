@@ -11,7 +11,7 @@ import OverlayPanel from './OverlayPanel.vue'
 /**
  * The dungeon map, full screen over a walk: the name of the dungeon as its heading, or "Dungeon map" for a dungeon
  * without one, the panel itself named "Dungeon map" for screen readers; the squares seen from above around the party
- * under it, the same in words below, and the map of the routes explored one tab away when the application offers it.
+ * under it, the same in words below, and the routes explored one tab away when the application offers it.
  *
  * `showsKeys`: the close button shows its key, as the player's settings ask.
  */
@@ -20,7 +20,7 @@ const props = defineProps<{
     /** The dungeon's name as players read it: the floor, the place. */
     placeName: string
     summary: string
-    isRoutesMapOffered: boolean
+    isRoutesOffered: boolean
     showsKeys?: boolean
     pressKey: (code: string) => KeyUse
 }>()
@@ -51,10 +51,10 @@ useDialogFocus(() => map.value)
                     aria-current="page"
                 >{{ heading }}</h2>
                 <button
-                    v-if="isRoutesMapOffered"
+                    v-if="isRoutesOffered"
                     class="tab routes-tab"
                     @click="emit('routes')"
-                >{{ messages.player.routesMap }}</button>
+                >{{ messages.player.routes }}</button>
             </nav>
         </template>
         <div
@@ -85,7 +85,7 @@ useDialogFocus(() => map.value)
   gap: 32px;
 }
 
-/* The heading of the map shown, as large as the other panels' titles; the routes map beside it, a button. */
+/* The heading of the map shown, as large as the other panels' titles; the routes beside it, a button. */
 .tab {
   margin: 0;
   font: 600 48px/1.2 system-ui, sans-serif;
@@ -109,7 +109,7 @@ useDialogFocus(() => map.value)
   color: #9eeaff;
 }
 
-/* The dungeon's name, as over the walk's message box, cut short before the routes map's button. */
+/* The dungeon's name, as over the walk's message box, cut short before the routes' button. */
 .place-name {
   min-width: 0;
   overflow: hidden;

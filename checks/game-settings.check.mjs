@@ -125,7 +125,7 @@ export default async function check(page, { url, serve }) {
         await playProfile(page, 'Pascal')
     }
     await openGame(page)
-    await page.clickButton('Map', '.button')
+    await page.clickButton('Routes', '.button')
     await page.waitFor('.map-screen')
     await pause(300)
     page.check('its map, from the library, at its own interface size and one window tall', await page.evaluate(`(() => {

@@ -44,7 +44,7 @@ const props = defineProps<{
     boxClasses: readonly string[]
     boxFrame: string | null
 }>()
-const emit = defineEmits<{ press: [command: WalkCommand]; menu: []; settled: [motionClass: string | null] }>()
+const emit = defineEmits<{ press: [command: WalkCommand]; menu: []; map: []; settled: [motionClass: string | null] }>()
 const messages = useStageMessages()
 const keys = useActionKeys(() => props.bindings)
 
@@ -58,6 +58,7 @@ const buttons = computed(() => {
         messages.value.player,
     )
 })
+const mapTitle = computed(() => padTitle(messages.value.player.dungeonMap, keys.value.map, messages.value.player))
 const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.value.walkMenu, messages.value.player))
 </script>
 
@@ -92,6 +93,8 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
                 v-if="cornerMap !== null"
                 :drawing="cornerMap.drawing"
                 :place="cornerMap.place"
+                :title="mapTitle"
+                @open="emit('map')"
             />
         </template>
         <template #scene="{ scene }">

@@ -206,7 +206,7 @@ useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKe
             :progress="previewMap.drawn"
             :close-label="text.previewLabel"
             :every-path="previewMap.everyPath"
-            :close-inputs="previewSettings.bindings.map"
+            :close-inputs="previewSettings.bindings.routes"
             :shows-keys="previewSettings.showKeys"
             :switch-label="switchLabel"
             ignores-locks

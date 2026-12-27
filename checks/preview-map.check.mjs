@@ -25,7 +25,7 @@ export default async function check(page, { url }) {
         await page.press(' ')
         await pause(600)
     }
-    await page.clickButton('Map', '.end-button')
+    await page.clickButton('Routes', '.end-button')
     await page.waitFor('.map-screen')
     await pause(500)
     page.check(
@@ -58,7 +58,7 @@ export default async function check(page, { url }) {
     await pause(600)
     page.check('playing from the point previews from it', await shownStep(page), 'CHOICE')
     await page.evaluate(
-        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Routes').click()`,
     )
     await page.waitFor('.map-screen')
     await pause(400)

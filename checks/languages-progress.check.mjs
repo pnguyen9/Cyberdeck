@@ -60,7 +60,7 @@ export default async function check(page, { url }) {
     await page.clickButton('Start over', '.button')
     await page.waitFor('.viewport')
     await pause(800)
-    await page.clickButton('Map', '.viewport .quick-button')
+    await page.clickButton('Routes', '.viewport .quick-button')
     await page.waitFor('.map-screen')
     await pause(STEP_PAUSE)
     page.check(

@@ -60,7 +60,7 @@ export default async function check(page, { url, serve }) {
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .text')
     await pause(600)
-    await page.clickButton('Map', '.viewport .quick-button')
+    await page.clickButton('Routes', '.viewport .quick-button')
     await page.waitFor('.map-screen .node')
     await pause(800)
     page.check('every path: the map opens focused on its first card', await focused(page), 'Day')
@@ -105,7 +105,7 @@ export default async function check(page, { url, serve }) {
     page.check('Enter on the card previews from it: its own point, where Bond is 0', await previewOptions(), ['Go home'])
 
     // Enter on an option's ▶ does what the button does, never what the card's Enter does.
-    await page.clickButton('Map', '.viewport .quick-button')
+    await page.clickButton('Routes', '.viewport .quick-button')
     await page.waitFor('.map-screen')
     await page.clickButton('Every path', '.switch-button')
     await pause(800)
@@ -137,7 +137,7 @@ export default async function check(page, { url, serve }) {
     await pickOption(page, 'Find Mika')
     await pause(300)
     await playUntilStop(page)
-    await page.clickButton('Map', '.end-button')
+    await page.clickButton('Routes', '.end-button')
     await page.waitFor('.map-screen .node')
     await pause(600)
     page.check('Datajack: the map opens focused on the card reached last', await focused(page), 'Evening')

@@ -455,7 +455,9 @@ export interface Messages {
         readonly stateFacings: (parameters: { readonly facing: "north" | "east" | "south" | "west" }) => string
         /** The button closing a panel. */
         readonly close: string
-        /** The menu button opening the map. */
+        /** The menu button, the end screen's button and the tab of the dungeon map opening the routes explored: the decisions reached and where they led. */
+        readonly routes: string
+        /** The menu button opening the dungeon map, during a walk. */
         readonly map: string
         /** The menu button showing the party's cards full screen during a walk, and the heading of that panel. */
         readonly party: string
@@ -584,12 +586,10 @@ export interface Messages {
         readonly foesPresent: (parameters: { readonly foes: string | number }) => string
         /** The label of the row of cards a choice is picked on, for screen readers. */
         readonly targetCards: string
-        /** The name of the dungeon map, the squares seen from above, which the Map button opens during a walk: what screen readers call the panel, and its heading for a dungeon without a name. */
+        /** The name of the dungeon map, the squares seen from above, which the Map button opens during a walk: what screen readers call the panel and the small map in the corner opening it, and its heading for a dungeon without a name. */
         readonly dungeonMap: string
-        /** The label of the row of tabs over the dungeon map: the dungeon map, then the map of the routes explored. */
+        /** The label of the row of tabs over the dungeon map: the dungeon map, then the routes explored. */
         readonly mapTabs: string
-        /** The tab of the dungeon map that opens the map of the routes explored, the decisions reached. */
-        readonly routesMap: string
         /** Under the dungeon map, and told to screen readers: the way the party faces; {facing} is north, east, south or west. */
         readonly dungeonMapFacing: (parameters: { readonly facing: "north" | "east" | "south" | "west" }) => string
         /** Under the dungeon map, and told to screen readers: the ways on from the party's square; {count} is how many, {ways} their list, such as “north and a door to the east”. */
@@ -767,7 +767,9 @@ export interface Messages {
             readonly save: string
             /** Opening the load panel. */
             readonly load: string
-            /** Opening the map. */
+            /** Opening the routes explored. */
+            readonly routes: string
+            /** Opening the dungeon map, during a walk. */
             readonly map: string
             /** Opening the party's cards full screen during a walk through a dungeon. */
             readonly party: string

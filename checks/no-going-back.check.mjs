@@ -57,7 +57,7 @@ export default async function check(page, { url, serve }) {
         'Here the story only goes forward: no going back, saving or loading until you’ve reached an ending.',
     )
     await page.evaluate(
-        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Routes').click()`,
     )
     await page.waitFor('.map-screen')
     await pause(500)
@@ -84,7 +84,7 @@ export default async function check(page, { url, serve }) {
         ],
         [true, true],
     )
-    await page.clickButton('Map', '.end-button')
+    await page.clickButton('Routes', '.end-button')
     await page.waitFor('.map-screen')
     await pause(500)
     page.check('and playing from the map', await mapPoint(page), [['Way', 'play']])

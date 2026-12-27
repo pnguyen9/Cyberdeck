@@ -98,7 +98,7 @@ export default async function check(page, { url, serve }) {
     await pause(600)
     await page.press(' ')
     await pause(800)
-    await page.clickButton('Map', '.end-button')
+    await page.clickButton('Routes', '.end-button')
     await page.waitFor('.map-screen')
     await pause(500)
     page.check(

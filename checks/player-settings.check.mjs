@@ -1,6 +1,6 @@
 // The player's settings, in Cyberdeck's preview, a category at a time: pages shown at once, a key given to another action,
 // the music volume, the text hidden with the right button, and all of it kept for the next preview;
-// the menu's buttons showing their keys, and the keys of Save, Load and the map, Ctrl left to the browser.
+// the menu's buttons showing their keys, and the keys of Save, Load and the routes, Ctrl left to the browser.
 import { createProjectWithSample, pause, shownStep, visibleText } from './harness.mjs'
 
 /** Whether N is among the keys of the Next action, in the Controls settings. */
@@ -124,7 +124,7 @@ export default async function check(page, { url }) {
         await page.evaluate(
             `[...document.querySelectorAll('.viewport .quick-button')].map(button => button.querySelector('kbd')?.dataset.key ?? '')`,
         ),
-        ['←', '', 'K', 'D', '', 'A', 'S', 'M', 'O', 'B'],
+        ['←', '', 'K', 'D', '', 'A', 'S', 'R', 'O', 'B'],
     )
     page.check('the menu stays within the stage', await page.evaluate(`(() => {
     const stage = document.querySelector('.viewport .screen').getBoundingClientRect()
@@ -146,10 +146,10 @@ export default async function check(page, { url }) {
     page.check('D opens the load panel', await page.evaluate(`document.querySelector('.overlay')?.getAttribute('aria-label')`), 'Load')
     await page.press('Escape')
     await pause(200)
-    await page.press('m')
+    await page.press('r')
     await pause(800)
-    page.check('M opens the map', await page.evaluate(`document.querySelector('.map-screen') !== null`), true)
-    await page.press('m')
+    page.check('R opens the routes', await page.evaluate(`document.querySelector('.map-screen') !== null`), true)
+    await page.press('r')
     await pause(400)
-    page.check('M closes the map', await page.evaluate(`document.querySelector('.map-screen') === null`), true)
+    page.check('R closes the routes', await page.evaluate(`document.querySelector('.map-screen') === null`), true)
 }

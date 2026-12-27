@@ -125,7 +125,7 @@ defineExpose({
                 v-if="card.hasMap"
                 class="button"
                 @click="emit('show', 'map')"
-            >{{ text.map }}</button>
+            >{{ text.routes }}</button>
             <button
                 v-if="card.entry.illustrationCount > 0"
                 class="button"

@@ -27,6 +27,7 @@ function playerInput(
         isTitleCardShown: false,
         isSkipping: false,
         isJournalOffered: true,
+        isRoutesOffered: true,
         isMapOffered: true,
         isPartyOffered: false,
         isAtEnd: false,
@@ -50,6 +51,7 @@ function playerInput(
         toggleMenu: record('toggleMenu'),
         openLog: record('openLog'),
         openSlots: mode => given.push(`openSlots:${mode}`),
+        openRoutes: record('openRoutes'),
         openMap: record('openMap'),
         checkParty: record('checkParty'),
         toggleFullscreen: record('toggleFullscreen'),
@@ -64,6 +66,7 @@ function playerInput(
         isTitleCardShown: () => flags.isTitleCardShown,
         isSkipping: () => flags.isSkipping,
         isJournalOffered: () => flags.isJournalOffered,
+        isRoutesOffered: () => flags.isRoutesOffered,
         isMapOffered: () => flags.isMapOffered,
         isPartyOffered: () => flags.isPartyOffered,
         isAtEnd: () => flags.isAtEnd,
@@ -182,10 +185,11 @@ describe('actions', () => {
         expect(actions()).toEqual(['stopSkipping', 'toggleSkipping'])
     })
 
-    it('opens the journal, the map and saving only where they are offered', () => {
-        const { input, actions, openPanel, flags } = playerInput({ isJournalOffered: false, isMapOffered: false, isAtEnd: true })
+    it('opens the journal, the routes, the dungeon map and saving only where they are offered', () => {
+        const { input, actions, openPanel, flags } = playerInput({ isJournalOffered: false, isRoutesOffered: false, isMapOffered: false, isAtEnd: true })
 
         input.perform('journal')
+        input.perform('routes')
         input.perform('map')
         input.perform('save')
         input.perform('load')
@@ -196,16 +200,32 @@ describe('actions', () => {
         expect(openPanel.value).toBe('journal')
     })
 
-    it('opens the settings, the log, the map, and leaves', () => {
+    it('opens the settings, the log, the routes, the dungeon map, and leaves', () => {
         const { input, actions, openPanel } = playerInput()
 
         input.perform('settings')
         expect(openPanel.value).toBe('settings')
         input.perform('log')
+        input.perform('routes')
         input.perform('map')
         input.perform('save')
         input.perform('leave')
-        expect(actions()).toEqual(['openLog', 'openMap', 'openSlots:save', 'leave'])
+        expect(actions()).toEqual(['openLog', 'openRoutes', 'openMap', 'openSlots:save', 'leave'])
+    })
+
+    it('opens the routes over the dungeon map by their key, and closes the map by its own', () => {
+        const { input, actions, panels, openPanel, flags } = playerInput()
+        const press = (code: string) => input.pressKey(key(code))
+
+        input.startListening()
+        panels.open('map')
+        press('KeyR')
+        expect(actions()).toEqual(['openRoutes'])
+        flags.isRoutesOffered = false
+        press('KeyR')
+        expect(actions()).toEqual(['openRoutes'])
+        press('KeyM')
+        expect(openPanel.value).toBe('none')
     })
 
     it('checks the party only where it is offered, and closes its cards by its key, Escape or going back', () => {

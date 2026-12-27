@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Datajack
+- **The story's map is now called Routes**, so that it can't be mistaken for a dungeon's: the button of the menu, of the
+  end screen and of a game's panel in the library. **Map** is only ever the dungeon map, during a walk, with the routes a
+  tab away.
+- **A key each**: R opens the routes, anywhere, and M the dungeon map, during a walk only. Both can be changed in
+  Settings, Controls; a player who had given R to something else keeps it there.
+- **The small map in a dungeon's corner opens the whole map** when clicked or tapped, as the arrows in its corner show.
+
+### Cyberdeck
+- The preview's map is called **Routes** too, and opens with R.
+
 ## 3.18.3 — 2026-12-27
 
 ### Datajack

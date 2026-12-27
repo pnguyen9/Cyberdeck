@@ -64,7 +64,7 @@ export default async function check(page, { url, serve }) {
     page.check('the card counts the endings', (await cardChapters())?.endsWith('endings reached: 0 of 2'), true)
     page.check(
         'no map before playing',
-        await page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === 'Map')`),
+        await page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === 'Routes')`),
         false,
     )
     await page.clickButton('Play', '.button')
@@ -78,7 +78,7 @@ export default async function check(page, { url, serve }) {
     page.check('and counts the endings reached', (await shownStep(page))?.includes('Endings reached: 1 of 2'), true)
     await page.screenshot('ending')
 
-    await page.clickButton('Map', '.end-button')
+    await page.clickButton('Routes', '.end-button')
     await page.waitFor('.map-screen')
     await pause(300)
     page.check(
@@ -107,7 +107,7 @@ export default async function check(page, { url, serve }) {
     await playUntilStop()
     page.check('the other option leads to the other ending', (await shownStep(page))?.startsWith('Platform'), true)
     page.check('both endings are counted', (await shownStep(page))?.includes('Endings reached: 2 of 2'), true)
-    await page.clickButton('Map', '.end-button')
+    await page.clickButton('Routes', '.end-button')
     await page.waitFor('.map-screen')
     await pause(300)
     page.check('the map now holds one choice and two endings', await page.evaluate(`document.querySelectorAll('.node').length`), 3)

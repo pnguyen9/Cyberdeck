@@ -13,6 +13,7 @@ export type PlayerAction =
     | 'load'
     | 'skip'
     | 'auto'
+    | 'routes'
     | 'map'
     | 'party'
     | 'foldMenu'
@@ -102,6 +103,9 @@ export const DEFAULT_BINDINGS: Bindings = {
     ],
     skip: [
         { type: 'key', code: 'KeyS' },
+    ],
+    routes: [
+        { type: 'key', code: 'KeyR' },
     ],
     map: [
         { type: 'key', code: 'KeyM' },

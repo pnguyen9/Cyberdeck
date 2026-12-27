@@ -5,6 +5,7 @@ import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale } from '../i18n/locale'
 import type { MenuButtons } from '../settings/playerSettings'
 import { menuButtonLabel, type RunningMode } from '../player/useMenuFolding'
+import type { WalkButtonState } from '../player/walkButtons'
 import { useFocusedElement } from '../app/focusedElement'
 import { useStageMessages } from '../i18n/messages'
 import StageKey from './StageKey.vue'
@@ -20,11 +21,10 @@ const props = defineProps<{
     canGoBack: boolean
     isGameLocked: boolean
     isJournalOffered: boolean
-    isMapOffered: boolean
-    /** Offers the Party button, which shows the party's cards full screen during a walk. */
-    isPartyOffered?: boolean
-    /** During a walk, the Map and Party buttons stay shown, dimmed while a scene it plays goes on, so that the row keeps its places. */
-    shownWalkButtons?: { map: boolean; party: boolean }
+    /** Shows the Routes button, which opens the routes explored. */
+    isRoutesShown: boolean
+    /** The buttons of a walk: Map, the dungeon map, and Party, the party's cards full screen. */
+    walkButtons: Readonly<Record<'map' | 'party', WalkButtonState>>
     /** Offers the State button, for an author testing the story. */
     canInspect: boolean
     isStateShown: boolean
@@ -40,6 +40,7 @@ const emit = defineEmits<{
     state: []
     auto: []
     skip: []
+    routes: []
     map: []
     party: []
     settings: []
@@ -145,18 +146,26 @@ watch(() => props.isFolded, isFolded => {
                 :name="menuKey.skip"
             /></button>
             <button
-                v-if="isMapOffered || shownWalkButtons?.map"
+                v-if="isRoutesShown"
                 class="quick-button"
-                :disabled="!isMapOffered"
+                @click.stop="emit('routes')"
+            >{{ messages.player.routes }}<StageKey
+                v-if="menuKey.routes"
+                :name="menuKey.routes"
+            /></button>
+            <button
+                v-if="walkButtons.map !== 'hidden'"
+                class="quick-button"
+                :disabled="walkButtons.map === 'dimmed'"
                 @click.stop="emit('map')"
             >{{ messages.player.map }}<StageKey
                 v-if="menuKey.map"
                 :name="menuKey.map"
             /></button>
             <button
-                v-if="isPartyOffered || shownWalkButtons?.party"
+                v-if="walkButtons.party !== 'hidden'"
                 class="quick-button"
-                :disabled="!isPartyOffered"
+                :disabled="walkButtons.party === 'dimmed'"
                 @click.stop="emit('party')"
             >{{ messages.player.party }}<StageKey
                 v-if="menuKey.party"

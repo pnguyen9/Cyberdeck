@@ -115,7 +115,7 @@ export const messages: Messages = {
         previewDataErased: {
             both: (parameters) => "Les sauvegardes et la progression des aperçus du projet " + String(parameters.name) + " ont été effacées.",
             saves: (parameters) => "Les sauvegardes des aperçus du projet " + String(parameters.name) + " ont été effacées.",
-            progress: (parameters) => "La progression des aperçus du projet " + String(parameters.name) + " a été effacée : fins, carte, galerie, pages lues et souvenirs.",
+            progress: (parameters) => "La progression des aperçus du projet " + String(parameters.name) + " a été effacée : fins, itinéraires, galerie, pages lues et souvenirs.",
         },
         changedOn: (parameters) => "modifié le " + String(parameters.date),
         newProject: "Nouveau projet",
@@ -481,7 +481,7 @@ export const messages: Messages = {
             "fade-in": "l’écran réapparaît",
             tint: "sepia, night, grey, ou none",
             "to-be-continued": "le texte affiché quand les joueurs arrivent au bout des chapitres installés",
-            "game-mode": "un passage joué comme un jeu : ni retour en arrière, ni sauvegarde, ni chargement, ni points sur la carte, jusqu’à [game mode: off]",
+            "game-mode": "un passage joué comme un jeu : ni retour en arrière, ni sauvegarde, ni chargement, ni points dans les itinéraires, jusqu’à [game mode: off]",
             "no-going-back": "un passage joué sans retour possible : ni retour en arrière, ni sauvegarde, ni chargement, jusqu’à [no going back: off] ; avec until an ending, jusqu’à ce qu’une fin soit atteinte",
             party: "les cartes du groupe en bas de la scène, dans l’ordre, chacune avec son image et ses jauges, à côté de la vue pendant une exploration ; none les retire",
             "check-party": "montre les cartes du groupe en plein écran, avec toutes leurs jauges, jusqu’à ce que le joueur les ferme",

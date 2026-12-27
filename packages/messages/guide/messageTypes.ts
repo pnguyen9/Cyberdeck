@@ -220,10 +220,16 @@ export interface Messages {
                 /** Section 5, “Play it”: the table “To / Press”, its “Press” cell for the row of “Save, load”. */
                 readonly keys: string
             }
-            readonly map: {
-                /** Section 5, “Play it”: the table “To / Press”, its “To” cell for the row of “See the map of the paths taken”. */
+            readonly routes: {
+                /** Section 5, “Play it”: the table “To / Press”, its “To” cell for the row of “See the routes taken”. */
                 readonly action: string
-                /** Section 5, “Play it”: the table “To / Press”, its “Press” cell for the row of “See the map of the paths taken”. */
+                /** Section 5, “Play it”: the table “To / Press”, its “Press” cell for the row of “See the routes taken”. */
+                readonly keys: string
+            }
+            readonly dungeonMap: {
+                /** Section 5, “Play it”: the table “To / Press”, its “To” cell for the row of “See the dungeon map, during a walk”. */
+                readonly action: string
+                /** Section 5, “Play it”: the table “To / Press”, its “Press” cell for the row of “See the dungeon map, during a walk”. */
                 readonly keys: string
             }
             readonly settings: {

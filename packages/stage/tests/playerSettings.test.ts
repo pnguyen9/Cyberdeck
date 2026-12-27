@@ -143,6 +143,13 @@ describe('player settings', () => {
 
         expect(fromBeforeMap.bindings.map).toEqual([])
         expect(fromBeforeMap.bindings.hideText).toEqual([{ type: 'key', code: 'KeyM' }])
+        // Settings from before the routes had a key of their own: R opens them, unless the player gave it to something else.
+        const map = [{ type: 'key', code: 'KeyM' }]
+
+        expect(parsePlayerSettings({ keysOnLayout: true, bindings: { map } }, null).bindings.routes).toEqual([{ type: 'key', code: 'KeyR' }])
+        const taken = parsePlayerSettings({ keysOnLayout: true, bindings: { map, log: [{ type: 'key', code: 'KeyR' }] } }, null)
+
+        expect([taken.bindings.routes, taken.bindings.map]).toEqual([[], map])
         // On AZERTY, Skip on the key printing A, Auto on the US default: Auto keeps no key rather than share it.
         const azerty = new Map([['KeyQ', 'a'], ['KeyA', 'q']])
         const fromUsKeys = parsePlayerSettings(

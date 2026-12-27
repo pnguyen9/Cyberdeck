@@ -17,10 +17,10 @@ const props = defineProps<{
     isConfirmingNewGame: boolean
     isToBeContinued: boolean
     canGoBack: boolean
-    isMapOffered: boolean
+    isRoutesOffered: boolean
     leaveLabel: string
 }>()
-const emit = defineEmits<{ newGame: []; cancelNewGame: []; back: []; map: []; leave: [] }>()
+const emit = defineEmits<{ newGame: []; cancelNewGame: []; back: []; routes: []; leave: [] }>()
 
 const messages = useStageMessages()
 const newGameQuestion = computed(() => newGameQuestionText(props.isToBeContinued, messages.value.player))
@@ -87,10 +87,10 @@ defineExpose({
                 @click="emit('back')"
             >{{ messages.player.back }}</button>
             <button
-                v-if="isMapOffered && errorMessage === null"
+                v-if="isRoutesOffered && errorMessage === null"
                 class="end-button stage-button"
-                @click="emit('map')"
-            >{{ messages.player.map }}</button>
+                @click="emit('routes')"
+            >{{ messages.player.routes }}</button>
             <button
                 class="end-button stage-button"
                 @click="emit('leave')"

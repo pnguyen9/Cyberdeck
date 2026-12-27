@@ -108,7 +108,7 @@ const {
 const { slotSummaries, saveFile } = game.saves
 const { isConfirmingNewGame, isToBeContinued } = controls.newGameQuestion
 const {
-    bindings, isMapOffered, isPartyOffered, shownWalkButtons, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex,
+    bindings, isRoutesOffered, isRoutesButtonShown, walkButtons, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex,
     storyLanguageLine, menuFolding,
 } = controls
 const { isMenuFolded, running } = menuFolding
@@ -282,6 +282,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 @press="game.walk.press"
                 @settled="game.walk.settle"
                 @menu="game.walk.openMenu"
+                @map="controls.openMap"
             />
             <CardRows
                 ref="cardRows"
@@ -351,9 +352,8 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :can-go-back="canGoBackNow"
                 :is-game-locked="isGameLocked"
                 :is-journal-offered="isJournalOffered"
-                :is-map-offered="isMapOffered"
-                :is-party-offered="isPartyOffered"
-                :shown-walk-buttons="shownWalkButtons"
+                :is-routes-shown="isRoutesButtonShown"
+                :walk-buttons="walkButtons"
                 :can-inspect="canInspect"
                 :is-state-shown="isStateShown"
                 :is-auto="isAuto"
@@ -366,6 +366,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 @state="menuFolding.fromMenu(panels.toggleState)"
                 @auto="menuFolding.autoFromMenu"
                 @skip="menuFolding.fromMenu(game.playback.toggleSkipping)"
+                @routes="menuFolding.fromMenu(controls.openRoutes)"
                 @map="menuFolding.fromMenu(controls.openMap)"
                 @party="menuFolding.fromMenu(() => panels.open('party'))"
                 @settings="menuFolding.fromMenu(() => panels.open('settings'))"
@@ -420,11 +421,11 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :drawing="dungeonMap"
                 :place-name="dungeonMapPlace"
                 :summary="dungeonMapSummary"
-                :is-routes-map-offered="isRoutesMapOffered"
+                :is-routes-offered="isRoutesOffered"
                 :shows-keys="settings.showKeys"
                 :press-key="game.dungeonMap.pressKey"
                 @close="panels.close"
-                @routes="controls.openRoutesMap"
+                @routes="controls.openRoutes"
             />
             <PartyPanel
                 v-if="openPanel === 'party'"
@@ -465,12 +466,12 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :is-confirming-new-game="isConfirmingNewGame"
                 :is-to-be-continued="isToBeContinued"
                 :can-go-back="canGoBackNow"
-                :is-map-offered="isMapOffered"
+                :is-routes-offered="isRoutesOffered"
                 :leave-label="leaveLabel"
                 @new-game="controls.newGameQuestion.startNewGame"
                 @cancel-new-game="controls.newGameQuestion.cancelNewGame"
                 @back="game.playback.goBack"
-                @map="controls.openMap"
+                @routes="controls.openRoutes"
                 @leave="controls.leave"
             />
         </div>

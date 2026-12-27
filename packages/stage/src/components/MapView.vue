@@ -24,7 +24,7 @@ import { useStageMessages } from '../i18n/messages'
  * - `everyPath`: the map explored from the story for its author, whole or in part, in place of the
  *   paths played. Its points tell all their values.
  * - `switchLabel`: a button to show the other map.
- * - `closeInputs`: the player's inputs for the map, which close it as they open it.
+ * - `closeInputs`: the player's inputs for the routes, which close them as they open them.
  */
 const props = defineProps<{
     story: PlayableStory

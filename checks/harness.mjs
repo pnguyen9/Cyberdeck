@@ -785,7 +785,7 @@ export async function openEveryPathMap(page, url) {
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport')
     await pause(2500)
-    await page.clickButton('Map', '.viewport .quick-button')
+    await page.clickButton('Routes', '.viewport .quick-button')
     await page.waitFor('.map-screen')
     await pause(400)
     await page.clickButton('Every path', '.switch-button')

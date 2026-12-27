@@ -27,7 +27,7 @@ export default async function check(page, { url }) {
     await pause(600)
     // Nothing played yet: the map is offered all the same, on every path.
     await page.evaluate(
-        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Routes').click()`,
     )
     await page.waitFor('.map-screen .node')
     await pause(600)
@@ -45,7 +45,7 @@ export default async function check(page, { url }) {
         await pause(500)
     }
     await page.evaluate(
-        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Routes').click()`,
     )
     await page.waitFor('.map-screen')
     await page.clickButton('Every path', '.switch-button')

@@ -115,7 +115,7 @@ export const messages: Messages = {
         previewDataErased: {
             both: (parameters) => "The saves and progress of the previews of " + String(parameters.name) + " were erased.",
             saves: (parameters) => "The saves of the previews of " + String(parameters.name) + " were erased.",
-            progress: (parameters) => "The progress of the previews of " + String(parameters.name) + " was erased: endings, map, gallery, pages read and memories.",
+            progress: (parameters) => "The progress of the previews of " + String(parameters.name) + " was erased: endings, routes, gallery, pages read and memories.",
         },
         changedOn: (parameters) => "changed " + String(parameters.date),
         newProject: "New project",
@@ -481,7 +481,7 @@ export const messages: Messages = {
             "fade-in": "uncovers the screen",
             tint: "sepia, night, grey, or none",
             "to-be-continued": "what players read when the game runs out of the chapters installed",
-            "game-mode": "a part played as a game: no going back, saving or loading, nor points on the map, until [game mode: off]",
+            "game-mode": "a part played as a game: no going back, saving or loading, nor points in the routes, until [game mode: off]",
             "no-going-back": "a part played forward only: no going back, saving or loading, until [no going back: off]; with until an ending, until an ending is reached",
             party: "the party’s cards along the bottom of the stage, in order, each with its picture and its gauges, beside the view during a walk; none takes them away",
             "check-party": "shows the party’s cards full screen, every gauge on them, until the player closes them",

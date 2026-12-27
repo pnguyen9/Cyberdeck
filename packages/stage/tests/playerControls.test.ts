@@ -151,49 +151,62 @@ describe('a panel opened from the menu', () => {
     })
 })
 
-describe('the map', () => {
+describe('the routes explored', () => {
     it('is offered once a choice was reached', async () => {
         const { game, controls, readUntil } = await playerOver(STORY)
 
-        expect(controls.isMapOffered.value).toBe(false)
+        expect(controls.isRoutesOffered.value).toBe(false)
         await readUntil('Next.')
         game.playback.advance()
         expect(game.playback.choice.value).not.toBeNull()
-        expect(controls.isMapOffered.value).toBe(true)
+        expect(controls.isRoutesOffered.value).toBe(true)
     })
 
     it('is offered from the start to an author testing the story, and never where the application has none', async () => {
-        expect((await playerOver(STORY, { canInspect: true })).controls.isMapOffered.value).toBe(true)
+        expect((await playerOver(STORY, { canInspect: true })).controls.isRoutesOffered.value).toBe(true)
 
         const { game, controls, readUntil } = await playerOver(STORY, { canOpenMap: false, canInspect: true })
 
         await readUntil('Next.')
         game.playback.advance()
-        expect(controls.isMapOffered.value).toBe(false)
+        expect(controls.isRoutesOffered.value).toBe(false)
     })
 
     it('is opened by the application, and so is leaving once confirmed', async () => {
         const { controls, told } = await playerOver(STORY)
 
-        controls.openMap()
+        controls.openRoutes()
         controls.leave()
         expect(told).toEqual(['map', 'leave'])
     })
+})
 
-    it('during a walk, is the dungeon map, the routes one tab away, even where the application has no map', async () => {
+describe('the dungeon map', () => {
+    it('is offered during a walk only, even where the application shows no routes', async () => {
         const walk = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
         const { game, controls, told } = await playerOver(walk, { canOpenMap: false })
 
         expect(controls.isMapOffered.value).toBe(true)
-        expect(controls.isRoutesMapOffered.value).toBe(false)
+        expect(controls.isRoutesOffered.value).toBe(false)
         controls.openMap()
         expect(game.panels.openPanel.value).toBe('map')
         expect(told).toEqual([])
-        controls.openRoutesMap()
+        controls.openRoutes()
         expect(told).toEqual(['map'])
+        expect((await playerOver(STORY, { canInspect: true })).controls.isMapOffered.value).toBe(false)
     })
 
-    it('closes the dungeon map once the walk is over', async () => {
+    it('takes the place of the Routes button for the whole walk, the routes still offered by their key and tab', async () => {
+        const walk = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
+        const { game, controls, timers } = await playerOver(walk, { canInspect: true })
+
+        expect([controls.isRoutesOffered.value, controls.isRoutesButtonShown.value, controls.walkButtons.value.map]).toEqual([true, false, 'offered'])
+        game.walk.press('forward')
+        await timers.pass(0)
+        expect([controls.isRoutesOffered.value, controls.isRoutesButtonShown.value, controls.walkButtons.value.map]).toEqual([true, true, 'hidden'])
+    })
+
+    it('closes once the walk is over', async () => {
         const walk = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
         const { game, controls, timers } = await playerOver(walk)
 
@@ -216,13 +229,11 @@ describe('a scene a walk plays', () => {
     it('keeps the Map and Party buttons shown, dimmed until the walk comes back', async () => {
         const { game, controls, timers } = await playerOver(CAMP)
 
-        expect(controls.shownWalkButtons.value).toEqual({ map: true, party: true })
-        expect([controls.isMapOffered.value, controls.isPartyOffered.value]).toEqual([true, true])
+        expect(controls.walkButtons.value).toEqual({ map: 'offered', party: 'offered' })
         game.walk.openMenu()
         await timers.pass(0)
         expect(game.playback.page.value?.text).toBe('The party rests.')
-        expect(controls.shownWalkButtons.value).toEqual({ map: true, party: true })
-        expect([controls.isMapOffered.value, controls.isPartyOffered.value]).toEqual([false, false])
+        expect(controls.walkButtons.value).toEqual({ map: 'dimmed', party: 'dimmed' })
     })
 
     it('asks an author before leaving the preview during the walk or its scenes, and no more once the walk is over', async () => {

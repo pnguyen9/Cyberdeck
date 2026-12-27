@@ -106,7 +106,7 @@ export default async function check(page, { url, serve }) {
     page.check('the end screen offers New game, then going back and the library', await endButtons(page), [
         'New game',
         '◀ Back',
-        'Map',
+        'Routes',
         '← Library',
     ])
     page.check(
@@ -139,7 +139,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'Escape while asked only cancels the question: the end screen stays, the focus back on New game',
         [await isEnded(page), await endButtons(page), await focused(page)],
-        [true, ['New game', '◀ Back', 'Map', '← Library'], 'New game'],
+        [true, ['New game', '◀ Back', 'Routes', '← Library'], 'New game'],
     )
     await page.press(' ')
     await pause(300)

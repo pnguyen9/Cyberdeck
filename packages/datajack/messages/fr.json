@@ -1,7 +1,7 @@
 {
     "app.library": "Bibliothèque",
     "app.game": "Jeu",
-    "app.progressNotRead": "La progression du jeu {gameName} n’a pas pu être lue\u00a0: sa carte et sa galerie ne peuvent pas s’ouvrir. Réessayez dans un instant.",
+    "app.progressNotRead": "La progression du jeu {gameName} n’a pas pu être lue\u00a0: ses itinéraires et sa galerie ne peuvent pas s’ouvrir. Réessayez dans un instant.",
     "app.closeProblem": "OK",
     "app.keepSafe": "Exportez votre profil de temps en temps (Exporter dans un fichier, sur l’écran des profils)\u00a0: un seul fichier conserve vos jeux, vos sauvegardes et votre progression.",
 
@@ -51,7 +51,7 @@
     "library.eraseBoth": "Les deux",
     "library.erasedSavesAndProgress": "Les sauvegardes et la progression du jeu {gameName} ont été effacées.",
     "library.erasedSaves": "Les sauvegardes du jeu {gameName} ont été effacées.",
-    "library.erasedProgress": "La progression du jeu {gameName} a été effacée\u00a0: fins, carte, galerie, pages lues et souvenirs.",
+    "library.erasedProgress": "La progression du jeu {gameName} a été effacée\u00a0: fins, itinéraires, galerie, pages lues et souvenirs.",
     "library.cancel": "Annuler",
     "library.eraseAll": "Effacer vos jeux et vos sauvegardes…",
     "library.confirmErase": "Effacer tous les jeux de votre bibliothèque\u00a0? Vos sauvegardes et votre progression restent, sauf si vous les effacez aussi. Les autres profils ne sont pas touchés.",
@@ -65,7 +65,7 @@
     "library.play": "Jouer",
     "library.storyLanguage": "Jouer en",
     "library.newGame": "Nouvelle partie",
-    "library.map": "Carte",
+    "library.routes": "Itinéraires",
     "library.gallery": "Galerie",
     "library.credits": "Crédits",
     "library.removed": "Le jeu {gameName} a été supprimé de votre bibliothèque.",

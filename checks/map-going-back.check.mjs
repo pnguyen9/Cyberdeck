@@ -28,7 +28,7 @@ export default async function check(page, { url }) {
     }
     const openMap = async () => {
         await page.evaluate(
-            `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+            `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Routes').click()`,
         )
         await page.waitFor('.map-screen')
         await pause(500)

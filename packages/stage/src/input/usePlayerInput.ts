@@ -56,6 +56,9 @@ export interface PlayerInputState {
     isTitleCardShown: () => boolean
     isSkipping: () => boolean
     isJournalOffered: () => boolean
+    /** The routes explored may be opened: the application shows them, and a choice was reached. */
+    isRoutesOffered: () => boolean
+    /** The dungeon map may be opened: during a walk. */
     isMapOffered: () => boolean
     /** The party's cards may be checked full screen: during a walk, with a party. */
     isPartyOffered: () => boolean
@@ -83,6 +86,7 @@ export interface PlayerInputCommands {
     toggleMenu: () => void
     openLog: () => void
     openSlots: (mode: 'save' | 'load') => void
+    openRoutes: () => void
     openMap: () => void
     checkParty: () => void
     toggleFullscreen: () => void
@@ -289,6 +293,11 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
                     commands.openSlots(action)
                 }
                 break
+            case 'routes':
+                if (state.isRoutesOffered()) {
+                    commands.openRoutes()
+                }
+                break
             case 'map':
                 if (state.isMapOffered()) {
                     commands.openMap()
@@ -366,7 +375,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
             return false
         }
 
-        // A key that brought the player here (Enter on a card, the map's key closing the map) is not its own.
+        // A key that brought the player here (Enter on a card, the routes' key closing them) is not its own.
         if (press.timeStamp < listeningSince || !press.isPlain) {
             return false
         }
@@ -401,6 +410,12 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
 
             if (action === 'leave' || action === openPanel.value || (openPanel.value === 'party' && isGoingBack)) {
                 panels.close()
+                return true
+            }
+
+            // The routes are a tab of the dungeon map, which their key opens too.
+            if (action === 'routes' && openPanel.value === 'map' && state.isRoutesOffered()) {
+                commands.openRoutes()
                 return true
             }
             return false

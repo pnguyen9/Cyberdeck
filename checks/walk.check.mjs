@@ -206,6 +206,22 @@ async function dungeonMap(page) {
         false,
         true,
     ])
+    await page.clickAt('.viewport .corner-map')
+    await pause(300)
+    page.check(
+        'a click on the corner map opens the dungeon map, the party where it was',
+        [await page.evaluate(`!!document.querySelector('.viewport .dungeon-map')`), await arrowOf(page, '.dungeon-map')],
+        [true, '2,2 east'],
+    )
+    await page.press('m')
+    await pause(300)
+    page.check(
+        'during the walk the menu offers the map, and no routes beside it',
+        await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')]
+    .map(button => button.textContent.trim())
+    .filter(name => ['Map', 'Routes'].includes(name))`),
+        ['Map'],
+    )
 }
 
 /** Datajack: reloading the page mid-walk and continuing, the party on the same square, facing the same way. */
