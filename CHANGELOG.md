@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.20.1 — unreleased
+## 3.21.0 — 2026-12-28
 
 ### Datajack
 - **A language picked for a game gives it settings of its own**, in the game, in its card's Settings or with *Play in* on its card: they
@@ -10,6 +10,19 @@
   bump into a wall first, which 3.20.0 brought.
 - **Hiding the text does nothing during a walk or along a street**, fights and scenes there included: the framed view is never covered
   by the text, and hiding took the party, the foes and the map away with it.
+- **A dungeon fits a phone at a larger interface size**: at 125 % and 150 %, the gauges, the map and the party's cards draw
+  smaller to stand whole beside the view, clear of the menu and the movement buttons, where they ran under them. Their text
+  makes up for it, and the menu draws its buttons closer together to stay on one row. At a choice drawn below, such as a
+  fight's moves, the menu stands just above the options, which leaves the view more room.
+- **A click or a tap on a card or a gauge shows it large**, its name and its labels whole: the party's cards, the foes' and the
+  bars in the stage's corners, in every game. Its border lights up under the pointer, as the corner map's does; a click
+  anywhere, Escape or going back closes it. At a choice picked on cards, the cards offered are still picked by a click.
+- **A long gauge label goes on several lines** in a corner of the stage, its numbers under it, where it was cut short. Beside a
+  dungeon's view it takes two at most.
+- A language that could not be kept says so and stays as it was; exporting a profile's progress leaves out a language set aside.
+
+### Samples
+- **The Candlewick Undercroft**: what Maud sells can be put on at her counter, where it waited for *Change gear* at camp.
 
 ## 3.20.0 — 2026-12-28
 

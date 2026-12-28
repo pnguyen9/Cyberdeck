@@ -52,8 +52,8 @@ export interface PlayerInputState {
     isConfirmingNewGame: () => boolean
     /** The text, choices and menu are shown. */
     isHudShown: () => boolean
-    /** A walk's or a street's view shows in its frame, over the text box, which covers none of it: hiding the text does nothing. */
-    isViewFramed: () => boolean
+    /** A walk's or a street's view is under way, framed over the text box, which covers none of it: hiding the text does nothing. */
+    isViewUnderWay: () => boolean
     isVideoPlaying: () => boolean
     isTitleCardShown: () => boolean
     isSkipping: () => boolean
@@ -314,7 +314,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
                 commands.toggleSkipping()
                 break
             case 'hideText':
-                isTextHidden.value = !state.isViewFramed()
+                isTextHidden.value = !state.isViewUnderWay()
                 break
             case 'settings':
                 panels.open('settings')
@@ -406,11 +406,12 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         }
 
         // A panel takes the keyboard: Escape (or the key that opens it) closes it, its buttons do the rest. The party's
-        // cards, a look between moves, close going back too, but by an arrow: the arrows move among the cards.
+        // cards and a close-up, looks between moves, close going back too, but by an arrow: the arrows move among the cards.
         if (openPanel.value !== 'none') {
             const isGoingBack = action === 'back' && ARROW_DIRECTIONS[press.code] === undefined
+            const isLook = openPanel.value === 'party' || openPanel.value === 'closeUp'
 
-            if (action === 'leave' || action === openPanel.value || (openPanel.value === 'party' && isGoingBack)) {
+            if (action === 'leave' || action === openPanel.value || (isLook && isGoingBack)) {
                 panels.close()
                 return true
             }

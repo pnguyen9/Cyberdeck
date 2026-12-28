@@ -41,6 +41,7 @@ const messages = useStageMessages()
 
 <style scoped>
 .corner-map {
+  scale: var(--column-scale, 1);
   position: absolute;
   width: var(--corner-map-width, 280px);
   box-sizing: border-box;
@@ -89,24 +90,28 @@ const messages = useStageMessages()
 
 /* In the band above the party's columns beside the view, the left one under the leave button. */
 .top-left {
+  transform-origin: 0 0;
   top: var(--column-band-top-left, 24px);
   left: var(--column-side, 24px);
 }
 
 .top-right {
+  transform-origin: 100% 0;
   top: var(--column-band-top, 24px);
   right: var(--column-side, 24px);
 }
 
 /* Above the row of menu buttons, so that the map hides none of them. */
 .bottom-left {
+  transform-origin: 0 100%;
   bottom: calc(var(--quick-menu-top, 357px) + 16px);
   left: var(--column-side, 24px);
 }
 
-/* Above the row of menu buttons, the walk's movement buttons standing under it. */
+/* Above the row of menu buttons and the walk's movement buttons. */
 .bottom-right {
-  bottom: calc(var(--quick-menu-top, 357px) + 16px);
+  transform-origin: 100% 100%;
+  bottom: var(--columns-bottom, 373px);
   right: var(--column-side, 24px);
 }
 </style>

@@ -229,6 +229,7 @@
     "player.restored.exact": "Partie chargée.",
     "player.restored.chapterStart": "Cette page n’existe plus dans l’histoire\u00a0: vous reprenez au début de son chapitre.",
     "player.restored.storyStart": "Ce chapitre n’existe plus dans l’histoire\u00a0: vous reprenez au début, avec vos décisions.",
+    "player.languageNotKept": "La langue du jeu n’a pas pu être changée. Réessayez dans un instant.",
     "player.skipsReadTextOnly": "Seul le texte déjà lu peut être passé.",
     "player.confirmAnswer": "Valider",
     "player.codePlaceholder": "Saisissez votre réponse",

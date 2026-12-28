@@ -48,6 +48,7 @@ describe('the player\'s layout', () => {
         expect(layout.interfaceStage.value).toEqual({ width: 1280, height: 720 })
         expect(layout.boxWidth.value).toBe(1184)
         expect(layout.textScale.value).toBe(1)
+        expect(layout.columnTextScale.value).toBe(1.5)
     })
 
     it('keeps the menu at its place on the stage, above a choice drawn below, and above the text box', () => {
@@ -57,7 +58,12 @@ describe('the player\'s layout', () => {
         shown.value = { ...shown.value, interfaceScale: 1.5 }
         expect(layout.quickMenuBottom.value).toBe(310 / 1.5)
         shown.value = { ...shown.value, isChoiceBelow: true }
+        expect(layout.quickMenuBottom.value).toBe(310 / 1.5)
+        layout.measureChoice(180)
+        expect(layout.quickMenuBottom.value).toBe(48 + 180 + 16)
+        layout.measureChoice(246)
         expect(layout.quickMenuBottom.value).toBe(310)
+        layout.measureChoice(null)
         shown.value = { ...shown.value, interfaceScale: 1, isChoiceBelow: false }
         layout.measureTextBox(300)
         expect(layout.quickMenuBottom.value).toBe(374)

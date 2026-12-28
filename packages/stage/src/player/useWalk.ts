@@ -197,6 +197,13 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             if (walking.value === null) {
                 return null
             }
+
+            // A locked door's scene led straight into another walk: that one starts still, nothing said yet.
+            if (walking.value.dungeon !== dungeon) {
+                lastOutcome.value = null
+                moves.stopMoving()
+                return null
+            }
             lastOutcome.value = outcomeWords(command, outcome)
             return motionOf(command, outcome)
         },

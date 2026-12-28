@@ -237,7 +237,8 @@ a new notion gets its word here before it gets code.
 | Gallery | The illustrations a profile has seen. | |
 | Skip, Auto | Passing text already read; moving on by itself. | |
 | Settings | The profile's, or a game's own once chosen for it. | `PlayerSettings` |
-| Interface size | How much larger a game's text box, menu, choices, gauges and panels are drawn, and Datajack's own screens; the stage's pictures keep their size. The text is drawn at this size or the text size, whichever is larger. | `PlayerSettings.interfaceScale` |
+| Close-up | A card or a gauge of the stage shown large over it, its name and labels whole, once clicked or tapped. | `useCloseUp`, `CloseUpPanel` |
+| Interface size | How much larger a game's text box, menu, choices, gauges and panels are drawn, and Datajack's own screens; the stage's pictures keep their size. The text is drawn at this size or the text size, whichever is larger. Beside a dungeon's or a street's framed view, the gauges, the corner map and the party's cards draw smaller where the room is short, to stand clear of the menu, their text making up for it. | `PlayerSettings.interfaceScale` |
 | Menu | The row of buttons over the text box while a story plays: Back, Log, Journal, Save, Load, Auto, Skip, Routes (Map, the dungeon map, during a walk), Party (during a walk with a party), Settings, and ☰ at its end, which folds and unfolds them unless they are always shown. | `PlayerView` |
 | Menu buttons | How the menu shows its buttons: always shown; shown or folded by hand (the default), ☰ at the end of the row folding and unfolding them, as the player leaves them; or shown when needed, folded until ☰ unfolds them for one use. Folded, only ☰ is left, glowing while auto mode or skipping runs, and every key still works. | `PlayerSettings.menuButtons`, `menuFolded` |
 | Remembered option | With *Remember the option I picked* on, the option at the place the player picked last, focused as a choice's options appear (the last option when there are fewer), so that Enter repeats the last action. | `PlayerSettings.rememberOption`, `useRememberedOption` |
@@ -1543,7 +1544,7 @@ imports each sample the normal way and compares every page's end.
   buildings (`as a street of shopfront`): the chandlery gives the quest, a fresh candle and twelve wax pennies, and
   sells jars of salve, Maud's smithy sells a better weapon and armour for each member, two of each (picked by member,
   then ware, the wares bought kept in a `decision multi` filled by copying the ware picked, `[set: Gear = {Ware}]`),
-  the inn heals, the door leads down. The party shares a level, 1 to 6, reached with the experience of the foes beaten,
+  put on at the counter or later at camp, the inn heals, the door leads down. The party shares a level, 1 to 6, reached with the experience of the foes beaten,
   who also leave wax pennies; each level adds health to every member and strength to every blow, the Party button showing
   the party's experience under the level reached (`[gauge: XP / {Next XP} blue numbers on the party = Level {Level}]`). Four floors, each a dungeon of corridors with
   its own wall set (`walls of brick`, `walls of vault`, `walls of tile`, `walls of comb`), its own music and a corner

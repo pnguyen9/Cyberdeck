@@ -8,6 +8,7 @@ import { usePlayer } from '../player/usePlayer'
 import BacklogPanel from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import ChoiceMenu from './ChoiceMenu.vue'
+import CloseUpPanel from './CloseUpPanel.vue'
 import GridMenu from './GridMenu.vue'
 import SaveLoadPanel from './SaveLoadPanel.vue'
 import SettingsPanel from './SettingsPanel.vue'
@@ -29,7 +30,7 @@ import StageNotice from './StageNotice.vue'
 import PartyPanel from './PartyPanel.vue'
 import LeaveButton from './LeaveButton.vue'
 import LeaveQuestion from './LeaveQuestion.vue'
-import { SIDE_MARGIN, VIEW_BORDER } from '../player/framedLayout'
+import { framedStyle } from '../player/framedLayout'
 
 const props = defineProps<{
     story: PlayableStory
@@ -66,12 +67,13 @@ const settings = defineModel<PlayerSettings>('settings', { required: true })
 
 const stageLayers = useTemplateRef<InstanceType<typeof StageLayers>>('stageLayers')
 const cardRows = useTemplateRef<InstanceType<typeof CardRows>>('cardRows')
+const stageChoiceMenu = useTemplateRef<InstanceType<typeof ChoiceMenu>>('stageChoiceMenu')
 const cardsChoiceMenu = useTemplateRef<InstanceType<typeof ChoiceMenu>>('cardsChoiceMenu')
 const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
 const leaveButton = useTemplateRef<{ $el: HTMLElement }>('leaveButton')
-const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler, escapeKey } = usePlayer({
+const { game, controls, layout, shown, closeUp, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler, escapeKey } = usePlayer({
     props,
     settings,
     outputs: outputsTelling(emit),
@@ -79,9 +81,11 @@ const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, o
         viewport: useTemplateRef<HTMLElement>('viewport'),
         textBox: () => textBox.value?.$el,
         quickMenu: () => quickMenu.value?.$el,
+        choiceMenu: () => (cardsChoiceMenu.value ?? stageChoiceMenu.value)?.element() ?? undefined,
         leaveButton: () => leaveButton.value?.$el,
         stageLayers: () => stageLayers.value,
         partyRow: () => cardRows.value?.party() ?? null,
+        partyColumns: () => cardRows.value?.partyColumns() ?? [],
         foesRow: () => cardRows.value?.foes() ?? null,
         endScreen: () => endScreen.value,
         choiceBackOut: () => cardsChoiceMenu.value?.cancelButton() ?? null,
@@ -157,19 +161,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 '--party-above': `${partyRoom.above}px`,
                 '--party-below': `${partyRoom.below}px`,
                 '--leave-button-clearance': `${leaveButtonClearance}px`,
-                '--view-left': `${framed.window.left}px`,
-                '--view-top': `${framed.window.top}px`,
-                '--view-width': `${framed.window.width}px`,
-                '--view-height': `${framed.window.height}px`,
-                '--view-border': `${VIEW_BORDER}px`,
-                '--pad-room': `${framed.padRoom}px`,
-                '--pad-button': `${framed.padButton}px`,
-                '--column-width': `${framed.columnWidth}px`,
-                '--column-side': `${SIDE_MARGIN}px`,
-                '--column-band-top': `${framed.bandTop}px`,
-                '--column-band-top-left': `${framed.leftBandTop}px`,
-                '--column-cards-top': `${framed.cardsTop}px`,
-                '--corner-map-width': `${framed.mapWidth}px`,
+                ...framedStyle(framed, layout.columnTextScale.value),
             }"
             @click="gestures.onClick"
             @contextmenu="gestures.onContextMenu"
@@ -203,6 +195,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                     :less-motion="lessMotion"
                     :is-beside-view="viewWindow !== null"
                     @sizes="layout.measureGauges"
+                    @enlarge="closeUp.openGauge"
                 />
             </StageLayers>
             <VideoScreen
@@ -248,6 +241,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             />
             <ChoiceMenu
                 v-if="choiceMenu !== null && choiceMenu.choice.onCards === undefined"
+                ref="stageChoiceMenu"
                 :key="choiceMenu.choice.id"
                 v-bind="choiceMenu"
                 @choose="controls.chooseOption"
@@ -302,6 +296,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 @point="game.cardTargets.point"
                 @focus="game.cardTargets.noteFocus"
                 @blur="game.cardTargets.noteBlur"
+                @enlarge="closeUp.openCard"
             />
             <!-- A choice picked on cards comes after them, so that Tab goes from the cards to its button backing out, Shift+Tab back. -->
             <ChoiceMenu
@@ -351,6 +346,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :shows-keys="settings.showKeys"
                 :menu-buttons="settings.menuButtons"
                 :is-folded="isMenuFolded"
+                :is-narrow="viewWindow !== null && interfaceScale > 1"
                 :running="running"
                 :can-go-back="canGoBackNow"
                 :is-game-locked="isGameLocked"
@@ -437,6 +433,12 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :shows-keys="settings.showKeys"
                 @close="panels.close"
                 @reorder="orderParty"
+            />
+            <CloseUpPanel
+                v-if="openPanel === 'closeUp' && closeUp.shown.value !== null"
+                :close-up="closeUp.shown.value"
+                :shows-keys="settings.showKeys"
+                @close="panels.close"
             />
             <SaveLoadPanel
                 v-if="openPanel === 'save' || openPanel === 'load'"

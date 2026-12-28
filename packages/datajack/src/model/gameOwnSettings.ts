@@ -3,6 +3,6 @@ export interface GameOwnSettings {
     hasOwn: (gameId: string) => boolean
     /** Gives a game settings of its own, or has it follow the profile's, its own set aside. */
     chooseOwn: (gameId: string, isOwn: boolean) => void
-    /** Gives a game whose language was picked settings of its own, unless the player set them aside. */
+    /** Gives a game whose language was picked by an earlier version settings of its own, unless the language was set aside with them. */
     ownForLanguage: (gameId: string) => void
 }

@@ -332,6 +332,20 @@ describe('a locked door bumped into', () => {
         silent.walk.press('forward')
         expect(silent.walk.motion.value).toBe('bump')
     })
+
+    it('starts the walk its scene leads to still and silent, a key held stopping there', async () => {
+        const { walk, timers, runtime } = walkTheCellar({ story: [
+            '[decision: Key = Found | Lost]', '[dungeon: Gate]', '# # # #', '# S R #', '# # # #', '[end]', '[at R: door, locked until Key is Found, play Fall]',
+            '[dungeon: Pit]', '# # # #', '# S . #', '# # # #', '[end]',
+            '# In', '[walk: Gate from S facing east]', '# Scene: Fall', '[walk: Pit from S facing east]',
+        ] })
+
+        walk.hold('forward')
+        expect(runtime.snapshot.step).toMatchObject({ type: 'walk', dungeon: { name: 'Pit' } })
+        expect([walk.motion.value, walk.caption.value]).toEqual([null, ''])
+        await timers.pass(2 * REPEAT_MILLISECONDS)
+        expect(Object.values(runtime.snapshot.dungeons ?? {}).at(-1)?.square).toEqual({ column: 2, row: 2 })
+    })
 })
 
 describe('the end of a move', () => {

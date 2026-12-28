@@ -417,7 +417,7 @@ Wren l’enveloppe dans sa besace. Bougies de rechange : {Spare candles}. Sous 
 [else]
 — Maud : Vous voilà revenus en un seul morceau. Voyons ce que les caves vous ont payé.
 [end]
-Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe à la halte : choisissez « Changer d’équipement », puis qui le porte.
+Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe ici, ou plus tard à la halte, par « Changer d’équipement ».
 [loop]
 [choice: Fitting]
 > Pour Wren (actuellement : {Wren wields}, {Wren wears}) = Wren
@@ -474,6 +474,13 @@ Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe à la halte�
 [sound: chime]
 — Maud : Marché conclu : {Ware}. Prenez le temps de vous y faire avant de vous y fier.
 Sous de cire restants : {Pennies}.
+[choice: Fit]
+> {Fitting} s’équipe tout de suite = Now
+> Garder pour la halte = Later [cancel]
+[if: Fit is Now]
+[set: Outfit = {Fitting}]
+[play: Equip]
+[end]
 [else]
 — Maud : C’est {Price} sous, et votre bourse en contient {Pennies}. Allez voir ce que les caves vous doivent.
 [end]

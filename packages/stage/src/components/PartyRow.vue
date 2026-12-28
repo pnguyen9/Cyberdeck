@@ -5,6 +5,7 @@ import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
 import CardName from './CardName.vue'
 import CardPortrait from './CardPortrait.vue'
+import EnlargeButton from './EnlargeButton.vue'
 import GaugeBar from './GaugeBar.vue'
 
 /**
@@ -36,9 +37,9 @@ withDefaults(defineProps<{
 }>(), { above: 0, side: null, targetKeys: () => [], highlightedKey: null, isHighlightShown: false, targetsLabel: '', announcement: '' })
 /**
  * `blur`: whether the focus went to another element; false when the page itself took it. `point`: the pointer came over
- * a card offered, by its key, or left it (null).
+ * a card offered, by its key, or left it (null). `enlarge`: a card no choice offers was clicked, by its key.
  */
-const emit = defineEmits<{ pick: [key: string]; point: [key: string | null]; focus: []; blur: [isToElement: boolean] }>()
+const emit = defineEmits<{ pick: [key: string]; point: [key: string | null]; focus: []; blur: [isToElement: boolean]; enlarge: [key: string] }>()
 
 const { elements } = usePlayerSurroundings()
 /** The card under the pointer, by its key, whose name shows whole: the button taking the pick may cover the name. */
@@ -110,6 +111,10 @@ defineExpose({
                 @focus="emit('focus')"
                 @blur="emit('blur', $event.relatedTarget !== null)"
             />
+            <EnlargeButton
+                v-else
+                @enlarge="emit('enlarge', card.key)"
+            />
             <CardPortrait :card="card" />
             <div class="details">
                 <CardName
@@ -171,7 +176,8 @@ defineExpose({
 /*
  * Beside a walk's or a street's view, a column of cards on either side, both starting at the same height, under the
  * band that holds what stands in the top corners (gauges, the corner map); the movement buttons stand under the right one.
- * The cards of a column are as tall as its tallest, a name on two lines included, and as wide as the column.
+ * The cards of a column are as tall as its tallest, a name on two lines included, and as wide as the column, which is
+ * drawn smaller, from its top outer corner, when the room above the menu asks for it.
  */
 .beside {
   top: var(--column-cards-top);
@@ -182,20 +188,26 @@ defineExpose({
   align-content: start;
   width: var(--column-width);
   transform: none;
+  scale: var(--column-scale, 1);
+  --text-scale: var(--column-text-scale, 1);
 }
 
 .beside.left {
   left: var(--column-side);
+  transform-origin: 0 0;
 }
 
 .beside.right {
   right: var(--column-side);
+  transform-origin: 100% 0;
 }
 
 /* A name shown whole spans the card inside its padding, over the picture. */
 .card {
   --card-name-left: 8px;
   --card-name-right: 12px;
+  /* Over the card's own border. */
+  --enlarge-inset: -3px;
 
   position: relative;
   display: flex;
@@ -282,6 +294,17 @@ defineExpose({
 .card-gauge :deep(.heading) {
   margin-bottom: 4px;
   font-size: calc(20px * var(--text-scale, 1));
+}
+
+/* One line, for as many gauges as a card holds: the close-up shows a label cut short whole. */
+.card-gauge :deep(.label) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-gauge :deep(.heading) {
+  flex-wrap: nowrap;
 }
 
 .card-gauge :deep(.track) {

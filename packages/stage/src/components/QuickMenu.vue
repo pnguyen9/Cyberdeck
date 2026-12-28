@@ -16,6 +16,8 @@ const props = defineProps<{
     /** When ☰ is offered: never while the buttons are always shown. */
     menuButtons: MenuButtons
     isFolded: boolean
+    /** Draws the buttons closer together, where the interface is drawn large beside a framed view. */
+    isNarrow: boolean
     /** What moves the story by itself, if anything: ☰ glows and tells screen readers. */
     running: RunningMode
     canGoBack: boolean
@@ -76,6 +78,7 @@ watch(() => props.isFolded, isFolded => {
     <div
         ref="menu"
         class="quick-menu"
+        :class="{ narrow: isNarrow }"
     >
         <div
             v-if="!isFolded"
@@ -213,6 +216,12 @@ watch(() => props.isFolded, isFolded => {
   bottom: calc(48px + var(--party-below, 0px));
 }
 
+/* A second row would take its height from the framed view. */
+.quick-menu.narrow,
+.narrow .menu-buttons {
+  gap: 8px;
+}
+
 .menu-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -233,6 +242,11 @@ watch(() => props.isFolded, isFolded => {
   font: 24px/1.2 system-ui, sans-serif;
   color: #9eeaff;
   cursor: pointer;
+}
+
+.narrow .quick-button {
+  padding-inline: 10px;
+  font-size: 20px;
 }
 
 .quick-button:hover:not(:disabled),

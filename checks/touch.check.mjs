@@ -17,33 +17,11 @@ import {
     pause,
     shownStep,
 } from './harness.mjs'
+import { emulatePhone } from './phone.mjs'
 
 export const app = 'datajack'
 
 const minesweeper = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample', 'minigames', 'minesweeper')
-
-/** A phone of 844 × 390 CSS pixels, sideways or upright, whose screen is touched rather than pointed at. */
-async function emulatePhone(page, orientation) {
-    const isLandscape = orientation === 'landscape'
-
-    await page.send('Emulation.setDeviceMetricsOverride', {
-        width: isLandscape ? 844 : 390,
-        height: isLandscape ? 390 : 844,
-        deviceScaleFactor: 2,
-        mobile: true,
-        screenOrientation: isLandscape ? { type: 'landscapePrimary', angle: 90 } : { type: 'portraitPrimary', angle: 0 },
-    })
-    await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
-    await page.send('Emulation.setEmulatedMedia', {
-        features: [
-            { name: 'hover', value: 'none' },
-            { name: 'pointer', value: 'coarse' },
-            { name: 'any-hover', value: 'none' },
-            { name: 'any-pointer', value: 'coarse' },
-        ],
-    })
-    await pause(400)
-}
 
 /** A finger as the touch screen sends it: down, along the points, and lifted. */
 async function touch(page, points, holdMilliseconds = 40) {

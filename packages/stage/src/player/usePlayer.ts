@@ -17,7 +17,8 @@ import { useFilledStage, useFullscreen } from './stageWindow'
 import { usePlayerControls, type PlayerControls } from './usePlayerControls'
 import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
-import { useShownParts } from './useShownParts'
+import { useCloseUp } from './useCloseUp'
+import { isDrawnBelow, useShownParts } from './useShownParts'
 import { foesPlace, partyPlace, rowCards, type FoesPlace, type PartyPlace } from './partyCards'
 import { listText } from '../i18n/listText'
 import { gaugeRow } from './gaugeLayout'
@@ -49,7 +50,7 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
     const isTouchScreen = useMediaQuery(useMediaQueries(), TOUCH_SCREEN_QUERY)
     const layout = usePlayerLayout({
         settings: () => settings.value,
-        isChoiceBelow: () => game.playback.choice.value !== null && (game.playback.choice.value.below === true || places.isViewFramed()),
+        isChoiceBelow: () => isDrawnBelow(game.playback.choice.value, places.isViewFramed(), game.screen.keptPage.value),
         isMenuFolded: () => controls.menuFolding.isMenuFolded.value,
         hasGauges: () => game.gauges.value.some(gauge => !gauge.onParty),
         grid: () => game.grid.value?.grid ?? null,
@@ -66,13 +67,23 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
         isTouchScreen: () => isTouchScreen.value,
     })
     const textBoxSize = useObservedSize(parts.textBox)
+    const choiceSize = useObservedSize(parts.choiceMenu)
     const quickMenuSize = useObservedSize(parts.quickMenu)
     const partyRowSize = useObservedSize(() => parts.partyRow()?.element())
+    const leftColumnSize = useObservedSize(() => parts.partyColumns()[0])
+    const rightColumnSize = useObservedSize(() => parts.partyColumns()[1])
     const foesRowSize = useObservedSize(() => parts.foesRow()?.element())
 
     watch(textBoxSize, size => layout.measureTextBox(size?.height ?? null))
+    watch(choiceSize, size => layout.measureChoice(size?.height ?? null))
     watch(quickMenuSize, size => layout.measureQuickMenu(size?.height ?? null))
     watch(partyRowSize, size => layout.measurePartyRow(size?.height ?? null))
+    watch([leftColumnSize, rightColumnSize], ([left, right]) => {
+        // Hidden under a panel, the columns keep their room: the view behind is not drawn anew.
+        if (left !== null || right !== null || game.panels.openPanel.value === 'none') {
+            layout.measurePartyColumns(Math.max(left?.height ?? 0, right?.height ?? 0))
+        }
+    })
     watch(foesRowSize, size => layout.measureFoesRow(size?.height ?? null))
     return { layout, scale: computed(() => stageFit.value.scale) }
 }
@@ -89,7 +100,14 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
     const cardsOf = (row: CardRow) =>
         rowCards(row, playback.snapshot.value.stage, game.gauges.value, game.session.catalog, game.messages.value.player)
 
-    return useShownParts({
+    const closeUp = useCloseUp({
+        cards: () => [...cardsOf('party'), ...cardsOf('foes')],
+        gauges: () => game.gauges.value,
+        messages: () => game.messages.value.player,
+        panels,
+    })
+
+    const shown = useShownParts({
         snapshot: () => playback.snapshot.value,
         counters: () => options.props.story.project.counters,
         isHudShown: () => playback.isHudShown.value,
@@ -115,6 +133,8 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
         menuRight: () => keepsPadRoom() ? Math.max(layout.menuRight.value, layout.framed.value.padRoom) : layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,
     })
+
+    return { shown, closeUp }
 }
 
 /**
@@ -141,7 +161,7 @@ export function usePlayer(options: PlayerOptions) {
     const shownFoesPlace = computed(() => game.playback.isHudShown.value ? foesPlace(game.playback.snapshot.value.stage, isViewFramed.value) : null)
     const places: RowPlaces = { party: () => shownPartyPlace.value, foes: () => shownFoesPlace.value, isViewFramed: () => isViewFramed.value }
     const { layout, scale } = usePlayerFrame(options, game, controls, places)
-    const shown = usePlayerShownParts(options, game, layout, places)
+    const { shown, closeUp } = usePlayerShownParts(options, game, layout, places)
     const framing = {
         /** The framed view's window, which the stage's scene is drawn in during a walk or a street; null for the whole stage. */
         viewWindow: computed(() => isViewFramed.value ? layout.framed.value.window : null),
@@ -166,7 +186,7 @@ export function usePlayer(options: PlayerOptions) {
     onMounted(game.session.start)
     onScopeDispose(dungeonViews.end)
     return {
-        game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler: surroundings.scheduler,
+        game, controls, layout, shown, closeUp, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler: surroundings.scheduler,
         escapeKey: useKeyName('Escape'),
     }
 }

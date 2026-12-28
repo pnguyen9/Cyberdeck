@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { hasJournal, languagesOf } from '@cyberdeck/core'
 import type { BacklogLine } from './useBacklogPanel'
 import { usePlayerInput } from '../input/usePlayerInput'
@@ -32,23 +32,36 @@ export function usePlayerControls(
     const { runtime } = session
     const { snapshot, decide, isAuto, isSkipping, toggleAuto, takeOverFromAuto } = playback
     const bindings = computed(() => settings.value.bindings)
+    /** The language just picked, until it is kept. */
+    const languagePicked = shallowRef<{ language: string } | null>(null)
     /**
      * The language the next new game plays in: the one the player picked, or the one the application gives such a game.
      * The one picked is among the game's own settings: a game following the profile's leaves it aside.
      */
     const chosenLanguage = computed(() => languageKept(
         languagesOf(props.story.project),
-        props.settingsOf === 'profile' ? undefined : playerProgress.progress.value.language,
+        languagePicked.value?.language ?? (props.settingsOf === 'profile' ? undefined : playerProgress.progress.value.language),
         props.defaultLanguage ?? props.story.project.locale,
     ))
     /** The language menu of the Settings panel, for a game of several languages, when the application lets the player choose. */
     const languageMenu = computed(() =>
         props.defaultLanguage === undefined ? null : gameLanguageMenu(languagesOf(props.story.project), chosenLanguage.value))
 
-    /** A language picked for the game gives it settings of its own. */
-    function pickLanguage(language: string) {
-        outputs.ownSettings(true)
-        playerProgress.recordLanguage(language)
+    /** A language picked for the game gives it settings of its own, once it is kept. The menu shows it at once. */
+    async function pickLanguage(language: string) {
+        const picked = { language }
+
+        languagePicked.value = picked
+
+        if (await playerProgress.recordLanguage(language)) {
+            outputs.ownSettings(true)
+        } else {
+            game.showNotice(game.messages.value.player.languageNotKept)
+        }
+
+        if (languagePicked.value === picked) {
+            languagePicked.value = null
+        }
     }
 
     const newGameQuestion = useNewGameQuestion({
@@ -175,7 +188,7 @@ export function usePlayerControls(
         state: {
             isConfirmingNewGame: () => newGameQuestion.isConfirmingNewGame.value,
             isHudShown: () => playback.isHudShown.value,
-            isViewFramed: () => game.isViewFramed.value,
+            isViewUnderWay: game.isViewUnderWay,
             isVideoPlaying: () => cues.playingVideo.value !== null,
             isTitleCardShown: () => playback.titleCard.value !== null,
             isSkipping: () => isSkipping.value,

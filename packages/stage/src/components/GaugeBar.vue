@@ -44,23 +44,25 @@ defineProps<{ gauge: GaugeRow }>()
   font-family: Gelasio, Georgia, 'Times New Roman', serif;
 }
 
+/* Read whole: a long label takes as many lines as it needs, the numbers under it once it leaves them no room. */
 .heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 16px;
+  gap: 0 8px;
   margin-bottom: 10px;
   font-size: calc(30px * var(--text-scale, 1));
 }
 
 .label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .numbers {
   flex: none;
+  margin-left: auto;
   font-variant-numeric: tabular-nums;
   opacity: 0.85;
 }

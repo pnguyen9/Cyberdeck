@@ -72,8 +72,8 @@ export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
             }
         },
     })
-    const { entries, progressByGame, refresh, play } = games
-    const files = useLibraryFiles({ ...dependencies, profileId, entries, progressByGame, refresh, play, status })
+    const { entries, progressFollowed, refresh, play } = games
+    const files = useLibraryFiles({ ...dependencies, profileId, entries, progressByGame: progressFollowed, refresh, play, status })
     const folderGames = gamesFolder === null
         ? null
         : useGamesFolder({ ...dependencies, ...gamesFolder, profileId, entries, isLoaded: games.isLoaded, refresh, status })

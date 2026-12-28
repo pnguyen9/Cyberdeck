@@ -323,7 +323,7 @@ async function buySabre(page, seen) {
     page.check('Maud greets the party and offers to fit out each member, telling what each wears, the purse beside the way out', [
         seen.pages.at(-1), await options(page),
     ], [
-        'Wax pennies in the purse: 12. What you buy is put on at camp: pick Change gear, then who wears it.',
+        'Wax pennies in the purse: 12. What you buy is put on here, or later at camp under Change gear.',
         [
             'Something for Wren (now: wick knife, canvas apron)', 'Something for Bryn (now: watch sword, watch tabard)',
             'Something for Garran (now: old war-axe, old gambeson)', 'Back to the lane (purse: 12)',
@@ -337,6 +337,10 @@ async function buySabre(page, seen) {
     await pause(600)
     await page.screenshot('smithy-buy')
     await clickOption(page, 'Night-watch sabre, strike +2: 12 pennies')
+    await playOn(page, seen, hasOptions)
+    page.check('what is bought is offered to put on at once, or to keep for the camp', await options(page), ['Bryn puts it on now', 'Keep it for camp'])
+    await pause(600)
+    await clickOption(page, 'Keep it for camp')
     await playOn(page, seen, hasOptions)
     page.check('the sabre costs Hesper\'s twelve pennies, and Bryn\'s other wares are offered again, the purse emptied', [
         seen.pages.slice(-2), await options(page),

@@ -5,6 +5,7 @@ const BARE: FramedLayoutInput = {
     stage: { width: 1920, height: 1080 },
     quickMenuTop: 357,
     gauges: {},
+    cardsHeight: 0,
     mapCorners: [],
     cornerMap: null,
     leaveButtonReach: 0,
@@ -64,6 +65,30 @@ describe('the framed view\'s layout', () => {
         expect(under.cardsTop).toBe(72 + 90 + 16)
         expect(framedLayout({ ...BARE, leaveButtonReach: 64 }).cardsTop).toBe(72)
         expect(framedLayout({ ...BARE, leaveButtonReach: 12 }).leftBandTop).toBe(32)
+    })
+
+    it('draws the columns smaller when they would reach the menu or the movement buttons, the view taking the width they leave', () => {
+        const crowded: FramedLayoutInput = {
+            ...BARE, stage: { width: 1280, height: 720 }, quickMenuTop: 317, leaveButtonReach: 80,
+            gauges: { 'top left': { width: 280, height: 200 } }, mapCorners: ['top right'], cardsHeight: 230,
+        }
+        const layout = framedLayout(crowded)
+
+        expect(layout.columnScale).toBeCloseTo((720 - 317 - 16 - 88) / (200 + 16 + 230))
+        expect(layout.cardsTop + 230 * layout.columnScale).toBeCloseTo(720 - 317 - 16)
+        expect(layout.window.left - 10).toBeGreaterThanOrEqual(24 + 280 * layout.columnScale + 16)
+        expect(framedLayout({ ...crowded, stage: BARE.stage }).columnScale).toBe(1)
+        expect(framedLayout({ ...crowded, cardsHeight: 2000 }).columnScale).toBeCloseTo((720 - 317 - 16 - 88) / 2216)
+    })
+
+    it('fits a column whose cards start under the other column\'s band, down to its bottom corner', () => {
+        const layout = framedLayout({
+            ...BARE, stage: { width: 1280, height: 720 }, quickMenuTop: 254,
+            gauges: { 'top right': { width: 280, height: 200 } }, mapCorners: ['bottom left'], cardsHeight: 230,
+        })
+
+        expect(layout.columnsBottom).toBe(48 + 3 * 72 + 2 * 8 + 16)
+        expect(layout.cardsTop + (230 + 16 + 200) * layout.columnScale).toBeLessThanOrEqual(720 - layout.columnsBottom + 0.01)
     })
 
     it('leaves the movement buttons their room, a fingertip\'s size on a touch screen drawn small, the view above them', () => {

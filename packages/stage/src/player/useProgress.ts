@@ -8,6 +8,7 @@ import { shallowRef, type Ref } from 'vue'
 import {
     emptyProgress,
     makesMapPoints,
+    omit,
     recordChoiceReached,
     recordEndReached,
     recordIllustrationSeen,
@@ -65,8 +66,8 @@ export interface PlayerProgress {
     forgetPendingIfUndone: () => void
     /** A save resumed: the option it was reached by, and how many options its playthrough had picked. */
     arriveBy: (option: PendingOption | null, choiceCount: number) => void
-    /** Keeps the language the player picked for the game, which its next new game plays in. */
-    recordLanguage: (language: string) => void
+    /** Keeps the language the player picked for the game, which its next new game plays in. False, the one before staying, when it could not be written. */
+    recordLanguage: (language: string) => Promise<boolean>
     /** A value an author changed by hand: what the profile remembers or has seen follows it. */
     recordHeldChange: (change: HeldChange) => void
     /** Settles once every change asked so far is written. */
@@ -86,29 +87,47 @@ export function useProgress(dependencies: ProgressDependencies): PlayerProgress 
      * Written one change after the other, so that a new game waiting for the last starts with the
      * lasting values read back from there, the ending just reached included.
      */
-    let progressWriting: Promise<unknown> = Promise.resolve()
+    let progressWriting: Promise<boolean> = Promise.resolve(true)
     let isUnread = false
+    /** The language written last, which one that could not be written gives its place back to. */
+    let languageWritten: string | undefined
 
-    function writeProgress(recorded: ProgressData) {
+    function writeProgress(recorded: ProgressData): Promise<boolean> {
         if (isUnread) {
-            return
+            return Promise.resolve(false)
         }
         progressWriting = progressWriting
             .then(() => saveStore().writeProgress(story().project.id, recorded))
             .catch(() => false)
+        return progressWriting
     }
 
     /** Keeps what the profile has reached, written when it changed. */
     function keepProgress(recorded: ProgressData) {
         if (recorded !== progress.value) {
             progress.value = recorded
-            writeProgress(recorded)
+            void writeProgress(recorded)
         }
+    }
+
+    async function recordLanguage(language: string): Promise<boolean> {
+        progress.value = { ...progress.value, language }
+
+        if (await writeProgress(progress.value)) {
+            languageWritten = language
+            return true
+        }
+
+        if (progress.value.language === language) {
+            progress.value = { ...omit(progress.value, 'language'), ...languageWritten === undefined ? {} : { language: languageWritten } }
+        }
+        return false
     }
 
     async function load() {
         try {
             progress.value = await saveStore().readProgress(story().project.id) ?? progress.value
+            languageWritten = progress.value.language
             isUnread = false
         } catch (error) {
             isUnread = true
@@ -193,7 +212,7 @@ export function useProgress(dependencies: ProgressDependencies): PlayerProgress 
             pendingOption = option
             pendingChoiceCount = choiceCount
         },
-        recordLanguage: language => keepProgress({ ...progress.value, language }),
+        recordLanguage,
         recordHeldChange,
         writing: () => progressWriting,
     }

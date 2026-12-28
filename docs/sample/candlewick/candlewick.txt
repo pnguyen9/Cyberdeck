@@ -80,6 +80,7 @@
 [decision: Slot = Weapon | Armour]
 [decision: Fitting = Wren | Bryn | Garran | Corin | Leave]
 [decision: Outfit = Wren | Bryn | Garran | Corin | Back]
+[decision: Fit = Now | Later]
 [decision: Purchase = Salve | Spare | Leave]
 [decision: Forge = Met]
 [decision: Seals = Seen | Open]
@@ -531,7 +532,7 @@ Wren wraps it in the satchel. Spare candles: {Spare candles}. Wax pennies left: 
 [else]
 — Maud: Back in one piece. Let's see what the cellars paid you.
 [end]
-Wax pennies in the purse: {Pennies}. What you buy is put on at camp: pick Change gear, then who wears it.
+Wax pennies in the purse: {Pennies}. What you buy is put on here, or later at camp under Change gear.
 [loop]
 [choice: Fitting]
 > Something for Wren (now: {Wren wields}, {Wren wears}) = Wren
@@ -588,6 +589,13 @@ Wax pennies in the purse: {Pennies}. What you buy is put on at camp: pick Change
 [sound: chime]
 — Maud: The {Ware}, then. Wear it in before you trust it.
 Wax pennies left: {Pennies}.
+[choice: Fit]
+> {Fitting} puts it on now = Now
+> Keep it for camp = Later [cancel]
+[if: Fit is Now]
+[set: Outfit = {Fitting}]
+[play: Equip]
+[end]
 [else]
 — Maud: That's {Price} pennies, and your purse holds {Pennies}. Go and see what the cellars owe you.
 [end]

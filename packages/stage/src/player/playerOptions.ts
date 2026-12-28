@@ -66,11 +66,15 @@ export interface PlayerScreenParts {
     viewport: Readonly<Ref<HTMLElement | null>>
     textBox: () => HTMLElement | undefined
     quickMenu: () => HTMLElement | undefined
+    /** The options of a choice, whose height the menu stands above when they are drawn below. */
+    choiceMenu: () => HTMLElement | undefined
     /** The button leaving the game, over the viewport's top left corner, which the framed view's left column stays under. */
     leaveButton: () => HTMLElement | undefined
     stageLayers: () => { animate: (target: StageEffectTarget, animation: StageAnimation) => void } | null
     /** The party's cards, whose member an effect aimed at its character moves too, and whose row the layout makes room for. */
     partyRow: () => CardRowPart | null
+    /** The party's columns beside a framed view, left then right, whose height the layout fits: undefined while they are not drawn. */
+    partyColumns: () => readonly (HTMLElement | undefined)[]
     /** The foes' cards, likewise, an effect aimed at a lettered foe moving its card alone. */
     foesRow: () => CardRowPart | null
     endScreen: () => { focusQuestion: () => void; focusAsker: () => void } | null

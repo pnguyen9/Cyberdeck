@@ -336,7 +336,7 @@ A counter can also show on the stage, as a bar: health in a fight, trust, the ai
 [gauge: HP / {MaxHP} bottom right numbers = {Hero}]
 ```
 
-The bar shows `HP` out of `MaxHP`, which can be a counter in braces or a plain number, in a corner: `top left` unless you say `top right`, `bottom left` or `bottom right`. `numbers` writes “18 / 30” beside it, and what comes after `=` is the name shown on it, here the hero's; without one, it shows the counter's name. The bar follows the counter, sliding as it changes, until you take it away with `[gauge: HP none]`, or every bar at once with `[gauge: none]`. A new `[gauge]` for the same counter replaces its bar, name and corner included. By default it goes from green to gold to red as it empties, like health; a colour after the corner keeps it that one colour: `green`, `blue`, `red`, `gold`, `purple` or `pink`.
+The bar shows `HP` out of `MaxHP`, which can be a counter in braces or a plain number, in a corner: `top left` unless you say `top right`, `bottom left` or `bottom right`. `numbers` writes “18 / 30” beside it, and what comes after `=` is the name shown on it, here the hero's; without one, it shows the counter's name. The bar follows the counter, sliding as it changes, until you take it away with `[gauge: HP none]`, or every bar at once with `[gauge: none]`. A new `[gauge]` for the same counter replaces its bar, name and corner included. By default it goes from green to gold to red as it empties, like health; a colour after the corner keeps it that one colour: `green`, `blue`, `red`, `gold`, `purple` or `pink`. Players click or tap a bar to see it large.
 
 Some counters come from the player's clock, ready to use without declaring them: `hour` (0 to 23), `weekday` (1 for Monday to 7 for Sunday), `time away`, the minutes since they last played, and `now`, the time in seconds. For example, `[if: hour >= 22 or hour < 6]` can put a character to sleep at night, `[if: time away > 1440]` can welcome players back after a day away, and `[set: Start = {now}]`, then later `[set: Took = {now}]` and `[add: Took -{Start}]`, times how long a puzzle took them.
 
@@ -1195,7 +1195,7 @@ During a walk or a street, the cards stand in two columns either side of the fra
 [party: Wren, hidden while walking]
 ```
 
-The cards come back in the scenes between walks. During a walk, the **Party** button beside **Map**, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as `[check party]` does from a camp.
+The cards come back in the scenes between walks. During a walk, the **Party** button beside **Map**, or <kbd>P</kbd>, shows them full screen, larger, with every gauge, as `[check party]` does from a camp. A click or a tap on one card, a foe's too, shows that card large.
 
 What the whole party shares, its experience say, belongs on no one card: a gauge written `on the party` shows over the cards of that full-screen view, and nowhere else.
 

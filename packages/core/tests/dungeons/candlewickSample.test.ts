@@ -109,7 +109,7 @@ describe('the Candlewick Undercroft sample', () => {
             buildings: ['Chandler', 'Smithy', 'Door'],
             pages: [],
             moves: 0,
-            answers: { Cocoon: ['Leave', 'Free'], Fitting: ['Bryn'], Ware: ['Sabre', 'Back', 'Sabre'], Camp: ['Party'], Outfit: ['Bryn'] },
+            answers: { Cocoon: ['Leave', 'Free'], Fitting: ['Bryn'], Ware: ['Sabre', 'Back', 'Sabre'], Fit: ['Later'], Camp: ['Party'], Outfit: ['Bryn'] },
         }
         const counter = (name: string) => counterOf(runtime, story, name)
         const firstFloor: WalkCommand[] = [
@@ -138,7 +138,7 @@ describe('the Candlewick Undercroft sample', () => {
             'There. The old watchman can rest now. Well fought, all of you.',
             'Down and down, into air that grows warm, to a door of green glazed tile. Beyond it, hall after hall of vats and racks: the old chandlers\' workshop.',
         ]))
-        expect(played.answers).toEqual({ Cocoon: [], Fitting: [], Ware: [], Camp: [], Outfit: [] })
+        expect(played.answers).toEqual({ Cocoon: [], Fitting: [], Ware: [], Fit: [], Camp: [], Outfit: [] })
         expect(played.pages).toEqual(expect.arrayContaining([
             'The night-watch sabre, then. Wear it in before you trust it.',
             'Pick whose gear to change, to see their weapon and armour.',
@@ -408,7 +408,7 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         expect(pages.slice(-3)).toEqual([
             'Hesper\'s lot, going down the cellars? Then you\'ll want better than kitchen knives and old coats.',
             'Wax pennies, same as everyone on the lane. Bring me what those creatures hoard, and I\'ll fit you out.',
-            'Wax pennies in the purse: 50. What you buy is put on at camp: pick Change gear, then who wears it.',
+            'Wax pennies in the purse: 50. What you buy is put on here, or later at camp under Change gear.',
         ])
         // Corin's wares wait until he is freed; each member's menu tells what they wear, the way back the purse.
         expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Leave'])
@@ -421,12 +421,14 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         pick('Snuffer')
         readOn(runtime, pages)
         expect(pages.slice(-2)).toEqual(['The snuffer hook, then. Wear it in before you trust it.', 'Wax pennies left: 38.'])
+        pick('Later')
         // Wren's wares are offered again, the purse beside the way back; the snuffer hook bought is no longer sold, the
         // taper-iron above it still is.
         expect(offered()).toEqual(['Taper', 'Waxed', 'Boiled', 'Back'])
         expect(optionTexts().at(-1)).toBe('Someone else (purse: 38)')
         pick('Boiled')
         readOn(runtime, pages)
+        pick('Later')
         expect(offered()).toEqual(['Taper', 'Back'])
         pick('Taper')
         readOn(runtime, pages)
@@ -466,6 +468,22 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         readOn(runtime, pages)
         expect(pages.at(-1)).toBe('Wren\'s gear: snuffer hook, strike +2; boiled-leather jerkin, armour 2.')
         expect(['Wren edge', 'Wren ward'].map(name => counterOf(runtime, story, name))).toEqual([2, 2])
+    })
+
+    it('puts what Maud sells on at her counter, for whoever it was bought for', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const played: Played = {
+            story, buildings: [], pages: [], moves: 0, answers: { Fitting: ['Garran', 'Bryn'], Ware: ['Bearded', 'Back', 'Mail', 'Back'], Fit: ['Now', 'Now'] },
+        }
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, played)
+        setCounter(runtime, story, 'Pennies', 60)
+        played.buildings.push('Smithy')
+        playOn(runtime, played)
+        expect(played.pages).toEqual(expect.arrayContaining(['Garran is fitted out: bearded axe.', 'Bryn is fitted out: mail shirt.']))
+        expect(['Garran edge', 'Garran ward', 'Bryn edge', 'Bryn ward'].map(name => counterOf(runtime, story, name) ?? 0)).toEqual([4, 0, 0, 2])
     })
 
     it('sells jars of salve at the chandlery while the purse holds six pennies', () => {

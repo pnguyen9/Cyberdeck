@@ -512,6 +512,8 @@ export interface Messages {
             /** The chapter saved in is gone. */
             readonly storyStart: string
         }
+        /** When the language picked in a game's settings could not be kept. */
+        readonly languageNotKept: string
         /** When skipping reaches text not read yet. */
         readonly skipsReadTextOnly: string
         /** The button confirming a name, a number or a code the player typed. */

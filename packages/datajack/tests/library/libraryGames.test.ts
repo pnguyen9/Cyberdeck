@@ -185,6 +185,58 @@ describe('the language picked for a game', () => {
         expect(await shownLanguage()).toBe('fr')
     })
 
+    it('shows the last of two picked at once, though the first could not be kept', async () => {
+        const letter = someGame('The Letter')
+        const library = await gamesOver([letter])
+        const store = library.saveStore.value
+        let writes = 0
+
+        library.saveStore.value = {
+            ...store,
+            writeProgress: (gameId, progress) => writes++ === 0 ? Promise.resolve(false) : store.writeProgress(gameId, progress),
+        }
+        await settle()
+        await Promise.all([library.games.pickLanguage(letter.entry, 'en'), library.games.pickLanguage(letter.entry, 'fr')])
+        expect(library.games.cards.value[0]?.language).toBe('fr')
+        expect(library.ownSettings.hasOwn(letter.entry.id)).toBe(true)
+    })
+
+    it('counts one picked by an earlier version, only while the game still has it, and leaves out one set aside', async () => {
+        const letter = someGame('The Letter')
+        const library = await gamesOver([letter])
+        const keep = async (language: string) => {
+            await library.saveStore.value.writeProgress(letter.entry.id, { ...letter.emptyProgress(), language })
+            await library.games.refresh()
+        }
+
+        await keep('it')
+        expect(library.ownSettings.hasOwn(letter.entry.id)).toBe(false)
+        await keep('fr')
+        expect(library.ownSettings.hasOwn(letter.entry.id)).toBe(true)
+        expect(library.games.progressFollowed.value.get(letter.entry.id)?.language).toBe('fr')
+        library.ownSettings.chooseOwn(letter.entry.id, false)
+        await library.games.refresh()
+        expect(library.games.progressFollowed.value.get(letter.entry.id)?.language).toBeUndefined()
+    })
+
+    it('gives nothing to the games of a profile chosen while the last one\'s progress was read', async () => {
+        const letter = someGame('The Letter')
+        const library = await gamesOver([letter])
+        let finishReading: (progress: ReturnType<typeof letter.emptyProgress>) => void = () => undefined
+        const reading = new Promise<ReturnType<typeof letter.emptyProgress>>(resolve => {
+            finishReading = resolve
+        })
+
+        library.saveStore.value = { ...library.saveStore.value, readProgress: () => reading }
+        const refreshing = library.games.refresh()
+
+        library.saveStore.value = memorySaveStore()
+        finishReading({ ...letter.emptyProgress(), language: 'fr' })
+        await refreshing
+        await settle()
+        expect(library.ownSettings.hasOwn(letter.entry.id)).toBe(false)
+    })
+
     it('puts back the language before, and tells, when the progress cannot keep the one picked', async () => {
         const letter = someGame('The Letter')
         const library = await gamesOver([letter])

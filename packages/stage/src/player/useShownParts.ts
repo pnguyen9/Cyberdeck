@@ -1,5 +1,5 @@
 import { computed, type ComputedRef } from 'vue'
-import { wholeCountIn, type Counter, type PlayerSnapshot, type PlayerStep, type ShownGauge, type StoredPage } from '@cyberdeck/core'
+import { wholeCountIn, type Counter, type PlayerSnapshot, type PlayerStep, type ShownGauge, type StoredChoice, type StoredPage } from '@cyberdeck/core'
 import type { AskedField } from './useAskedQuestion'
 import type { PlayerPanel } from './usePanels'
 import type { FullScreenPage } from './usePlayerScreen'
@@ -104,6 +104,14 @@ export interface ShownParts {
     isEndShown: ComputedRef<boolean>
 }
 
+/**
+ * Whether a choice is drawn below, in the text box's place: where the author asks for it, and any over a framed view,
+ * but one on cards, which shows only how to pick one, while the page asking it keeps the message box's place.
+ */
+export function isDrawnBelow(choice: StoredChoice | null, isViewFramed: boolean, keptPage: StoredPage | null): boolean {
+    return choice !== null && (choice.below === true || isViewFramed && (choice.onCards === undefined || keptPage === null))
+}
+
 /** Which of the player's parts show over the stage, and what each shows, as the HUD and the panels allow. */
 export function useShownParts(dependencies: ShownPartsDependencies): ShownParts {
     const { isHudShown } = dependencies
@@ -136,10 +144,7 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
         choice: inHud(() => {
             const choice = dependencies.isStreet() ? null : dependencies.choice()
 
-            // A choice on cards shows only how to pick one: over the view, when the page asking it keeps the message box's place.
-            const isOverView = choice?.onCards !== undefined && dependencies.keptPage() !== null
-
-            return choice !== null && dependencies.isViewFramed() && choice.below !== true && !isOverView
+            return choice !== null && choice.below !== true && isDrawnBelow(choice, dependencies.isViewFramed(), dependencies.keptPage())
                 ? { ...choice, below: true as const }
                 : choice
         }),

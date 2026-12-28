@@ -1,6 +1,17 @@
-import { createStorageSettingsStore, defaultPlayerSettings, type KeyboardLayout, type PlayerSettings, type SettingsOwner } from '@cyberdeck/stage'
+import {
+    createStorageSettingsStore,
+    defaultPlayerSettings,
+    readStoredJson,
+    writeStoredJson,
+    type KeyboardLayout,
+    type PlayerSettings,
+    type SettingsOwner,
+} from '@cyberdeck/stage'
 import { computed, shallowRef, watch } from 'vue'
 import { ASIDE_SUFFIX, gameSettingsKey, settingsKey } from '../model/profileKeys'
+
+/** Kept with settings set aside: the language picked for the game was left aside with them. */
+const LANGUAGE_ASIDE = { isLanguageAside: true }
 
 export interface GameSettingsDependencies {
     /** Where the settings are kept: the page's storage (`localStorage`, Electron's page too). */
@@ -40,8 +51,8 @@ export function useGameSettings(dependencies: GameSettingsDependencies) {
     watch(settings, value => profileStore.value?.write(value))
 
     /** A game's own settings. They are kept `aside` while the game uses the profile's settings. */
-    const gameStore = (gameId: string, aside = false) =>
-        storeAt(profile => gameSettingsKey(profile, gameId) + (aside ? ASIDE_SUFFIX : ''))
+    const gameStore = (gameId: string) => storeAt(profile => gameSettingsKey(profile, gameId))
+    const asideKey = (profile: string, gameId: string) => gameSettingsKey(profile, gameId) + ASIDE_SUFFIX
     const ownOf = (gameId: string) => {
         const store = gameStore(gameId)
 
@@ -81,42 +92,58 @@ export function useGameSettings(dependencies: GameSettingsDependencies) {
 
     /**
      * A game given its own settings for the first time starts from the profile's. Going back to the
-     * profile's sets its own aside, so choosing its own again brings them back.
+     * profile's sets its own aside, so choosing its own again brings them back. A storage that refuses to write
+     * keeps what it had: the game played or whose settings are open takes the choice all the same, until it is left.
      */
     function chooseOwn(gameId: string, isOwn: boolean) {
         const store = gameStore(gameId)
-        const aside = gameStore(gameId, true)
+        const aside = storeAt(profile => asideKey(profile, gameId))
 
-        if (store === null || aside === null || store.has() === isOwn) {
+        if (store === null || aside === null) {
             return
         }
+        const kept = ownOf(gameId)
+        const own = isOwn ? kept ?? (aside.has() ? aside.read() : settings.value) : null
 
-        if (isOwn) {
-            store.write(aside.has() ? aside.read() : settings.value)
+        if (own !== null && kept === null && store.write(own)) {
             aside.remove()
-        } else {
-            aside.write(store.read())
+        } else if (own === null && kept !== null && setAside(gameId, kept)) {
             store.remove()
         }
-    }
 
-    /**
-     * A game whose language was picked keeps it among settings of its own, given now when it never had any: a game back
-     * on the profile's settings stays on them.
-     */
-    function ownForLanguage(gameId: string) {
-        if (gameStore(gameId, true)?.has() === false) {
-            chooseOwn(gameId, true)
+        if (gameSettingsOf.value?.gameId === gameId) {
+            gameSettingsOf.value = { ...gameSettingsOf.value, own }
         }
     }
 
-    /** The same for the game played or whose settings are open. */
-    function chooseOwnSettings(isOwn: boolean) {
-        const shown = gameSettingsOf.value
+    /** Whether a game's own settings, and the language picked for it with them, were kept aside. */
+    function setAside(gameId: string, own: PlayerSettings): boolean {
+        const profile = profileId()
 
-        if (shown !== null) {
-            chooseOwn(shown.gameId, isOwn)
-            gameSettingsOf.value = { ...shown, own: ownOf(shown.gameId) }
+        return profile !== null && writeStoredJson(storage, asideKey(profile, gameId), { ...own, ...LANGUAGE_ASIDE })
+    }
+
+    /** Whether going back to the profile's settings left the language picked for a game aside: earlier versions kept it in use. */
+    function isLanguageAside(gameId: string): boolean {
+        const profile = profileId()
+        const aside = profile === null ? null : readStoredJson(storage, asideKey(profile, gameId))
+
+        return typeof aside === 'object' && aside !== null && 'isLanguageAside' in aside
+    }
+
+    /** Gives a game whose language was picked by an earlier version settings of its own, the same as the profile's. */
+    function ownForLanguage(gameId: string) {
+        const store = gameStore(gameId)
+
+        if (store?.has() === false && !isLanguageAside(gameId)) {
+            store.write(settings.value)
+        }
+    }
+
+    /** `chooseOwn` for the game played or whose settings are open. */
+    function chooseOwnSettings(isOwn: boolean) {
+        if (gameSettingsOf.value !== null) {
+            chooseOwn(gameSettingsOf.value.gameId, isOwn)
         }
     }
 

@@ -272,6 +272,7 @@ export const messages: Messages = {
             chapterStart: "This page isn’t in the story any more, so you’re back at the start of its chapter.",
             storyStart: "This chapter isn’t in the story any more, so you’re back at the start, with your decisions.",
         },
+        languageNotKept: "The game’s language couldn’t be changed. Try again in a moment.",
         skipsReadTextOnly: "Only text you’ve already read can be skipped.",
         confirmAnswer: "OK",
         codePlaceholder: "Type your answer",

@@ -83,9 +83,33 @@ describe('the profile\'s and the games\' settings', () => {
         settings.ownForLanguage('letter')
         expect(settings.hasOwn('letter')).toBe(true)
         settings.chooseOwn('letter', false)
+        expect(settings.hasOwn('letter')).toBe(false)
         settings.ownForLanguage('letter')
         expect(settings.hasOwn('letter')).toBe(false)
         expect(settings.hasOwn('other')).toBe(false)
+    })
+
+    it('still counts a language picked by an earlier version over settings that version had set aside', () => {
+        const { settings, storage } = settingsOver()
+
+        storage.setItem(`${gameSettingsKey('ada', 'letter')}:aside`, JSON.stringify({ textSpeed: 90 }))
+        settings.ownForLanguage('letter')
+        expect(settings.hasOwn('letter')).toBe(true)
+        expect(settings.settingsOf('letter').textSpeed).toBe(settings.settings.value.textSpeed)
+    })
+
+    it('gives the game open its own settings though the storage refuses them, the ones aside staying', () => {
+        const { settings, storage } = settingsOver()
+
+        settings.loadGameSettings('letter', 'The Letter')
+        settings.chooseOwnSettings(true)
+        settings.chooseOwnSettings(false)
+        storage.setItem = () => {
+            throw new Error('storage full')
+        }
+        settings.chooseOwnSettings(true)
+        expect(settings.settingsOwner.value).toBe('game')
+        expect(storage.getItem(`${gameSettingsKey('ada', 'letter')}:aside`)).not.toBeNull()
     })
 
     it('names whose settings the game plays with, and the game whose settings are open', () => {

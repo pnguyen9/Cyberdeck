@@ -228,6 +228,19 @@ describe('the language of a game', () => {
         await picking
         expect([unchanged.settingsOwner.value, refused.gameLanguageShown.value]).toEqual(['profile', 'en'])
         expect(refused.problemText.value).not.toBeNull()
+        expect(unchanged.hasOwn(gameId)).toBe(false)
+    })
+
+    it('gives the game its own settings though its settings were closed before the language was kept', async () => {
+        const { screens, settings } = screensOver()
+
+        screens.showGameSettings(asked)
+        const picking = screens.pickGameLanguage('fr')
+
+        screens.closeGameSettings()
+        await picking
+        expect(settings.hasOwn(gameId)).toBe(true)
+        expect(screens.gameSettingsShown.value).toBeNull()
     })
 
     it('is what the screens speak while it plays and on the routes opened from it, not on those opened from the library', async () => {

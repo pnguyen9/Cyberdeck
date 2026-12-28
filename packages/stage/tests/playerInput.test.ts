@@ -23,7 +23,7 @@ function playerInput(
     const flags: Record<keyof PlayerInputState, boolean> = {
         isConfirmingNewGame: false,
         isHudShown: true,
-        isViewFramed: false,
+        isViewUnderWay: false,
         isVideoPlaying: false,
         isTitleCardShown: false,
         isSkipping: false,
@@ -63,7 +63,7 @@ function playerInput(
     const state: PlayerInputState = {
         isConfirmingNewGame: () => flags.isConfirmingNewGame,
         isHudShown: () => flags.isHudShown,
-        isViewFramed: () => flags.isViewFramed,
+        isViewUnderWay: () => flags.isViewUnderWay,
         isVideoPlaying: () => flags.isVideoPlaying,
         isTitleCardShown: () => flags.isTitleCardShown,
         isSkipping: () => flags.isSkipping,
@@ -115,7 +115,7 @@ function key(code: string, press: Partial<KeyPress> = {}): KeyPress {
 
 describe('actions', () => {
     it('hides no text under a walk\'s or a street\'s framed view, which it covers none of', () => {
-        const { input, isTextHidden } = playerInput({ isViewFramed: true })
+        const { input, isTextHidden } = playerInput({ isViewUnderWay: true })
 
         input.perform('hideText')
         expect(isTextHidden.value).toBe(false)

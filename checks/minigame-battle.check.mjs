@@ -36,7 +36,7 @@ const gauges = page => page.evaluate(`[...document.querySelectorAll('.viewport .
   label: gauge.querySelector('.label').textContent,
   numbers: gauge.querySelector('.numbers')?.textContent ?? null,
   share: Number(gauge.getAttribute('aria-valuenow')),
-  corner: gauge.parentElement.className.replace('corner ', ''),
+  corner: gauge.closest('.corner').className.replace('corner ', ''),
 }))`)
 /** The creature Rei sends out, read from its gauge. */
 const foe = page => gauges(page).then(shown => /^Rei's (\w+)$/.exec(shown[1]?.label ?? '')?.[1] ?? null)

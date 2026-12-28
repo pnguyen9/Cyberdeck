@@ -4,6 +4,7 @@ import { GAUGE_PLACES, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
 import { useObservedSize } from '../app/observedSize'
 import { GAUGE_INSET, gaugeCorners, type GaugeStackSizes } from '../player/gaugeLayout'
 import { useStageMessages } from '../i18n/messages'
+import EnlargeButton from './EnlargeButton.vue'
 import GaugeBar from './GaugeBar.vue'
 
 /**
@@ -15,9 +16,9 @@ import GaugeBar from './GaugeBar.vue'
 const props = defineProps<{ gauges: readonly ShownGauge[]; lessMotion: boolean; isBesideView?: boolean }>()
 /**
  * The size of each stack shown, whenever one changes: where a stack stands follows the menu, which
- * the view knows, so that a grid keeps clear of the stacks.
+ * the view knows, so that a grid keeps clear of the stacks. `enlarge`: a gauge was clicked, by its counter.
  */
-const emit = defineEmits<{ sizes: [sizes: GaugeStackSizes] }>()
+const emit = defineEmits<{ sizes: [sizes: GaugeStackSizes]; enlarge: [counterId: string] }>()
 
 /** The insets the styles place the stacks with. */
 const insetStyle = {
@@ -70,11 +71,14 @@ function keepCorner(place: GaugePlace, element: unknown) {
             class="corner"
             :class="[corner.cornerClass, { 'shares-side': corner.sharesSide }]"
         >
-            <GaugeBar
+            <div
                 v-for="gauge in corner.gauges"
                 :key="gauge.counterId"
-                :gauge="gauge"
-            />
+                class="block"
+            >
+                <GaugeBar :gauge="gauge" />
+                <EnlargeButton @enlarge="emit('enlarge', gauge.counterId)" />
+            </div>
         </div>
     </div>
 </template>
@@ -95,6 +99,11 @@ function keepCorner(place: GaugePlace, element: unknown) {
   width: max-content;
   min-width: min(460px * var(--text-scale, 1), 50% - 72px);
   max-width: calc(50% - 72px);
+}
+
+.block {
+  position: relative;
+  border-radius: 16px;
 }
 
 /* Where the menu's top edge stands on each side: folded, it leaves the left side free down to its row. */
@@ -136,15 +145,28 @@ function keepCorner(place: GaugePlace, element: unknown) {
   min-width: 0;
   max-width: none;
   box-sizing: border-box;
+  scale: var(--column-scale, 1);
+  --text-scale: var(--column-text-scale, 1);
+}
+
+/* A label's first two lines, so that a long one leaves the other blocks their size: the close-up shows it whole. */
+.beside-view :deep(.label) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 /* The left band starts under the leave button. */
 .beside-view .top-left {
   top: var(--column-band-top-left);
+  transform-origin: 0 0;
 }
 
 .beside-view .top-right {
   top: var(--column-band-top);
+  transform-origin: 100% 0;
 }
 
 .beside-view .top-left,
@@ -155,6 +177,16 @@ function keepCorner(place: GaugePlace, element: unknown) {
 .beside-view .top-right,
 .beside-view .bottom-right {
   right: var(--column-side);
+}
+
+.beside-view .bottom-left {
+  transform-origin: 0 100%;
+}
+
+/* Above the movement buttons too. */
+.beside-view .bottom-right {
+  bottom: var(--columns-bottom);
+  transform-origin: 100% 100%;
 }
 
 /* Above the row of buttons over the text box, which rises with a larger text. */

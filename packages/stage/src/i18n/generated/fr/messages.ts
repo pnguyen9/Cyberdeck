@@ -272,6 +272,7 @@ export const messages: Messages = {
             chapterStart: "Cette page n’existe plus dans l’histoire : vous reprenez au début de son chapitre.",
             storyStart: "Ce chapitre n’existe plus dans l’histoire : vous reprenez au début, avec vos décisions.",
         },
+        languageNotKept: "La langue du jeu n’a pas pu être changée. Réessayez dans un instant.",
         skipsReadTextOnly: "Seul le texte déjà lu peut être passé.",
         confirmAnswer: "Valider",
         codePlaceholder: "Saisissez votre réponse",

@@ -4,7 +4,7 @@
  * confirmed.
  */
 
-import { emptyProgressOf, omit, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { omit, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, type ErasedData, type Locale, type SaveStore } from '@cyberdeck/stage'
 import { computed, ref, shallowReadonly, shallowRef, watch } from 'vue'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
@@ -51,31 +51,36 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     const progressByGame = shallowRef<ReadonlyMap<string, ProgressData>>(new Map())
     const isLoaded = ref(false)
 
-    /** The game's progress as its next new game follows it: without the language picked while the game follows the profile's settings. */
-    const progressFollowed = (entry: LibraryEntry): ProgressData | null => {
-        const progress = progressByGame.value.get(entry.id) ?? null
-
-        return progress === null || ownSettings.hasOwn(entry.id) ? progress : omit(progress, 'language')
-    }
-    const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressFollowed(entry)?.language, locale())
+    /** The languages just picked on the cards, until they are kept. */
+    const languagesPicked = shallowRef<ReadonlyMap<string, { language: string }>>(new Map())
+    /** The games' progress as their next new games follow it: without the language picked for a game that follows the profile's settings. */
+    const progressFollowed = computed<ReadonlyMap<string, ProgressData>>(() => new Map([...progressByGame.value].map(([gameId, progress]) =>
+        [gameId, ownSettings.hasOwn(gameId) ? progress : omit(progress, 'language')])))
+    const languageOf = (entry: LibraryEntry) =>
+        gameLanguage(entry, languagesPicked.value.get(entry.id)?.language ?? progressFollowed.value.get(entry.id)?.language, locale())
     // By the name each card shows, in the language its game is played in.
     const cards = computed(() => {
         const collator = new Intl.Collator(locale())
 
         return entries.value
-            .map(entry => libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressFollowed(entry), locale()))
+            .map(entry => libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressFollowed.value.get(entry.id) ?? null, languageOf(entry)))
             .sort((first, second) => collator.compare(first.entry.name, second.entry.name))
     })
 
     async function refresh() {
-        try {
-            listed.value = await library().list(profileId())
-            const found = await Promise.all(
-                entries.value.map(async entry => [entry.id, await saveStore().read(entry.id, AUTOSAVE_SLOT)] as const),
-            )
+        const store = saveStore()
 
+        try {
+            const games = await library().list(profileId())
+            const found = await Promise.all(games.map(async entry => [entry.id, await store.read(entry.id, AUTOSAVE_SLOT)] as const))
+
+            // Another profile was chosen meanwhile: what was read is not its own.
+            if (saveStore() !== store) {
+                return
+            }
+            listed.value = games
             autosaves.value = new Map(found.filter((pair): pair is readonly [string, SaveData] => pair[1] !== null))
-            await readProgressOfGames()
+            await readProgressOfGames(store)
         } catch (error) {
             status.fail({ kind: 'failed', error })
         } finally {
@@ -85,13 +90,17 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     watch(saveStore, refresh)
 
     /** The progress shown on the cards. A game whose progress cannot be read shows none, and the status line says so. */
-    async function readProgressOfGames() {
-        const read = await Promise.all(entries.value.map(async entry => ({ entry, progress: await saveStore().readProgress(entry.id).catch(() => undefined) })))
+    async function readProgressOfGames(store: SaveStore) {
+        const read = await Promise.all(entries.value.map(async entry => ({ entry, progress: await store.readProgress(entry.id).catch(() => undefined) })))
+
+        if (saveStore() !== store) {
+            return
+        }
         const unread = read.find(game => game.progress === undefined)
 
         // A language picked while no settings came with it, by an earlier Datajack, still counts.
-        read.filter(game => game.progress?.language !== undefined).forEach(game => {
-            ownSettings.ownForLanguage(game.entry.id)
+        read.filter(({ entry, progress }) => entry.languages.includes(progress?.language ?? '')).forEach(({ entry }) => {
+            ownSettings.ownForLanguage(entry.id)
         })
         progressByGame.value = new Map(read.flatMap(({ entry, progress }) => progress == null ? [] : [[entry.id, progress] as const]))
 
@@ -109,36 +118,29 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         profileLanguage: gameLanguage(entry, undefined, locale()),
     })
 
-    /**
-     * A language picked gives the game settings of its own. It shows on the card at once, and goes back to the one
-     * before, as do the settings, when the profile's progress cannot keep it.
-     */
+    /** A language picked shows on the card at once, and gives the game settings of its own once the profile's progress keeps it. */
     async function pickLanguage(entry: LibraryEntry, language: string) {
-        const before = progressByGame.value.get(entry.id)
-        const wasOwn = ownSettings.hasOwn(entry.id)
+        const store = saveStore()
 
-        ownSettings.chooseOwn(entry.id, true)
-        showProgress(entry.id, { ...before ?? emptyProgressOf({ id: entry.id, name: entry.name }), language })
-        const kept = await keepLanguage(saveStore(), entry, language)
+        const picked = { language }
+
+        languagesPicked.value = new Map([...languagesPicked.value, [entry.id, picked]])
+        const kept = await keepLanguage(store, entry, language)
 
         if (typeof kept === 'string') {
-            ownSettings.chooseOwn(entry.id, wasOwn)
-            showProgress(entry.id, before)
             status.fail({ kind: kept, game: entry })
-            return
+        } else if (saveStore() === store) {
+            ownSettings.chooseOwn(entry.id, true)
+            showProgress(entry.id, kept)
         }
-        showProgress(entry.id, kept)
+
+        if (languagesPicked.value.get(entry.id) === picked) {
+            languagesPicked.value = new Map([...languagesPicked.value].filter(([gameId]) => gameId !== entry.id))
+        }
     }
 
-    function showProgress(gameId: string, progress: ProgressData | undefined) {
-        const shown = new Map(progressByGame.value)
-
-        if (progress === undefined) {
-            shown.delete(gameId)
-        } else {
-            shown.set(gameId, progress)
-        }
-        progressByGame.value = shown
+    function showProgress(gameId: string, progress: ProgressData) {
+        progressByGame.value = new Map([...progressByGame.value, [gameId, progress]])
     }
 
     async function play(entry: LibraryEntry, resumeFrom: SaveData | null) {
@@ -241,6 +243,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     return {
         entries,
         progressByGame: shallowReadonly(progressByGame),
+        progressFollowed,
         cards,
         isLoaded: shallowReadonly(isLoaded),
         refresh,

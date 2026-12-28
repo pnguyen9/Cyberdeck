@@ -70,9 +70,11 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
             viewport: ref(null),
             textBox: () => undefined,
             quickMenu: () => undefined,
+            choiceMenu: () => undefined,
             leaveButton: () => undefined,
             stageLayers: () => null,
             partyRow: () => null,
+            partyColumns: () => [],
             foesRow: () => null,
             endScreen: () => null,
             choiceBackOut: () => null,
@@ -467,7 +469,10 @@ describe('a game in another language than the player\'s', () => {
             languages: [{ code: 'en', name: 'English' }, { code: 'fr', name: 'français' }],
             chosen: 'en',
         })
-        controls.pickLanguage('fr')
+        const picking = controls.pickLanguage('fr')
+
+        expect(controls.languageMenu.value?.chosen).toBe('fr')
+        await picking
         expect(controls.languageMenu.value?.chosen).toBe('fr')
         expect(game.playerProgress.progress.value.language).toBe('fr')
         // The language is still there once the story records what is reached.
@@ -478,7 +483,7 @@ describe('a game in another language than the player\'s', () => {
     it('starts its new game in the language picked', async () => {
         const { controls, told } = await playerOver(['Hello.'], { story: inFrench(['Hello.']), defaultLanguage: 'fr' })
 
-        controls.pickLanguage('en')
+        await controls.pickLanguage('en')
         await controls.newGameQuestion.startNewGame()
         await controls.newGameQuestion.startNewGame()
         expect(told).toEqual(['own settings', 'new game in en'])
@@ -487,7 +492,20 @@ describe('a game in another language than the player\'s', () => {
     it('takes the default language with the profile\'s settings, whatever was picked', async () => {
         const { controls } = await playerOver(STORY, { story: inFrench(STORY), defaultLanguage: 'en', settingsOf: 'profile' })
 
-        controls.pickLanguage('fr')
+        await controls.pickLanguage('fr')
+        expect(controls.languageMenu.value?.chosen).toBe('en')
+    })
+
+    it('stays in the language before, its settings as they were, and says so, when the one picked cannot be written', async () => {
+        const saveStore = { ...createStorageSaveStore(() => memoryStorage(), 'test:'), writeProgress: () => Promise.resolve(false) }
+        const { game, controls, told } = await playerOver(STORY, { story: inFrench(STORY), defaultLanguage: 'en', saveStore })
+
+        await controls.pickLanguage('fr')
+        expect(controls.languageMenu.value?.chosen).toBe('en')
+        expect(told).toEqual([])
+        expect(game.notice.value).toBe('La langue du jeu n’a pas pu être changée. Réessayez dans un instant.')
+        // One picked while another is still being written goes back to the language kept, not to the other.
+        await Promise.all([controls.pickLanguage('fr'), controls.pickLanguage('en')])
         expect(controls.languageMenu.value?.chosen).toBe('en')
     })
 

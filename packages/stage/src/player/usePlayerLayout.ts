@@ -11,9 +11,14 @@ import type { FilledStage } from './stageWindow'
 /**
  * The menu stays above the text box, which grows when the player chooses larger text. Without a text
  * box, the menu keeps its place on the stage whatever the interface's size. The exception is a
- * choice drawn below: it takes the text box's place, and the menu stays above it.
+ * choice drawn below: it takes the text box's place, and the menu stays above it, however tall its options, up to 310.
  */
 const QUICK_MENU_BOTTOM = 310
+/** The distance of a choice drawn below from the stage's bottom edge, and the menu's gap above it. */
+const CHOICE_BELOW_MARGIN = { bottom: 48, aboveMenu: 16 }
+
+/** The highest a choice drawn below grows, scrolling past it: what keeps the menu under its highest place. */
+export const CHOICE_BELOW_HEIGHT = QUICK_MENU_BOTTOM - CHOICE_BELOW_MARGIN.bottom - CHOICE_BELOW_MARGIN.aboveMenu
 /** The text box's distance from the stage's bottom edge, and the menu's gap above it. */
 const TEXT_BOX_MARGIN = { bottom: 48, aboveMenu: 26 }
 /** Between a grid and what stands around it: the stage's top edge, the gauges, the menu. */
@@ -85,6 +90,12 @@ export interface PlayerLayout {
     readonly menuRight: ComputedRef<number>
     /** The text's scale in the interface's pixels, which are already drawn at its size. */
     readonly textScale: ComputedRef<number>
+    /**
+     * The scale of the text in the columns beside a framed view, before the columns are drawn smaller: the interface's size
+     * counts in it, so that the text makes up for them. It follows the settings alone, never the columns' measured heights,
+     * which it changes.
+     */
+    readonly columnTextScale: ComputedRef<number>
     /** Where the menu's bottom edge stands over the stage's bottom. */
     readonly quickMenuBottom: ComputedRef<number>
     /** Where the menu's top edge stands over the bottom: what goes above it (options, gauges, a grid) stays clear of its rows. */
@@ -107,12 +118,16 @@ export interface PlayerLayout {
     readonly framed: ComputedRef<FramedLayout>
     /** The text box's height as drawn. Null while no text box is shown. */
     measureTextBox: (height: number | null) => void
+    /** The height of the choice's options as drawn, which the menu stands above when they are drawn below. Null while none are shown. */
+    measureChoice: (height: number | null) => void
     /** The menu's height as drawn. Null while it is not shown. */
     measureQuickMenu: (height: number | null) => void
     /** The size of each gauge stack shown, as they measure it. */
     measureGauges: (sizes: GaugeStackSizes) => void
     /** The party's row's height as drawn. Null while it is not shown. */
     measurePartyRow: (height: number | null) => void
+    /** The height of the taller of the party's columns beside a framed view, before it is scaled. Null while none shows. */
+    measurePartyColumns: (height: number | null) => void
     /** The foes' row's height as drawn. Null while it is not shown. */
     measureFoesRow: (height: number | null) => void
 }
@@ -129,17 +144,23 @@ function partyRoomAt(place: PartyPlace | null, rowHeight: number, foesPlace: Foe
 /** Where the player's text box, menu, gauges and grid stand on the stage, from what they measure. */
 export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerLayout {
     const textBoxTop = ref<number | null>(null)
+    const choiceHeight = ref(0)
     const quickMenuHeight = ref(0)
     const gaugeStackSizes = ref<GaugeStackSizes>({})
     const partyRowHeight = ref(0)
+    const partyColumnsHeight = ref(0)
     const foesRowHeight = ref(0)
     const partyRoom = computed(() => partyRoomAt(dependencies.partyPlace(), partyRowHeight.value, dependencies.foesPlace(), foesRowHeight.value))
 
     const interfaceScale = computed(() => dependencies.settings().interfaceScale)
     const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
     const boxWidth = computed(() => textboxWidth(interfaceStage.value.width))
+    const choiceBelowTop = computed(() => dependencies.isChoiceBelow() && choiceHeight.value > 0
+        ? Math.min(QUICK_MENU_BOTTOM, CHOICE_BELOW_MARGIN.bottom + choiceHeight.value + CHOICE_BELOW_MARGIN.aboveMenu)
+        : 0)
     const quickMenuBottom = computed(() => partyRoom.value.below + Math.max(
-        dependencies.isChoiceBelow() ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value,
+        QUICK_MENU_BOTTOM / interfaceScale.value,
+        choiceBelowTop.value,
         textBoxTop.value ?? 0,
     ))
     const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
@@ -215,6 +236,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         boxWidth,
         menuRight: computed(() => (interfaceStage.value.width - boxWidth.value) / 2 + TEXTBOX_PADDING),
         textScale: computed(() => drawnTextScale(dependencies.settings()) / interfaceScale.value),
+        columnTextScale: computed(() => drawnTextScale(dependencies.settings())),
         quickMenuBottom,
         quickMenuTop,
         quickMenuTopLeft,
@@ -225,6 +247,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             stage: interfaceStage.value,
             quickMenuTop: quickMenuTop.value,
             gauges: gaugeStackSizes.value,
+            cardsHeight: partyColumnsHeight.value,
             mapCorners: dependencies.mapCorners(),
             cornerMap: dependencies.cornerMap(),
             leaveButtonReach: leaveButtonReach.value,
@@ -232,6 +255,9 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         })),
         measureTextBox: height => {
             textBoxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu
+        },
+        measureChoice: height => {
+            choiceHeight.value = height ?? 0
         },
         measureQuickMenu: height => {
             quickMenuHeight.value = height ?? 0
@@ -241,6 +267,9 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         },
         measurePartyRow: height => {
             partyRowHeight.value = height ?? 0
+        },
+        measurePartyColumns: height => {
+            partyColumnsHeight.value = height ?? 0
         },
         measureFoesRow: height => {
             foesRowHeight.value = height ?? 0

@@ -473,6 +473,8 @@
     "player.restored.chapterStart": "This page isn’t in the story any more, so you’re back at the start of its chapter.",
     "@player.restored.storyStart": "The chapter saved in is gone.",
     "player.restored.storyStart": "This chapter isn’t in the story any more, so you’re back at the start, with your decisions.",
+    "@player.languageNotKept": "When the language picked in a game's settings could not be kept.",
+    "player.languageNotKept": "The game’s language couldn’t be changed. Try again in a moment.",
     "@player.skipsReadTextOnly": "When skipping reaches text not read yet.",
     "player.skipsReadTextOnly": "Only text you’ve already read can be skipped.",
     "@player.confirmAnswer": "The button confirming a name, a number or a code the player typed.",

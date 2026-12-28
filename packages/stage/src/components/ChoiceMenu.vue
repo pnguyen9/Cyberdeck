@@ -8,6 +8,7 @@ import { useFocusedElement } from '../app/focusedElement'
 import { focusAndReveal } from '../app/useDialogFocus'
 import { useScrollEdges } from '../app/useScrollEdges'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
+import { CHOICE_BELOW_HEIGHT } from '../player/usePlayerLayout'
 import { useChoiceMenu, type ChoiceTime } from '../player/useChoiceMenu'
 import type { Messages } from '../i18n/messages'
 import StageKey from './StageKey.vue'
@@ -38,6 +39,7 @@ const emit = defineEmits<{ choose: [optionId: string] }>()
  * staying under it. The wheel scrolls it, and does not go back or on, until it reaches an end.
  */
 const options = useTemplateRef<HTMLElement>('options')
+const menu = useTemplateRef<HTMLElement>('menu')
 const { moreUp: moreAbove, moreDown: moreBelow, measure: measureScroll } = useScrollEdges(options)
 
 function onWheel(event: WheelEvent) {
@@ -75,6 +77,7 @@ const { listedOptions, cancelOption, targetPrompt, isArmed, isCompact, columnsBe
 onMounted(choiceMenu.start)
 
 defineExpose({
+    element: () => menu.value,
     /** The button backing out, which the arrows reach from the cards at a choice picked on them: null while none is drawn. */
     cancelButton: () => cancelButton.value === null ? null : {
         box: () => cancelButton.value?.getBoundingClientRect() ?? null,
@@ -86,6 +89,7 @@ defineExpose({
 
 <template>
     <div
+        ref="menu"
         class="choice-menu"
         :class="{
             armed: isArmed,
@@ -94,7 +98,7 @@ defineExpose({
             below: choice.below === true,
             'on-cards': choice.onCards !== undefined,
         }"
-        :style="choice.below === true ? { '--columns-below': columnsBelow } : undefined"
+        :style="choice.below === true ? { '--columns-below': columnsBelow, maxHeight: `${CHOICE_BELOW_HEIGHT}px` } : undefined"
         role="menu"
     >
         <div
@@ -160,6 +164,8 @@ defineExpose({
 .choice-menu {
   position: absolute;
   inset: calc(24px + var(--party-above, 0px)) 0 calc(var(--quick-menu-top, 357px) + 3px);
+  /* The gauges behind it take their clicks. */
+  pointer-events: none;
   /* The options keep within the stage however large the interface is drawn: `cqw` is the menu's width. */
   container-type: inline-size;
   display: flex;
@@ -180,9 +186,11 @@ defineExpose({
   width: 100%;
   overflow-y: auto;
   padding: 12px 0;
+  pointer-events: auto;
 }
 
 .option {
+  pointer-events: auto;
   flex: none;
   min-width: min(900px, 100cqw - 96px);
   max-width: calc(100cqw - 96px);
@@ -229,7 +237,6 @@ defineExpose({
   inset: auto 0 calc(48px + var(--party-below, 0px));
   left: 50%;
   width: var(--box-width);
-  max-height: calc(var(--quick-menu-bottom, 310px) - var(--party-below, 0px) - 64px);
   transform: translateX(-50%);
   justify-content: flex-end;
 }
@@ -289,16 +296,11 @@ defineExpose({
 /* At a choice picked on cards, the cards are the options: only how to pick one and the small button that backs out stay, low. */
 .choice-menu.on-cards {
   justify-content: flex-end;
-  pointer-events: none;
 }
 
 /* Over a framed view, its button backing out clear of the frame's lower edge. */
 .choice-menu.on-cards:not(.below) {
   padding-bottom: 32px;
-}
-
-.on-cards .option.cancel {
-  pointer-events: auto;
 }
 
 .target-prompt {

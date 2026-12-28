@@ -182,40 +182,47 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
     }
 
     function closeGameSettings() {
+        languagePicked.value = null
         gameSettingsShown.value = null
     }
 
+    /** The language just picked in the settings opened from a card, until it is kept. */
+    const languagePicked = shallowRef<{ language: string } | null>(null)
     /** The language the next new game plays in, as the settings opened from its card show it: the game's own, or the profile's. */
     const gameLanguageShown = computed(() => {
         const shown = gameSettingsShown.value
 
-        return shown === null ? null : settings.settingsOwner.value === 'game' ? shown.language : shown.profileLanguage
+        if (shown === null) {
+            return null
+        }
+        return languagePicked.value?.language ?? (settings.settingsOwner.value === 'game' ? shown.language : shown.profileLanguage)
     })
 
-    /**
-     * A language picked gives the game settings of its own. It shows in them at once, and goes back to the one before, as
-     * do the settings, when it could not be kept.
-     */
+    /** A language picked shows at once, and gives the game settings of its own once it is kept. */
     async function pickGameLanguage(language: string) {
-        const before = gameSettingsShown.value
+        const game = gameSettingsShown.value
+        const store = saveStore()
 
-        if (before === null) {
+        if (game === null) {
             return
         }
-        const picked = { ...before, language }
-        const wasOwn = settings.settingsOwner.value === 'game'
+        const picked = { language }
 
-        settings.chooseOwnSettings(true)
-        gameSettingsShown.value = picked
+        languagePicked.value = picked
+        const isKept = await dependencies.keepLanguage(game, language)
 
-        if (await dependencies.keepLanguage(before, language)) {
-            return
+        if (!isKept) {
+            problem.value = { kind: 'languageNotKept', gameName: game.name }
+        } else if (saveStore() === store) {
+            settings.chooseOwn(game.id, true)
+
+            if (gameSettingsShown.value?.id === game.id) {
+                gameSettingsShown.value = { ...gameSettingsShown.value, language }
+            }
         }
-        problem.value = { kind: 'languageNotKept', gameName: before.name }
 
-        if (gameSettingsShown.value === picked) {
-            gameSettingsShown.value = before
-            settings.chooseOwnSettings(wasOwn)
+        if (languagePicked.value === picked) {
+            languagePicked.value = null
         }
     }
 
