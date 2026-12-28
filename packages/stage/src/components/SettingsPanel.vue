@@ -11,6 +11,7 @@ import { applyKeyUse } from '../input/keyUse'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import SettingsAccessibility from './SettingsAccessibility.vue'
 import SettingsControls from './SettingsControls.vue'
+import type { GameLanguageMenu } from '../settings/gameLanguage'
 import SettingsGeneral from './SettingsGeneral.vue'
 import { useStageMessages } from '../i18n/messages'
 
@@ -25,11 +26,11 @@ const settings = defineModel<PlayerSettings>({ required: true })
 const languageChoice = defineModel<LanguageChoice | undefined>('languageChoice')
 
 /**
- * `scope`: settings shown for one game, which may use the profile's or its own. `languageNote`: what the language menu
- * says under it, when it has more to say.
+ * `scope`: settings shown for one game, which may use the profile's or its own. `gameLanguage`: the language menu of
+ * that game, in place of the application's.
  */
-defineProps<{ isFullscreen: boolean; scope?: { gameName: string; isOwn: boolean } | null; languageNote?: string | null }>()
-const emit = defineEmits<{ close: []; toggleFullscreen: []; scope: [isOwn: boolean] }>()
+defineProps<{ isFullscreen: boolean; scope?: { gameName: string; isOwn: boolean } | null; gameLanguage?: GameLanguageMenu | null }>()
+const emit = defineEmits<{ close: []; toggleFullscreen: []; scope: [isOwn: boolean]; gameLanguage: [code: string] }>()
 
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
@@ -120,7 +121,8 @@ useDialogFocus(() => categoryArea.value)
                 v-if="category === 'general'"
                 v-model:language-choice="languageChoice"
                 :is-fullscreen="isFullscreen"
-                :language-note="languageNote ?? null"
+                :game-language="gameLanguage ?? null"
+                @game-language="code => emit('gameLanguage', code)"
                 @toggle-fullscreen="emit('toggleFullscreen')"
             />
             <SettingsAccessibility v-else-if="category === 'accessibility'" />

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
+import type { GameLanguageMenu } from '../settings/gameLanguage'
 import type { PlayerSettings } from '../settings/playerSettings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { useSettingsScreen } from '../settings/useSettingsScreen'
@@ -11,9 +12,12 @@ import { useFilledStage, useFullscreen } from '../player/stageWindow'
 const settings = defineModel<PlayerSettings>({ required: true })
 const languageChoice = defineModel<LanguageChoice | undefined>('languageChoice')
 
-/** `scope`: the settings of one game, opened from its card, which may use the profile's or its own. */
-defineProps<{ scope?: { gameName: string; isOwn: boolean } | null }>()
-const emit = defineEmits<{ close: []; scope: [isOwn: boolean] }>()
+/**
+ * `scope`: the settings of one game, opened from its card, which may use the profile's or its own. `gameLanguage`: that
+ * game's language menu.
+ */
+defineProps<{ scope?: { gameName: string; isOwn: boolean } | null; gameLanguage?: GameLanguageMenu | null }>()
+const emit = defineEmits<{ close: []; scope: [isOwn: boolean]; gameLanguage: [code: string] }>()
 
 const viewport = useTemplateRef<HTMLElement>('viewport')
 const stage = useFilledStage(viewport)
@@ -42,7 +46,9 @@ useSettingsScreen({ page: usePlayerSurroundings().page, close: () => emit('close
                 v-model:language-choice="languageChoice"
                 :is-fullscreen="isFullscreen"
                 :scope="scope ?? null"
+                :game-language="gameLanguage ?? null"
                 @scope="isOwn => emit('scope', isOwn)"
+                @game-language="code => emit('gameLanguage', code)"
                 @close="emit('close')"
                 @toggle-fullscreen="toggleFullscreen"
             />

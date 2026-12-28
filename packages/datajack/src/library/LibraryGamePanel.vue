@@ -75,6 +75,7 @@ defineExpose({
                 <option
                     v-for="language in card.languageNames"
                     :key="language.code"
+                    :lang="language.code"
                     :value="language.code"
                 >{{ language.name }}</option>
             </select>

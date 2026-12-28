@@ -20,14 +20,15 @@ export interface PlayerProps {
     readonly ignoresLocks: boolean
     readonly skipsUnread: boolean
     readonly settingsOf?: SettingsOwner | undefined
+    readonly defaultLanguage?: string | undefined
 }
 
 /** What a player tells the application around it. */
 export interface PlayerOutputs {
     leave: () => void
     map: () => void
-    /** The end screen asks for the game again from its start. */
-    newGame: () => void
+    /** The end screen asks for the game again from its start, in the language picked for it. */
+    newGame: (language: string) => void
 }
 
 /** A row of cards as the presenter reaches it: an effect played on a card, by its `cardKey`, the row measured, and a card focused. */

@@ -65,6 +65,8 @@ export interface PlayerProgress {
     forgetPendingIfUndone: () => void
     /** A save resumed: the option it was reached by, and how many options its playthrough had picked. */
     arriveBy: (option: PendingOption | null, choiceCount: number) => void
+    /** Keeps the language the player picked for the game, which its next new game plays in. */
+    recordLanguage: (language: string) => void
     /** A value an author changed by hand: what the profile remembers or has seen follows it. */
     recordHeldChange: (change: HeldChange) => void
     /** Settles once every change asked so far is written. */
@@ -191,6 +193,7 @@ export function useProgress(dependencies: ProgressDependencies): PlayerProgress 
             pendingOption = option
             pendingChoiceCount = choiceCount
         },
+        recordLanguage: language => keepProgress({ ...progress.value, language }),
         recordHeldChange,
         writing: () => progressWriting,
     }

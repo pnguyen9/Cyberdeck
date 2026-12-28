@@ -131,12 +131,12 @@ class Run {
         const shownName = (name: string) => aims.find(value => value.name === name)?.shownAs?.[this.story.project.locale] ?? name
         const named = foes.map(foe => ({
             name: shownName(foe.letter === undefined ? nameOf(foe.characterId) : `${nameOf(foe.characterId)} ${foe.letter}`),
-            overlay: layers[foe.letter === undefined ? foe.characterId : `${foe.characterId}/${foe.letter}`]?.overlay,
+            overlays: layers[foe.letter === undefined ? foe.characterId : `${foe.characterId}/${foe.letter}`]?.overlays ?? [],
         }))
 
         return {
             foes: named.map(card => card.name),
-            flames: named.filter(card => card.overlay !== undefined && nameOf(card.overlay.picture.characterId) === 'flames').map(card => card.name),
+            flames: named.filter(card => card.overlays.some(overlay => nameOf(overlay.picture.characterId) === 'flames')).map(card => card.name),
         }
     }
 

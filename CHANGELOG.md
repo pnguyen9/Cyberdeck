@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.20.0 — 2026-12-28
+
+### Datajack
+- **A game speaks one language throughout**: its menus, panels, maps and notices follow the language the story is played
+  in, where they followed the interface's. The library keeps the interface's language, and so does a game in a language
+  Datajack does not speak.
+- **The language menu of a game's settings is the game's own**, the same choice as *Play in* on its card, where it changed
+  the whole interface's. It applies from the next new game, which *New game* on the end screen now starts in the language picked.
+- **A step is seen whole before what it reaches plays**: stepping onto a square that plays a scene, a fight or a way out, or bumping
+  into a door that does, the view slides as for any other step, then the scene starts, where it cut in at once.
+- **Several overlays on a character at once**: `[overlay: add Flames on Rat A]` lays one more picture over those there, and
+  `[overlay: remove Flames on Rat A]` takes that one away, the others staying. `[overlay: Flames on Rat A]` still takes the place
+  of them all, and `none` still clears them. Needs Datajack 3.20.
+- **A street opens on the building the party comes out of**, a save resumed included, where it often went back to the first one.
+
+### Cyberdeck
+- The preview speaks the language of the story previewed, as Datajack does.
+- The editor suggests `add` and `remove` in an overlay's tag.
+
+### Samples
+- **The Candlewick Undercroft**: leaving the inn or the cellars, the party stands before the inn or the undercroft door, not
+  before Hesper's chandlery; carried home after a defeat, before the inn.
+- **The Candlewick Undercroft**: a foe burning and dazzled shows both, its shell too, and so does a member of the party
+  poisoned, burning or bound in silk at once, where only one of them showed.
+
 ## 3.19.0 — 2026-12-27
 
 ### Datajack

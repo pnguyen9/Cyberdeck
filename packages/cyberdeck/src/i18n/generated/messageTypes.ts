@@ -1122,6 +1122,10 @@ export interface Messages {
             readonly removeFoes: string
             /** Beside the suggestion add, in a foes tag. */
             readonly addFoe: string
+            /** Beside the suggestion add, in an overlay tag. */
+            readonly addOverlay: string
+            /** Beside the suggestion remove, in an overlay tag. */
+            readonly removeOverlay: string
             /** Beside the suggestion menu, in a walk. */
             readonly walkMenu: string
             /** Beside the suggestion otherwise, in an [observe]. */

@@ -1,7 +1,8 @@
 // A story in two languages: written in English, a French text laid over it, chapters matched by their
 // place and the one not translated yet hollow; the language shown switched in the editor; the game
 // exported with both once complete, then played in French in Datajack, the prompt of its choice on cards in French
-// under an English interface, its ending named in French and counted in English too.
+// under an English interface as its menus are, and as what its game mode refuses is told; its ending named in French and
+// counted in English too; English picked in the game's own settings, which its new game and its card then take.
 import { advanceUntil, createProfile, createProjectWithStory, exportGame, installGame, leaveGame, openGame, pause, shownStep, showStory } from './harness.mjs'
 
 const ENGLISH = `[import: story en]
@@ -12,6 +13,7 @@ The classroom was empty.
 > Rat = Rat
 [foes: none]
 # The Roof
+[game mode]
 The wind was cold.
 [ending: The Empty Room]`
 
@@ -25,6 +27,7 @@ La salle était vide.
 
 const FRENCH_ROOF = `[import: chapter fr]
 # Le Toit
+[game mode]
 Le vent était froid.
 [ending: The Empty Room = La Chambre vide]`
 
@@ -125,9 +128,31 @@ export default async function check(page, { url, serve }) {
         ['English', 'French'],
     )
 
-    const archive = await exportGame(page, 'letter.zip')
+    await playInDatajack(page, await serve('datajack'), await exportGame(page, 'letter.zip'))
+}
 
-    await createProfile(page, await serve('datajack'), 'Pascal')
+/** In a part played as a game, the key going back, then the log, say in French why they do nothing. */
+async function refusalsInFrench(page) {
+    const refusal = 'Ce passage se joue comme un jeu\u00a0: ni retour en arrière, ni sauvegarde, ni chargement avant sa fin.'
+
+    await advanceUntil(page, text => text.includes('Le vent'), 4)
+    await page.press('ArrowLeft')
+    await pause(300)
+    page.check(
+        'going back is refused in the game\'s language',
+        await page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`),
+        refusal,
+    )
+    await page.press('l')
+    await pause(400)
+    page.check('and so does the log', await page.evaluate(`document.querySelector('.overlay .hint')?.textContent`), refusal)
+    await page.press('Escape')
+    await pause(300)
+}
+
+/** The game played in French under an English interface, then in English, picked in its own settings and on its card. */
+async function playInDatajack(page, url, archive) {
+    await createProfile(page, url, 'Pascal')
     await installGame(page, archive)
     await openGame(page)
     // A library longer than the window scrolls, its last game within reach: shown here by a window too short for one.
@@ -170,8 +195,33 @@ export default async function check(page, { url, serve }) {
       category.lastElementChild.querySelector('select') !== null
     ]
   })()`), [true, true, true])
+    page.check(
+        'the game\'s menus and settings speak French, the interface speaking English',
+        await page.evaluate(`[
+      document.documentElement.lang,
+      document.querySelector('.viewport .overlay h2')?.textContent.trim(),
+      [...document.querySelectorAll('.viewport .quick-button')].some(button => button.textContent.trim().startsWith('Sauvegarder')),
+    ]`),
+        ['fr', 'Paramètres', true],
+    )
+    page.check(
+        'the settings offer the game\'s languages, the one picked on its card chosen',
+        await page.evaluate(`(() => {
+      const select = document.querySelector('.viewport select.language')
+      return [select.value, [...select.options].map(option => option.textContent)]
+    })()`),
+        ['fr', ['English', 'français']],
+    )
+    await page.screenshot('game-settings-fr')
+    await page.evaluate(`(() => {
+    const select = document.querySelector('.viewport select.language')
+    select.value = 'en'
+    select.dispatchEvent(new Event('change'))
+  })()`)
+    await pause(200)
     await page.press('Escape')
     await pause(300)
+    page.check('English picked there waits for a new game', await shownStep(page), 'La salle était vide.')
 
     await page.press(' ')
     await pause(500)
@@ -182,12 +232,45 @@ export default async function check(page, { url, serve }) {
     )
     await page.press('Enter')
     await pause(500)
+    await refusalsInFrench(page)
     await advanceUntil(page, text => text.includes('La Chambre vide'), 6)
     page.check('its ending named in French', (await shownStep(page)).includes('La Chambre vide'), true)
+
+    const newGame = () => page.evaluate(`document.querySelector('.viewport .end-button').click()`)
+
+    await newGame()
+    await pause(300)
+    await newGame()
+    await page.waitUntil(`document.querySelector('.viewport .text')?.textContent.startsWith('The classroom') === true`, 4000)
+    page.check(
+        'its new game plays in English, menus included',
+        await page.evaluate(`[
+      document.documentElement.lang,
+      [...document.querySelectorAll('.viewport .quick-button')].some(button => button.textContent.trim().startsWith('Save')),
+    ]`),
+        ['en', true],
+    )
 
     // The ending reached in French is reached in English too.
     await leaveGame(page)
     await pause(800)
+    page.check('its card shows English too', await page.evaluate(`document.querySelector('.story-language select').value`), 'en')
+    await page.clickButton('Settings', '#game-panel button')
+    await page.waitFor('.settings-screen select.language')
+    await page.evaluate(`(() => {
+    const select = document.querySelector('.settings-screen select.language')
+    select.value = 'fr'
+    select.dispatchEvent(new Event('change'))
+  })()`)
+    await pause(300)
+    await page.screenshot('card-settings')
+    await page.press('Escape')
+    await pause(500)
+    page.check(
+        'French picked in the settings opened from the card shows on the card',
+        await page.evaluate(`document.querySelector('.story-language select').value`),
+        'fr',
+    )
     await page.evaluate(`(() => {
     const select = document.querySelector('.story-language select')
     select.value = 'en'

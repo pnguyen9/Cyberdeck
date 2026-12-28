@@ -18,11 +18,8 @@ const STORY = [
     '[ending: Gone]',
 ]
 
-/**
- * The screen over a story, with what the playback shows following the runtime as each move is made, in a player speaking
- * English: `isStoryFrench` for a story in French.
- */
-function screenOver(lines: string[] = STORY, options: { isMissingChapters?: boolean; isStoryFrench?: boolean } = {}) {
+/** The screen over a story, with what the playback shows following the runtime as each move is made, in English unless told `isFrench`. */
+function screenOver(lines: string[] = STORY, options: { isMissingChapters?: boolean; isFrench?: boolean } = {}) {
     const story: PlayableStory = storyFromText(lines)
     const runtime = new StoryRuntime(story)
     const snapshot = shallowRef(runtime.snapshot)
@@ -49,9 +46,7 @@ function screenOver(lines: string[] = STORY, options: { isMissingChapters?: bool
         placeNews: () => '',
         isMissingChapters: () => options.isMissingChapters ?? false,
         endingIdsReached: () => endingIdsReached.value,
-        screenMessages: () => messagesIn('en').player,
-        storyLines: () => options.isStoryFrench === true ? messagesIn('fr').player : messagesIn('en').player,
-        endMessages: () => messagesIn('en').story,
+        messages: () => messagesIn(options.isFrench === true ? 'fr' : 'en'),
     }))
 
     /** Runs a runtime action and shows where it leads, as the playback does. */
@@ -79,12 +74,12 @@ describe('the player\'s screen', () => {
         expect(screen.announcement.value).toBe('Left / Right')
     })
 
-    it('announces a speaker of a story in French as French writes it, its locks said in the player\'s language', () => {
-        const { screen, lock } = screenOver(STORY, { isStoryFrench: true })
+    it('announces a speaker of a story in French as French writes it, its locks said in French too', () => {
+        const { screen, lock } = screenOver(STORY, { isFrench: true })
 
         expect(screen.announcement.value).toBe('Marie\u00a0: Hello.')
         lock.value = 'gameMode'
-        expect(screen.lockedNote.value).toBe(messagesIn('en').player.gameModeLocked)
+        expect(screen.lockedNote.value).toBe(messagesIn('fr').player.gameModeLocked)
     })
 
     it('names the ending reached, and counts the endings this profile has seen', () => {
@@ -153,7 +148,7 @@ describe('the player\'s screen', () => {
     it('logs that a code was entered, right or wrong, without what was typed', () => {
         const lines = ['[ask code: Vault door = swordfish]', 'Done.', '[ask code: Vault door = swordfish]', 'Again.']
         const { screen, runtime, move } = screenOver(lines)
-        const french = screenOver(lines, { isStoryFrench: true })
+        const french = screenOver(lines, { isFrench: true })
 
         move(() => runtime.answerCode('Sword Fish'))
         move(() => runtime.next())

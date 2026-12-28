@@ -12,6 +12,7 @@ export const messages: Messages = {
         library: "Bibliothèque",
         game: "Jeu",
         progressNotRead: (parameters) => "La progression du jeu " + String(parameters.gameName) + " n’a pas pu être lue : ses itinéraires et sa galerie ne peuvent pas s’ouvrir. Réessayez dans un instant.",
+        languageNotKept: (parameters) => "La langue du jeu " + String(parameters.gameName) + " n’a pas pu être changée. Réessayez dans un instant.",
         closeProblem: "OK",
         keepSafe: "Exportez votre profil de temps en temps (Exporter dans un fichier, sur l’écran des profils) : un seul fichier conserve vos jeux, vos sauvegardes et votre progression.",
     },

@@ -33,8 +33,13 @@ export interface WalkDependencies {
     scheduler: Scheduler
     /** With less motion, each view replaces the last at once. */
     lessMotion: () => boolean
-    /** Plays a command of the walk through the runtime and shows where the story stands: what it did, null when no walk is shown. */
+    /**
+     * Plays a command of the walk through the runtime and shows where the story stands: what it did, null when no walk is
+     * shown. The scene or the way out of a mark it reaches waits for `arrive`, so that the party is seen reaching it.
+     */
     move: (command: WalkCommand) => WalkOutcome | null
+    /** Plays what the mark reached holds back, if anything, once the move's motion is over. */
+    arrive: () => void
     /** Plays the walk's menu scene, `[walk: …, menu Camp]`, through the runtime. */
     openMenu: () => void
     /** Plays the dungeon's own sound for what a move did, if it gives one: a walk is silent by default. */
@@ -194,6 +199,16 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             }
             lastOutcome.value = outcomeWords(command, outcome)
             return motionOf(command, outcome)
+        },
+        onSettled: () => {
+            const dungeon = walking.value?.dungeon
+
+            dependencies.arrive()
+
+            // A key still held walks on past a scene that showed nothing, never into another walk or once a scene is over.
+            if (walking.value === null || walking.value.dungeon !== dungeon) {
+                moves.stopMoving()
+            }
         },
         onGone: () => {
             lastOutcome.value = null

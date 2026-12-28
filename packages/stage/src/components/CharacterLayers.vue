@@ -1,27 +1,32 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { CharacterLayersShown } from '../player/characterLayersShown'
 import StagePicture from './StagePicture.vue'
 
 /**
- * A character's picture, given by the slot, with the pictures laid on it: an overlay behind it or in front, scaled
- * to its box, then the frame around the box, stretched by its edges.
+ * A character's picture, given by the slot, with the pictures laid on it: overlays behind it or in front, scaled
+ * to its box, the last laid over the others, then the frame around the box, stretched by its edges.
  */
-defineProps<{ layers: CharacterLayersShown }>()
+const props = defineProps<{ layers: CharacterLayersShown }>()
+const behind = computed(() => props.layers.overlays.filter(overlay => overlay.behind))
+const inFront = computed(() => props.layers.overlays.filter(overlay => !overlay.behind))
 </script>
 
 <template>
     <div class="layered">
         <StagePicture
-            v-if="layers.overlay !== null && layers.overlay.behind"
+            v-for="overlay in behind"
+            :key="overlay.url"
             class="overlay behind"
-            :url="layers.overlay.url"
+            :url="overlay.url"
             alt=""
         />
         <slot />
         <StagePicture
-            v-if="layers.overlay !== null && !layers.overlay.behind"
+            v-for="overlay in inFront"
+            :key="overlay.url"
             class="overlay"
-            :url="layers.overlay.url"
+            :url="overlay.url"
             alt=""
         />
         <div

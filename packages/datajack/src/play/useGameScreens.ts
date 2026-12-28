@@ -2,13 +2,18 @@ import { emptyProgress, type PlayableStory, type ProgressData, type SaveData } f
 import { AUTOSAVE_SLOT, type PlayerSettings, type SaveStore } from '@cyberdeck/stage'
 import { computed, ref, shallowRef, watch } from 'vue'
 import type { Messages } from '../i18n/messages'
+import type { GameSettingsAsked } from '../model/gameSettingsAsked'
 import type { GameSettings } from './useGameSettings'
 
 export interface GameScreensDependencies {
     /** The profile's saves and progress. Null while the player picks or creates a profile. */
     saveStore: () => Pick<SaveStore, 'read' | 'readProgress'> | null
     settings: GameSettings
-    messages: () => Pick<Messages['app'], 'game' | 'library' | 'progressNotRead'>
+    messages: () => Pick<Messages['app'], 'game' | 'library' | 'progressNotRead' | 'languageNotKept'>
+    /** The game of the profile's library, in one of its languages. */
+    openIn: (gameId: string, language: string) => Promise<PlayableStory>
+    /** Keeps the language a game's next new game plays in. False when the profile's progress could not keep it. */
+    keepLanguage: (game: GameSettingsAsked, language: string) => Promise<boolean>
 }
 
 /** The game played. `newGame` counts the new games started from an end screen: each one plays in a fresh player, as from the library. */
@@ -45,12 +50,15 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
     const galleryShown = shallowRef<GalleryShown | null>(null)
     /** The player's settings, opened from the library, outside any game. */
     const settingsShown = ref(false)
-    /** The settings of one game, opened from its card. */
-    const gameSettingsShown = ref(false)
+    /** The game whose settings are shown, opened from its card. */
+    const gameSettingsShown = shallowRef<GameSettingsAsked | null>(null)
     /** The games whose player said *Not now* to turning the device, until Datajack is closed. */
     const landscapeDismissedFor = shallowRef<ReadonlySet<string>>(new Set())
-    /** The game whose map or gallery did not open, its progress unread: the screen shown stays, under the sentence saying so. */
-    const notOpened = shallowRef<PlayableStory | null>(null)
+    /**
+     * What could not be done, said over the screen shown: a game's map or gallery not opened, its progress unread, or its
+     * language not kept.
+     */
+    const problem = shallowRef<{ kind: 'progressNotRead' | 'languageNotKept'; gameName: string } | null>(null)
 
     watch(playing, current => {
         if (current !== null) {
@@ -66,9 +74,27 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         playing.value = null
     }
 
-    function startNewGame() {
-        if (playing.value !== null) {
-            playing.value = { story: playing.value.story, resumeFrom: null, newGame: (playing.value.newGame ?? 0) + 1 }
+    /** The game again from its start, in `language`: the story is opened anew when it played in another. */
+    async function startNewGame(language: string) {
+        const ended = playing.value
+
+        if (ended === null) {
+            return
+        }
+        const story = language === ended.story.project.locale ? ended.story : await reopened(ended.story, language)
+
+        if (playing.value === ended) {
+            playing.value = { story, resumeFrom: null, newGame: (ended.newGame ?? 0) + 1 }
+        }
+    }
+
+    /** The story in `language`, or as it is, with a sentence saying so, when the library cannot open it. */
+    async function reopened(story: PlayableStory, language: string): Promise<PlayableStory> {
+        try {
+            return await dependencies.openIn(story.project.id, language)
+        } catch {
+            problem.value = { kind: 'languageNotKept', gameName: story.project.name }
+            return story
         }
     }
 
@@ -80,10 +106,10 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         try {
             const progress = await saveStore()?.readProgress(story.project.id) ?? emptyProgress(story)
 
-            notOpened.value = null
+            problem.value = null
             return progress
         } catch {
-            notOpened.value = story
+            problem.value = { kind: 'progressNotRead', gameName: story.project.name }
             return null
         }
     }
@@ -150,14 +176,43 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         settingsShown.value = false
     }
 
-    function showGameSettings(gameId: string, gameName: string) {
-        settings.loadGameSettings(gameId, gameName)
-        gameSettingsShown.value = true
+    function showGameSettings(game: GameSettingsAsked) {
+        settings.loadGameSettings(game.id, game.name)
+        gameSettingsShown.value = game
     }
 
     function closeGameSettings() {
-        gameSettingsShown.value = false
+        gameSettingsShown.value = null
     }
+
+    /** The language shows in the game's settings at once, and goes back to the one before when it could not be kept. */
+    async function pickGameLanguage(language: string) {
+        const before = gameSettingsShown.value
+
+        if (before === null) {
+            return
+        }
+        const picked = { ...before, language }
+
+        gameSettingsShown.value = picked
+
+        if (await dependencies.keepLanguage(before, language)) {
+            return
+        }
+        problem.value = { kind: 'languageNotKept', gameName: before.name }
+
+        if (gameSettingsShown.value === picked) {
+            gameSettingsShown.value = before
+        }
+    }
+
+    /** The story whose language the screens speak: the game played, or the one whose map was opened from it. Null in the library. */
+    const storyPlayed = computed(() => playing.value?.story ?? (mapShown.value?.returnTo === 'game' ? mapShown.value.story : null))
+    const problemText = computed(() => {
+        const told = problem.value
+
+        return told === null ? null : messages()[told.kind]({ gameName: told.gameName })
+    })
 
     /**
      * Whether the game is the screen shown, rather than its map, its settings or a gallery over it.
@@ -168,7 +223,7 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         && playing.value !== null
         && mapShown.value === null
         && !settingsShown.value
-        && !gameSettingsShown.value
+        && gameSettingsShown.value === null
         && galleryShown.value === null)
     const isLandscapeDismissed = computed(() => playing.value !== null && landscapeDismissedFor.value.has(playing.value.story.project.id))
 
@@ -189,8 +244,9 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         motion,
         isGameShown,
         isLandscapeDismissed,
-        notOpenedText: computed(() => notOpened.value === null ? null : messages().progressNotRead({ gameName: notOpened.value.project.name })),
-        closeNotOpened: () => { notOpened.value = null },
+        storyPlayed,
+        problemText,
+        closeProblem: () => { problem.value = null },
         play,
         leaveGame,
         startNewGame,
@@ -203,6 +259,7 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         closeSettings,
         showGameSettings,
         closeGameSettings,
+        pickGameLanguage,
         dismissLandscape,
     }
 }

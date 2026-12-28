@@ -22,6 +22,7 @@ import {
     desktopBridgeAt,
     keepWithIds,
     LESS_MOTION,
+    gameLanguageMenu,
     localeOfChoice,
     MapView,
     nextBrowserFrame,
@@ -33,10 +34,12 @@ import {
     provideLocale,
     removeSplash,
     SettingsScreen,
+    storyLocale,
     useKeyboardLayout,
     useSystemLessMotion,
     wantsLessMotion,
 } from '@cyberdeck/stage'
+import { languagesOf, type ProjectDocument } from '@cyberdeck/core'
 import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
 import { datajackLanguages, useDatajackMessages } from './i18n/messages'
 import { createLanguageChoice } from './profiles/profileLanguage'
@@ -48,6 +51,8 @@ import { provideLibrarySurroundings } from './library/librarySurroundings'
 import { GameLibrary } from './model/gameLibrary'
 import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorage'
 import { createOpenGameMemory } from './library/openGameMemory'
+import { gameLanguage } from './library/libraryCards'
+import { keepLanguage } from './library/storedProgress'
 import { createSampleRecord } from './library/sampleRecord'
 import { providePageTime } from './ports/pageTime'
 import { DESKTOP_BRIDGE_NAME, type DesktopBridge } from '../shared/bridge'
@@ -148,18 +153,10 @@ const { profile, entering, isLoading, saveStore, openLast, choose, switchProfile
     library,
     locks,
 })
-/**
- * Every screen below speaks the profile's language, the game's settings included. The profiles
- * screen speaks the last language chosen.
- */
+/** The interface's language is the profile's. The profiles screen speaks the last language chosen. */
 const languageChoice = createLanguageChoice(createStorageLanguageChoices(() => window.localStorage), () => profile.value?.id ?? null)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
-const messages = useDatajackMessages(locale)
 
-provideLocale(locale)
-watchEffect(() => {
-    page.showLanguage(locale.value)
-})
 /**
  * What the application provides to every screen:
  * - the version and how the page runs, for the library and the profiles, and the links of the About panel;
@@ -198,8 +195,9 @@ const {
     motion,
     isGameShown,
     isLandscapeDismissed,
-    notOpenedText,
-    closeNotOpened,
+    storyPlayed,
+    problemText,
+    closeProblem,
     play,
     leaveGame,
     startNewGame,
@@ -212,12 +210,25 @@ const {
     closeSettings,
     showGameSettings,
     closeGameSettings,
+    pickGameLanguage,
     dismissLandscape,
 } = useGameScreens({
     saveStore: () => saveStore.value,
     settings: profileSettings,
     messages: () => messages.value.app,
+    openIn: (gameId, language) => library.open(gameId, profile.value?.id ?? '', language),
+    keepLanguage: async (game, language) => saveStore.value !== null && typeof await keepLanguage(saveStore.value, game, language) !== 'string',
 })
+/** The screens speak the interface's language, and those of a game played, its routes included, the game's. */
+const screenLocale = computed(() => storyPlayed.value === null ? locale.value : storyLocale(storyPlayed.value.project, locale.value))
+const messages = useDatajackMessages(screenLocale)
+
+provideLocale(screenLocale)
+watchEffect(() => {
+    page.showLanguage(screenLocale.value)
+})
+/** The language a new game of the story plays in while the profile picked none for it. */
+const defaultLanguageOf = (project: ProjectDocument) => gameLanguage({ languages: languagesOf(project) }, undefined, locale.value)
 const systemLessMotion = useSystemLessMotion(page.mediaQueries)
 
 provide(LESS_MOTION, computed(() => wantsLessMotion(motion.value, systemLessMotion.value)))
@@ -269,12 +280,13 @@ onMounted(async () => {
             @close="closeSettings"
         />
         <SettingsScreen
-            v-else-if="gameSettingsShown && settingsScope !== null"
-            v-model:language-choice="languageChoice"
+            v-else-if="gameSettingsShown !== null && settingsScope !== null"
             :model-value="gameSettings"
             :scope="settingsScope"
+            :game-language="gameLanguageMenu(gameSettingsShown.languages, gameSettingsShown.language)"
             @update:model-value="changeGameSettings"
             @scope="chooseOwnSettings"
+            @game-language="pickGameLanguage"
             @close="closeGameSettings"
         />
         <GalleryView
@@ -288,13 +300,13 @@ onMounted(async () => {
         <PlayerView
             v-else-if="playing !== null"
             :key="playing.newGame ?? 0"
-            v-model:language-choice="languageChoice"
             :story="playing.story"
             :save-store="saveStore"
             :settings="gameSettings"
             :resume-from="playing.resumeFrom"
             :resumes-from-map="playing.fromMap === true"
             :settings-of="settingsOwner"
+            :default-language="defaultLanguageOf(playing.story.project)"
             :leave-label="leaveLabel"
             can-open-map
             @update:settings="changeGameSettings"
@@ -322,10 +334,10 @@ onMounted(async () => {
             @switch-profile="switchProfile"
         />
         <ScreenProblem
-            v-if="notOpenedText !== null"
-            :message="notOpenedText"
+            v-if="problemText !== null"
+            :message="problemText"
             :close-label="messages.app.closeProblem"
-            @close="closeNotOpened"
+            @close="closeProblem"
         />
         <!-- On a phone or a tablet, asked over the game itself, until the player says *Not now* for that game. -->
         <LandscapeOffer

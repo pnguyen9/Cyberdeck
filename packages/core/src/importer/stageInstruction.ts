@@ -1,4 +1,14 @@
-import type { AnimationKind, Depth, Facing, FadeColor, FlashColor, PictureTurn, ShakeStrength, TintName } from '../format/storyFormat'
+import type {
+    AnimationKind,
+    Depth,
+    Facing,
+    FadeColor,
+    FlashColor,
+    OverlayChange,
+    PictureTurn,
+    ShakeStrength,
+    TintName,
+} from '../format/storyFormat'
 import type { Directive } from './importTypes'
 
 /**
@@ -38,7 +48,7 @@ export type StageInstruction =
     | { type: 'place'; name: string | null }
     | { type: 'checkParty' }
     | { type: 'frame'; character: string; picture: PictureWords | null }
-    | { type: 'overlay'; character: string; picture: PictureWords | null; behind: boolean }
+    | { type: 'overlay'; character: string; picture: PictureWords | null; behind: boolean; change?: OverlayChange }
     | { type: 'foes'; members: PictureWords[] }
     /** `[foes: remove Rat A, Bat]`: the cards as named, a lettered foe's with its letter, or a decision's value naming one, `{Aim}`. */
     | { type: 'removeFoes'; foes: string[] }

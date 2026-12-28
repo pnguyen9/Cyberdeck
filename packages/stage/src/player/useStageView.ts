@@ -52,7 +52,7 @@ export interface CharacterShown {
     style: Record<string, string | number>
     /** A foe with a frame laid on it is drawn inside its picture's box, leaving room for the frame and the highlight. */
     pictureStyle: Record<string, string>
-    /** The frame and the overlay laid on the character, `[frame]` and `[overlay]`. */
+    /** The frame and the overlays laid on the character, `[frame]` and `[overlay]`. */
     layers: CharacterLayersShown
     /** Where the rectangle around the character stands while a choice on cards highlights it: around its drawing and its frame. */
     targetStyle: Record<string, string>
@@ -71,7 +71,7 @@ export interface FoeSpriteShown {
     imageUrl: string | null
     /** Its place across the view, and the box its picture fits in. */
     style: Record<string, string>
-    /** The overlay laid on its card, `[overlay]`: a frame stays on the card. */
+    /** The overlays laid on its card, `[overlay]`: a frame stays on the card. */
     layers: CharacterLayersShown
     /** Where the rectangle around it stands while a choice on cards highlights its card: around its drawing. */
     targetStyle: Record<string, string>
@@ -290,7 +290,7 @@ function useFoeSprites({ stage, catalog, foesInView }: Pick<StageViewDependencie
     })))
 }
 
-/** A foe's sprite as drawn: its picture, its place and box, the overlay laid on its card and the highlight around it. */
+/** A foe's sprite as drawn: its picture, its place and box, the overlays laid on its card and the highlight around it. */
 function foeSpriteShown(
     sprite: ReturnType<typeof useFoeSprites>['value'][number],
     stage: StageState,
@@ -299,7 +299,7 @@ function foeSpriteShown(
 ): FoeSpriteShown {
     const name = catalog.characterName(sprite.card.characterId)
     const expression = catalog.expressionName(sprite.card.characterId, sprite.expressionId)
-    const overlay = stage.layers[sprite.key]?.overlay
+    const overlays = stage.layers[sprite.key]?.overlays
 
     return {
         key: sprite.key,
@@ -313,7 +313,7 @@ function foeSpriteShown(
             '--foe-height': `${String(sprite.maximum.height)}px`,
             '--foe-size': String(sprite.size),
         },
-        layers: characterLayersShown(overlay === undefined ? undefined : { overlay }, catalog, STAGE_FRAME_WIDTH, drawn),
+        layers: characterLayersShown(overlays === undefined ? undefined : { overlays }, catalog, STAGE_FRAME_WIDTH, drawn),
         targetStyle: targetMarkStyle(drawn, 0, 0),
     }
 }

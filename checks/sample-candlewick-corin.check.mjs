@@ -121,7 +121,7 @@ async function playInFrench(page, url) {
         seen.confirmShown,
         [{ fits: true, cancelInside: true }, { fits: true, cancelInside: true }],
     )
-    await switchToEnglishWhileWalking(page)
+    await pickEnglishWhileWalking(page)
 }
 
 /** In French, the party check shows the party's level over the cards, whole, in a small window too; the walk shows it nowhere. */
@@ -150,10 +150,10 @@ async function partyCheckInFrench(page) {
 }
 
 /**
- * The interface switched to English in the game's settings, during the walk: the menus speak English at once, the story
- * and the lines the game writes among it, the walk's and the compass's, stay French, as the note under the menu says.
+ * English picked in the game's settings, during the walk: it waits for a new game, as the note under the menu says, the
+ * story, the walk's lines, the compass and the menus all staying French.
  */
-async function switchToEnglishWhileWalking(page) {
+async function pickEnglishWhileWalking(page) {
     await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Paramètres').click()`)
     await pause(500)
     await page.evaluate(`(() => {
@@ -163,9 +163,9 @@ async function switchToEnglishWhileWalking(page) {
   })()`)
     await pause(400)
     page.check(
-        'switching to English in a game\'s settings, the note under the menu says the story stays French until a new game',
+        'English picked in a game\'s settings, the note under the menu says it waits for a new game',
         await page.evaluate(`document.querySelector('.viewport .language-note')?.textContent.trim()`),
-        'Menus change at once. The story stays in French until a new game.',
+        'S’applique dès la prochaine nouvelle partie. La partie en cours garde sa langue.',
     )
     await page.evaluate(`document.querySelector('.viewport .language-note').scrollIntoView({ block: 'center' })`)
     await pause(200)
@@ -174,8 +174,8 @@ async function switchToEnglishWhileWalking(page) {
     await pause(400)
     await page.press('ArrowLeft')
     await pause(600)
-    page.check('the menus then speak English, the walk\'s lines, its place and its compass French', [
-        await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].some(button => button.textContent.trim() === 'Settings')`),
+    page.check('the menus, the walk\'s lines, its place and its compass all stay French', [
+        await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].some(button => button.textContent.trim() === 'Paramètres')`),
         await page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim()`),
         await placeName(page),
         await page.evaluate(`[...document.querySelectorAll('.viewport .walk-place .compass-letter')].map(letter => letter.textContent.trim()).join('')`),

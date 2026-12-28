@@ -589,7 +589,7 @@ Players have their own **Settings**, in three categories. **General**: text spee
 
 ![The Settings screen, Accessibility: interface size at 100, 125 or 150 %, text size alone at 100, 125 or 150 %, a plainer font, stronger contrast, reading aloud, choices that wait, captions, the keys on the buttons, the option picked last, and where the name over the text box goes.](images/accessibility.png)
 
-The **Log** shows what they read and picked. Clicking a line goes back to it. The **Journal** (<kbd>J</kbd>) shows what you chose to let them see (see section 10). A game in several languages lets them pick one on its card in the library, under **Play in**; the story keeps it until a new game (or, outside game mode, a save they load), and so do the lines the game writes in it, a walk's and the compass, while the language of their menus changes at once.
+The **Log** shows what they read and picked. Clicking a line goes back to it. The **Journal** (<kbd>J</kbd>) shows what you chose to let them see (see section 10). A game in several languages lets them pick one for their next new game, on its card in the library, under **Play in**, or in the game's settings. While they play, the menus, panels and notices speak the story's language too, when Datajack speaks it.
 
 ![The log: past lines with who said them, and the option picked, “Tell her the truth.”, in gold.](images/log.png)
 
@@ -1157,7 +1157,7 @@ A town can be a street the party turns along: a choice shown one building at a t
 > The crypt gate = Gate
 ```
 
-Each building is a picture of `shopfront` named like its value, `shopfront-smithy.png`; without one, a plain shopfront is drawn with the value over its door. The option's text is the sign under it. Put the choice in a `[loop]` to let the party visit several shops before the crypt gate.
+Each building is a picture of `shopfront` named like its value, `shopfront-smithy.png`; without one, a plain shopfront is drawn with the value over its door. The option's text is the sign under it. Put the choice in a `[loop]` to let the party visit several shops before the crypt gate: the street opens again on the building the party comes out of, and `[set: Visit = Herbalist]` brings them out of another.
 
 ## 29. Fights as scenes
 
@@ -1238,7 +1238,7 @@ An overlay lays a picture over a character, scaled to it, on the stage and on it
 [overlay: none on Wren]
 ```
 
-`[overlay: Mist behind Wren]` puts it behind instead. A frame is a picture laid around a character as a border, `[frame: Gilded on Wren]`, for the one whose turn it is or a foe singled out. The frame hugs the picture as it stands still, so an animated picture keeps every moving part (a tail, a wing) inside that still outline, or the part swings past the frame. One of each per character, kept by saves.
+`[overlay: Mist behind Wren]` puts it behind instead. A frame is a picture laid around a character as a border, `[frame: Gilded on Wren]`, for the one whose turn it is or a foe singled out. The frame hugs the picture as it stands still, so an animated picture keeps every moving part (a tail, a wing) inside that still outline, or the part swings past the frame. A new frame or overlay takes the place of the last; to show several overlays at once, a foe both burning and dazed, write `[overlay: add Flames on Rat A]` for each, and `[overlay: remove Flames on Rat A]` when one is over. Saves keep them all.
 
 ### A fight menu that stays
 

@@ -427,3 +427,44 @@ describe('writing a walk', () => {
         expect(checkReferences(result, { decisions: [], dungeons: [known] })).toEqual([])
     })
 })
+
+describe('a mark reached whose scene waits', () => {
+    /** The cellar walked to the rats' square, their scene held back. */
+    function atTheRats() {
+        const runtime = new StoryRuntime(storyFromText(CELLAR))
+
+        runtime.start(0)
+        runtime.next()
+        runtime.walk('forward', true)
+        expect(runtime.isArriving).toBe(false)
+        runtime.walk('forward', true)
+        return runtime
+    }
+    const square = (runtime: StoryRuntime) => Object.values(runtime.snapshot.dungeons ?? {})[0]?.square
+
+    it('shows the party on the mark, then plays its scene once asked, once', () => {
+        const runtime = atTheRats()
+
+        expect([runtime.snapshot.step.type, square(runtime), runtime.isArriving]).toEqual(['walk', { column: 4, row: 2 }, true])
+        runtime.arrive()
+        expect(runtime.snapshot.step).toMatchObject({ type: 'page', page: { text: 'Rats!' } })
+        expect(runtime.isArriving).toBe(false)
+        runtime.next()
+        runtime.arrive()
+        expect([runtime.snapshot.step.type, square(runtime)]).toEqual(['walk', { column: 4, row: 2 }])
+    })
+
+    it('plays it before another command, and gives it up going back', () => {
+        const walked = atTheRats()
+
+        expect(walked.walk('forward')).toBeNull()
+        expect(walked.snapshot.step).toMatchObject({ type: 'page', page: { text: 'Rats!' } })
+
+        const back = atTheRats()
+
+        back.back()
+        expect(back.isArriving).toBe(false)
+        back.arrive()
+        expect(square(back)).toEqual({ column: 2, row: 2 })
+    })
+})

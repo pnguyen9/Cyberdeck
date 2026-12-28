@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
-import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../shared/saveStore'
@@ -54,13 +53,16 @@ const props = defineProps<{
      * offered. Not a boolean, which Vue would read as false when left out.
      */
     settingsOf?: SettingsOwner
+    /**
+     * The language a new game plays in while the player picked none for this game. When left out, its settings do not
+     * offer to pick one.
+     */
+    defaultLanguage?: string
 }>()
-/** `newGame`: the end screen asks for the game again from its start, as the library's *New game* starts it. */
-const emit = defineEmits<{ leave: []; map: []; newGame: []; ownSettings: [isOwn: boolean] }>()
+/** `newGame`: the end screen asks for the game again from its start, in `language`, as the library's *New game* starts it. */
+const emit = defineEmits<{ leave: []; map: []; newGame: [language: string]; ownSettings: [isOwn: boolean] }>()
 /** The player's choices: text speed, volumes, inputs. The application keeps them. */
 const settings = defineModel<PlayerSettings>('settings', { required: true })
-/** The application's language, which the Settings panel offers when the application gives it. */
-const languageChoice = defineModel<LanguageChoice>('languageChoice')
 
 const stageLayers = useTemplateRef<InstanceType<typeof StageLayers>>('stageLayers')
 const cardRows = useTemplateRef<InstanceType<typeof CardRows>>('cardRows')
@@ -72,7 +74,7 @@ const leaveButton = useTemplateRef<{ $el: HTMLElement }>('leaveButton')
 const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler, escapeKey } = usePlayer({
     props,
     settings,
-    outputs: { leave: () => emit('leave'), map: () => emit('map'), newGame: () => emit('newGame') },
+    outputs: { leave: () => emit('leave'), map: () => emit('map'), newGame: language => emit('newGame', language) },
     parts: {
         viewport: useTemplateRef<HTMLElement>('viewport'),
         textBox: () => textBox.value?.$el,
@@ -86,7 +88,7 @@ const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, o
     },
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
-const { messages, storyMessages, panels, notice, endingsLine } = game
+const { messages, panels, notice, endingsLine } = game
 const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption, hasMenu: hasWalkMenu, walking } = game.walk
 const { rowTargets, pictureTargets } = game.cardTargets
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
@@ -109,7 +111,7 @@ const { slotSummaries, saveFile } = game.saves
 const { isConfirmingNewGame, isToBeContinued } = controls.newGameQuestion
 const {
     bindings, isRoutesOffered, isRoutesButtonShown, walkButtons, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex,
-    storyLanguageLine, menuFolding,
+    languageMenu, menuFolding,
 } = controls
 const { isMenuFolded, running } = menuFolding
 const { isFullscreen } = fullscreen
@@ -129,7 +131,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
     isHeld: isChoiceHeld.value,
     bindings: bindings.value,
     showsKeys: settings.value.showKeys,
-    words: storyMessages.value.player,
+    words: messages.value.player,
     move: cardMove.value,
     takesKeys: openPanel.value === 'none',
 })
@@ -295,7 +297,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :party-above="partyRoom.partyAbove"
                 :targets="rowTargets"
                 :foes-announcement="foesAnnouncement"
-                :targets-label="storyMessages.player.targetCards"
+                :targets-label="messages.player.targetCards"
                 @pick="game.cardTargets.pickCard"
                 @point="game.cardTargets.point"
                 @focus="game.cardTargets.noteFocus"
@@ -409,11 +411,11 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             <SettingsPanel
                 v-if="openPanel === 'settings'"
                 v-model="settings"
-                v-model:language-choice="languageChoice"
                 :is-fullscreen="isFullscreen"
-                :language-note="storyLanguageLine"
+                :game-language="languageMenu"
                 :scope="settingsScope"
                 @scope="isOwn => emit('ownSettings', isOwn)"
+                @game-language="controls.pickLanguage"
                 @close="panels.close"
                 @toggle-fullscreen="fullscreen.toggleFullscreen"
             />

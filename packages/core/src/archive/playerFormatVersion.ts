@@ -118,6 +118,8 @@ function testsCardPicked({ project, nodes, conditions }: GameParts): boolean {
  * and files it does not know: told the game is newer, its player knows to update.
  */
 const FORMAT_RULES: readonly FormatRule[] = [
+    // Datajack 3.19 would lay an overlay added to a character in place of those there, and one taken away over it.
+    { format: '3.20', needs: ({ nodes }) => nodes.some(node => commandsOf(node).some(command => command.type === 'overlay' && command.change !== undefined)) },
     // Datajack 3.17 would find nothing to observe where a mark plays also when observed, and would stand a picture meant
     // to lie on the floor upright.
     {

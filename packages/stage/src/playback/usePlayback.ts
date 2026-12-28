@@ -15,8 +15,6 @@ import {
     type StageState,
     type StoredPage,
     type StoryRuntime,
-    type WalkCommand,
-    type WalkOutcome,
 } from '@cyberdeck/core'
 import type { Messages } from '../i18n/messages'
 import type { PlayerSettings } from '../settings/playerSettings'
@@ -26,6 +24,7 @@ import { useChoiceTimer, type ChoiceTime } from './useChoiceTimer'
 import { useCoveredStage } from './useCoveredStage'
 import { useHeldStaging } from './useHeldStaging'
 import { useTyping, type Typing } from './useTyping'
+import { walkPlayback, type WalkPlayback } from './walkPlayback'
 
 /** While skipping, each page already read stays this long. */
 export const SKIP_INTERVAL_MILLISECONDS = 70
@@ -88,7 +87,7 @@ export interface PlaybackDependencies {
     hooks: PlaybackHooks
 }
 
-export interface Playback extends Typing {
+export interface Playback extends Typing, WalkPlayback {
     readonly snapshot: Readonly<Ref<PlayerSnapshot>>
     /** In full-screen text, the pages of the screen up to the one shown. */
     readonly screenful: Readonly<Ref<StoredPage[]>>
@@ -115,10 +114,6 @@ export interface Playback extends Typing {
     act: (action: () => void) => void
     decide: (action: () => void) => void
     choose: (optionId: string, isPlayersPick?: boolean) => void
-    /** A move of the party during a walk, which plays on to what a mark it arrives on plays: what it did, null when no walk is shown. */
-    walk: (command: WalkCommand) => WalkOutcome | null
-    /** Plays the menu scene of the walk shown, `[walk: …, menu Camp]`, which returns to the walk once over. */
-    openWalkMenu: () => void
     advance: () => void
     goBack: () => void
     /** Goes back to a stop of the log. False when a lock forbids it. */
@@ -388,16 +383,6 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         heldStaging.play()
     }
 
-    function walk(command: WalkCommand): WalkOutcome | null {
-        // Typed wide, as TypeScript does not see the action below assign it.
-        let outcome = null as WalkOutcome | null
-
-        playForward(() => {
-            outcome = runtime.walk(command)
-        })
-        return outcome
-    }
-
     /** A value an author changed by hand in the State panel, or the party's order the player set, which the story reads from now on. */
     function applyChange(change: HeldChange) {
         runtime.change(change)
@@ -430,8 +415,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         act,
         decide,
         choose,
-        walk,
-        openWalkMenu: () => playForward(() => runtime.openWalkMenu()),
+        ...walkPlayback(runtime, playForward),
         advance,
         goBack,
         goBackTo,

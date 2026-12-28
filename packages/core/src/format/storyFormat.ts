@@ -34,7 +34,7 @@ export * from './shownToPlayers'
  * own, so a game's archive names the oldest format that holds the game (`playerFormatVersion`). A major
  * version changes the structure.
  */
-export const FORMAT_VERSION = '3.18'
+export const FORMAT_VERSION = '3.20'
 
 /**
  * True when this version of the code can read a document written in `version`: any version up to

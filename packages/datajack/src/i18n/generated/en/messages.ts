@@ -12,6 +12,7 @@ export const messages: Messages = {
         library: "Library",
         game: "Game",
         progressNotRead: (parameters) => String(parameters.gameName) + "’s progress couldn’t be read, so its routes and gallery can’t open. Try again in a moment.",
+        languageNotKept: (parameters) => String(parameters.gameName) + "’s language couldn’t be changed. Try again in a moment.",
         closeProblem: "OK",
         keepSafe: "Export your profile now and then (Export to a file, on the profiles screen): one file keeps your games, saves and progress.",
     },

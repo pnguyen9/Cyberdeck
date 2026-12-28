@@ -1,4 +1,5 @@
-import { languageNameOrCode, parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { languageKept, languagesByOwnName, type NamedLanguage } from '@cyberdeck/stage'
 import { SAVE_FILE_EXTENSION } from '../../shared/saveFiles'
 import type { LibraryEntry } from '../model/gameLibrary'
 
@@ -37,10 +38,9 @@ export function droppedSave<Dropped extends { name: string }>(files: readonly Dr
  * - the story's first.
  */
 export function gameLanguage(entry: Pick<LibraryEntry, 'languages'>, kept: string | undefined, locale: string): string {
-    if (kept !== undefined && entry.languages.includes(kept)) {
-        return kept
-    }
-    return entry.languages.find(language => language.split('-')[0] === locale) ?? entry.languages[0] ?? locale
+    const ownLanguage = entry.languages.find(language => language.split('-')[0] === locale) ?? entry.languages[0] ?? locale
+
+    return languageKept(entry.languages, kept, ownLanguage)
 }
 
 /**
@@ -48,7 +48,7 @@ export function gameLanguage(entry: Pick<LibraryEntry, 'languages'>, kept: strin
  * resumed in the game's own language.
  */
 export function resumeLanguage(entry: Pick<LibraryEntry, 'languages'>, save: SaveData | null, gameOwn: string): string {
-    return save?.language !== undefined && entry.languages.includes(save.language) ? save.language : gameOwn
+    return languageKept(entry.languages, save?.language, gameOwn)
 }
 
 /** A game's card in the library: its chapters, what the profile reached, its autosave and its language. */
@@ -63,7 +63,7 @@ export interface LibraryCard {
     endingsReached: number
     language: string
     /** Each language by its own name, as players look for theirs. */
-    languageNames: { code: string; name: string }[]
+    languageNames: NamedLanguage[]
     illustrationsSeen: number
 }
 
@@ -90,7 +90,7 @@ export function libraryCard(entry: LibraryEntry, autosave: SaveData | null, prog
         hasMap: (progress?.points.length ?? 0) > 0,
         endingsReached: progress?.endingIds.length ?? 0,
         language,
-        languageNames: entry.languages.map(language => ({ code: language, name: languageNameOrCode(language, language) })),
+        languageNames: languagesByOwnName(entry.languages),
         illustrationsSeen: progress?.illustrationIds.length ?? 0,
     }
 }

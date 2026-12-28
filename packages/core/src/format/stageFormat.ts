@@ -306,10 +306,19 @@ export type StageCommand =
     | { type: 'frame'; characterId: string; letter?: string; cardFrom?: string; picture: CharacterPicture | null }
     /**
      * `[overlay: Sparkles on Wisp]`, `behind Wisp`: a picture over a character or behind it, scaled to its
-     * box, until taken away (`none`). One per character, or per foe's card with `letter`. Since 3.13. With `cardFrom`,
-     * on the card a decision's value names, `on {Aim}`. Since 3.14.
+     * box, in place of those there, until taken away (`none`), on a foe's card with `letter`. Since 3.13. With `cardFrom`,
+     * on the card a decision's value names, `on {Aim}`. Since 3.14. With `change`, one more over those there,
+     * `[overlay: add Sparkles on Wisp]`, or that one alone taken away, `[overlay: remove Sparkles on Wisp]`. Since 3.20.
      */
-    | { type: 'overlay'; characterId: string; letter?: string; cardFrom?: string; picture: CharacterPicture | null; behind?: true }
+    | {
+        type: 'overlay'
+        characterId: string
+        letter?: string
+        cardFrom?: string
+        picture: CharacterPicture | null
+        behind?: true
+        change?: OverlayChange
+    }
     /**
      * `[foes: Rat, Rat, Bat]`: the foes' cards along the top of the stage or of a framed view, in this order, each
      * with its character's picture and the gauges shown on it; a character there more than once is lettered on
@@ -374,6 +383,9 @@ export function cardKey(card: CardRef): string {
 export function cardOf(command: { characterId: string; letter?: string }): CardRef {
     return command.letter === undefined ? { characterId: command.characterId } : { characterId: command.characterId, letter: command.letter }
 }
+
+/** What `[overlay: add …]` and `[overlay: remove …]` do to the overlays already on a character. */
+export type OverlayChange = 'add' | 'remove'
 
 /**
  * A picture laid on a character, a frame or an overlay: the expression of the character whose pictures it

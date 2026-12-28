@@ -13,3 +13,19 @@ export async function storedProgress(saveStore: Pick<SaveStore, 'readProgress'>,
         return null
     }
 }
+
+/** The language a new game plays in, written into the game's progress as the store keeps it, or what kept it from being written. */
+export async function keepLanguage(
+    saveStore: Pick<SaveStore, 'readProgress' | 'writeProgress'>,
+    entry: Pick<LibraryEntry, 'id' | 'name'>,
+    language: string,
+): Promise<ProgressData | 'progressNotRead' | 'progressNotWritten'> {
+    const stored = await storedProgress(saveStore, entry)
+
+    if (stored === null) {
+        return 'progressNotRead'
+    }
+    const progress = { ...stored, language }
+
+    return await saveStore.writeProgress(entry.id, progress).catch(() => false) ? progress : 'progressNotWritten'
+}

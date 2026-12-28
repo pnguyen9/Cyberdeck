@@ -628,7 +628,7 @@ The guard lets you pass.
 <figure>
   <a href="images/accessibility.png"><img src="images/accessibility.png" alt="The Settings screen, Accessibility: interface size at 100, 125 or 150 %, text size alone at 100, 125 or 150 %, a plainer font, stronger contrast, reading aloud, choices that wait, captions, the keys on the buttons, the option picked last, and where the name over the text box goes." loading="lazy"></a>
 </figure>
-<p>The <strong>Log</strong> shows what they read and picked. Clicking a line goes back to it. The <strong>Journal</strong> (<kbd>J</kbd>) shows what you chose to let them see (see section 10). A game in several languages lets them pick one on its card in the library, under <strong>Play in</strong>; the story keeps it until a new game (or, outside game mode, a save they load), and so do the lines the game writes in it, a walk's and the compass, while the language of their menus changes at once.</p>
+<p>The <strong>Log</strong> shows what they read and picked. Clicking a line goes back to it. The <strong>Journal</strong> (<kbd>J</kbd>) shows what you chose to let them see (see section 10). A game in several languages lets them pick one for their next new game, on its card in the library, under <strong>Play in</strong>, or in the game's settings. While they play, the menus, panels and notices speak the story's language too, when Datajack speaks it.</p>
 <figure>
   <a href="images/log.png"><img src="images/log.png" alt="The log: past lines with who said them, and the option picked, “Tell her the truth.”, in gold." loading="lazy"></a>
 </figure>
@@ -1002,7 +1002,7 @@ The floor gives way. You slide down into the dark.
 > The smithy = Smithy
 > The herbalist's = Herbalist
 > The crypt gate = Gate</pre>
-<p>Each building is a picture of <code>shopfront</code> named like its value, <code>shopfront-smithy.png</code>; without one, a plain shopfront is drawn with the value over its door. The option's text is the sign under it. Put the choice in a <code>[loop]</code> to let the party visit several shops before the crypt gate.</p>
+<p>Each building is a picture of <code>shopfront</code> named like its value, <code>shopfront-smithy.png</code>; without one, a plain shopfront is drawn with the value over its door. The option's text is the sign under it. Put the choice in a <code>[loop]</code> to let the party visit several shops before the crypt gate: the street opens again on the building the party comes out of, and <code>[set: Visit = Herbalist]</code> brings them out of another.</p>
 
 <h2 id="fights">29. Fights as scenes</h2>
 <p>Cyberdeck has no fight engine: a fight is a scene of counters, lists and a loop, built with logic, as the Battle sample shows, and the Candlewick Undercroft in a dungeon. These pieces give it the look of an old console RPG, the party drawn as cards and each blow landing on the one it hits.</p>
@@ -1048,7 +1048,7 @@ The floor gives way. You slide down into the dark.
 — Wren: Stay close. The ward will hold.
 …
 [overlay: none on Wren]</pre>
-<p><code>[overlay: Mist behind Wren]</code> puts it behind instead. A frame is a picture laid around a character as a border, <code>[frame: Gilded on Wren]</code>, for the one whose turn it is or a foe singled out. The frame hugs the picture as it stands still, so an animated picture keeps every moving part (a tail, a wing) inside that still outline, or the part swings past the frame. One of each per character, kept by saves.</p>
+<p><code>[overlay: Mist behind Wren]</code> puts it behind instead. A frame is a picture laid around a character as a border, <code>[frame: Gilded on Wren]</code>, for the one whose turn it is or a foe singled out. The frame hugs the picture as it stands still, so an animated picture keeps every moving part (a tail, a wing) inside that still outline, or the part swings past the frame. A new frame or overlay takes the place of the last; to show several overlays at once, a foe both burning and dazed, write <code>[overlay: add Flames on Rat A]</code> for each, and <code>[overlay: remove Flames on Rat A]</code> when one is over. Saves keep them all.</p>
 
 <h3>A fight menu that stays</h3>
 <p>A fight's menu comes back after each action. <code>below</code> sets its options side by side at the bottom, and with <code>, buttons stay</code> they stay on screen while the flourish in between plays, as section 24 shows:</p>

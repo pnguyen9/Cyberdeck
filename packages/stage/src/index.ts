@@ -52,6 +52,8 @@ export { default as MapView } from './components/MapView.vue'
 export { default as StagePicture } from './components/StagePicture.vue'
 export { default as SettingsScreen } from './components/SettingsScreen.vue'
 export { default as LanguageSelect } from './components/LanguageSelect.vue'
+export { default as LocaleScope } from './components/LocaleScope.vue'
+export { gameLanguageMenu, languageKept, languagesByOwnName, type NamedLanguage } from './settings/gameLanguage'
 export { default as AboutApp } from './components/AboutApp.vue'
 export { default as NewVersionBar } from './components/NewVersionBar.vue'
 export { default as SampleNotLoadedNote } from './components/SampleNotLoadedNote.vue'
@@ -79,6 +81,7 @@ export { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from './settings/le
 export {
     localeOfChoice,
     provideLocale,
+    storyLocale,
     useLocale,
     type LanguageChoice,
     type LanguageChoiceStore,

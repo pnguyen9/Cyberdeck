@@ -17,12 +17,14 @@ import type { StyledPart } from '../shared/textRuns'
 import type { BacklogLine } from './useBacklogPanel'
 import { walkLogText } from './walkLog'
 
-/** The player's messages the screen words a lock in. */
-export type ScreenMessages = Pick<Messages['player'], 'gameModeLocked' | 'storyLocked' | 'storyLockedUntilEnding'>
-/** The player's messages of the lines the screen writes among the story's: a page spoken by a character, a code entered or a walk in the log. */
-export type StoryLineMessages = Pick<Messages['player'], 'spokenLine' | 'codeEnteredRight' | 'codeEnteredWrong' | 'walkEntered' | 'walkMark' | 'walkLeft'>
-/** The words of the game's end, in the game's language. */
-export type EndMessages = Pick<Messages['story'], 'theEnd' | 'toBeContinued'>
+/** The words of a lock, of the lines written among the story's (a page spoken, a code entered or a walk in the log), and of the game's end. */
+export interface ScreenMessages {
+    player: Pick<
+        Messages['player'],
+        'gameModeLocked' | 'storyLocked' | 'storyLockedUntilEnding' | 'spokenLine' | 'codeEnteredRight' | 'codeEnteredWrong' | 'walkEntered' | 'walkMark' | 'walkLeft'
+    >
+    story: Pick<Messages['story'], 'theEnd' | 'toBeContinued'>
+}
 
 export interface PlayerScreenDependencies {
     story: () => PlayableStory
@@ -41,10 +43,7 @@ export interface PlayerScreenDependencies {
     isMissingChapters: () => boolean
     /** The endings this profile has reached over every playthrough. */
     endingIdsReached: () => readonly string[]
-    screenMessages: () => ScreenMessages
-    /** In the game's language, as the story's own lines around them. */
-    storyLines: () => StoryLineMessages
-    endMessages: () => EndMessages
+    messages: () => ScreenMessages
 }
 
 /** A page of full-screen text, with its speaker's plate. */
@@ -165,9 +164,9 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         const lock = playback.lock.value
 
         return lock === null ? null
-            : lock === 'gameMode' ? dependencies.screenMessages().gameModeLocked
-                : snapshot.value.stage.noGoingBack === 'untilEnding' ? dependencies.screenMessages().storyLockedUntilEnding
-                    : dependencies.screenMessages().storyLocked
+            : lock === 'gameMode' ? dependencies.messages().player.gameModeLocked
+                : snapshot.value.stage.noGoingBack === 'untilEnding' ? dependencies.messages().player.storyLockedUntilEnding
+                    : dependencies.messages().player.storyLocked
     })
 
     /**
@@ -198,8 +197,8 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
      * story last gave with `[to be continued: …]` or else in the default words.
      */
     const endWords = computed(() => dependencies.isMissingChapters()
-        ? snapshot.value.stage.continuedText ?? dependencies.endMessages().toBeContinued
-        : dependencies.endMessages().theEnd)
+        ? snapshot.value.stage.continuedText ?? dependencies.messages().story.toBeContinued
+        : dependencies.messages().story.theEnd)
     const endingName = computed(() => {
         const step = snapshot.value.step
 
@@ -228,7 +227,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
             case 'page': {
                 const line = speakerName.value === null
                     ? step.page.text
-                    : dependencies.storyLines().spokenLine({ speaker: speakerName.value, text: step.page.text })
+                    : dependencies.messages().player.spokenLine({ speaker: speakerName.value, text: step.page.text })
 
                 return [dependencies.placeNews(), line].filter(part => part !== '').join(' ')
             }
@@ -304,13 +303,13 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                     return { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true }
                 case 'code': {
                     const name = entry.ask.shownAs ?? nameOf(story().project.decisions, entry.ask.decisionId)
-                    const messages = dependencies.storyLines()
+                    const messages = dependencies.messages().player
                     const text = entry.isRight ? messages.codeEnteredRight({ name }) : messages.codeEnteredWrong({ name })
 
                     return { stopIndex: entry.stopIndex, speaker: null, text, styles: [], isChoice: true }
                 }
                 case 'walk': {
-                    const text = walkLogText(entry, story().project, dependencies.storyLines())
+                    const text = walkLogText(entry, story().project, dependencies.messages().player)
 
                     return { stopIndex: entry.stopIndex, speaker: null, text, styles: [], isChoice: true }
                 }

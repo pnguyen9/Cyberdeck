@@ -123,7 +123,11 @@ const STAGE_COMMANDS: { [Type in StageCommand['type']]: Check<Extract<StageComma
     place: object({ type: oneOf('place'), name: nullable(string) }),
     checkParty: object({ type: oneOf('checkParty') }),
     frame: onCard(object({ type: oneOf('frame'), characterId: string, picture: nullable(characterPicture) })),
-    overlay: onCard(withFlag('behind', object({ type: oneOf('overlay'), characterId: string, picture: nullable(characterPicture) }))),
+    overlay: withOptional(
+        'change',
+        oneOf('add', 'remove'),
+        onCard(withFlag('behind', object({ type: oneOf('overlay'), characterId: string, picture: nullable(characterPicture) }))),
+    ),
     foes: object({ type: oneOf('foes'), members: array(characterPicture) }),
     removeFoes: withOptional('cardsFrom', array(string), object({ type: oneOf('removeFoes'), foes: array(cardRef) })),
     addFoe: withOptional(

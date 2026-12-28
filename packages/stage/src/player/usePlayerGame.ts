@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { cardKey, dungeonsOf, isMissingChapters, valueShown } from '@cyberdeck/core'
-import { storyLocale, useLocale } from '../i18n/locale'
-import { messagesIn, useStageMessages } from '../i18n/messages'
+import { useLocale } from '../i18n/locale'
+import { useStageMessages } from '../i18n/messages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { useAuthorStyles } from './authorStyles'
 import type { PlayerOptions } from './playerOptions'
@@ -22,7 +22,7 @@ import { usePlaceHeading } from './usePlaceHeading'
 import { cardIdentity } from './partyCards'
 import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
-import { walkSound } from './walkSounds'
+import { hearWalk } from './walkSounds'
 import { useWalkPlace } from './useWalkPlace'
 import { useDungeonMap } from './useDungeonMap'
 import type { DungeonViews } from './dungeonViews'
@@ -46,16 +46,8 @@ export function usePlayerGame(
     const { props, settings, parts } = options
     const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = surroundings
     const locale = useLocale()
+    /** The lines the game writes among the story's own, its menus, panels and notices alike: the application provides the game's language. */
     const messages = useStageMessages()
-    /**
-     * The words the game writes among the story's own, in the game's language whoever plays it, so that a story never
-     * reads in two languages: the end screen, a walk's and a street's lines, the compass, the place heading, the log's lines
-     * and the prompt of a choice on cards.
-     * The menus, the panels and the notices speak the player's language.
-     */
-    const gameLocale = computed(() => storyLocale(props.story.project))
-    const storyMessages = computed(() => messagesIn(gameLocale.value))
-    const storyText = computed(() => storyMessages.value.story)
     const session = usePlayerSession({
         story: props.story,
         page: playerPage,
@@ -149,9 +141,7 @@ export function usePlayerGame(
         placeNews: () => placeHeading.news.value,
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
-        screenMessages: () => messages.value.player,
-        storyLines: () => storyMessages.value.player,
-        endMessages: () => storyText.value,
+        messages: () => messages.value,
     })
     /** Counters shown as bars, as they stand. The snapshot changes whenever one of them may. */
     const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
@@ -216,33 +206,33 @@ export function usePlayerGame(
             }
             return outcome
         },
-        openMenu: () => playback.openWalkMenu(),
-        hear: (outcome, dungeon) => {
-            const soundId = walkSound(outcome, dungeon)
-
-            if (soundId !== null) {
-                cues.playCues([{ type: 'sound', soundId }])
+        arrive: () => {
+            // The story waits behind a panel, what the mark reached plays included: it plays once the panel closes.
+            if (panels.openPanel.value === 'none') {
+                playback.arrive()
             }
         },
+        openMenu: () => playback.openWalkMenu(),
+        hear: (outcome, dungeon) => hearWalk(cues, outcome, dungeon),
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
         holds: condition => runtime.holds(condition),
         readyViews,
         // Read once called, as the place is built from the walk.
         placeNews: () => walkPlace.news.value,
-        messages: () => storyMessages.value.player,
+        messages: () => messages.value.player,
     })
     const walkPlace = useWalkPlace({
         walking: () => walk.underWay.value,
         isAtWalk: () => walk.walking.value !== null,
         project: () => props.story.project,
         lessMotion,
-        messages: () => storyMessages.value.player,
+        messages: () => messages.value.player,
     })
     const placeHeading = usePlaceHeading({
         step: () => snapshot.value.step,
         stagePlace: () => snapshot.value.stage.place,
         walkPlace: () => walkPlace.shown.value?.name ?? null,
-        messages: () => storyMessages.value.player,
+        messages: () => messages.value.player,
     })
     const { rememberedOption, chooseOption, cancelChoice } = useOptionPicking({
         choice: () => playback.choice.value,
@@ -272,7 +262,8 @@ export function usePlayerGame(
     const street = useStreet({
         choice: () => playback.choice.value,
         isHeld: () => playback.isChoiceHeld.value,
-        startIndex: rememberedOption.selectedIndexOf,
+        heldValues: decisionId => runtime.snapshot.decisions[decisionId] ?? [],
+        enteredLast: rememberedOption.pickedLastIn,
         scheduler,
         lessMotion,
         valueName: valueId => valueOf(valueId)?.name ?? '',
@@ -280,7 +271,7 @@ export function usePlayerGame(
         pictureUrl: catalog.expressionUrlByName,
         choose: chooseOption,
         hearEntering: () => audio.playMade('door', settings.value.soundVolume),
-        messages: () => storyMessages.value.player,
+        messages: () => messages.value.player,
     })
 
     /** A walk's or a street's view is under way, whether the text and the menu show or a panel hides them. */
@@ -299,7 +290,7 @@ export function usePlayerGame(
     const endingsLine = computed(() => {
         const { reached, counted } = screen.endingsReached.value
 
-        return props.story.project.endings.length > 0 ? storyText.value.endingsReached({ reached, total: counted }) : null
+        return props.story.project.endings.length > 0 ? messages.value.story.endingsReached({ reached, total: counted }) : null
     })
 
     useAuthorStyles(authorStyles, () => props.story.project.css, catalog.fonts)
@@ -309,7 +300,7 @@ export function usePlayerGame(
     }
 
     return {
-        messages, gameLocale, storyMessages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice,
+        messages, locale, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice,
         showNotice, saves, grid, askedField, endingsLine, walk, walkPlace, placeHeading, street, rememberedOption, chooseOption,
         cancelChoice, cardTargets, dungeonMap, isViewUnderWay, isViewFramed,
     }

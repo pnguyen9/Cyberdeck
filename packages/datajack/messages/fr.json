@@ -2,6 +2,7 @@
     "app.library": "Bibliothèque",
     "app.game": "Jeu",
     "app.progressNotRead": "La progression du jeu {gameName} n’a pas pu être lue\u00a0: ses itinéraires et sa galerie ne peuvent pas s’ouvrir. Réessayez dans un instant.",
+    "app.languageNotKept": "La langue du jeu {gameName} n’a pas pu être changée. Réessayez dans un instant.",
     "app.closeProblem": "OK",
     "app.keepSafe": "Exportez votre profil de temps en temps (Exporter dans un fichier, sur l’écran des profils)\u00a0: un seul fichier conserve vos jeux, vos sauvegardes et votre progression.",
 

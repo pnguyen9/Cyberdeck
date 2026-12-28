@@ -27,7 +27,7 @@ describe('the party\'s cards', () => {
         layers: {
             bryn: {
                 frame: { characterId: 'gilded', expressionId: 'normal' },
-                overlay: { picture: { characterId: 'haze', expressionId: 'normal' }, behind: true },
+                overlays: [{ picture: { characterId: 'haze', expressionId: 'normal' }, behind: true }],
             },
         },
     }
@@ -41,9 +41,9 @@ describe('the party\'s cards', () => {
             ['ash', 'ash, normal', null, 'A'],
         ])
         expect(cards.map(card => card.gauges.map(row => [row.label, row.valueText]))).toEqual([[['Bryn HP', '15 of 30']], [['Ash HP', '15 of 30']]])
-        expect(cards[0]?.layers.overlay).toEqual({ url: 'pictures/haze-normal', behind: true })
+        expect(cards[0]?.layers.overlays).toEqual([{ url: 'pictures/haze-normal', behind: true }])
         expect(cards[0]?.layers.frame?.style.borderImage).toBe('url("pictures/gilded-normal") 30% / 20px stretch')
-        expect(cards[1]?.layers).toEqual({ frame: null, overlay: null })
+        expect(cards[1]?.layers).toEqual({ frame: null, overlays: [] })
     })
 
     it('draw a framed card\'s picture inside the frame\'s edges, and an unframed one across the whole card', () => {
@@ -61,12 +61,12 @@ describe('the party\'s cards', () => {
 
     it('draw a frame without a file as an outline, and leave out an overlay without one', () => {
         const layers = characterLayersShown(
-            { frame: { characterId: 'ash', expressionId: 'normal' }, overlay: { picture: { characterId: 'ash', expressionId: 'normal' }, behind: false } },
+            { frame: { characterId: 'ash', expressionId: 'normal' }, overlays: [{ picture: { characterId: 'ash', expressionId: 'normal' }, behind: false }] },
             CATALOG,
             48,
         )
 
-        expect(layers).toEqual({ frame: { style: { border: '48px solid rgb(255 255 255 / 0.45)' } }, overlay: null })
+        expect(layers).toEqual({ frame: { style: { border: '48px solid rgb(255 255 255 / 0.45)' } }, overlays: [] })
     })
 
     it('stand beside a framed view unless hidden there, along the bottom edge, or along the top when told; nowhere without a party', () => {

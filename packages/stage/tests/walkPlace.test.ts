@@ -70,6 +70,7 @@ function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr'; 
                 snapshot.value = runtime.snapshot
                 return outcome
             },
+            arrive: () => undefined,
             openMenu: () => undefined,
             hear: () => undefined,
             pictures: { background: () => null, picture: () => null, characterName: () => '' },

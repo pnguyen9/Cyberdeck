@@ -12,10 +12,16 @@ export interface SavedPicture {
     expression: string
 }
 
-/** The frame and the overlay on a character, as a save writes them. */
+/** An overlay on a character, as a save writes it. */
+export type SavedOverlay = SavedPicture & { behind?: true }
+
+/** The frame and the overlays on a character, as a save writes them. */
 export interface SavedLayers {
     frame?: SavedPicture
-    overlay?: SavedPicture & { behind?: true }
+    /** The only overlay, or the first laid of several. */
+    overlay?: SavedOverlay
+    /** The overlays laid over the first, in their order. Since 3.20. */
+    moreOverlays?: SavedOverlay[]
 }
 
 /** The party's and the foes' cards and the pictures laid on characters, as a save writes them. Since 3.13. */
@@ -27,7 +33,7 @@ export interface SavedCharacterLayers {
     partyAtTop?: true
     /** The party's cards are hidden beside a walk's or a street's view, `[party: …, hidden while walking]`. */
     partyHiddenWhileWalking?: true
-    /** Character name, or a lettered foe's card name (`Rat A`) → its frame and overlay. */
+    /** Character name, or a lettered foe's card name (`Rat A`) → its frame and overlays. */
     layers?: Record<string, SavedLayers>
     /** The foes' cards, each with its letter when it has one. */
     foes?: (SavedPicture & { letter?: string })[]
@@ -47,11 +53,16 @@ function pictureNames(project: ProjectDocument, picture: CharacterPicture): Save
 
 function savedLayers(project: ProjectDocument, layers: CharacterLayers): SavedLayers {
     const frame = layers.frame === undefined ? undefined : pictureNames(project, layers.frame)
-    const overlay = layers.overlay === undefined ? undefined : pictureNames(project, layers.overlay.picture)
+    const [overlay, ...moreOverlays] = (layers.overlays ?? []).flatMap((laid): SavedOverlay[] => {
+        const names = pictureNames(project, laid.picture)
+
+        return names === undefined ? [] : [{ ...names, ...(laid.behind ? { behind: true } : {}) }]
+    })
 
     return {
         ...(frame === undefined ? {} : { frame }),
-        ...(overlay === undefined ? {} : { overlay: { ...overlay, ...(layers.overlay?.behind === true ? { behind: true as const } : {}) } }),
+        ...(overlay === undefined ? {} : { overlay }),
+        ...(moreOverlays.length === 0 ? {} : { moreOverlays }),
     }
 }
 
@@ -107,12 +118,17 @@ export function characterLayersFromSave(project: ProjectDocument, saved: SavedCh
     for (const [name, savedOnCharacter] of Object.entries(saved.layers ?? {})) {
         const card = cardNamed(project.characters, name)
         const frame = savedOnCharacter.frame === undefined ? undefined : pictureFromSave(project, savedOnCharacter.frame)
-        const overlay = savedOnCharacter.overlay === undefined ? undefined : pictureFromSave(project, savedOnCharacter.overlay)
+        const savedOverlays = [...savedOnCharacter.overlay === undefined ? [] : [savedOnCharacter.overlay], ...savedOnCharacter.moreOverlays ?? []]
+        const overlays = savedOverlays.flatMap(overlay => {
+            const picture = pictureFromSave(project, overlay)
 
-        if (card !== undefined && (frame !== undefined || overlay !== undefined)) {
+            return picture === undefined ? [] : [{ picture, behind: overlay.behind === true }]
+        })
+
+        if (card !== undefined && (frame !== undefined || overlays.length > 0)) {
             layers[cardKey(card)] = {
                 ...(frame === undefined ? {} : { frame }),
-                ...(overlay === undefined ? {} : { overlay: { picture: overlay, behind: savedOnCharacter.overlay?.behind === true } }),
+                ...(overlays.length === 0 ? {} : { overlays }),
             }
         }
     }
@@ -136,11 +152,20 @@ function isSavedPicture(picture: unknown): boolean {
     return isRecord(picture) && isString(picture.character) && isString(picture.expression)
 }
 
+function isSavedOverlay(overlay: unknown): boolean {
+    return isSavedPicture(overlay) && isRecord(overlay) && (overlay.behind === undefined || overlay.behind === true)
+}
+
+/** Whether a value is a list no longer than a save may hold, each of its items as `isItem` wants it. */
+function isShortListOf(list: unknown, isItem: (item: unknown) => boolean): boolean {
+    return Array.isArray(list) && list.length <= MAXIMUM_SAVED_ENTRIES && list.every(isItem)
+}
+
 function isSavedLayers(layers: unknown): boolean {
     return isRecord(layers)
         && (layers.frame === undefined || isSavedPicture(layers.frame))
-        && (layers.overlay === undefined || (isSavedPicture(layers.overlay) && isRecord(layers.overlay)
-            && (layers.overlay.behind === undefined || layers.overlay.behind === true)))
+        && (layers.overlay === undefined || isSavedOverlay(layers.overlay))
+        && (layers.moreOverlays === undefined || isShortListOf(layers.moreOverlays, isSavedOverlay))
 }
 
 function isSavedFoe(foe: unknown): boolean {
@@ -153,9 +178,9 @@ export function isSavedCharacterLayers(stage: Record<string, unknown>): boolean 
 
     return (partyAtTop === undefined || partyAtTop === true)
         && (partyHiddenWhileWalking === undefined || partyHiddenWhileWalking === true)
-        && (foes === undefined || (Array.isArray(foes) && foes.length <= MAXIMUM_SAVED_ENTRIES && foes.every(isSavedFoe)))
-        && (party === undefined || (Array.isArray(party) && party.length <= MAXIMUM_SAVED_ENTRIES && party.every(isSavedPicture)))
-        && (partyOrder === undefined || (Array.isArray(partyOrder) && partyOrder.length <= MAXIMUM_SAVED_ENTRIES && partyOrder.every(isString)))
+        && (foes === undefined || isShortListOf(foes, isSavedFoe))
+        && (party === undefined || isShortListOf(party, isSavedPicture))
+        && (partyOrder === undefined || isShortListOf(partyOrder, isString))
         && (layers === undefined || (isRecord(layers) && Object.keys(layers).length <= MAXIMUM_SAVED_ENTRIES
             && Object.values(layers).every(isSavedLayers)))
 }

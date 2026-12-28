@@ -1,4 +1,4 @@
-import { FOE_LETTERS } from '../format/storyFormat'
+import { FOE_LETTERS, type OverlayChange } from '../format/storyFormat'
 import type { PictureWords, StageHandler, StageVocabulary } from './stageInstruction'
 import { leadingCharacterWordCount, readEffectWords } from './stageWords'
 
@@ -121,6 +121,9 @@ const readFoes: StageHandler = ({ directive, text }, vocabulary) => {
         : { type: 'foes', members: members.filter(member => member !== null) }
 }
 
+/** The words before the character an overlay is laid on: over it, or behind it. */
+const OVERLAY_PLACES: readonly string[] = ['on', 'behind']
+
 /**
  * The words of a frame or an overlay, `Sparkles on Wisp`, `Haze behind Wisp`, `none on Wisp`: the picture,
  * where it goes, and the character. Null without a picture or a character.
@@ -144,11 +147,29 @@ const readFrame: StageHandler = ({ directive }, vocabulary) => {
     return read === null ? null : { type: 'frame', character: read.character, picture: read.picture }
 }
 
-/** `[overlay: Sparkles on Wisp]`, `[overlay: Haze behind Wisp]`, `[overlay: none on Wisp]`. */
-const readOverlay: StageHandler = ({ directive }, vocabulary) => {
-    const read = readLayered(directive.arguments, ['on', 'behind'], vocabulary)
+/** The word before an overlay's picture that changes the overlays there, `add Sparkles on Wisp`. Undefined for a picture named so, `Add on Wisp`. */
+function overlayChangeOf(words: readonly string[]): OverlayChange | undefined {
+    const [first = '', second = ''] = words.map(word => word.toLowerCase())
 
-    return read === null ? null : { type: 'overlay', ...read }
+    return (first === 'add' || first === 'remove') && !OVERLAY_PLACES.includes(second) ? first : undefined
+}
+
+/**
+ * `[overlay: Sparkles on Wisp]`, `[overlay: Haze behind Wisp]`, `[overlay: none on Wisp]`, and one of several,
+ * `[overlay: add Sparkles on Wisp]`, `[overlay: remove Sparkles on Wisp]`.
+ */
+const readOverlay: StageHandler = ({ directive }, vocabulary) => {
+    const change = overlayChangeOf(directive.arguments)
+    const read = readLayered(change === undefined ? directive.arguments : directive.arguments.slice(1), OVERLAY_PLACES, vocabulary)
+
+    if (read === null) {
+        return null
+    }
+
+    if (change === undefined) {
+        return { type: 'overlay', ...read }
+    }
+    return read.picture === null ? null : { type: 'overlay', ...read, behind: read.behind && change === 'add', change }
 }
 
 /** What stands on a character or beside the stage's characters: the party's and the foes' cards, frames and overlays. */

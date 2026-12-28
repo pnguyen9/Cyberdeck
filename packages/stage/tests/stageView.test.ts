@@ -306,7 +306,7 @@ describe('the foes standing in a walk\'s view', () => {
 
     it('stand each with the picture its card shows, the overlay laid on its card, not its frame', () => {
         const overlay = { picture: { characterId: 'fire', expressionId: 'flames' }, behind: false }
-        const layers = { 'moth/B': { frame: { characterId: 'ring', expressionId: 'gold' }, overlay } }
+        const layers = { 'moth/B': { frame: { characterId: 'ring', expressionId: 'gold' }, overlays: [overlay] } }
         const catalog = catalogOf({ urls: ['idle', 'attack', 'flames'] })
         const { view } = stageViewOver({ ...EMPTY_STAGE, foes, layers }, { catalog, foesInView: true })
         const [mothA, mothB] = view.foes.value
@@ -315,8 +315,8 @@ describe('the foes standing in a walk\'s view', () => {
             ['moth/A', 'pictures/idle.png', '33.333333333333336%'],
             ['moth/B', 'pictures/attack.png', '66.66666666666667%'],
         ])
-        expect(mothA?.layers).toEqual({ frame: null, overlay: null })
-        expect(mothB?.layers).toEqual({ frame: null, overlay: { url: 'pictures/flames.png', behind: false } })
+        expect(mothA?.layers).toEqual({ frame: null, overlays: [] })
+        expect(mothB?.layers).toEqual({ frame: null, overlays: [{ url: 'pictures/flames.png', behind: false }] })
         expect(mothB?.pictureName).toBe('Name moth, Face attack')
         expect(mothB?.style['--foe-width']).toBe(`${String(1920 / 3 - 32)}px`)
     })

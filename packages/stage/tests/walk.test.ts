@@ -68,10 +68,14 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
             snapshot.value = runtime.snapshot
         },
         move: (command: WalkCommand) => {
-            const outcome = runtime.walk(command)
+            const outcome = runtime.walk(command, true)
 
             snapshot.value = runtime.snapshot
             return outcome
+        },
+        arrive: () => {
+            runtime.arrive()
+            snapshot.value = runtime.snapshot
         },
         hear: outcome => heard.push(outcome),
         pictures: {
@@ -266,7 +270,9 @@ describe('the walk presenter', () => {
         expect(square()).toEqual({ column: 5, row: 2 })
         walk.press('turnRight')
         await timers.pass(LONGEST_MOTION_MILLISECONDS)
-        walk.press('forward')
+        walk.hold('forward')
+        expect([runtime.snapshot.step.type, walk.motion.value, square()]).toEqual(['walk', 'forward', { column: 5, row: 3 }])
+        walk.settle('into-forward')
         expect(runtime.snapshot.step.type).toBe('page')
         expect(walk.walking.value).toBeNull()
         expect(walk.isMoving.value).toBe(false)
@@ -284,6 +290,7 @@ describe('the walk presenter', () => {
             await timers.pass(LONGEST_MOTION_MILLISECONDS)
         }
         walk.press('forward')
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(runtime.snapshot.step.type).toBe('page')
         runtime.next()
         snapshot.value = runtime.snapshot

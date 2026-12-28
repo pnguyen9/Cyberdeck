@@ -444,6 +444,24 @@ function layeredCompletion(places: readonly string[]): ArgumentCompleter {
     }
 }
 
+/** An overlay's words, a picture's as a frame's, or first `add` or `remove`, then the picture laid over the others or taken off them. */
+function overlayCompletion(argument: TagArgument): Completion | null {
+    const { previousWords, details } = argument
+
+    if (previousWords.length === 0) {
+        return completingWord(argument, [
+            ...words([...characterNames(argument), 'none'], details.picture),
+            ...words(['add'], details.addOverlay),
+            ...words(['remove'], details.removeOverlay),
+        ])
+    }
+    const isChange = ['add', 'remove'].includes(previousWords[0]?.toLowerCase() ?? '')
+
+    return isChange && previousWords.length === 1
+        ? completingWord(argument, words(characterNames(argument), details.picture))
+        : layeredCompletion(['on', 'behind'])(argument)
+}
+
 /** A list, `=`, then `members of the party`, which closes the tag, or `places of` and a list, then the order, which closes it. */
 function sortCompletion(argument: TagArgument): Completion | null {
     const afterEquals = argument.text.includes('=') ? argument.text.slice(argument.text.indexOf('=') + 1) : null
@@ -475,7 +493,7 @@ const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['party', partyCompletion],
     ['foes', foesCompletion],
     ['frame', layeredCompletion(['on'])],
-    ['overlay', layeredCompletion(['on', 'behind'])],
+    ['overlay', overlayCompletion],
     ['sort', sortCompletion],
     ['fade out', nextWord(['black', 'white'], 'colour')],
     ['illustration', closingName(vocabulary => [...vocabulary.illustrations, 'none'], 'illustration')],

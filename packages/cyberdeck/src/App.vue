@@ -24,6 +24,7 @@ import {
     currentDate,
     desktopBridgeAt,
     localeOfChoice,
+    LocaleScope,
     MapView,
     PlayerView,
     provideApp,
@@ -31,6 +32,7 @@ import {
     providePlayerSurroundings,
     randomSeed,
     provideLocale,
+    storyLocale,
     useKeyboardLayout,
 } from '@cyberdeck/stage'
 import { computed, ref, watchEffect } from 'vue'
@@ -121,7 +123,7 @@ const openProjectId = ref<string | null>(null)
 provideEditorSettings(createEditorSettings(() => window.localStorage))
 provideTextFields(createBrowserTextField)
 
-/** Every screen below speaks it, the preview's player included. */
+/** Every screen below speaks it, but the preview, which speaks its story's language as Datajack does. */
 const languageChoice = createLanguageChoice(createStorageLanguageChoices(() => window.localStorage))
 
 provideLanguageChoice(languageChoice)
@@ -133,9 +135,6 @@ const shortcutStore = createShortcutStore(() => window.localStorage, () => local
 provideShortcuts(shortcutStore)
 const { isPanelOpen } = shortcutStore
 
-watchEffect(() => {
-    page.showLanguage(locale.value)
-})
 const {
     previewing,
     previewMap,
@@ -147,8 +146,18 @@ const {
     showPreviewMap,
     closePreviewMap,
     previewFromPoint,
-} = usePreviewMap({ saves: previewSaves, scheduler, now: () => clock.now(), messages: () => messagesIn(locale.value).app })
-const text = computed(() => messagesIn(locale.value).app)
+} = usePreviewMap({ saves: previewSaves, scheduler, now: () => clock.now(), messages: () => text.value })
+/** The language of the screens shown: the story's during a preview, its routes included. */
+const screenLocale = computed(() => {
+    const story = previewing.value?.story ?? previewMap.value?.story
+
+    return story === undefined ? locale.value : storyLocale(story.project, locale.value)
+})
+const text = computed(() => messagesIn(screenLocale.value).app)
+
+watchEffect(() => {
+    page.showLanguage(screenLocale.value)
+})
 
 /**
  * What the application provides to every screen:
@@ -182,38 +191,40 @@ useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKe
             @close="openProjectId = null"
             @preview="preview"
         />
-        <PlayerView
-            v-if="previewing !== null"
-            :key="previewing.newGame ?? 0"
-            :settings="previewSettings"
-            :story="previewing.story"
-            :save-store="previewSaves"
-            :resume-from="previewing.resumeFrom"
-            :resumes-from-map="previewing.fromMap === true"
-            :leave-label="text.leaveLabel"
-            can-inspect
-            can-open-map
-            ignores-locks
-            skips-unread
-            @update:settings="changePreviewSettings"
-            @leave="leavePreview"
-            @new-game="startNewGame"
-            @map="showPreviewMap(previewing.story)"
-        />
-        <MapView
-            v-if="previewMap !== null"
-            :story="previewMap.story"
-            :progress="previewMap.drawn"
-            :close-label="text.previewLabel"
-            :every-path="previewMap.everyPath"
-            :close-inputs="previewSettings.bindings.routes"
-            :shows-keys="previewSettings.showKeys"
-            :switch-label="switchLabel"
-            ignores-locks
-            @switch="switchPreviewMap"
-            @play="previewFromPoint"
-            @close="closePreviewMap"
-        />
+        <LocaleScope :locale="screenLocale">
+            <PlayerView
+                v-if="previewing !== null"
+                :key="previewing.newGame ?? 0"
+                :settings="previewSettings"
+                :story="previewing.story"
+                :save-store="previewSaves"
+                :resume-from="previewing.resumeFrom"
+                :resumes-from-map="previewing.fromMap === true"
+                :leave-label="text.leaveLabel"
+                can-inspect
+                can-open-map
+                ignores-locks
+                skips-unread
+                @update:settings="changePreviewSettings"
+                @leave="leavePreview"
+                @new-game="startNewGame"
+                @map="showPreviewMap(previewing.story)"
+            />
+            <MapView
+                v-if="previewMap !== null"
+                :story="previewMap.story"
+                :progress="previewMap.drawn"
+                :close-label="text.previewLabel"
+                :every-path="previewMap.everyPath"
+                :close-inputs="previewSettings.bindings.routes"
+                :shows-keys="previewSettings.showKeys"
+                :switch-label="switchLabel"
+                ignores-locks
+                @switch="switchPreviewMap"
+                @play="previewFromPoint"
+                @close="closePreviewMap"
+            />
+        </LocaleScope>
     </template>
     <ProjectsView
         v-else

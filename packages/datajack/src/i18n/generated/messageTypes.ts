@@ -12,7 +12,9 @@ export interface Messages {
         readonly game: string
         /** Over any screen, when a game's routes or gallery cannot open because the profile's progress of the game could not be read. */
         readonly progressNotRead: (parameters: { readonly gameName: string | number }) => string
-        /** The button closing the sentence app.progressNotRead. */
+        /** Over any screen, when the language picked for a game could not be kept, or its new game could not start in it. */
+        readonly languageNotKept: (parameters: { readonly gameName: string | number }) => string
+        /** The button closing the sentences app.progressNotRead and app.languageNotKept. */
         readonly closeProblem: string
         /** In the About box of the web build, after the warning that a browser may erase what it keeps. */
         readonly keepSafe: string

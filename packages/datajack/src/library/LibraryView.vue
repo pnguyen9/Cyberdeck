@@ -36,6 +36,7 @@ import SectionTitle from './SectionTitle.vue'
 import { useLibraryScreen } from './useLibraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
 import type { SampleRecord } from '../model/sampleShelf'
+import type { GameSettingsAsked } from '../model/gameSettingsAsked'
 
 /**
  * `openGames`: the game unfolded in each profile's library, kept while Datajack runs, so that coming
@@ -57,7 +58,7 @@ const emit = defineEmits<{
     map: [story: PlayableStory]
     gallery: [story: PlayableStory]
     settings: []
-    gameSettings: [gameId: string, gameName: string]
+    gameSettings: [game: GameSettingsAsked]
     switchProfile: []
 }>()
 
@@ -239,7 +240,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                     @erase="erased => eraseGameData(card.entry, erased)"
                     @toggle-credits="toggleCredits(card.entry.id)"
                     @progress-file="event => prepareProgressFile(event, card.entry)"
-                    @settings="emit('gameSettings', card.entry.id, card.entry.name)"
+                    @settings="emit('gameSettings', { id: card.entry.id, name: card.entry.name, languages: card.entry.languages, language: card.language })"
                 />
             </template>
         </LibraryGameGrid>

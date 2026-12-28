@@ -45,6 +45,8 @@ export interface SceneMotionDependencies<Scene> {
     scene: () => Scene | null
     /** Carries out a command: the motion its view plays, null for none. */
     act: (command: WalkCommand) => SceneMotion | null
+    /** Called once a move's motion is over, or at once for a move without one, before the move waiting plays. */
+    onSettled?: () => void
     /** Called once the view is gone, its moves under way stopped. */
     onGone?: () => void
 }
@@ -88,6 +90,7 @@ export function useSceneMotion<Scene>(dependencies: SceneMotionDependencies<Scen
         motionEnd = undefined
         motion.value = null
         previousScene.value = null
+        dependencies.onSettled?.()
         const next = waiting
 
         waiting = null
@@ -102,6 +105,7 @@ export function useSceneMotion<Scene>(dependencies: SceneMotionDependencies<Scen
         const played = dependencies.act(command)
 
         if (played === null || dependencies.lessMotion() || dependencies.scene() === null) {
+            dependencies.onSettled?.()
             return
         }
         previousScene.value = played === 'bump' ? null : before

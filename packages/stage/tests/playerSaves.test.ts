@@ -216,6 +216,7 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
                 stop.reason = null
             },
             startTyping: () => given.push('startTyping'),
+            arrive: () => runtime.arrive(),
             isGameLocked: computed(() => options.isLocked ?? false),
         },
         replayVoice: () => given.push('replayVoice'),

@@ -868,8 +868,10 @@ export interface Messages {
         readonly defaultAccessibility: string
         /** The label of the interface's language, when the application offers it here. */
         readonly language: string
-        /** Under the language menu of a game's settings, when the game has several languages: the menu changes the interface, not the story playing; {language} is the story's language, named in the interface's. */
-        readonly storyLanguageUntilNewGame: (parameters: { readonly language: string | number }) => string
+        /** The label of the language menu in a game's own settings, when the game has several languages. */
+        readonly gameLanguage: string
+        /** Under the language menu of a game's settings: the language picked is the next new game's. */
+        readonly gameLanguageFromNewGame: string
         /** The accessible name of the controls' tab, for a screen reader entering it. */
         readonly keys: string
         /** The accessible name of the button removing an input from an action; {input} is its name. */
@@ -892,7 +894,7 @@ export interface Messages {
         /** Fades in under the icon when the script has not started after a while. The page shows it in every language at once, one line each, since it cannot tell the player's language before its script runs. */
         readonly stillLoading: string
     }
-    /** The words shown as part of a game, at its end, in the game's language whoever plays it. The journal and the map count the endings in the same words, in the player's language. */
+    /** The words shown as part of a game, at its end, in the game's language whoever plays it. The journal and the map count the endings in the same words. */
     readonly story: {
         /** At the story's end, unless the author wrote other words. */
         readonly theEnd: string

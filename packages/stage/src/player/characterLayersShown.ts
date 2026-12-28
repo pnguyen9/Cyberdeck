@@ -15,10 +15,11 @@ export interface OverlayShown {
 /** The pictures laid on a character, as the stage or a party card draws them. */
 export interface CharacterLayersShown {
     frame: FrameShown | null
-    overlay: OverlayShown | null
+    /** From the one laid first to the last, drawn over the others. */
+    overlays: readonly OverlayShown[]
 }
 
-export const NO_LAYERS: CharacterLayersShown = { frame: null, overlay: null }
+export const NO_LAYERS: CharacterLayersShown = { frame: null, overlays: [] }
 
 /** A frame picture's corners: the share of its width and height kept whole, as the text box's frame keeps them. */
 const FRAME_SLICE = '30%'
@@ -70,7 +71,7 @@ export function targetMarkStyle(drawn: DrawnBox, frameWidth: number, inset: numb
 }
 
 /**
- * The frame and the overlay on a character, `edgeWidth` the width its frame's edges are drawn at, in pixels. An
+ * The frame and the overlays on a character, `edgeWidth` the width its frame's edges are drawn at, in pixels. An
  * overlay without a file is left out; a frame without one is a plain outline, so that the author sees it is there.
  * Given the box the character's picture fills (`drawn`), the frame hugs it, not the whole picture's, the picture drawn
  * `inset` pixels inside its box.
@@ -86,7 +87,6 @@ export function characterLayersShown(
         return NO_LAYERS
     }
     const frameUrl = layers.frame === undefined ? null : catalog.expressionUrl(layers.frame.characterId, layers.frame.expressionId)
-    const overlayUrl = layers.overlay === undefined ? null : catalog.expressionUrl(layers.overlay.picture.characterId, layers.overlay.picture.expressionId)
     const width = `${String(edgeWidth)}px`
 
     return {
@@ -98,6 +98,10 @@ export function characterLayersShown(
                 ...hugging(drawn, width, inset),
             },
         },
-        overlay: layers.overlay === undefined || overlayUrl === null ? null : { url: overlayUrl, behind: layers.overlay.behind },
+        overlays: (layers.overlays ?? []).flatMap(({ picture, behind }) => {
+            const url = catalog.expressionUrl(picture.characterId, picture.expressionId)
+
+            return url === null ? [] : [{ url, behind }]
+        }),
     }
 }

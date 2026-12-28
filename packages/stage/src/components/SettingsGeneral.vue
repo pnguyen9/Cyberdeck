@@ -1,22 +1,24 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import { type LanguageChoice } from '../i18n/locale'
+import type { GameLanguageMenu } from '../settings/gameLanguage'
 import { AUTO_SPEED_RANGE, TEXT_SPEED_RANGE } from '../settings/playerSettings'
 import { useProvidedSettingsPanel } from '../settings/useSettingsPanel'
 import LanguageSelect from './LanguageSelect.vue'
+import NamedLanguageSelect from './NamedLanguageSelect.vue'
 import SettingCheck from './SettingCheck.vue'
 import SettingChoices from './SettingChoices.vue'
 import SettingRange from './SettingRange.vue'
 import { useStageMessages } from '../i18n/messages'
 
 /**
- * The general settings: text speed, volumes, the menu's buttons, full screen and language. `languageNote`, under the
- * language menu, says what else it does or leaves as it is.
+ * The general settings: text speed, volumes, the menu's buttons, full screen and language: the
+ * application's, or that of the game whose settings these are, `gameLanguage`.
  */
-defineProps<{ isFullscreen: boolean; languageNote: string | null }>()
+defineProps<{ isFullscreen: boolean; gameLanguage: GameLanguageMenu | null }>()
 /** The language of the application, offered when it is given. */
 const languageChoice = defineModel<LanguageChoice | undefined>('languageChoice')
-const emit = defineEmits<{ toggleFullscreen: [] }>()
+const emit = defineEmits<{ toggleFullscreen: []; gameLanguage: [code: string] }>()
 
 const messages = useStageMessages()
 const languageMenuId = useId()
@@ -118,13 +120,27 @@ const {
             :id="languageMenuId"
             v-model="languageChoice"
             class="language"
-            :aria-describedby="languageNote === null ? undefined : languageNoteId"
+        />
+    </div>
+    <div
+        v-else-if="gameLanguage !== null"
+        class="setting"
+    >
+        <label
+            class="setting-name"
+            :for="languageMenuId"
+        >{{ messages.settings.gameLanguage }}</label>
+        <NamedLanguageSelect
+            :id="languageMenuId"
+            class="language"
+            :menu="gameLanguage"
+            :aria-describedby="languageNoteId"
+            @pick="code => emit('gameLanguage', code)"
         />
         <span
-            v-if="languageNote !== null"
             :id="languageNoteId"
             class="setting-value language-note"
-        >{{ languageNote }}</span>
+        >{{ messages.settings.gameLanguageFromNewGame }}</span>
     </div>
 </template>
 

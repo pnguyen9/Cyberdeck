@@ -102,12 +102,12 @@ describe('the party, frames and overlays', () => {
         playedTo(runtime, 'The party meets a wisp.')
         expect(runtime.snapshot.stage.party.map(pictureName)).toEqual(['Bryn normal', 'Ash hurt'])
         expect(pictureName(runtime.snapshot.stage.layers[wispId]?.frame)).toBe('Gilded normal')
-        expect(runtime.snapshot.stage.layers[wispId]?.overlay?.behind).toBe(true)
+        expect(runtime.snapshot.stage.layers[wispId]?.overlays?.[0]?.behind).toBe(true)
         expect(runtime.gaugesShown().map(gauge => [gauge.label, named(gauge.characterId ?? undefined)])).toEqual([['HP', 'Bryn']])
 
         playedTo(runtime, 'Struck.')
         expect(runtime.snapshot.stage.party.map(pictureName)).toEqual(['Bryn hurt', 'Ash hurt'])
-        expect(runtime.snapshot.stage.layers[wispId]?.overlay).toBeUndefined()
+        expect(runtime.snapshot.stage.layers[wispId]?.overlays).toBeUndefined()
 
         const save = parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-12-19T00:00:00.000Z'))))
 
@@ -145,6 +145,59 @@ describe('the party, frames and overlays', () => {
         expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
         expect(playerFormatVersion(storyFromText(['[shake: strong]', 'Text.']).project, storyFromText(['[shake: strong]', 'Text.']).chapters))
             .not.toBe('3.13')
+    })
+
+    it('take several overlays at once, each added over the others and taken away alone, kept by saves', () => {
+        const lines = [
+            '[enter: Wisp right]',
+            '[overlay: Shell on Wisp]',
+            '[overlay: add Flames on Wisp]',
+            '[overlay: add Haze behind Wisp]',
+            '[overlay: add Shell on Wisp]',
+            'Three at once.',
+            '[overlay: remove Flames on Wisp]',
+            '[overlay: remove Sparkles on Wisp]',
+            'Two left.',
+            '[overlay: Sparkles on Wisp]',
+            'One in place of all.',
+            '[overlay: add Haze on Wisp]',
+            '[overlay: none on Wisp]',
+            'None.',
+        ]
+        const story = storyFromText(lines)
+        const runtime = new StoryRuntime(story)
+        const exported = exportText(story.project, story.chapters, { declareDecisions: true })
+        const wispId = required(story.project.characters.find(character => character.name === 'Wisp')).id
+        const overlaysOf = (played: StoryRuntime) => (played.snapshot.stage.layers[wispId]?.overlays ?? []).map(({ picture, behind }) =>
+            `${story.project.characters.find(character => character.id === picture.characterId)?.name ?? '?'}${behind ? ' behind' : ''}`)
+
+        for (const line of lines) {
+            expect(exported).toContain(line)
+        }
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('3.20')
+        runtime.start(0)
+        playedTo(runtime, 'Three at once.')
+        expect(overlaysOf(runtime)).toEqual(['Shell', 'Flames', 'Haze behind'])
+
+        const save = parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-12-28T00:00:00.000Z'))))
+        const resumed = new StoryRuntime(story)
+
+        resumed.restoreState(stateFromSave(story, required(save), () => 0))
+        expect(overlaysOf(resumed)).toEqual(['Shell', 'Flames', 'Haze behind'])
+
+        playedTo(runtime, 'Two left.')
+        expect(overlaysOf(runtime)).toEqual(['Shell', 'Haze behind'])
+        playedTo(runtime, 'One in place of all.')
+        expect(overlaysOf(runtime)).toEqual(['Sparkles'])
+        playedTo(runtime, 'None.')
+        expect(runtime.snapshot.stage.layers).toEqual({})
+    })
+
+    it('read an overlay picture named Add or Remove as a picture, and refuse to add none', () => {
+        const story = storyFromText(['[enter: Wisp right]', '[overlay: Add on Wisp]', 'Text.'])
+
+        expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[overlay: Add on Wisp]')
+        expect(problemsOf(['[enter: Wisp right]', '[overlay: add none on Wisp]', 'Text.']).map(problem => problem[1])).toEqual(['invalidStageDirective'])
     })
 
     it('put the row along the top edge when told, written back as typed, kept by saves until another party', () => {

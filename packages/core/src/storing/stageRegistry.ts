@@ -241,6 +241,7 @@ export class StageRegistry {
                     ...this.aimedCard(instruction.character),
                     picture: this.pictureOrNone(instruction.picture),
                     ...(instruction.behind ? { behind: true as const } : {}),
+                    ...(instruction.change === undefined ? {} : { change: instruction.change }),
                 }
             case 'foes':
                 return { type: 'foes', members: instruction.members.map(member => this.picture(member)) }

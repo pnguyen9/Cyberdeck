@@ -1,8 +1,8 @@
 // The street of cellarGame.mjs's Cellar, in Datajack: a choice shown one building at a time in the walk's frame, its sign under
 // it, the author's picture or the engine's own drawing with the value written on it, the building said in words.
 // Left and right turn past the buildings with the walk's turn, round from the last to the first; up goes in, which
-// picks its option, and Enter does too. Played as a game: no going back. With "Remember the option I picked", the
-// street opens on the building picked last. The cellar door leads down to the walk.
+// picks its option, and Enter does too. Played as a game: no going back. The street opens again on the
+// building come out of. The cellar door leads down to the walk.
 import { playCellar } from './cellarGame.mjs'
 import { pause, shownStep } from './harness.mjs'
 import { isWalking, untilWalking } from './walking.mjs'
@@ -39,24 +39,6 @@ async function keys(page, ...pressed) {
     }
 }
 
-/** Turns on "Remember the option I picked" in Settings, Accessibility. */
-async function rememberOption(page) {
-    await page.press('o')
-    await pause(200)
-    await page.evaluate(
-        `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
-    )
-    await pause(100)
-    await page.evaluate(`[...document.querySelectorAll('.overlay .check')]
-    .find(label => label.textContent.includes('Remember the option'))
-    .querySelector('input')
-    .click()`)
-    await pause(100)
-    await page.press('Escape')
-    await pause(300)
-    await page.evaluate(`document.activeElement?.blur()`)
-}
-
 export default async function check(page, { serve, output }) {
     await playCellar(page, { serve, output })
     await untilStreet(page)
@@ -77,16 +59,16 @@ export default async function check(page, { serve, output }) {
         'Old Hollin looks up from the apple press. "Something down there is at my cider. Take the lantern, and mind the rats."',
     ])
     await untilStreet(page)
-    page.check('the street comes back on its first building', (await building(page))?.sign, 'The cellar door')
+    page.check('the street comes back on the building come out of', (await building(page))?.sign, 'The press house')
 
-    await rememberOption(page)
+    await keys(page, 'ArrowLeft')
     await keys(page, 'ArrowLeft')
     page.check('left from the first building turns round to the last', (await building(page))?.sign, 'The old well')
     await page.press('Enter', { text: '\r' })
     await pause(300)
     page.check('Enter goes in too', await shownStep(page), 'You lean over the old well. Far below, the water gives your lantern back to you.')
     await untilStreet(page)
-    page.check('with the option remembered, the street opens on the building picked last', (await building(page))?.sign, 'The old well')
+    page.check('the street comes back on the last building too, come out of it', (await building(page))?.sign, 'The old well')
 
     await keys(page, 'ArrowRight')
     await page.evaluate(`document.querySelector('.viewport .street .walk-button.forward').click()`)

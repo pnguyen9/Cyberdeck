@@ -67,6 +67,15 @@ export class ProfileValues {
         return this.endingsSeenIds.has(endingId)
     }
 
+    /** Plays a `[remember]` or a `[forget]`. */
+    playMemory({ memoryId, forget }: { memoryId: string; forget?: true }) {
+        if (forget === true) {
+            this.forget(memoryId)
+        } else {
+            this.remember(memoryId)
+        }
+    }
+
     remember(memoryId: string) {
         this.rememberedIds.add(memoryId)
         this.forgottenIds.delete(memoryId)

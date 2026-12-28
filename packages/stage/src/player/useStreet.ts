@@ -28,8 +28,10 @@ export interface StreetDependencies {
     choice: () => StoredChoice | null
     /** `, buttons stay`: the street stays in view, but takes no press while the staging after the pick plays. */
     isHeld: () => boolean
-    /** The place of the building the street opens on, null for the first: where the player asked for the one picked last. */
-    startIndex: (choice: StoredChoice) => number | null
+    /** The values a decision holds: the street opens on the building its own holds, the one entered last. */
+    heldValues: (decisionId: string) => readonly string[]
+    /** The option of the building entered last on a street since the game was opened, an option backing out apart. */
+    enteredLast: (choiceId: string) => string | undefined
     scheduler: Scheduler
     /** With less motion, each building replaces the last at once. */
     lessMotion: () => boolean
@@ -61,7 +63,9 @@ export interface Street extends SceneMotionPlayer<StreetBuilding> {
  * round from its last building to its first; forward or Enter go into the building faced, which picks its option,
  * and Space, which moves on through the lines before, never does. Going in waits a moment after the street appears,
  * as a choice's options do, so that a key meant for the page before never picks; a held key never goes in either.
- * Stepping back only shakes the view.
+ * Stepping back only shakes the view. The street opens on the building its decision holds, so that the player comes out
+ * of the one gone into, a save resumed included; after backing out by the `[cancel]` option, on the building entered
+ * before; else on its first.
  */
 export function useStreet(dependencies: StreetDependencies): Street {
     const streetChoice = computed(() => {
@@ -91,7 +95,25 @@ export function useStreet(dependencies: StreetDependencies): Street {
         }
     })
 
-    // A new street opens on the building asked for, and takes no going in for a moment. A street whose buttons stay,
+    /** The place of the building a street opens on. */
+    function openingIndex({ id, decisionId, options }: StoredChoice): number {
+        const held = dependencies.heldValues(decisionId)
+        const buildings = options.filter(option => option.cancel !== true)
+        const entered = buildings.find(option => option.id === dependencies.enteredLast(id))
+        // A decision of several values holds the latest last.
+        const latestValueId = held.findLast(valueId => buildings.some(option => option.valueId === valueId))
+
+        if (latestValueId === undefined) {
+            const isBackedOut = options.some(option => held.includes(option.valueId))
+
+            return isBackedOut && entered !== undefined ? options.indexOf(entered) : 0
+        }
+        const opening = entered?.valueId === latestValueId ? entered : buildings.find(option => option.valueId === latestValueId)
+
+        return opening === undefined ? 0 : options.indexOf(opening)
+    }
+
+    // A new street opens on the building entered last, and takes no going in for a moment. A street whose buttons stay,
     // shown again after its staging, keeps the building faced.
     watch(() => streetChoice.value?.choice.id, (choiceId, previousId) => {
         const street = streetChoice.value
@@ -100,7 +122,7 @@ export function useStreet(dependencies: StreetDependencies): Street {
             disarm()
             return
         }
-        index.value = dependencies.startIndex(street.choice) ?? 0
+        index.value = openingIndex(street.choice)
         rearm()
     }, { immediate: true, flush: 'sync' })
 

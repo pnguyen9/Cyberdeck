@@ -15,6 +15,8 @@ export interface RememberedOption {
      * target returns to the action chosen.
      */
     selectedIndexOf: (choice: StoredChoice) => number | null
+    /** The identifier of the option picked last in a choice, cancelling options apart, whatever the setting. */
+    pickedLastIn: (choiceId: string) => string | undefined
     /** Notes the place of the option the player picked among those the choice showed. */
     remember: (choice: StoredChoice, optionId: string) => void
 }
@@ -47,6 +49,7 @@ export function useRememberedOption(dependencies: RememberedOptionDependencies):
             }
             return !dependencies.isOn() || pickedIndex.value === null || count === 0 ? null : Math.min(pickedIndex.value, count - 1)
         },
+        pickedLastIn: choiceId => pickedOptions.get(choiceId),
         remember: (choice, optionId) => {
             const index = choice.options.findIndex(option => option.id === optionId)
             const isCancel = choice.options[index]?.cancel === true

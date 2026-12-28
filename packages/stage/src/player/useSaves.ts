@@ -50,7 +50,7 @@ export interface SaveFile {
 }
 
 export interface SavesDependencies {
-    runtime: Pick<StoryRuntime, 'exportState' | 'snapshot' | 'restoreState'>
+    runtime: Pick<StoryRuntime, 'exportState' | 'snapshot' | 'restoreState' | 'isArriving'>
     story: () => PlayableStory
     saveStore: () => SaveStore
     /** The date and time now, which a save records and its file is named after. */
@@ -62,7 +62,7 @@ export interface SavesDependencies {
     /** A picture of the stage for the list of saves to show. Null where it cannot be drawn. */
     drawStage: (stage: StageState) => Promise<string | null>
     progress: Pick<PlayerProgress, 'progress' | 'pendingOption' | 'arriveBy'>
-    playback: Pick<Playback, 'act' | 'stopAuto' | 'forgetTitleCard' | 'clearError' | 'startTyping' | 'isGameLocked'>
+    playback: Pick<Playback, 'act' | 'stopAuto' | 'forgetTitleCard' | 'clearError' | 'startTyping' | 'isGameLocked' | 'arrive'>
     /** A save resumed: the line of its page is heard again. */
     replayVoice: () => void
     panels: Pick<Panels, 'openPanel' | 'open' | 'close'>
@@ -164,6 +164,10 @@ export function useSaves(dependencies: SavesDependencies): Saves {
 
     /** Made at every page and every step of a walk, so without a picture, drawn once the Load panel shows it: one each time slows a phone down. */
     function autosave() {
+        // The party is on its way to a mark: what plays there autosaves, where a save made now would resume past it.
+        if (runtime.isArriving) {
+            return
+        }
         const save = currentSave()
 
         autosaving = autosaving
@@ -186,6 +190,9 @@ export function useSaves(dependencies: SavesDependencies): Saves {
     }
 
     async function openSlots(mode: 'save' | 'load') {
+        // A save holds what the mark being walked onto plays, never the party standing past it. What plays may lock the game.
+        playback.arrive()
+
         if (playback.isGameLocked.value) {
             showNotice(dependencies.lockedNote() ?? '')
             return

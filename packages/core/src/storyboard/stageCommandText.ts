@@ -141,12 +141,13 @@ function pictureWords(picture: CharacterPicture, project: ProjectDocument): stri
     return joined(characterName(picture.characterId, project), expression === 'normal' ? '' : expression)
 }
 
-/** A frame or an overlay as written: `frame: Gilded on Wisp`, `overlay: Haze behind Wisp`, `overlay: none on Wisp`. */
+/** A frame or an overlay as written: `frame: Gilded on Wisp`, `overlay: Haze behind Wisp`, `overlay: none on Wisp`, `overlay: add Haze on Wisp`. */
 function layeredText(command: CommandOf<'frame' | 'overlay'>, project: ProjectDocument): string {
     const picture = command.picture === null ? 'none' : pictureWords(command.picture, project)
     const where = command.type === 'overlay' && command.behind === true ? 'behind' : 'on'
+    const change = command.type === 'overlay' && command.change !== undefined ? `${command.change} ` : ''
 
-    return `${command.type}: ${picture} ${where} ${aimedCardText(command, project)}`
+    return `${command.type}: ${change}${picture} ${where} ${aimedCardText(command, project)}`
 }
 
 /** The card a command is aimed at as written: `Rat A`, or the value naming it, `{Aim}`. */

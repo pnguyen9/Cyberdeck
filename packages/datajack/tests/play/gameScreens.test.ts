@@ -1,4 +1,4 @@
-import { emptyProgress, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { emptyProgress, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT } from '@cyberdeck/stage'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -15,7 +15,14 @@ const story = someStory('The Letter')
 const gameId = story.project.id
 
 /** The screens over a profile's library, with an autosave and the progress given, in memory. */
-function screensOver(options: { autosave?: SaveData; progress?: ProgressData; hasProfile?: boolean; progressFails?: boolean } = {}) {
+function screensOver(options: {
+    inFrench?: PlayableStory
+    keepsLanguage?: boolean
+    autosave?: SaveData
+    progress?: ProgressData
+    hasProfile?: boolean
+    progressFails?: boolean
+} = {}) {
     const storage = memoryStorage()
     const hasProfile = ref(options.hasProfile ?? true)
     const saveStore = {
@@ -32,7 +39,13 @@ function screensOver(options: { autosave?: SaveData; progress?: ProgressData; ha
             profileId: () => hasProfile.value ? 'ada' : null,
             keyboardLayout: () => null,
         })
-        const screens = useGameScreens({ saveStore: () => hasProfile.value ? saveStore : null, settings, messages: () => messagesIn('en').app })
+        const screens = useGameScreens({
+            saveStore: () => hasProfile.value ? saveStore : null,
+            settings,
+            messages: () => messagesIn('en').app,
+            openIn: () => options.inFrench === undefined ? Promise.reject(new Error('not opened')) : Promise.resolve(options.inFrench),
+            keepLanguage: () => Promise.resolve(options.keepsLanguage ?? true),
+        })
 
         return { settings, screens }
     })
@@ -48,8 +61,8 @@ describe('the screens over the library', () => {
         expect(screens.isGameShown.value).toBe(true)
         expect(screens.leaveLabel.value).toBe('Library')
 
-        screens.startNewGame()
-        screens.startNewGame()
+        await screens.startNewGame('en')
+        await screens.startNewGame('en')
         expect(screens.playing.value).toEqual({ story, resumeFrom: null, newGame: 2 })
 
         screens.leaveGame()
@@ -79,12 +92,12 @@ describe('the screens over the library', () => {
         await screens.showMap(story, 'game')
         expect(screens.mapShown.value).toBeNull()
         expect(screens.playing.value).toEqual({ story, resumeFrom: null })
-        expect(screens.notOpenedText.value).toBe('The Letter’s progress couldn’t be read, so its routes and gallery can’t open. Try again in a moment.')
-        screens.closeNotOpened()
-        expect(screens.notOpenedText.value).toBeNull()
+        expect(screens.problemText.value).toBe('The Letter’s progress couldn’t be read, so its routes and gallery can’t open. Try again in a moment.')
+        screens.closeProblem()
+        expect(screens.problemText.value).toBeNull()
         await screens.showGallery(story)
         expect(screens.galleryShown.value).toBeNull()
-        expect(screens.notOpenedText.value).not.toBeNull()
+        expect(screens.problemText.value).not.toBeNull()
     })
 
     it('opens the map from the library with the game\'s settings, and plays from one of its points', async () => {
@@ -134,12 +147,12 @@ describe('the screens over the library', () => {
         screens.closeSettings()
         expect(screens.isGameShown.value).toBe(true)
 
-        screens.showGameSettings('other', 'Other')
+        screens.showGameSettings({ id: 'other', name: 'Other', languages: ['en'], language: 'en' })
         await nextTick()
         expect(settings.gameSettingsOf.value?.gameName).toBe('Other')
-        expect(screens.gameSettingsShown.value).toBe(true)
+        expect(screens.gameSettingsShown.value).not.toBeNull()
         screens.closeGameSettings()
-        expect(screens.gameSettingsShown.value).toBe(false)
+        expect(screens.gameSettingsShown.value).toBeNull()
     })
 
     it('remembers the games whose player said not now to turning the device', () => {
@@ -158,5 +171,71 @@ describe('the screens over the library', () => {
 
         screens.play(story, null)
         expect(screens.isGameShown.value).toBe(false)
+    })
+})
+
+describe('the language of a game', () => {
+    const inFrench: PlayableStory = { ...story, project: { ...story.project, locale: 'fr' } }
+    const asked = { id: gameId, name: 'The Letter', languages: ['en', 'fr'], language: 'en' }
+
+    it('is the one its new game is asked in, the story opened anew', async () => {
+        const { screens } = screensOver({ inFrench })
+
+        screens.play(story, null)
+        await screens.startNewGame('fr')
+        expect(screens.playing.value).toEqual({ story: inFrench, resumeFrom: null, newGame: 1 })
+    })
+
+    it('stays the one played, with a sentence saying so, when the story cannot be opened in the other', async () => {
+        const { screens } = screensOver()
+
+        screens.play(story, null)
+        await screens.startNewGame('fr')
+        expect(screens.playing.value).toEqual({ story, resumeFrom: null, newGame: 1 })
+        expect(screens.problemText.value).toBe('The Letter’s language couldn’t be changed. Try again in a moment.')
+    })
+
+    it('starts no new game once the game was left while its story opened', async () => {
+        const { screens } = screensOver({ inFrench })
+
+        screens.play(story, null)
+        const starting = screens.startNewGame('fr')
+
+        screens.leaveGame()
+        await starting
+        expect(screens.playing.value).toBeNull()
+    })
+
+    it('is picked in the settings opened from its card, and goes back when it could not be kept', async () => {
+        const kept = screensOver().screens
+
+        kept.showGameSettings(asked)
+        await kept.pickGameLanguage('fr')
+        expect(kept.gameSettingsShown.value?.language).toBe('fr')
+        expect(kept.problemText.value).toBeNull()
+
+        const refused = screensOver({ keepsLanguage: false }).screens
+
+        refused.showGameSettings(asked)
+        const picking = refused.pickGameLanguage('fr')
+
+        expect(refused.gameSettingsShown.value?.language).toBe('fr')
+        await picking
+        expect(refused.gameSettingsShown.value?.language).toBe('en')
+        expect(refused.problemText.value).not.toBeNull()
+    })
+
+    it('is what the screens speak while it plays and on the routes opened from it, not on those opened from the library', async () => {
+        const { screens } = screensOver()
+
+        expect(screens.storyPlayed.value).toBeNull()
+        screens.play(story, null)
+        expect(screens.storyPlayed.value).toBe(story)
+        await screens.showMap(story, 'game')
+        expect(screens.storyPlayed.value).toBe(story)
+        await screens.closeMap()
+        screens.leaveGame()
+        await screens.showMap(story, 'library')
+        expect(screens.storyPlayed.value).toBeNull()
     })
 })

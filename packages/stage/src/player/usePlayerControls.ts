@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { hasJournal } from '@cyberdeck/core'
+import { hasJournal, languagesOf } from '@cyberdeck/core'
 import type { BacklogLine } from './useBacklogPanel'
 import { usePlayerInput } from '../input/usePlayerInput'
 import { useStageGestures } from '../input/useStageGestures'
@@ -8,8 +8,7 @@ import type { PlayerSurroundings } from './playerSurroundings'
 import { useMenuFolding } from './useMenuFolding'
 import { useNewGameQuestion } from './useNewGameQuestion'
 import type { PlayerGame } from './usePlayerGame'
-import { storyLanguageNote } from './storyLanguageNote'
-import { useLocale } from '../i18n/locale'
+import { gameLanguageMenu, languageKept } from '../settings/gameLanguage'
 
 /**
  * How a button of the menu that serves a walk shows: dimmed while a scene the walk plays goes on, so that the row keeps
@@ -32,14 +31,22 @@ export function usePlayerControls(
     const { session, panels, playerProgress, playback, cues, saves, screen } = game
     const { runtime } = session
     const { snapshot, decide, isAuto, isSkipping, toggleAuto, takeOverFromAuto } = playback
-    const locale = useLocale()
     const bindings = computed(() => settings.value.bindings)
+    /** The language the next new game plays in: the one the player picked, or the one the application gives such a game. */
+    const chosenLanguage = computed(() => languageKept(
+        languagesOf(props.story.project),
+        playerProgress.progress.value.language,
+        props.defaultLanguage ?? props.story.project.locale,
+    ))
+    /** The language menu of the Settings panel, for a game of several languages, when the application lets the player choose. */
+    const languageMenu = computed(() =>
+        props.defaultLanguage === undefined ? null : gameLanguageMenu(languagesOf(props.story.project), chosenLanguage.value))
     const newGameQuestion = useNewGameQuestion({
         step: () => snapshot.value.step,
         isMissingChapters: () => game.missingChapters.value,
         pendingWrites: () => Promise.all([playerProgress.writing(), saves.writing()]),
         isLeaving: session.isLeaving,
-        startNewGame: outputs.newGame,
+        startNewGame: () => outputs.newGame(chosenLanguage.value),
         focusQuestion: () => parts.endScreen()?.focusQuestion(),
         focusAsker: () => parts.endScreen()?.focusAsker(),
     })
@@ -75,20 +82,21 @@ export function usePlayerControls(
             panels.close()
         }
     })
-    // The story waits behind a panel: skipping stops, and a movement key still held moves the party no further.
+    // The story waits behind a panel: skipping stops, and a movement key still held moves the party no further. What a
+    // mark reached meanwhile plays starts once the panel closes, or at the end of the step still under way.
     watch(panels.openPanel, panel => {
         if (panel !== 'none') {
             playback.stopSkipping()
             game.walk.stopMoving()
             game.street.stopMoving()
+        } else if (!game.walk.isMoving.value) {
+            playback.arrive()
         }
     }, { flush: 'sync' })
     /** The journal is offered once the story shows the player anything. */
     const isJournalOffered = computed(() => hasJournal(props.story.project, session.remembered.value.endingIds))
     /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */
     const settingsScope = computed(() => props.settingsOf === undefined ? null : { gameName: props.story.project.name, isOwn: props.settingsOf === 'game' })
-    /** Under the language menu of the Settings panel: the story keeps its language until a new game. */
-    const storyLanguageLine = computed(() => storyLanguageNote(props.story.project, locale.value, game.messages.value.settings))
     const menuFolding = useMenuFolding({
         settings,
         step: () => snapshot.value.step,
@@ -218,7 +226,7 @@ export function usePlayerControls(
 
     return {
         bindings, newGameQuestion, isRoutesOffered, isRoutesButtonShown, walkButtons, isJournalOffered, settingsScope, menuFolding,
-        storyLanguageLine, backlogLines,
+        languageMenu, pickLanguage: playerProgress.recordLanguage, backlogLines,
         openRoutes, openMap, leave, askToLeave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {

@@ -4,6 +4,7 @@ import { StoryRuntime, valueShown, type StoredChoice } from '@cyberdeck/core'
 import { messagesIn } from '../src/i18n/messages'
 import { ARMING_DELAY_MILLISECONDS } from '../src/player/useArming'
 import { LONGEST_MOTION_MILLISECONDS } from '../src/player/useSceneMotion'
+import { useRememberedOption } from '../src/player/useRememberedOption'
 import { useStreet } from '../src/player/useStreet'
 import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
@@ -21,11 +22,13 @@ const TOWN = [
 afterEach(stopScopes)
 
 /** The street presenter over the town's choice, its timers and page driven by the test, with what it picked and heard. */
-function streetOver(options: { startIndex?: number | null; lessMotion?: boolean } = {}) {
-    const story = storyFromText(TOWN)
+function streetOver(options: { entered?: string | string[]; lessMotion?: boolean; town?: string[] } = {}) {
+    const story = storyFromText(options.town ?? TOWN)
+    const held = ref([options.entered ?? []].flat())
     const runtime = new StoryRuntime(story)
     const timers = createFakeTimers()
     const isHeld = ref(false)
+    const rememberedOption = useRememberedOption({ isOn: () => false })
     const chosen: string[] = []
     let doors = 0
 
@@ -35,21 +38,37 @@ function streetOver(options: { startIndex?: number | null; lessMotion?: boolean 
     const street = inScope(() => useStreet({
         choice: () => choice.value,
         isHeld: () => isHeld.value,
-        startIndex: () => options.startIndex ?? null,
+        heldValues: decisionId => held.value.flatMap(name =>
+            story.project.decisions.find(decision => decision.id === decisionId)?.values.filter(value => value.name === name).map(value => value.id) ?? []),
+        enteredLast: rememberedOption.pickedLastIn,
         scheduler: timers.scheduler,
         lessMotion: () => options.lessMotion ?? false,
         valueName: valueId => story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name ?? '',
         valueWords: valueId => valueShown(story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId), story.project),
         pictureUrl: (_characterId, name) => name === 'Well' ? 'picture:well' : null,
-        choose: optionId => chosen.push(story.project.decisions[0]?.values.find(value =>
-            choice.value?.options.find(option => option.id === optionId)?.valueId === value.id)?.name ?? '?'),
+        choose: optionId => {
+            if (choice.value !== null) {
+                rememberedOption.remember(choice.value, optionId)
+            }
+            chosen.push(story.project.decisions[0]?.values.find(value =>
+                choice.value?.options.find(option => option.id === optionId)?.valueId === value.id)?.name ?? '?')
+        },
         hearEntering: () => {
             doors++
         },
         messages: () => messagesIn('en').player,
     }))
 
-    return { street, timers, isHeld, choice, chosen, doors: () => doors }
+    /** The street left, its decision holding `names`, then shown again. */
+    function showAgain(names: string[]) {
+        const shown = choice.value
+
+        choice.value = null
+        held.value = names
+        choice.value = shown
+    }
+
+    return { street, timers, isHeld, choice, chosen, doors: () => doors, showAgain }
 }
 
 describe('the street presenter', () => {
@@ -78,8 +97,37 @@ describe('the street presenter', () => {
         expect(street.description.value).toBe('The cellar stairs: building 3 of 3.')
     })
 
-    it('opens on the building asked for', () => {
-        expect(streetOver({ startIndex: 2 }).street.building.value?.value).toBe('Cellar')
+    it('opens on the building entered last, the one its decision holds', () => {
+        expect(streetOver({ entered: 'Cellar' }).street.building.value?.value).toBe('Cellar')
+    })
+
+    it('opens on the value held last by a decision of several', () => {
+        expect(streetOver({ entered: ['Well', 'Cellar'] }).street.building.value?.value).toBe('Cellar')
+    })
+
+    it('opens on the building entered before after the option backing out, on the first when none was', async () => {
+        const town = TOWN.map(line => line === '> The cellar stairs = Cellar' ? '> Leave = Cellar [cancel]' : line)
+        const { street, timers, showAgain } = streetOver({ town, lessMotion: true })
+
+        expect(streetOver({ town, entered: 'Cellar' }).street.building.value?.value).toBe('Chandler')
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        street.press('turnRight')
+        street.goIn()
+        showAgain(['Cellar'])
+        expect(street.building.value?.value).toBe('Well')
+        showAgain([])
+        expect(street.building.value?.value).toBe('Chandler')
+    })
+
+    it('opens on the building entered among those of one value', async () => {
+        const town = TOWN.map(line => line === '> The cellar stairs = Cellar' ? '> The dry well = Well' : line)
+        const { street, timers, showAgain } = streetOver({ town, lessMotion: true })
+
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        street.press('turnLeft')
+        street.goIn()
+        showAgain(['Well'])
+        expect(street.building.value?.sign).toBe('The dry well')
     })
 
     it('goes in by forward or Enter once armed', async () => {

@@ -1,20 +1,44 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createApp, ref } from 'vue'
+import { defineComponent, h, ref } from 'vue'
+import { provideLocale, storyLocale, type Locale } from '../src/i18n/locale'
 import { messagesIn } from '../src/i18n/messages'
 import type { PlayerOptions, PlayerProps } from '../src/player/playerOptions'
 import { usePlayerControls } from '../src/player/usePlayerControls'
 import { usePlayerGame } from '../src/player/usePlayerGame'
+import { LONGEST_MOTION_MILLISECONDS } from '../src/player/useSceneMotion'
 import { createStorageSaveStore } from '../src/platform/storageSaveStore'
 import { defaultPlayerSettings } from '../src/settings/playerSettings'
 import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
 import { fakePictureSurroundings, fakePlayerSurroundings } from './fakeSurroundings'
 import { memoryStorage } from './memoryStorage'
+import { mountWithoutPage, unmountAll } from './mountWithoutPage'
 import { storyFromText } from './storyFromText'
 
 afterEach(stopScopes)
+afterEach(unmountAll)
 
 const STORY = ['Hello.', 'Next.', '[choice: Door]', '> Left = Left', '> Right = Right', 'After.', '[ending: Gone]']
+
+/** What `create` makes in a component whose application provides `locale`. */
+function speaking<Presenter>(locale: Locale, create: () => Presenter): Presenter {
+    const made: Presenter[] = []
+    const Player = defineComponent(() => {
+        made.push(inScope(create))
+        return () => null
+    })
+
+    mountWithoutPage(defineComponent(() => {
+        provideLocale(ref(locale))
+        return () => h(Player)
+    }))
+    const [presenter] = made
+
+    if (presenter === undefined) {
+        throw new Error('The component was not set up')
+    }
+    return presenter
+}
 
 /**
  * A player's game and controls over the fake timers and a story, its pages shown whole at once, with
@@ -36,7 +60,7 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
             ...props,
         },
         settings: ref({ ...defaultPlayerSettings(null), textSpeed: 0 }),
-        outputs: { leave: () => told.push('leave'), map: () => told.push('map'), newGame: () => told.push('new game') },
+        outputs: { leave: () => told.push('leave'), map: () => told.push('map'), newGame: language => told.push(`new game in ${language}`) },
         parts: {
             viewport: ref(null),
             textBox: () => undefined,
@@ -50,13 +74,13 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
         },
     }
     const surroundings = fakePlayerSurroundings(timers)
-    // Run in an application's context, as a component's setup is, its language English.
-    const { game, controls } = createApp({}).runWithContext(() => inScope(() => {
+    // The applications provide the story's language to the player, over their own, English here.
+    const { game, controls } = speaking(storyLocale(options.props.story.project, 'en'), () => {
         const created = usePlayerGame(options, surroundings, fakePictureSurroundings(), () => createdControls.input, () => false, () => undefined)
         const createdControls = usePlayerControls(options, surroundings, created, { toggleFullscreen: () => told.push('full screen') })
 
         return { game: created, controls: createdControls }
-    }))
+    })
 
     await game.session.start()
     await timers.pass(0)
@@ -181,6 +205,44 @@ describe('the routes explored', () => {
     })
 })
 
+describe('a panel opened while the party steps onto a mark', () => {
+    const FIGHT = [
+        '[dungeon: Cellar]', '# # # # #', '# S K D #', '# # # # #', '[end]', '[at K: play Rats]', '[at D: way out = Drain]',
+        '[walk: Cellar from S facing east]', 'Out.', '# Scene: Rats', '[game mode]', 'Rats!',
+    ]
+
+    it('holds back the scene of the mark until it closes', async () => {
+        const { game, controls, timers, pageText } = await playerOver(FIGHT)
+
+        game.walk.press('forward')
+        controls.openMap()
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
+        expect([game.panels.openPanel.value, pageText()]).toEqual(['map', null])
+        game.panels.close()
+        expect(pageText()).toBe('Rats!')
+    })
+
+    it('closed before the step ends, leaves the step to end first', async () => {
+        const { game, controls, timers, pageText } = await playerOver(FIGHT)
+
+        game.walk.press('forward')
+        controls.openMap()
+        game.panels.close()
+        expect(pageText()).toBeNull()
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
+        expect(pageText()).toBe('Rats!')
+    })
+
+    it('is refused for saves where the scene forbids them', async () => {
+        const { game } = await playerOver(FIGHT)
+
+        game.walk.press('forward')
+        await game.saves.openSlots('save')
+        expect(game.panels.openPanel.value).toBe('none')
+        expect(game.notice.value).not.toBeNull()
+    })
+})
+
 describe('the dungeon map', () => {
     const WALK = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
 
@@ -202,7 +264,7 @@ describe('the dungeon map', () => {
 
         expect([controls.isRoutesOffered.value, controls.isRoutesButtonShown.value, controls.walkButtons.value.map]).toEqual([true, false, 'offered'])
         game.walk.press('forward')
-        await timers.pass(0)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect([controls.isRoutesOffered.value, controls.isRoutesButtonShown.value, controls.walkButtons.value.map]).toEqual([true, true, 'hidden'])
     })
 
@@ -210,8 +272,9 @@ describe('the dungeon map', () => {
         const { game, controls, timers } = await playerOver(WALK)
 
         controls.openMap()
-        game.walk.press('forward')
-        await timers.pass(0)
+        game.playback.walk('forward')
+        game.playback.arrive()
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(game.playback.page.value?.text).toBe('Out.')
         expect(game.panels.openPanel.value).toBe('none')
     })
@@ -251,7 +314,7 @@ describe('a scene a walk plays', () => {
         expect(told).toEqual([])
         game.playback.advance()
         game.walk.press('forward')
-        await timers.pass(0)
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
         expect(game.playback.page.value?.text).toBe('Out.')
         controls.input.pressKey(escape)
         expect(told).toEqual(['leave'])
@@ -370,30 +433,54 @@ describe('a game in another language than the player\'s', () => {
     const WALK = ['[game mode]', '[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]',
         '[walk: Cellar from S facing east]', 'Out.']
 
-    /** The walk as a story in French, in a game of two languages, which the player plays speaking English. */
+    /** The walk as a story in French, in a game of two languages, which the player plays under an English interface. */
     function inFrench(lines: string[]) {
         const story = storyFromText(lines)
 
         return { ...story, project: { ...story.project, locale: 'fr', languages: ['en', 'fr'] } }
     }
 
-    it('writes its own lines in the game\'s language, the walk, its place and the log, and the menus in the player\'s', async () => {
+    it('writes its own lines in the game\'s language, the walk, its place and the log, and its menus alike', async () => {
         const { game, controls, timers } = await playerOver(WALK, { story: inFrench(WALK) })
 
         expect(game.walk.description.value).toBe('Lieu\u00a0: Cellar. Face à l’est. Un mur à 2 cases. Un mur à gauche, un mur à droite.')
         expect(game.walkPlace.shown.value?.points.map(point => point.letter)).toEqual(['N', 'E', 'S', 'O'])
         game.walk.press('forward')
-        await timers.pass(0)
+        // The step is seen whole before the way out it reaches is taken.
+        expect(game.playback.snapshot.value.step.type).toBe('walk')
+        await timers.pass(LONGEST_MOTION_MILLISECONDS)
+        expect(game.playback.page.value?.text).toBe('Out.')
         controls.openLog()
         expect(controls.backlogLines.value.map(line => line.text)).toEqual(['Entrée dans Cellar', 'Sortie par Drain'])
-        expect(game.messages.value.player.log).toBe('Log')
+        expect(game.messages.value.player.log).toBe('Historique')
     })
 
-    it('says under the language menu that the story keeps its language until a new game, in game mode or not', async () => {
-        const note = 'Menus change at once. The story stays in French until a new game.'
+    it('offers its languages in its settings, the default one chosen until the player picks another, kept in the progress', async () => {
+        const { game, controls } = await playerOver(STORY, { story: inFrench(STORY), defaultLanguage: 'en' })
 
-        expect((await playerOver(WALK, { story: inFrench(WALK) })).controls.storyLanguageLine.value).toBe(note)
-        expect((await playerOver(STORY, { story: inFrench(STORY) })).controls.storyLanguageLine.value).toBe(note)
-        expect((await playerOver(STORY)).controls.storyLanguageLine.value).toBeNull()
+        expect(controls.languageMenu.value).toEqual({
+            languages: [{ code: 'en', name: 'English' }, { code: 'fr', name: 'français' }],
+            chosen: 'en',
+        })
+        controls.pickLanguage('fr')
+        expect(controls.languageMenu.value?.chosen).toBe('fr')
+        expect(game.playerProgress.progress.value.language).toBe('fr')
+        // The language is still there once the story records what is reached.
+        game.playback.advance()
+        expect(game.playerProgress.progress.value.language).toBe('fr')
+    })
+
+    it('starts its new game in the language picked', async () => {
+        const { controls, told } = await playerOver(['Hello.'], { story: inFrench(['Hello.']), defaultLanguage: 'fr' })
+
+        controls.pickLanguage('en')
+        await controls.newGameQuestion.startNewGame()
+        await controls.newGameQuestion.startNewGame()
+        expect(told).toEqual(['new game in en'])
+    })
+
+    it('offers no language for a game of one, nor where the application does not say which a new game takes', async () => {
+        expect((await playerOver(STORY, { defaultLanguage: 'en' })).controls.languageMenu.value).toBeNull()
+        expect((await playerOver(STORY, { story: inFrench(STORY) })).controls.languageMenu.value).toBeNull()
     })
 })

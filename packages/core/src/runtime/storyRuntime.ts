@@ -219,11 +219,17 @@ export class StoryRuntime {
         return this.profile.endingIds
     }
 
-    /** Plays from the start of the story, its draws from `seed`. */
-    start(seed: number) {
-        this.isReplaying = false
+    /** What the story was about to play is given up: it starts, resumes or goes back, `isReplaying` a stop already played. */
+    private moveElsewhere(isReplaying: boolean) {
+        this.walks.forgetArrival()
+        this.isReplaying = isReplaying
         this.queuedCues = []
         this.held = nothingHeld()
+    }
+
+    /** Plays from the start of the story, its draws from `seed`. */
+    start(seed: number) {
+        this.moveElsewhere(false)
         this.chapterIndex = -1
         this.frames = []
         this.history.clear()
@@ -241,9 +247,7 @@ export class StoryRuntime {
      * is nothing to go back to before the restored stop.
      */
     restoreState(state: RuntimeState): RestoreOutcome {
-        this.isReplaying = true
-        this.queuedCues = []
-        this.held = nothingHeld()
+        this.moveElsewhere(true)
         this.history.clear()
         const point = resumePointOf(state.page, this.chapters, this.scenes, dungeonsOf(this.project), state.dungeons)
 
@@ -285,9 +289,7 @@ export class StoryRuntime {
         if (!this.canGoBack) {
             return
         }
-        this.isReplaying = true
-        this.queuedCues = []
-        this.held = nothingHeld()
+        this.moveElsewhere(true)
         const previousStop = this.history.back(this.currentSnapshot)
 
         if (previousStop !== undefined) {
@@ -521,10 +523,24 @@ export class StoryRuntime {
     /**
      * Plays a command of the walk shown: a step forward or back, or a quarter turn. Arriving on a mark plays
      * its scene, the walk coming back after it, or leaves by its way out, the story going on after the
-     * walk. Null, and nothing done, when no walk is shown.
+     * walk. Null, and nothing done, when no walk is shown. With `holdsArrival`, what the mark plays waits for
+     * `arrive`, so that the party is seen reaching it first.
      */
-    walk(command: WalkCommand): WalkOutcome | null {
-        return this.walks.command(command)
+    walk(command: WalkCommand, holdsArrival = false): WalkOutcome | null {
+        return this.walks.command(command, holdsArrival)
+    }
+
+    /**
+     * Whether the party reached a mark whose scene or way out waits for `arrive`. A playthrough saved meanwhile would
+     * resume on the mark without it.
+     */
+    get isArriving(): boolean {
+        return this.walks.isArriving
+    }
+
+    /** Plays what the mark reached holds back. Nothing happens when nothing waits. */
+    arrive() {
+        this.walks.arriveNow()
     }
 
     /**
@@ -647,11 +663,7 @@ export class StoryRuntime {
                 return true
             case 'remember':
                 // Neither is undone by going back: what the game knows, it knows whatever the player takes back.
-                if (node.forget === true) {
-                    this.profile.forget(node.memoryId)
-                } else {
-                    this.profile.remember(node.memoryId)
-                }
+                this.profile.playMemory(node)
                 return false
             case 'definition':
                 return false

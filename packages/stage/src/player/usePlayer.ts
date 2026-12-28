@@ -111,7 +111,7 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
         partyPlace: places.party,
         foes: () => cardsOf('foes'),
         foesPlace: places.foes,
-        foesPresent: names => game.storyMessages.value.player.foesPresent({ foes: listText(names, game.gameLocale.value) }),
+        foesPresent: names => game.messages.value.player.foesPresent({ foes: listText(names, game.locale.value) }),
         menuRight: () => keepsPadRoom() ? Math.max(layout.menuRight.value, layout.framed.value.padRoom) : layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,
     })

@@ -11,7 +11,7 @@ import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import { gameLanguage, libraryCard, resumeLanguage } from './libraryCards'
 import type { LibraryQuestions } from './useLibraryQuestions'
 import type { LibraryStatusLine } from './useLibraryStatus'
-import { storedProgress } from './storedProgress'
+import { keepLanguage } from './storedProgress'
 
 export interface LibraryGamesDependencies {
     library: () => Pick<GameLibrary, 'list' | 'open' | 'remove' | 'removeAll'>
@@ -91,7 +91,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         const before = progressByGame.value.get(entry.id)
 
         showProgress(entry.id, { ...before ?? emptyProgressOf({ id: entry.id, name: entry.name }), language })
-        const kept = await keepLanguage(entry, language)
+        const kept = await keepLanguage(saveStore(), entry, language)
 
         if (typeof kept === 'string') {
             showProgress(entry.id, before)
@@ -99,18 +99,6 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
             return
         }
         showProgress(entry.id, kept)
-    }
-
-    /** The language written into the game's progress as the store keeps it, or what kept it from being written. */
-    async function keepLanguage(entry: LibraryEntry, language: string): Promise<ProgressData | 'progressNotRead' | 'progressNotWritten'> {
-        const stored = await storedProgress(saveStore(), entry)
-
-        if (stored === null) {
-            return 'progressNotRead'
-        }
-        const progress = { ...stored, language }
-
-        return await saveStore().writeProgress(entry.id, progress).catch(() => false) ? progress : 'progressNotWritten'
     }
 
     function showProgress(gameId: string, progress: ProgressData | undefined) {

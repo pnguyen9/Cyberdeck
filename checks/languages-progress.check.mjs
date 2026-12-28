@@ -44,11 +44,15 @@ export default async function check(page, { url }) {
     await pickOption(page, 'Des tartines')
     await pause(STEP_PAUSE)
     page.check('the page after it is in French', await shownStep(page), 'Un peu trop de confiture sur la tartine. Aucun regret.')
-    await page.clickButton('Save', '.quick-button')
+    await page.clickButton('Sauvegarder', '.quick-button')
     await pause(300)
     await page.evaluate(`document.querySelectorAll('.slot')[0].click()`)
     await pause(300)
-    page.check('saved there in French', await page.evaluate(`document.querySelector('.notice')?.textContent`), 'Saved in slot 1.')
+    page.check(
+        'saved there, as the game says in French',
+        await page.evaluate(`document.querySelector('.notice')?.textContent`),
+        'Partie sauvegardée dans l’emplacement 1.',
+    )
     await page.press(' ')
     await pause(STEP_PAUSE)
     await leaveGame(page)

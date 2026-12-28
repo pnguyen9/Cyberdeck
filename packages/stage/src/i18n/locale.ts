@@ -18,9 +18,9 @@ export function localeOf(tag: string | null | undefined): Locale | null {
     return isLocale(language) ? language : null
 }
 
-/** The language a game is written in, English when it is one we do not speak. */
-export function storyLocale(project: { locale: string }): Locale {
-    return localeOf(project.locale) ?? 'en'
+/** The language a game's screens speak: the one its story plays in, or the interface's when it is one we do not speak. */
+export function storyLocale(project: { locale: string }, interfaceLocale: Locale): Locale {
+    return localeOf(project.locale) ?? interfaceLocale
 }
 
 /** The first of the system's languages (`SystemFacts.languages`) we speak. English otherwise. */
@@ -52,7 +52,7 @@ export interface LanguageChoiceStore {
 
 const LOCALE: InjectionKey<Readonly<Ref<Locale>>> = Symbol('locale')
 
-/** The language of the screens below: the application's, given once at its root. */
+/** The language of the screens below: the application's, given at its root, or a game's while it plays. */
 export function provideLocale(locale: Readonly<Ref<Locale>>) {
     provide(LOCALE, locale)
 }
