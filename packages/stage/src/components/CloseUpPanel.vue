@@ -11,7 +11,7 @@ import OverlayPanel from './OverlayPanel.vue'
  * labels whole. A click or a tap anywhere closes it, as the close button and Escape do.
  */
 defineProps<{ closeUp: CloseUp; showsKeys: boolean }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{ close: [event: MouseEvent] }>()
 const block = useTemplateRef<HTMLElement>('block')
 
 useDialogFocus(() => block.value)
@@ -23,8 +23,7 @@ useDialogFocus(() => block.value)
         :title="closeUp.name"
         title-id="close-up-title"
         :shows-keys="showsKeys"
-        @click="emit('close')"
-        @close="emit('close')"
+        @click="(event: MouseEvent) => emit('close', event)"
     >
         <div
             ref="block"

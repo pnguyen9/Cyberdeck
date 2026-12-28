@@ -43,6 +43,8 @@ export interface PlayerLayoutDependencies {
     partyPlace: () => PartyPlace | null
     /** Where the foes' row stands, null while none shows. */
     foesPlace: () => FoesPlace | null
+    /** The party stands beside a framed view, its cards shown or hidden under a panel. */
+    isPartyBeside: () => boolean
     /** The corner map of a walk, null while none shows. */
     cornerMap: () => CornerMapShape | null
     /** The corners the story's dungeons show their corner maps in, whose room a framed view's columns keep. */
@@ -247,7 +249,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             stage: interfaceStage.value,
             quickMenuTop: quickMenuTop.value,
             gauges: gaugeStackSizes.value,
-            cardsHeight: partyColumnsHeight.value,
+            cardsHeight: dependencies.isPartyBeside() ? partyColumnsHeight.value : 0,
             mapCorners: dependencies.mapCorners(),
             cornerMap: dependencies.cornerMap(),
             leaveButtonReach: leaveButtonReach.value,

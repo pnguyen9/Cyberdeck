@@ -154,6 +154,7 @@ export interface PlayerInput {
     /** A key let go, or with null every key: a movement key held stops moving the party. */
     releaseKey: (code: string | null) => void
     click: (click: ScreenClick) => void
+    clickOver: (click: ScreenClick, act: () => void) => void
     /** Whether the button pressed is a side one, whose default (browser history) is cancelled. */
     pressButton: (button: number) => boolean
     /**
@@ -218,6 +219,24 @@ function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress
     return walk.hasMenu() && !isPressingButton && placedAction('walk') === 'walkMenu' && act(walk.openMenu)
 }
 
+/** A click does what its `act` does, but one following a gesture, or bouncing off the click before, wherever each landed. */
+function clicksWithoutBounces(): PlayerInput['clickOver'] {
+    let lastClickTime = Number.NEGATIVE_INFINITY
+
+    return (screenClick, act) => {
+        if (screenClick.followsGesture) {
+            return
+        }
+        const isBounce = screenClick.timeStamp - lastClickTime < MINIMUM_CLICK_INTERVAL_MILLISECONDS
+
+        lastClickTime = screenClick.timeStamp
+
+        if (!isBounce) {
+            act()
+        }
+    }
+}
+
 /**
  * The player's inputs: keys, mouse buttons, the wheel and touch gestures, each read through the
  * bindings as an action. What shows comes first: an open panel takes the keyboard and the mouse,
@@ -228,7 +247,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
     const { openPanel } = panels
     /** When the player started listening, on the clock of `Event.timeStamp`. */
     let listeningSince = Number.POSITIVE_INFINITY
-    let lastClickTime = Number.NEGATIVE_INFINITY
+    const clickOver = clicksWithoutBounces()
     let lastWheelTime = Number.NEGATIVE_INFINITY
 
     /**
@@ -451,13 +470,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         if (screenClick.followsGesture || openPanel.value !== 'none') {
             return
         }
-        const isBounce = screenClick.timeStamp - lastClickTime < MINIMUM_CLICK_INTERVAL_MILLISECONDS
-
-        lastClickTime = screenClick.timeStamp
-
-        if (!isBounce) {
-            performMouseButton(screenClick.button)
-        }
+        clickOver(screenClick, () => performMouseButton(screenClick.button))
     }
 
     /** The side buttons of a mouse navigate the browser history, which would leave the game. */
@@ -521,6 +534,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
             })
         },
         click,
+        clickOver,
         pressButton: isSideButton,
         releaseButton,
         openContextMenu,

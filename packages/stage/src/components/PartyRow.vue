@@ -39,7 +39,13 @@ withDefaults(defineProps<{
  * `blur`: whether the focus went to another element; false when the page itself took it. `point`: the pointer came over
  * a card offered, by its key, or left it (null). `enlarge`: a card no choice offers was clicked, by its key.
  */
-const emit = defineEmits<{ pick: [key: string]; point: [key: string | null]; focus: []; blur: [isToElement: boolean]; enlarge: [key: string] }>()
+const emit = defineEmits<{
+    pick: [key: string]
+    point: [key: string | null]
+    focus: []
+    blur: [isToElement: boolean]
+    enlarge: [key: string, event: MouseEvent]
+}>()
 
 const { elements } = usePlayerSurroundings()
 /** The card under the pointer, by its key, whose name shows whole: the button taking the pick may cover the name. */
@@ -113,7 +119,7 @@ defineExpose({
             />
             <EnlargeButton
                 v-else
-                @enlarge="emit('enlarge', card.key)"
+                @enlarge="emit('enlarge', card.key, $event)"
             />
             <CardPortrait :card="card" />
             <div class="details">
@@ -143,6 +149,8 @@ defineExpose({
 /* Centred, at most as wide as the text box, its cards sharing the width. */
 .party {
   position: absolute;
+  /* Its close-up buttons stay under what is drawn over the cards. */
+  isolation: isolate;
   left: 50%;
   display: flex;
   justify-content: center;

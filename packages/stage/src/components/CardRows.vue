@@ -27,7 +27,13 @@ const props = defineProps<{
  * `focus` and `blur`: a card offered took or lost the keyboard focus, `blur` saying whether to another element. `point`:
  * the pointer came over a card offered, by its key, or left it (null). `enlarge`: a card no choice offers was clicked.
  */
-const emit = defineEmits<{ pick: [key: string]; point: [key: string | null]; focus: []; blur: [isToElement: boolean]; enlarge: [key: string] }>()
+const emit = defineEmits<{
+    pick: [key: string]
+    point: [key: string | null]
+    focus: []
+    blur: [isToElement: boolean]
+    enlarge: [key: string, event: MouseEvent]
+}>()
 const partyRow = useTemplateRef<InstanceType<typeof PartyRow>>('partyRow')
 const leftColumn = useTemplateRef<InstanceType<typeof PartyRow>>('leftColumn')
 const rightColumn = useTemplateRef<InstanceType<typeof PartyRow>>('rightColumn')
@@ -75,7 +81,7 @@ defineExpose({
             @point="emit('point', $event)"
             @focus="emit('focus')"
             @blur="emit('blur', $event)"
-            @enlarge="emit('enlarge', $event)"
+            @enlarge="(key, event) => emit('enlarge', key, event)"
         />
         <PartyRow
             ref="rightColumn"
@@ -90,7 +96,7 @@ defineExpose({
             @point="emit('point', $event)"
             @focus="emit('focus')"
             @blur="emit('blur', $event)"
-            @enlarge="emit('enlarge', $event)"
+            @enlarge="(key, event) => emit('enlarge', key, event)"
         />
     </template>
     <PartyRow
@@ -106,7 +112,7 @@ defineExpose({
         @point="emit('point', $event)"
         @focus="emit('focus')"
         @blur="emit('blur', $event)"
-        @enlarge="emit('enlarge', $event)"
+        @enlarge="(key, event) => emit('enlarge', key, event)"
     />
     <PartyRow
         v-if="foes.length > 0"
@@ -124,6 +130,6 @@ defineExpose({
         @point="emit('point', $event)"
         @focus="emit('focus')"
         @blur="emit('blur', $event)"
-        @enlarge="emit('enlarge', $event)"
+        @enlarge="(key, event) => emit('enlarge', key, event)"
     />
 </template>

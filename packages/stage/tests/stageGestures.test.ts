@@ -31,6 +31,10 @@ function stage() {
         isPanelOpen: () => state.isPanelOpen,
         input: {
             click: click => clicks.push(click),
+            clickOver: (click, act) => {
+                clicks.push(click)
+                act()
+            },
             openContextMenu: isFromTouch => told.push(`menu ${String(isFromTouch)}`),
             longPress: () => told.push('long press'),
             swipe: gesture => told.push(gesture),
@@ -50,6 +54,18 @@ function stage() {
 }
 
 describe('the stage\'s gestures', () => {
+    it('hand a click over the stage to the input, with what it does and whether it follows a gesture', async () => {
+        const { timers, gestures, told, clicks, mouse } = stage()
+
+        gestures.onClickOver(mouse({ timeStamp: 100 }), () => told.push('enlarged'))
+        gestures.onPointerDown(finger({ timeStamp: 200 }))
+        await timers.pass(LONG_PRESS_MILLISECONDS)
+        gestures.onPointerUp(finger({ timeStamp: 1100 }))
+        gestures.onClickOver(mouse({ timeStamp: 1110 }), () => told.push('enlarged'))
+        expect(told).toEqual(['enlarged', 'long press', 'enlarged'])
+        expect(clicks.map(click => click.followsGesture)).toEqual([false, true])
+    })
+
     it('tell a long press on the stage, and the click after it follows the gesture', async () => {
         const { timers, gestures, told, clicks, mouse } = stage()
 

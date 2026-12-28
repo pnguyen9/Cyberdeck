@@ -195,7 +195,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                     :less-motion="lessMotion"
                     :is-beside-view="viewWindow !== null"
                     @sizes="layout.measureGauges"
-                    @enlarge="closeUp.openGauge"
+                    @enlarge="(counterId, event) => gestures.onClickOver(event, () => closeUp.openGauge(counterId))"
                 />
             </StageLayers>
             <VideoScreen
@@ -296,7 +296,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 @point="game.cardTargets.point"
                 @focus="game.cardTargets.noteFocus"
                 @blur="game.cardTargets.noteBlur"
-                @enlarge="closeUp.openCard"
+                @enlarge="(key, event) => gestures.onClickOver(event, () => closeUp.openCard(key))"
             />
             <!-- A choice picked on cards comes after them, so that Tab goes from the cards to its button backing out, Shift+Tab back. -->
             <ChoiceMenu
@@ -346,7 +346,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :shows-keys="settings.showKeys"
                 :menu-buttons="settings.menuButtons"
                 :is-folded="isMenuFolded"
-                :is-narrow="viewWindow !== null && interfaceScale > 1"
+                :is-narrow="game.isViewUnderWay() && interfaceScale > 1"
                 :running="running"
                 :can-go-back="canGoBackNow"
                 :is-game-locked="isGameLocked"
@@ -438,7 +438,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 v-if="openPanel === 'closeUp' && closeUp.shown.value !== null"
                 :close-up="closeUp.shown.value"
                 :shows-keys="settings.showKeys"
-                @close="panels.close"
+                @close="gestures.onClickOver($event, panels.close)"
             />
             <SaveLoadPanel
                 v-if="openPanel === 'save' || openPanel === 'load'"

@@ -42,12 +42,12 @@ describe('the close-up of a block', () => {
         expect(closeUp.shown.value?.gauges[0]?.percent).toBe(25)
     })
 
-    it('shows nothing of a card or a gauge gone', () => {
-        const { closeUp, cards, gauges } = closeUpOver()
+    it('closes once its card or its gauge is gone', () => {
+        const { closeUp, cards, gauges, panels } = closeUpOver()
 
         closeUp.openCard('wren')
         cards.value = []
-        expect(closeUp.shown.value).toBeNull()
+        expect([closeUp.shown.value, panels.openPanel.value]).toEqual([null, 'none'])
         closeUp.openGauge('candle')
         gauges.value = []
         expect(closeUp.shown.value).toBeNull()

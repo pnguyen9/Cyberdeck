@@ -56,6 +56,7 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
         grid: () => game.grid.value?.grid ?? null,
         partyPlace: places.party,
         foesPlace: places.foes,
+        isPartyBeside: () => partyPlace(game.playback.snapshot.value.stage, true) !== null,
         cornerMap: () => {
             const corner = game.dungeonMap.corner.value
 

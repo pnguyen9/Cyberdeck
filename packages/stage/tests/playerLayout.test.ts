@@ -27,6 +27,7 @@ function layoutOver() {
         grid: () => shown.value.grid,
         partyPlace: () => shown.value.partyPlace,
         foesPlace: () => shown.value.foesPlace,
+        isPartyBeside: () => shown.value.partyPlace === 'beside',
         cornerMap: () => null,
         mapCorners: () => [],
         stageFit: () => fit.value,

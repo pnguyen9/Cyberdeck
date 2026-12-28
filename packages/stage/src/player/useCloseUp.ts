@@ -1,4 +1,4 @@
-import { computed, shallowRef, type ComputedRef } from 'vue'
+import { computed, shallowRef, watch, type ComputedRef } from 'vue'
 import type { ShownGauge } from '@cyberdeck/core'
 import { gaugeRow, type GaugeMessages, type GaugeRow } from './gaugeLayout'
 import type { PartyCard } from './partyCards'
@@ -16,7 +16,7 @@ export interface CloseUpDependencies {
     cards: () => readonly PartyCard[]
     gauges: () => readonly ShownGauge[]
     messages: () => GaugeMessages
-    panels: Pick<Panels, 'open'>
+    panels: Pick<Panels, 'openPanel' | 'open' | 'close'>
 }
 
 export interface CloseUpOfBlocks {
@@ -42,15 +42,24 @@ export function useCloseUp({ cards, gauges, messages, panels }: CloseUpDependenc
         return gauge === undefined ? null : { name: gauge.label, card: null, gauges: [gaugeRow(gauge, messages())] }
     }
 
-    return {
-        shown: computed(() => {
-            const block = picked.value
+    const shown = computed(() => {
+        const block = picked.value
 
-            if (block === null) {
-                return null
-            }
-            return 'cardKey' in block ? cardShown(block.cardKey) : gaugeShown(block.counterId)
-        }),
+        if (block === null) {
+            return null
+        }
+        return 'cardKey' in block ? cardShown(block.cardKey) : gaugeShown(block.counterId)
+    })
+
+    // Once the block is gone, so is its close-up, giving the stage back its inputs.
+    watch(shown, block => {
+        if (block === null && panels.openPanel.value === 'closeUp') {
+            panels.close()
+        }
+    }, { flush: 'sync' })
+
+    return {
+        shown,
         openCard: key => {
             picked.value = { cardKey: key }
             panels.open('closeUp')

@@ -18,7 +18,7 @@ const props = defineProps<{ gauges: readonly ShownGauge[]; lessMotion: boolean; 
  * The size of each stack shown, whenever one changes: where a stack stands follows the menu, which
  * the view knows, so that a grid keeps clear of the stacks. `enlarge`: a gauge was clicked, by its counter.
  */
-const emit = defineEmits<{ sizes: [sizes: GaugeStackSizes]; enlarge: [counterId: string] }>()
+const emit = defineEmits<{ sizes: [sizes: GaugeStackSizes]; enlarge: [counterId: string, event: MouseEvent] }>()
 
 /** The insets the styles place the stacks with. */
 const insetStyle = {
@@ -77,7 +77,7 @@ function keepCorner(place: GaugePlace, element: unknown) {
                 class="block"
             >
                 <GaugeBar :gauge="gauge" />
-                <EnlargeButton @enlarge="emit('enlarge', gauge.counterId)" />
+                <EnlargeButton @enlarge="emit('enlarge', gauge.counterId, $event)" />
             </div>
         </div>
     </div>
@@ -87,6 +87,8 @@ function keepCorner(place: GaugePlace, element: unknown) {
 .gauges {
   position: absolute;
   inset: 0;
+  /* Its close-up buttons stay under what is drawn over the gauges. */
+  isolation: isolate;
   pointer-events: none;
 }
 

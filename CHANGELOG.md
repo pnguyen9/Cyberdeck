@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.21.0 — 2026-12-28
+## 3.21.0 — 2026-12-29
 
 ### Datajack
 - **A language picked for a game gives it settings of its own**, in the game, in its card's Settings or with *Play in* on its card: they

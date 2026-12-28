@@ -183,7 +183,7 @@ defineExpose({
   grid-template-columns: fit-content(100%);
   justify-content: center;
   gap: 28px;
-  width: 100%;
+  max-width: 100%;
   overflow-y: auto;
   padding: 12px 0;
   pointer-events: auto;
@@ -243,6 +243,7 @@ defineExpose({
 
 .below .options {
   display: flex;
+  width: 100%;
   flex-wrap: wrap;
   justify-content: center;
   align-content: safe end;

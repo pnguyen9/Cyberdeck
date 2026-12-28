@@ -58,6 +58,20 @@ async function tap(page, selector) {
     await pause(500)
 }
 
+/** A finger drawn leftwards across the stage, from the middle of the first element of a selector. */
+async function swipeLeftFrom(page, selector) {
+    const point = await middleOf(page, selector)
+
+    await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y, id: 1 }] })
+
+    for (const distance of [40, 80, 120]) {
+        await page.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x - distance, y: point.y, id: 1 }] })
+        await pause(20)
+    }
+    await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await pause(600)
+}
+
 /** The close-up open: its title, its bars' labels, and whether each is read whole. Null while none is. */
 function closeUp(page) {
     return page.evaluate(`(() => {
@@ -110,6 +124,9 @@ export default async function check(page, { url }) {
     await clearAtEverySize(page, 'page')
     await tapBlocks(page)
     page.check('back on the page, nothing stands over anything else', await clashes(page), [])
+
+    await swipeLeftFrom(page, '.viewport .party.right .card')
+    page.check('a swipe starting on a card moves the story on', [await closeUp(page), (await drawnParts(page)).includes('options')], [null, true])
 
     for (let presses = 0; presses < 6 && !(await drawnParts(page)).includes('options'); presses++) {
         await page.press(' ')

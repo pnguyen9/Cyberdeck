@@ -10,7 +10,7 @@ export interface StageGesturesDependencies {
     page: Pick<PlayerPagePort, 'isOnControl'>
     /** An open panel handles its own touches. */
     isPanelOpen: () => boolean
-    input: Pick<PlayerInput, 'click' | 'openContextMenu' | 'longPress' | 'swipe' | 'twoFingerTap' | 'turnWheel'>
+    input: Pick<PlayerInput, 'click' | 'clickOver' | 'openContextMenu' | 'longPress' | 'swipe' | 'twoFingerTap' | 'turnWheel'>
 }
 
 /** The pointer, click, menu and wheel events of the stage, which the stage's element hands over. */
@@ -22,6 +22,8 @@ export interface StageGestures {
     onPointerUp: (event: PointerEvent) => void
     onPointerCancel: (event: PointerEvent) => void
     onClick: (event: MouseEvent) => void
+    /** A click on something over the stage, such as a card or its close-up, does what `act` does. */
+    onClickOver: (event: MouseEvent, act: () => void) => void
     /** The right button opens no browser menu over the game: it does what it is bound to. */
     onContextMenu: (event: MouseEvent) => void
     onWheel: (event: WheelEvent) => void
@@ -53,6 +55,9 @@ export function useStageGestures(dependencies: StageGesturesDependencies): Stage
         onPointerCancel: event => touch.onPointerCancel(event),
         onClick: event => {
             input.click({ button: event.button, timeStamp: event.timeStamp, followsGesture: touch.swallowsClick() })
+        },
+        onClickOver: (event, act) => {
+            input.clickOver({ button: event.button, timeStamp: event.timeStamp, followsGesture: touch.swallowsClick() }, act)
         },
         onContextMenu: event => {
             event.preventDefault()

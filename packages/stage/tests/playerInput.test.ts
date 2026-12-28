@@ -339,6 +339,19 @@ describe('mouse, wheel and touch', () => {
         expect(actions()).toEqual(['advance', 'advance'])
     })
 
+    it('does what a click over the stage does, but after a gesture or for a bounce of any click', () => {
+        const { input, actions } = playerInput()
+        const done: string[] = []
+        const clickAt = (timeStamp: number, followsGesture = false) => ({ button: MOUSE_BUTTON.main, timeStamp, followsGesture })
+
+        input.clickOver(clickAt(2000, true), () => done.push('after a gesture'))
+        input.clickOver(clickAt(3000), () => done.push('open'))
+        input.clickOver(clickAt(3001), () => done.push('bounce'))
+        input.click(clickAt(3002))
+        input.clickOver(clickAt(4000), () => done.push('close'))
+        expect([done, actions()]).toEqual([['open', 'close'], []])
+    })
+
     it('ignores the click after a gesture and clicks under a panel', () => {
         const { input, given, panels } = playerInput()
 

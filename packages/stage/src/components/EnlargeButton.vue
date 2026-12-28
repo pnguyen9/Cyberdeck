@@ -2,9 +2,9 @@
 /**
  * Laid over a block of the stage, a card or a gauge: a click or a tap asks for its close-up. Its border lights up under the
  * pointer, as the corner map's does. The keyboard's focus passes it by, the Party panel showing the cards as large, and
- * screen readers read the block itself whole.
+ * screen readers read the block itself whole. A swipe or a long press starting on it is the stage's.
  */
-const emit = defineEmits<{ enlarge: [] }>()
+const emit = defineEmits<{ enlarge: [event: MouseEvent] }>()
 </script>
 
 <template>
@@ -13,8 +13,9 @@ const emit = defineEmits<{ enlarge: [] }>()
         class="enlarge-button"
         tabindex="-1"
         aria-hidden="true"
+        data-stage-gestures
         @mousedown.prevent
-        @click.stop="emit('enlarge')"
+        @click.stop="emit('enlarge', $event)"
     />
 </template>
 
