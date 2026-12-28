@@ -32,15 +32,25 @@ export function usePlayerControls(
     const { runtime } = session
     const { snapshot, decide, isAuto, isSkipping, toggleAuto, takeOverFromAuto } = playback
     const bindings = computed(() => settings.value.bindings)
-    /** The language the next new game plays in: the one the player picked, or the one the application gives such a game. */
+    /**
+     * The language the next new game plays in: the one the player picked, or the one the application gives such a game.
+     * The one picked is among the game's own settings: a game following the profile's leaves it aside.
+     */
     const chosenLanguage = computed(() => languageKept(
         languagesOf(props.story.project),
-        playerProgress.progress.value.language,
+        props.settingsOf === 'profile' ? undefined : playerProgress.progress.value.language,
         props.defaultLanguage ?? props.story.project.locale,
     ))
     /** The language menu of the Settings panel, for a game of several languages, when the application lets the player choose. */
     const languageMenu = computed(() =>
         props.defaultLanguage === undefined ? null : gameLanguageMenu(languagesOf(props.story.project), chosenLanguage.value))
+
+    /** A language picked for the game gives it settings of its own. */
+    function pickLanguage(language: string) {
+        outputs.ownSettings(true)
+        playerProgress.recordLanguage(language)
+    }
+
     const newGameQuestion = useNewGameQuestion({
         step: () => snapshot.value.step,
         isMissingChapters: () => game.missingChapters.value,
@@ -165,6 +175,7 @@ export function usePlayerControls(
         state: {
             isConfirmingNewGame: () => newGameQuestion.isConfirmingNewGame.value,
             isHudShown: () => playback.isHudShown.value,
+            isViewFramed: () => game.isViewFramed.value,
             isVideoPlaying: () => cues.playingVideo.value !== null,
             isTitleCardShown: () => playback.titleCard.value !== null,
             isSkipping: () => isSkipping.value,
@@ -226,7 +237,7 @@ export function usePlayerControls(
 
     return {
         bindings, newGameQuestion, isRoutesOffered, isRoutesButtonShown, walkButtons, isJournalOffered, settingsScope, menuFolding,
-        languageMenu, pickLanguage: playerProgress.recordLanguage, backlogLines,
+        languageMenu, pickLanguage, backlogLines,
         openRoutes, openMap, leave, askToLeave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {

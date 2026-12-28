@@ -185,7 +185,17 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         gameSettingsShown.value = null
     }
 
-    /** The language shows in the game's settings at once, and goes back to the one before when it could not be kept. */
+    /** The language the next new game plays in, as the settings opened from its card show it: the game's own, or the profile's. */
+    const gameLanguageShown = computed(() => {
+        const shown = gameSettingsShown.value
+
+        return shown === null ? null : settings.settingsOwner.value === 'game' ? shown.language : shown.profileLanguage
+    })
+
+    /**
+     * A language picked gives the game settings of its own. It shows in them at once, and goes back to the one before, as
+     * do the settings, when it could not be kept.
+     */
     async function pickGameLanguage(language: string) {
         const before = gameSettingsShown.value
 
@@ -193,7 +203,9 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
             return
         }
         const picked = { ...before, language }
+        const wasOwn = settings.settingsOwner.value === 'game'
 
+        settings.chooseOwnSettings(true)
         gameSettingsShown.value = picked
 
         if (await dependencies.keepLanguage(before, language)) {
@@ -203,6 +215,7 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
 
         if (gameSettingsShown.value === picked) {
             gameSettingsShown.value = before
+            settings.chooseOwnSettings(wasOwn)
         }
     }
 
@@ -239,6 +252,7 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         galleryShown: computed(() => galleryShown.value),
         settingsShown: computed(() => settingsShown.value),
         gameSettingsShown: computed(() => gameSettingsShown.value),
+        gameLanguageShown,
         leaveLabel,
         mapCloseLabel,
         motion,

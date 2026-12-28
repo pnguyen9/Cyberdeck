@@ -52,6 +52,8 @@ export interface PlayerInputState {
     isConfirmingNewGame: () => boolean
     /** The text, choices and menu are shown. */
     isHudShown: () => boolean
+    /** A walk's or a street's view shows in its frame, over the text box, which covers none of it: hiding the text does nothing. */
+    isViewFramed: () => boolean
     isVideoPlaying: () => boolean
     isTitleCardShown: () => boolean
     isSkipping: () => boolean
@@ -312,7 +314,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
                 commands.toggleSkipping()
                 break
             case 'hideText':
-                isTextHidden.value = true
+                isTextHidden.value = !state.isViewFramed()
                 break
             case 'settings':
                 panels.open('settings')

@@ -315,6 +315,25 @@ describe('the walk presenter', () => {
     })
 })
 
+describe('a locked door bumped into', () => {
+    it('plays a locked door’s scene with no shake, and shakes at a locked door without one', () => {
+        const door = (mark: string) => [
+            '[decision: Riddle = right | wrong]', '[dungeon: Gate]', '# # # #', '# S R #', '# # # #', '[end]', mark,
+            '# In', '[walk: Gate from S facing east]', '# Scene: Face', 'Who goes?',
+        ]
+        const asking = walkTheCellar({ story: door('[at R: door, locked until Riddle is right, play Face]') })
+
+        asking.walk.press('forward')
+        expect(asking.runtime.snapshot.step).toMatchObject({ type: 'page', page: { text: 'Who goes?' } })
+        expect(asking.walk.motion.value).toBeNull()
+
+        const silent = walkTheCellar({ story: door('[at R: door, locked until Riddle is right]') })
+
+        silent.walk.press('forward')
+        expect(silent.walk.motion.value).toBe('bump')
+    })
+})
+
 describe('the end of a move', () => {
     it('ends a move as the view coming in or the frame’s shake ends, or after the longest wait, a move waiting then playing', async () => {
         const { walk, timers, facing } = walkTheCellar()

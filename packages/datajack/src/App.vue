@@ -190,6 +190,7 @@ const {
     galleryShown,
     settingsShown,
     gameSettingsShown,
+    gameLanguageShown,
     leaveLabel,
     mapCloseLabel,
     motion,
@@ -280,10 +281,10 @@ onMounted(async () => {
             @close="closeSettings"
         />
         <SettingsScreen
-            v-else-if="gameSettingsShown !== null && settingsScope !== null"
+            v-else-if="gameSettingsShown !== null && gameLanguageShown !== null && settingsScope !== null"
             :model-value="gameSettings"
             :scope="settingsScope"
-            :game-language="gameLanguageMenu(gameSettingsShown.languages, gameSettingsShown.language)"
+            :game-language="gameLanguageMenu(gameSettingsShown.languages, gameLanguageShown)"
             @update:model-value="changeGameSettings"
             @scope="chooseOwnSettings"
             @game-language="pickGameLanguage"
@@ -324,6 +325,7 @@ onMounted(async () => {
             :locks="locks"
             :open-games="openGames"
             :sample-record="sampleRecord"
+            :own-settings="profileSettings"
             :load-sample="loadSample"
             :style="zoomed(settings.interfaceScale)"
             @play="play"

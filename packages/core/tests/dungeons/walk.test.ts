@@ -454,6 +454,18 @@ describe('a mark reached whose scene waits', () => {
         expect([runtime.snapshot.step.type, square(runtime)]).toEqual(['walk', { column: 4, row: 2 }])
     })
 
+    it('plays a locked door’s scene at once, the party having no square to be seen reaching', () => {
+        const runtime = new StoryRuntime(storyFromText([
+            '[decision: Riddle = right | wrong]', '[dungeon: Gate]', '# # # #', '# S R #', '# # # #', '[end]',
+            '[at R: door, locked until Riddle is right, play Face]', '# In', '[walk: Gate from S facing east]', '# Scene: Face', 'Who goes?',
+        ]))
+
+        runtime.start(0)
+        expect(runtime.walk('forward', true)).toBe('locked')
+        expect(runtime.isArriving).toBe(false)
+        expect(runtime.snapshot.step).toMatchObject({ type: 'page', page: { text: 'Who goes?' } })
+    })
+
     it('plays it before another command, and gives it up going back', () => {
         const walked = atTheRats()
 

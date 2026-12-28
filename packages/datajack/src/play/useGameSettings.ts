@@ -83,25 +83,40 @@ export function useGameSettings(dependencies: GameSettingsDependencies) {
      * A game given its own settings for the first time starts from the profile's. Going back to the
      * profile's sets its own aside, so choosing its own again brings them back.
      */
-    function chooseOwnSettings(isOwn: boolean) {
-        const shown = gameSettingsOf.value
-        const store = shown === null ? null : gameStore(shown.gameId)
-        const aside = shown === null ? null : gameStore(shown.gameId, true)
+    function chooseOwn(gameId: string, isOwn: boolean) {
+        const store = gameStore(gameId)
+        const aside = gameStore(gameId, true)
 
-        if (shown === null || store === null || aside === null) {
+        if (store === null || aside === null || store.has() === isOwn) {
             return
         }
 
-        if (isOwn && shown.own === null) {
-            const own = aside.has() ? aside.read() : settings.value
-
-            store.write(own)
+        if (isOwn) {
+            store.write(aside.has() ? aside.read() : settings.value)
             aside.remove()
-            gameSettingsOf.value = { ...shown, own }
-        } else if (!isOwn && shown.own !== null) {
-            aside.write(shown.own)
+        } else {
+            aside.write(store.read())
             store.remove()
-            gameSettingsOf.value = { ...shown, own: null }
+        }
+    }
+
+    /**
+     * A game whose language was picked keeps it among settings of its own, given now when it never had any: a game back
+     * on the profile's settings stays on them.
+     */
+    function ownForLanguage(gameId: string) {
+        if (gameStore(gameId, true)?.has() === false) {
+            chooseOwn(gameId, true)
+        }
+    }
+
+    /** The same for the game played or whose settings are open. */
+    function chooseOwnSettings(isOwn: boolean) {
+        const shown = gameSettingsOf.value
+
+        if (shown !== null) {
+            chooseOwn(shown.gameId, isOwn)
+            gameSettingsOf.value = { ...shown, own: ownOf(shown.gameId) }
         }
     }
 
@@ -119,6 +134,9 @@ export function useGameSettings(dependencies: GameSettingsDependencies) {
         changeGameSettings,
         chooseOwnSettings,
         settingsOf,
+        hasOwn: (gameId: string) => gameStore(gameId)?.has() === true,
+        chooseOwn,
+        ownForLanguage,
     }
 }
 

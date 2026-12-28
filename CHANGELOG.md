@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.20.1 — unreleased
+
+### Datajack
+- **A language picked for a game gives it settings of its own**, in the game, in its card's Settings or with *Play in* on its card: they
+  still said *the profile's*, though the language was the game's alone. Back on the profile's settings, the game's next new
+  game plays in the profile's language; its own settings chosen again bring the language picked back.
+- **A locked door that plays a scene plays it at once**, as Candlewick's riddle door asking its question, without the shake of a
+  bump into a wall first, which 3.20.0 brought.
+- **Hiding the text does nothing during a walk or along a street**, fights and scenes there included: the framed view is never covered
+  by the text, and hiding took the party, the foes and the map away with it.
+
 ## 3.20.0 — 2026-12-28
 
 ### Datajack

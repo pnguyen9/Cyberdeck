@@ -37,6 +37,7 @@ import { useLibraryScreen } from './useLibraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
 import type { SampleRecord } from '../model/sampleShelf'
 import type { GameSettingsAsked } from '../model/gameSettingsAsked'
+import type { GameOwnSettings } from '../model/gameOwnSettings'
 
 /**
  * `openGames`: the game unfolded in each profile's library, kept while Datajack runs, so that coming
@@ -50,6 +51,8 @@ const props = defineProps<{
     locks: ProfileLocks
     openGames: OpenGameMemory
     sampleRecord: SampleRecord
+    /** Which games have settings of their own, their language among them. */
+    ownSettings: GameOwnSettings
     loadSample: SampleLoader
 }>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
@@ -100,6 +103,7 @@ const { status, questions, games, files, folderGames, pin, panel, sampleShelf, p
     openGames: props.openGames,
     samples,
     sampleRecord: props.sampleRecord,
+    ownSettings: props.ownSettings,
     loadSample: props.loadSample,
     about: useAboutApp(),
     screen,
@@ -107,7 +111,7 @@ const { status, questions, games, files, folderGames, pin, panel, sampleShelf, p
 })
 const { statusText, problemText } = status
 const { isConfirmingErase, ask, askEraseAll } = questions
-const { progressByGame, cards, isLoaded, pickLanguage, play, show, startOver, eraseGameData, eraseAll } = games
+const { progressByGame, cards, isLoaded, pickLanguage, settingsAsked, play, show, startOver, eraseGameData, eraseAll } = games
 const { isInstalling, addGameLabel, isDraggingOver, dragOver, drop } = files
 const { hasPin, choosePin } = pin
 const { openIndex, selectedIndex, shownCredits, panelText } = panel
@@ -240,7 +244,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                     @erase="erased => eraseGameData(card.entry, erased)"
                     @toggle-credits="toggleCredits(card.entry.id)"
                     @progress-file="event => prepareProgressFile(event, card.entry)"
-                    @settings="emit('gameSettings', { id: card.entry.id, name: card.entry.name, languages: card.entry.languages, language: card.language })"
+                    @settings="emit('gameSettings', settingsAsked(card.entry))"
                 />
             </template>
         </LibraryGameGrid>

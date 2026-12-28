@@ -29,6 +29,25 @@ export interface PlayerOutputs {
     map: () => void
     /** The end screen asks for the game again from its start, in the language picked for it. */
     newGame: (language: string) => void
+    /** The game is to keep settings of its own, or to follow the profile's. */
+    ownSettings: (isOwn: boolean) => void
+}
+
+/** The player's component telling the application, by the events it declares. */
+type PlayerEmit =
+    & ((event: 'leave') => void)
+    & ((event: 'map') => void)
+    & ((event: 'newGame', language: string) => void)
+    & ((event: 'ownSettings', isOwn: boolean) => void)
+
+/** What a player tells the application, told as its component's events. */
+export function outputsTelling(emit: PlayerEmit): PlayerOutputs {
+    return {
+        leave: () => emit('leave'),
+        map: () => emit('map'),
+        newGame: language => emit('newGame', language),
+        ownSettings: isOwn => emit('ownSettings', isOwn),
+    }
 }
 
 /** A row of cards as the presenter reaches it: an effect played on a card, by its `cardKey`, the row measured, and a card focused. */

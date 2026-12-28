@@ -523,8 +523,8 @@ export class StoryRuntime {
     /**
      * Plays a command of the walk shown: a step forward or back, or a quarter turn. Arriving on a mark plays
      * its scene, the walk coming back after it, or leaves by its way out, the story going on after the
-     * walk. Null, and nothing done, when no walk is shown. With `holdsArrival`, what the mark plays waits for
-     * `arrive`, so that the party is seen reaching it first.
+     * walk. Null, and nothing done, when no walk is shown. With `holdsArrival`, what a square stepped onto plays
+     * waits for `arrive`, so that the party is seen reaching it first; a locked door plays its scene at once.
      */
     walk(command: WalkCommand, holdsArrival = false): WalkOutcome | null {
         return this.walks.command(command, holdsArrival)

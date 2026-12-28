@@ -121,6 +121,28 @@ describe('the Candlewick Undercroft sample’s levels', () => {
 })
 
 describe('the Candlewick Undercroft sample’s moves', () => {
+    it('lay the flames of Corin\'s oil and the stars of Wren\'s flare on a foe together', () => {
+        const { story, runtime, played } = startedGame()
+
+        played.answers = { Cocoon: ['Free'] }
+
+        for (const command of [...COCOON_DETOUR, ...BACK_FROM_COCOON]) {
+            runtime.walk(command)
+            playOn(runtime, played)
+        }
+        walkToFirstFight(runtime, UNDERCROFT_ROUTE.slice(3))
+        const nameOf = (id: string) => story.project.characters.find(character => character.id === id)?.name
+        const laid = new Map<string, unknown>()
+
+        fightOn(runtime, story, offered => ['Flare', 'Oil'].find(move => offered.includes(move)) ?? 'Strike', text => {
+            const layers = Object.values(runtime.snapshot.stage.layers).map(each => (each.overlays ?? []).map(overlay => nameOf(overlay.picture.characterId)))
+
+            laid.set(text.replace(/\d+/gu, 'N'), layers)
+        })
+        expect(laid.get('Moth catches fire: N damage, and it burns.')).toEqual([['dazzle', 'flames']])
+        expect(laid.get('Blinded by the light, Moth stumbles, its turn lost.')).toEqual([expect.arrayContaining(['dazzle', 'flames'])])
+    })
+
     it('are asked and listed in the order the player set the party in, Back following it, a move changed asked again alone', () => {
         const { story, runtime, played } = startedGame()
         const idOf = (name: string) => required(story.project.characters.find(character => character.name === name)).id

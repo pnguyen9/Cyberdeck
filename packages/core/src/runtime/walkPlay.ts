@@ -69,7 +69,7 @@ export interface WalkHost {
 
 /** The walks of a story as they play: entering one, the player's commands, and what arriving on a mark does. */
 export class WalkPlay {
-    /** What the square just stepped onto, or the door just bumped into, plays: held until `arriveNow`. Null when nothing waits. */
+    /** What the square just stepped onto plays: held until `arriveNow`. Null when nothing waits. */
     private heldArrival: Arrival | null = null
 
     constructor(private readonly host: WalkHost) {}
@@ -118,7 +118,8 @@ export class WalkPlay {
 
     /**
      * Plays a command of the walk shown. Null, and nothing done, when no walk is shown. With `holdsArrival`, the walk
-     * shows the party where the command brought it, and the scene or the way out there waits for `arriveNow`.
+     * shows the party on the square it stepped onto, and the scene or the way out there waits for `arriveNow`. A locked
+     * door, which the party does not move to, plays its scene at once.
      */
     command(command: WalkCommand, holdsArrival = false): WalkOutcome | null {
         this.arriveNow()
@@ -148,7 +149,7 @@ export class WalkPlay {
             const arrival = arrivalAt(walking.dungeon, moved.state, moved.target, holds, isBump)
                 ?? (isStep ? everyStepArrival(walking.dungeon, moved.target, holds) : null)
 
-            if (holdsArrival && arrival !== null && arrival.type !== 'line') {
+            if (holdsArrival && isStep && arrival !== null && arrival.type !== 'line') {
                 this.heldArrival = arrival
             } else {
                 this.arrive(arrival)

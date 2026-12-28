@@ -60,7 +60,12 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
             ...props,
         },
         settings: ref({ ...defaultPlayerSettings(null), textSpeed: 0 }),
-        outputs: { leave: () => told.push('leave'), map: () => told.push('map'), newGame: language => told.push(`new game in ${language}`) },
+        outputs: {
+            leave: () => told.push('leave'),
+            map: () => told.push('map'),
+            newGame: language => told.push(`new game in ${language}`),
+            ownSettings: isOwn => told.push(isOwn ? 'own settings' : 'profile settings'),
+        },
         parts: {
             viewport: ref(null),
             textBox: () => undefined,
@@ -476,7 +481,14 @@ describe('a game in another language than the player\'s', () => {
         controls.pickLanguage('en')
         await controls.newGameQuestion.startNewGame()
         await controls.newGameQuestion.startNewGame()
-        expect(told).toEqual(['new game in en'])
+        expect(told).toEqual(['own settings', 'new game in en'])
+    })
+
+    it('takes the default language with the profile\'s settings, whatever was picked', async () => {
+        const { controls } = await playerOver(STORY, { story: inFrench(STORY), defaultLanguage: 'en', settingsOf: 'profile' })
+
+        controls.pickLanguage('fr')
+        expect(controls.languageMenu.value?.chosen).toBe('en')
     })
 
     it('offers no language for a game of one, nor where the application does not say which a new game takes', async () => {

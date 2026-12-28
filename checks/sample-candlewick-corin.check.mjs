@@ -167,6 +167,9 @@ async function pickEnglishWhileWalking(page) {
         await page.evaluate(`document.querySelector('.viewport .language-note')?.textContent.trim()`),
         'S’applique dès la prochaine nouvelle partie. La partie en cours garde sa langue.',
     )
+    page.check('the language picked gives the game settings of its own', await page.evaluate(
+        `[...document.querySelectorAll('.viewport .scope input')].map(input => input.checked)`,
+    ), [false, true])
     await page.evaluate(`document.querySelector('.viewport .language-note').scrollIntoView({ block: 'center' })`)
     await pause(200)
     await page.screenshot('settings-language-note')

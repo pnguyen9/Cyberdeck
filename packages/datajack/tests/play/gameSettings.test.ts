@@ -77,6 +77,17 @@ describe('the profile\'s and the games\' settings', () => {
         expect(storage.getItem(`${gameSettingsKey('ada', 'letter')}:aside`)).toBeNull()
     })
 
+    it('gives a game whose language was picked its own settings, unless it had set them aside', () => {
+        const { settings } = settingsOver()
+
+        settings.ownForLanguage('letter')
+        expect(settings.hasOwn('letter')).toBe(true)
+        settings.chooseOwn('letter', false)
+        settings.ownForLanguage('letter')
+        expect(settings.hasOwn('letter')).toBe(false)
+        expect(settings.hasOwn('other')).toBe(false)
+    })
+
     it('names whose settings the game plays with, and the game whose settings are open', () => {
         const { settings } = settingsOver()
 

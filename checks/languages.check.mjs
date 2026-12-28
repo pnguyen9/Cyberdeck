@@ -31,6 +31,9 @@ const FRENCH_ROOF = `[import: chapter fr]
 Le vent était froid.
 [ending: The Empty Room = La Chambre vide]`
 
+/** Which is chosen in a game's settings: the profile's, its own. */
+const ownSettingsChosen = page => page.evaluate(`[...document.querySelectorAll('.scope input')].map(input => input.checked)`)
+
 export default async function check(page, { url, serve }) {
     await createProjectWithStory(page, url, 'Letter', ENGLISH)
     const cards = () => page.evaluate(`[...document.querySelectorAll('.story-level .card.chapter')]
@@ -219,6 +222,7 @@ async function playInDatajack(page, url, archive) {
     select.dispatchEvent(new Event('change'))
   })()`)
     await pause(200)
+    page.check('the language picked gives the game settings of its own', await ownSettingsChosen(page), [false, true])
     await page.press('Escape')
     await pause(300)
     page.check('English picked there waits for a new game', await shownStep(page), 'La salle était vide.')
@@ -264,6 +268,15 @@ async function playInDatajack(page, url, archive) {
   })()`)
     await pause(300)
     await page.screenshot('card-settings')
+    const languageShown = () => page.evaluate(`document.querySelector('.settings-screen select.language').value`)
+    const chooseSettings = async index => {
+        await page.evaluate(`document.querySelectorAll('.settings-screen .scope input')[${index}].click()`)
+        await pause(200)
+        return [await ownSettingsChosen(page), await languageShown()]
+    }
+
+    page.check('back on the profile\'s settings, the game follows the profile\'s language', await chooseSettings(0), [[true, false], 'en'])
+    page.check('its own settings bring back the language picked', await chooseSettings(1), [[false, true], 'fr'])
     await page.press('Escape')
     await pause(500)
     page.check(

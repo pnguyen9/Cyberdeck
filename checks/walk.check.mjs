@@ -369,6 +369,12 @@ async function keysOnThePad(page) {
         [['←', true, true], ['↑', true, true], ['→', true, true], ['↓', true, true]],
     )
     await page.screenshot('walk-pad-keys')
+    await page.press('h')
+    await pause(300)
+    page.check('hiding the text does nothing beside the framed view: its menu and its pad stay', await page.evaluate(`[
+      getComputedStyle(document.querySelector('.viewport .quick-button')).visibility,
+      document.querySelectorAll('.viewport .walk-button').length > 0,
+    ]`), ['visible', true])
 }
 
 export default async function check(page, { serve, output }) {

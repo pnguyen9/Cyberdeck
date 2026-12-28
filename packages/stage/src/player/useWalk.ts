@@ -35,7 +35,7 @@ export interface WalkDependencies {
     lessMotion: () => boolean
     /**
      * Plays a command of the walk through the runtime and shows where the story stands: what it did, null when no walk is
-     * shown. The scene or the way out of a mark it reaches waits for `arrive`, so that the party is seen reaching it.
+     * shown. The scene or the way out of a square it steps onto waits for `arrive`, so that the party is seen reaching it.
      */
     move: (command: WalkCommand) => WalkOutcome | null
     /** Plays what the mark reached holds back, if anything, once the move's motion is over. */

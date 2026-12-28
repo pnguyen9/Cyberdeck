@@ -3,7 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../shared/saveStore'
-import type { SettingsOwner } from '../player/playerOptions'
+import { outputsTelling, type SettingsOwner } from '../player/playerOptions'
 import { usePlayer } from '../player/usePlayer'
 import BacklogPanel from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
@@ -74,7 +74,7 @@ const leaveButton = useTemplateRef<{ $el: HTMLElement }>('leaveButton')
 const { game, controls, layout, shown, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler, escapeKey } = usePlayer({
     props,
     settings,
-    outputs: { leave: () => emit('leave'), map: () => emit('map'), newGame: language => emit('newGame', language) },
+    outputs: outputsTelling(emit),
     parts: {
         viewport: useTemplateRef<HTMLElement>('viewport'),
         textBox: () => textBox.value?.$el,

@@ -147,7 +147,7 @@ describe('the screens over the library', () => {
         screens.closeSettings()
         expect(screens.isGameShown.value).toBe(true)
 
-        screens.showGameSettings({ id: 'other', name: 'Other', languages: ['en'], language: 'en' })
+        screens.showGameSettings({ id: 'other', name: 'Other', languages: ['en'], language: 'en', profileLanguage: 'en' })
         await nextTick()
         expect(settings.gameSettingsOf.value?.gameName).toBe('Other')
         expect(screens.gameSettingsShown.value).not.toBeNull()
@@ -176,7 +176,7 @@ describe('the screens over the library', () => {
 
 describe('the language of a game', () => {
     const inFrench: PlayableStory = { ...story, project: { ...story.project, locale: 'fr' } }
-    const asked = { id: gameId, name: 'The Letter', languages: ['en', 'fr'], language: 'en' }
+    const asked = { id: gameId, name: 'The Letter', languages: ['en', 'fr'], language: 'en', profileLanguage: 'en' }
 
     it('is the one its new game is asked in, the story opened anew', async () => {
         const { screens } = screensOver({ inFrench })
@@ -207,21 +207,26 @@ describe('the language of a game', () => {
     })
 
     it('is picked in the settings opened from its card, and goes back when it could not be kept', async () => {
-        const kept = screensOver().screens
+        const { screens: kept, settings } = screensOver()
 
         kept.showGameSettings(asked)
+        expect(settings.settingsOwner.value).toBe('profile')
         await kept.pickGameLanguage('fr')
-        expect(kept.gameSettingsShown.value?.language).toBe('fr')
+        expect([settings.settingsOwner.value, kept.gameLanguageShown.value]).toEqual(['game', 'fr'])
+        settings.chooseOwnSettings(false)
+        expect(kept.gameLanguageShown.value).toBe('en')
+        settings.chooseOwnSettings(true)
+        expect(kept.gameLanguageShown.value).toBe('fr')
         expect(kept.problemText.value).toBeNull()
 
-        const refused = screensOver({ keepsLanguage: false }).screens
+        const { screens: refused, settings: unchanged } = screensOver({ keepsLanguage: false })
 
         refused.showGameSettings(asked)
         const picking = refused.pickGameLanguage('fr')
 
-        expect(refused.gameSettingsShown.value?.language).toBe('fr')
+        expect(refused.gameLanguageShown.value).toBe('fr')
         await picking
-        expect(refused.gameSettingsShown.value?.language).toBe('en')
+        expect([unchanged.settingsOwner.value, refused.gameLanguageShown.value]).toEqual(['profile', 'en'])
         expect(refused.problemText.value).not.toBeNull()
     })
 

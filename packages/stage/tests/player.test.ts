@@ -43,7 +43,7 @@ function mountPlayer(lines: string[]) {
             skipsUnread: false,
         },
         settings: ref({ ...defaultPlayerSettings(null), textSpeed: 0 }),
-        outputs: { leave: () => {}, map: () => {}, newGame: () => {} },
+        outputs: { leave: () => {}, map: () => {}, newGame: () => {}, ownSettings: () => {} },
         parts: {
             viewport: ref(null),
             textBox: () => textBox,

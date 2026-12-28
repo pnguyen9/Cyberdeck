@@ -17,7 +17,7 @@ import { useLibraryStatus, type LibraryStatusDependencies } from './useLibrarySt
 import { useSampleShelf, type SampleShelfDependencies } from './useSampleShelf'
 
 export interface LibraryScreenDependencies
-    extends Pick<LibraryGamesDependencies, 'saveStore' | 'locale' | 'play'>,
+    extends Pick<LibraryGamesDependencies, 'saveStore' | 'locale' | 'play' | 'ownSettings'>,
     LibraryStatusDependencies,
     Pick<LibraryFilesDependencies, 'files' | 'scheduler'>,
     Pick<SampleShelfDependencies, 'loadSample' | 'about'> {

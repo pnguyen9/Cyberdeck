@@ -586,7 +586,8 @@ the profiles screen speaks. While a game plays, all of Datajack speaks the langu
 is played in, whatever the interface's: the menus, the panels, the maps and the notices as well as the lines the game writes
 among the story's, so that a game never reads in two languages. The library, the profiles and the routes opened from the library keep
 the interface's language, and so does a game in a language Datajack does not speak. Cyberdeck's preview follows the story the same way.
-The language menu of a game's own Settings, for a game in several languages, is the game's: the same choice as *Play in* on its card. It
+The language menu of a game's own Settings, for a game in several languages, is the game's: the same choice as *Play in* on its card. A
+language picked gives the game settings of its own; back on *the profile's*, it plays in the profile's language, when it has it. The choice
 applies from the next new game, a game under way or saved keeping its language (or, outside `[game mode]`, taking the one played when loaded).
 The story syntax itself is the same in every language. Each package with words of its own keeps
 them in `messages/<language>.json`, compiled by `npm run messages`: another language is its code in `LOCALES`
@@ -1248,7 +1249,7 @@ no link either.
 | Skip text already read | S, the Skip button |
 | Auto mode: move on by itself, until any other input | A, the Auto ▶ button |
 | Fold or unfold the menu's buttons, when they are not always shown | B, the ☰ button |
-| Hide the text and the menu, to look at the picture (any input shows them again) | H, right click |
+| Hide the text and the menu, to look at the picture (any input shows them again); during a walk or along a street, whose framed view nothing covers, it does nothing | H, right click |
 | Settings | O, the Settings button |
 | Full screen | F |
 | Leave a panel, or the game, which asks first (*Stay* has the focus, and Esc stays too) unless the game is over. Cyberdeck's preview asks only during a walk, along a street or in a fight | Esc, the ← button |

@@ -4,10 +4,12 @@
  * confirmed.
  */
 
-import { emptyProgressOf, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { emptyProgressOf, omit, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, type ErasedData, type Locale, type SaveStore } from '@cyberdeck/stage'
 import { computed, ref, shallowReadonly, shallowRef, watch } from 'vue'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
+import type { GameOwnSettings } from '../model/gameOwnSettings'
+import type { GameSettingsAsked } from '../model/gameSettingsAsked'
 import { gameLanguage, libraryCard, resumeLanguage } from './libraryCards'
 import type { LibraryQuestions } from './useLibraryQuestions'
 import type { LibraryStatusLine } from './useLibraryStatus'
@@ -19,6 +21,8 @@ export interface LibraryGamesDependencies {
     profileId: () => string
     /** Datajack's language, which a game plays in when it has it and the profile picked none, and the games are sorted in. */
     locale: () => Locale
+    /** Which games have settings of their own: the language picked for a game counts only among them. */
+    ownSettings: GameOwnSettings
     /** Runs an action on the profile's saves or progress: at once, or once the profile's PIN is entered. */
     withPin: (action: () => unknown) => void
     /** A game opened to play, from its start or from a save. */
@@ -34,7 +38,7 @@ export interface LibraryGamesDependencies {
 export type LibraryGames = ReturnType<typeof useLibraryGames>
 
 export function useLibraryGames(dependencies: LibraryGamesDependencies) {
-    const { library, saveStore, profileId, locale, status, questions } = dependencies
+    const { library, saveStore, profileId, locale, ownSettings, status, questions } = dependencies
     /** The games as the library lists them. */
     const listed = shallowRef<LibraryEntry[]>([])
     /** The games by name, in the order of Datajack's language. */
@@ -47,13 +51,19 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     const progressByGame = shallowRef<ReadonlyMap<string, ProgressData>>(new Map())
     const isLoaded = ref(false)
 
-    const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressByGame.value.get(entry.id)?.language, locale())
+    /** The game's progress as its next new game follows it: without the language picked while the game follows the profile's settings. */
+    const progressFollowed = (entry: LibraryEntry): ProgressData | null => {
+        const progress = progressByGame.value.get(entry.id) ?? null
+
+        return progress === null || ownSettings.hasOwn(entry.id) ? progress : omit(progress, 'language')
+    }
+    const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressFollowed(entry)?.language, locale())
     // By the name each card shows, in the language its game is played in.
     const cards = computed(() => {
         const collator = new Intl.Collator(locale())
 
         return entries.value
-            .map(entry => libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressByGame.value.get(entry.id) ?? null, locale()))
+            .map(entry => libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressFollowed(entry), locale()))
             .sort((first, second) => collator.compare(first.entry.name, second.entry.name))
     })
 
@@ -79,6 +89,10 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         const read = await Promise.all(entries.value.map(async entry => ({ entry, progress: await saveStore().readProgress(entry.id).catch(() => undefined) })))
         const unread = read.find(game => game.progress === undefined)
 
+        // A language picked while no settings came with it, by an earlier Datajack, still counts.
+        read.filter(game => game.progress?.language !== undefined).forEach(game => {
+            ownSettings.ownForLanguage(game.entry.id)
+        })
         progressByGame.value = new Map(read.flatMap(({ entry, progress }) => progress == null ? [] : [[entry.id, progress] as const]))
 
         if (unread !== undefined) {
@@ -86,14 +100,29 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         }
     }
 
-    /** The language shows on the card at once, and goes back to the one before when the profile's progress cannot keep it. */
+    /** A game's settings as its card asks for them, `entry` named as the card shows it. */
+    const settingsAsked = (entry: LibraryEntry): GameSettingsAsked => ({
+        id: entry.id,
+        name: entry.name,
+        languages: entry.languages,
+        language: gameLanguage(entry, progressByGame.value.get(entry.id)?.language, locale()),
+        profileLanguage: gameLanguage(entry, undefined, locale()),
+    })
+
+    /**
+     * A language picked gives the game settings of its own. It shows on the card at once, and goes back to the one
+     * before, as do the settings, when the profile's progress cannot keep it.
+     */
     async function pickLanguage(entry: LibraryEntry, language: string) {
         const before = progressByGame.value.get(entry.id)
+        const wasOwn = ownSettings.hasOwn(entry.id)
 
+        ownSettings.chooseOwn(entry.id, true)
         showProgress(entry.id, { ...before ?? emptyProgressOf({ id: entry.id, name: entry.name }), language })
         const kept = await keepLanguage(saveStore(), entry, language)
 
         if (typeof kept === 'string') {
+            ownSettings.chooseOwn(entry.id, wasOwn)
             showProgress(entry.id, before)
             status.fail({ kind: kept, game: entry })
             return
@@ -216,6 +245,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         isLoaded: shallowReadonly(isLoaded),
         refresh,
         pickLanguage,
+        settingsAsked,
         play,
         show,
         startOver,

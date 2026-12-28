@@ -7,7 +7,7 @@ import { messagesIn } from '../../src/i18n/messages'
 import { useLibraryGames } from '../../src/library/useLibraryGames'
 import { useLibraryQuestions } from '../../src/library/useLibraryQuestions'
 import { useLibraryStatus } from '../../src/library/useLibraryStatus'
-import { errorText, fakeLibrary, ME, memorySaveStore, settle, someGame, type SomeGame } from './libraryHarness'
+import { errorText, fakeLibrary, ME, memoryOwnSettings, memorySaveStore, settle, someGame, type SomeGame } from './libraryHarness'
 
 const text = messagesIn('en').library
 
@@ -28,11 +28,13 @@ async function gamesOver(known: readonly SomeGame[], options: { installed?: read
     const waitingForPin: (() => unknown)[] = []
     const status = useLibraryStatus({ messages: () => text, pinMessages: () => messagesIn('en').pin, locale: () => 'en', describeError: errorText })
     const questions = useLibraryQuestions()
+    const ownSettings = memoryOwnSettings()
     const games = inScope(() => useLibraryGames({
         library: () => fake.library,
         saveStore: () => saveStore.value,
         profileId: () => ME,
         locale: () => 'en',
+        ownSettings,
         removed: () => undefined,
         withPin: action => {
             if (options.locked === true) {
@@ -55,7 +57,7 @@ async function gamesOver(known: readonly SomeGame[], options: { installed?: read
     }
 
     await games.refresh()
-    return { ...fake, games, status, questions, saveStore, played, shown, enterPin }
+    return { ...fake, games, status, questions, ownSettings, saveStore, played, shown, enterPin }
 }
 
 describe('the library\'s games', () => {
@@ -166,6 +168,23 @@ describe('the language picked for a game', () => {
         expect(library.opened.at(-1)?.language).toBe('fr')
     })
 
+    it('goes with settings of the game\'s own, and is left aside while the game follows the profile\'s', async () => {
+        const letter = someGame('The Letter')
+        const library = await gamesOver([letter])
+        const shownLanguage = async () => {
+            await library.games.refresh()
+            return library.games.cards.value[0]?.language
+        }
+
+        await library.games.pickLanguage(letter.entry, 'fr')
+        expect(library.ownSettings.hasOwn(letter.entry.id)).toBe(true)
+        library.ownSettings.chooseOwn(letter.entry.id, false)
+        expect(await shownLanguage()).toBe('en')
+        expect(library.games.settingsAsked(letter.entry)).toMatchObject({ language: 'fr', profileLanguage: 'en' })
+        library.ownSettings.chooseOwn(letter.entry.id, true)
+        expect(await shownLanguage()).toBe('fr')
+    })
+
     it('puts back the language before, and tells, when the progress cannot keep the one picked', async () => {
         const letter = someGame('The Letter')
         const library = await gamesOver([letter])
@@ -187,6 +206,7 @@ describe('the language picked for a game', () => {
         await library.games.pickLanguage(letter.entry, 'fr')
         expect(library.games.progressByGame.value.has(letter.entry.id)).toBe(false)
         expect(library.games.cards.value[0]?.language).toBe('en')
+        expect(library.ownSettings.hasOwn(letter.entry.id)).toBe(false)
         expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', game: expect.objectContaining({ name: 'The Letter' }) })
     })
 

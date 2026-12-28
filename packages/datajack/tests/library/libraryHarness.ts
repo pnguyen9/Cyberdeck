@@ -13,6 +13,7 @@ import { createStorageSaveStore, type SaveStore } from '@cyberdeck/stage'
 import { nextTick, shallowRef } from 'vue'
 import { createFakeTimers, inScope } from '@cyberdeck/stage/testing'
 import { messagesIn } from '../../src/i18n/messages'
+import type { GameOwnSettings } from '../../src/model/gameOwnSettings'
 import type { GameLibrary, InstallOutcome, LibraryEntry } from '../../src/model/gameLibrary'
 import type { LibraryScreen } from '../../src/library/libraryScreen'
 import { createOpenGameMemory } from '../../src/library/openGameMemory'
@@ -167,6 +168,7 @@ export async function libraryOver(
     const openGames = createOpenGameMemory()
     const sampleStorage = memoryStorage()
     const { status, questions, games, files, folderGames, panel, pin, pinAsked, pinDone, pinClosed } = inScope(() => useLibraryScreen({
+        ownSettings: memoryOwnSettings(),
         library: () => fake.library,
         saveStore: () => saveStore.value,
         profile: () => ({ id: ME, name: 'Sam' }),
@@ -200,5 +202,24 @@ export async function settle() {
     for (let round = 0; round < 20; round++) {
         await nextTick()
         await Promise.resolve()
+    }
+}
+
+/** Which games have settings of their own, and which set them aside, in memory. */
+export function memoryOwnSettings(): GameOwnSettings {
+    const kept = new Map<string, 'own' | 'aside'>()
+
+    return {
+        hasOwn: gameId => kept.get(gameId) === 'own',
+        chooseOwn: (gameId, isOwn) => {
+            if (isOwn || kept.has(gameId)) {
+                kept.set(gameId, isOwn ? 'own' : 'aside')
+            }
+        },
+        ownForLanguage: gameId => {
+            if (!kept.has(gameId)) {
+                kept.set(gameId, 'own')
+            }
+        },
     }
 }
