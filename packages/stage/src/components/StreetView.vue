@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { WalkCommand } from '@cyberdeck/core'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import FramedView from './FramedView.vue'
 import { useStageMessages } from '../i18n/messages'
 import type { SceneMotion, ShownScene } from '../player/useSceneMotion'
@@ -38,10 +38,17 @@ const buttons = computed(() => {
 
     return padButtons({ forward: labels.forward, turnLeft: labels.turnLeft, turnRight: labels.turnRight }, action => keys.value[action], messages.value.player)
 })
+const framedView = useTemplateRef<{ messageBox: () => HTMLElement | undefined }>('framedView')
+
+defineExpose({
+    /** The message box under the view, which the layout measures: undefined while it is not drawn. */
+    messageBox: () => framedView.value?.messageBox(),
+})
 </script>
 
 <template>
     <FramedView
+        ref="framedView"
         class="street"
         :scenes="scenes"
         :motion="motion"
@@ -185,19 +192,23 @@ const buttons = computed(() => {
   stroke-width: 10;
 }
 
-/* The building's sign, hung at the foot of the view: the option's text, as the player reads the choice. */
+/* The building's sign, hung at the foot of the view: the option's text, as the player reads the choice, on more lines when wider than the view. */
 .street-sign {
   position: absolute;
   bottom: 6%;
   left: 50%;
   margin: 0;
   transform: translateX(-50%);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 92%;
   padding: 10px 36px;
   border: 3px solid #c9a46a;
   border-radius: 8px;
   background: rgb(43 28 16 / 0.92);
   font: calc(40px * var(--text-scale, 1))/1.2 Gelasio, Georgia, serif;
   color: #f7e6c4;
-  white-space: nowrap;
+  text-align: center;
+  overflow-wrap: break-word;
 }
 </style>

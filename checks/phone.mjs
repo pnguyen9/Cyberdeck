@@ -32,6 +32,7 @@ const PARTS = {
     'menu': '.viewport .quick-button',
     'pad': '.viewport .walk-button',
     'text': '.viewport .textbox',
+    'message': '.viewport .walk-message',
     'options': '.viewport .choice-menu .option',
 }
 
@@ -66,4 +67,44 @@ export async function chooseSizes(page, interfaceSize, textSize) {
     await pause(200)
     await page.evaluate(`document.querySelector('.overlay .close-button').click()`)
     await pause(500)
+}
+
+/** The words reaching out of the box or the view that holds them by more than a pixel, and the signs and buttons whose own words do not fit. */
+function overflows(page) {
+    return page.evaluate(`(() => {
+    const holders = [
+      ['.walk-message', '.walk-caption, .walk-place-name, .walk-compass'],
+      ['.walk-frame', '.street-sign'],
+      ['.textbox', '.text'],
+    ]
+    const found = holders.flatMap(([holder, held]) => [...document.querySelectorAll('.viewport ' + holder)].flatMap(box => {
+      const outer = box.getBoundingClientRect()
+      return [...box.querySelectorAll(held)].filter(element => {
+        const inner = element.getBoundingClientRect()
+        return inner.left < outer.left - 1 || inner.right > outer.right + 1 || inner.top < outer.top - 1 || inner.bottom > outer.bottom + 1
+      }).map(element => element.classList[0] + ' out of ' + holder)
+    }))
+    const cut = [...document.querySelectorAll('.viewport .option, .viewport .street-sign, .viewport .walk-button, .viewport .quick-button')]
+      .filter(element => element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)
+      .map(element => element.className + ' cut')
+    return [...new Set([...found, ...cut])]
+  })()`)
+}
+
+const PERCENTS = ['100%', '125%', '150%']
+
+/** At each interface and text size, the words reaching out of their box and the parts standing over one another, sizes without either left out. */
+export async function troublesAtEverySize(page, name) {
+    const found = {}
+
+    for (const [interfaceSize, textSize] of PERCENTS.flatMap(interfaceSize => PERCENTS.map(textSize => [interfaceSize, textSize]))) {
+        await chooseSizes(page, interfaceSize, textSize)
+        const troubles = [...await overflows(page), ...await clashes(page)]
+
+        if (troubles.length > 0) {
+            found[`${interfaceSize}, text ${textSize}`] = troubles
+        }
+        await page.screenshot(`${name}-${interfaceSize.slice(0, -1)}-text-${textSize.slice(0, -1)}`)
+    }
+    return found
 }

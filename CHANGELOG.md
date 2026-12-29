@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Datajack
+- **The message box along a street and during a walk holds its words at a larger interface or text size**: it grows upwards as the
+  text box does, the view making room, where its words ran out under it. A building's sign wider than the view goes on
+  several lines.
+
 ## 3.21.0 — 2026-12-29
 
 ### Datajack

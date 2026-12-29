@@ -72,6 +72,19 @@ describe('the player\'s layout', () => {
         expect(layout.quickMenuBottom.value).toBe(310)
     })
 
+    it('gives the message box under a framed view the room up to the menu, which goes up with a box grown taller', () => {
+        const { layout, shown } = layoutOver()
+
+        expect(layout.messageHeight.value).toBe(236)
+        layout.measureTextBox(layout.messageHeight.value)
+        expect(layout.quickMenuBottom.value).toBe(310)
+        shown.value = { ...shown.value, interfaceScale: 1.25 }
+        expect(layout.messageHeight.value).toBe(174)
+        layout.measureTextBox(262)
+        expect(layout.messageHeight.value).toBe(174)
+        expect(layout.quickMenuBottom.value).toBe(336)
+    })
+
     it('frees the stage\'s left down to the menu\'s row while it is folded', () => {
         const { layout, shown } = layoutOver()
 

@@ -47,6 +47,7 @@ function mountPlayer(lines: string[]) {
         parts: {
             viewport: ref(null),
             textBox: () => textBox,
+            messageBox: () => undefined,
             quickMenu: () => undefined,
             choiceMenu: () => undefined,
             leaveButton: () => undefined,

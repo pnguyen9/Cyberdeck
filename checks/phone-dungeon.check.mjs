@@ -44,7 +44,7 @@ export default async function check(page, { url }) {
     await walk(page, COCOON_ROUTE, seen)
     await emulatePhone(page, 'landscape')
     await page.clickButton('Not now', 'button')
-    page.check('while walking, every part but the options shows', await drawnParts(page), ['gauges', 'map', 'cards', 'view', 'menu', 'pad'])
+    page.check('while walking, every part but the options shows', await drawnParts(page), ['gauges', 'map', 'cards', 'view', 'menu', 'pad', 'message'])
     page.check('while walking, nothing stands over anything else, at any size', await clashesAtEverySize(page, 'walk'), {})
 
     for (const key of BACK_TO_ROOM) {

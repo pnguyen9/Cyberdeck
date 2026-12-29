@@ -30,7 +30,7 @@ import StageNotice from './StageNotice.vue'
 import PartyPanel from './PartyPanel.vue'
 import LeaveButton from './LeaveButton.vue'
 import LeaveQuestion from './LeaveQuestion.vue'
-import { framedStyle } from '../player/framedLayout'
+import { screenStyle } from '../player/screenStyle'
 
 const props = defineProps<{
     story: PlayableStory
@@ -71,6 +71,8 @@ const stageChoiceMenu = useTemplateRef<InstanceType<typeof ChoiceMenu>>('stageCh
 const cardsChoiceMenu = useTemplateRef<InstanceType<typeof ChoiceMenu>>('cardsChoiceMenu')
 const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
+const walkView = useTemplateRef<InstanceType<typeof WalkView>>('walkView')
+const streetView = useTemplateRef<InstanceType<typeof StreetView>>('streetView')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
 const leaveButton = useTemplateRef<{ $el: HTMLElement }>('leaveButton')
 const { game, controls, layout, shown, closeUp, framing, fullscreen, lessMotion, scale, orderParty, dungeonViews, scheduler, escapeKey } = usePlayer({
@@ -80,6 +82,7 @@ const { game, controls, layout, shown, closeUp, framing, fullscreen, lessMotion,
     parts: {
         viewport: useTemplateRef<HTMLElement>('viewport'),
         textBox: () => textBox.value?.$el,
+        messageBox: () => walkView.value?.messageBox() ?? streetView.value?.messageBox(),
         quickMenu: () => quickMenu.value?.$el,
         choiceMenu: () => (cardsChoiceMenu.value ?? stageChoiceMenu.value)?.element() ?? undefined,
         leaveButton: () => leaveButton.value?.$el,
@@ -119,9 +122,7 @@ const {
 } = controls
 const { isMenuFolded, running } = menuFolding
 const { isFullscreen } = fullscreen
-const {
-    interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom, leaveButtonClearance, framed,
-} = layout
+const { interfaceScale, interfaceStage, boxWidth, gridArea, partyRoom } = layout
 const {
     gauges, party, checkedParty, partyGauges, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, keptPage, gridCaption, choice, isStreetShown,
     grid, askedField, cardMove, isHudMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
@@ -149,20 +150,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
         <div
             class="screen"
             :class="{ 'readable-font': settings.readableFont, 'strong-contrast': settings.strongContrast, 'less-motion': lessMotion }"
-            :style="{
-                width: `${interfaceStage.width}px`,
-                height: `${interfaceStage.height}px`,
-                transform: `translate(-50%, -50%) scale(${scale * interfaceScale})`,
-                '--text-scale': textScale,
-                '--quick-menu-bottom': `${quickMenuBottom}px`,
-                '--quick-menu-top': `${quickMenuTop}px`,
-                '--quick-menu-top-left': `${quickMenuTopLeft}px`,
-                '--box-width': `${boxWidth}px`,
-                '--party-above': `${partyRoom.above}px`,
-                '--party-below': `${partyRoom.below}px`,
-                '--leave-button-clearance': `${leaveButtonClearance}px`,
-                ...framedStyle(framed, layout.columnTextScale.value),
-            }"
+            :style="screenStyle(layout, scale)"
             @click="gestures.onClick"
             @contextmenu="gestures.onContextMenu"
             @wheel.passive="gestures.onWheel"
@@ -263,6 +251,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             <!-- Hidden while a panel is open, as the menu is, a move under way ending behind it. -->
             <WalkView
                 v-if="walkScenes.length > 0 && isHudMounted"
+                ref="walkView"
                 :style="{ visibility: isHudShown ? 'visible' : 'hidden' }"
                 :scenes="walkScenes"
                 :views="dungeonViews"
@@ -308,6 +297,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
             />
             <StreetView
                 v-if="isStreetShown"
+                ref="streetView"
                 :scenes="streetScenes"
                 :motion="streetMotion"
                 :is-held="isStreetMoving || isChoiceHeld"

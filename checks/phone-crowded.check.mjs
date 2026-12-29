@@ -113,7 +113,11 @@ export default async function check(page, { url }) {
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .walk-pad')
     await emulatePhone(page, 'landscape')
-    page.check('while walking, every part but the text and the options shows', await drawnParts(page), ['gauges', 'map', 'cards', 'view', 'menu', 'pad'])
+    page.check(
+        'while walking, every part but the text and the options shows',
+        await drawnParts(page),
+        ['gauges', 'map', 'cards', 'view', 'menu', 'pad', 'message'],
+    )
     await clearAtEverySize(page, 'walk')
 
     for (let step = 0; step < 2; step++) {

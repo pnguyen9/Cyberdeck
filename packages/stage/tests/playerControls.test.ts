@@ -69,6 +69,7 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
         parts: {
             viewport: ref(null),
             textBox: () => undefined,
+            messageBox: () => undefined,
             quickMenu: () => undefined,
             choiceMenu: () => undefined,
             leaveButton: () => undefined,

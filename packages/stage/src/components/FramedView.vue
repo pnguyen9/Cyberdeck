@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="Scene extends { key: string }">
 import type { WalkCommand } from '@cyberdeck/core'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { MOTION_MILLISECONDS, type PadButton, type SceneMotion, type ShownScene } from '../player/useSceneMotion'
 import { boxStyle as boxStyleOf } from '../player/textBoxStyles'
 import StageKey from './StageKey.vue'
@@ -47,6 +47,12 @@ const emit = defineEmits<{ press: [command: WalkCommand]; menu: []; settled: [mo
 defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknown; place?: () => unknown }>()
 
 const boxStyle = computed(() => boxStyleOf(props.boxFrame))
+const messageBox = useTemplateRef<HTMLElement>('messageBox')
+
+defineExpose({
+    /** The message box, which the layout measures: undefined while the view is still. */
+    messageBox: () => messageBox.value ?? undefined,
+})
 </script>
 
 <template>
@@ -75,6 +81,7 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
         </div>
         <div
             v-if="!isStill"
+            ref="messageBox"
             class="walk-message"
             :class="boxClasses"
             :style="boxStyle"
@@ -233,14 +240,15 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
 
 /*
  * Under the view and the menu buttons, where the text box stands, the message box, headed by the place when there is
- * one: from the text box's left edge to the movement buttons' room, as high as the text box, its words as large.
+ * one: from the text box's left edge to the movement buttons' room, its words as large. It reaches up to the menu's
+ * lowest place, and grows upwards, the menu and the view making room, for words that need more.
  */
 .walk-message {
   position: absolute;
   bottom: 48px;
   left: calc((100% - var(--box-width)) / 2);
   right: max(var(--pad-room), (100% - var(--box-width)) / 2);
-  height: calc(var(--quick-menu-bottom, 310px) - 74px);
+  min-height: var(--message-height, 236px);
   box-sizing: border-box;
   padding: 24px 72px 40px;
   font: calc(44px * var(--text-scale, 1))/1.5 Gelasio, Georgia, serif;
@@ -255,7 +263,9 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
   color: #f2f4f8;
 }
 
+/* A line is kept while there is nothing to say, so that the box and the view keep their size from move to move. */
 .walk-caption {
+  min-height: 1.5em;
   margin: 0;
 }
 

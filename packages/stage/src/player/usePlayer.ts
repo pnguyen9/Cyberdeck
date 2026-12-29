@@ -67,7 +67,7 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
         leaveButtonHeight: () => leaveButtonSize.value?.height ?? 0,
         isTouchScreen: () => isTouchScreen.value,
     })
-    const textBoxSize = useObservedSize(parts.textBox)
+    const textBoxSize = useObservedSize(() => parts.textBox() ?? parts.messageBox())
     const choiceSize = useObservedSize(parts.choiceMenu)
     const quickMenuSize = useObservedSize(parts.quickMenu)
     const partyRowSize = useObservedSize(() => parts.partyRow()?.element())

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { GaugePlace, WalkCommand } from '@cyberdeck/core'
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import FramedView from './FramedView.vue'
 import DungeonView from './DungeonView.vue'
 import DungeonCornerMap from './DungeonCornerMap.vue'
@@ -60,10 +60,17 @@ const buttons = computed(() => {
 })
 const mapTitle = computed(() => padTitle(messages.value.player.dungeonMap, keys.value.map, messages.value.player))
 const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.value.walkMenu, messages.value.player))
+const framedView = useTemplateRef<{ messageBox: () => HTMLElement | undefined }>('framedView')
+
+defineExpose({
+    /** The message box under the view, which the layout measures: undefined while it is not drawn. */
+    messageBox: () => framedView.value?.messageBox(),
+})
 </script>
 
 <template>
     <FramedView
+        ref="framedView"
         class="walk"
         :scenes="scenes"
         :motion="motion"

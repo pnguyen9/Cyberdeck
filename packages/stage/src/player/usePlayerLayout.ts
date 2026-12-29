@@ -104,6 +104,8 @@ export interface PlayerLayout {
     readonly quickMenuTop: ComputedRef<number>
     /** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
     readonly quickMenuTopLeft: ComputedRef<number>
+    /** The least height of the message box under a framed view: up to the menu's place without a text box. */
+    readonly messageHeight: ComputedRef<number>
     /**
      * The grid of a `[grid]` takes the stage above the menu, at most as wide as the text box, and stays
      * clear of the gauges. It fits either between their stacks or across the stage below and above
@@ -118,7 +120,7 @@ export interface PlayerLayout {
     readonly leaveButtonClearance: ComputedRef<number>
     /** Where a walk's or a street's framed view stands, and the columns beside it. */
     readonly framed: ComputedRef<FramedLayout>
-    /** The text box's height as drawn. Null while no text box is shown. */
+    /** The height as drawn of the text box, or of the message box under a framed view. Null while neither is shown. */
     measureTextBox: (height: number | null) => void
     /** The height of the choice's options as drawn, which the menu stands above when they are drawn below. Null while none are shown. */
     measureChoice: (height: number | null) => void
@@ -242,6 +244,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         quickMenuBottom,
         quickMenuTop,
         quickMenuTopLeft,
+        messageHeight: computed(() => QUICK_MENU_BOTTOM / interfaceScale.value - TEXT_BOX_MARGIN.bottom - TEXT_BOX_MARGIN.aboveMenu),
         gridArea,
         partyRoom,
         leaveButtonClearance,

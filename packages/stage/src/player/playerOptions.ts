@@ -65,6 +65,8 @@ export interface PlayerScreenParts {
     /** The element the stage is scaled to fill. */
     viewport: Readonly<Ref<HTMLElement | null>>
     textBox: () => HTMLElement | undefined
+    /** The message box under a walk's or a street's framed view, which stands where the text box does. */
+    messageBox: () => HTMLElement | undefined
     quickMenu: () => HTMLElement | undefined
     /** The options of a choice, whose height the menu stands above when they are drawn below. */
     choiceMenu: () => HTMLElement | undefined
