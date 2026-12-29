@@ -3,7 +3,7 @@
 // stands clear of the others, the columns drawn as small as their measured height asks for; a card or
 // a gauge tapped shows large, its words whole.
 import { createProjectWithStory, middleOf, pause } from './harness.mjs'
-import { chooseSizes, clashes, drawnParts, emulatePhone } from './phone.mjs'
+import { clashes, drawnParts, emulatePhone, troublesAtEverySize } from './phone.mjs'
 
 const MEMBERS = {
     Wren: 'Wrenfield of the Outermost Lanterns', Bryn: 'Brynhild Under-the-Weathered-Hill',
@@ -39,14 +39,6 @@ The hall goes on, longer than anybody drew it, and the lantern is no brighter fo
 ].join('\n').replace('[party:', '# Hall\n[party:')
 
 const SIZES = [['100%', '100%'], ['150%', '100%'], ['100%', '150%'], ['150%', '150%']]
-
-async function clearAtEverySize(page, name) {
-    for (const [interfaceSize, textSize] of SIZES) {
-        await chooseSizes(page, interfaceSize, textSize)
-        page.check(`${name}, interface ${interfaceSize}, text ${textSize}: nothing stands over anything else`, await clashes(page), [])
-        await page.screenshot(`${name}-${interfaceSize.slice(0, -1)}-text-${textSize.slice(0, -1)}`)
-    }
-}
 
 /** A tap in the middle of the first element of a selector. */
 async function tap(page, selector) {
@@ -118,14 +110,14 @@ export default async function check(page, { url }) {
         await drawnParts(page),
         ['gauges', 'map', 'cards', 'view', 'menu', 'pad', 'message'],
     )
-    await clearAtEverySize(page, 'walk')
+    page.check('walk: every part holds its words and stands clear, at any size', await troublesAtEverySize(page, 'walk', SIZES), {})
 
     for (let step = 0; step < 2; step++) {
         await page.press('ArrowUp')
         await pause(900)
     }
     page.check('on a page, the text box shows', (await drawnParts(page)).includes('text'), true)
-    await clearAtEverySize(page, 'page')
+    page.check('page: every part holds its words and stands clear, at any size', await troublesAtEverySize(page, 'page', SIZES), {})
     await tapBlocks(page)
     page.check('back on the page, nothing stands over anything else', await clashes(page), [])
 
@@ -137,5 +129,5 @@ export default async function check(page, { url }) {
         await pause(400)
     }
     page.check('at the choice, the options show', (await drawnParts(page)).includes('options'), true)
-    await clearAtEverySize(page, 'choice')
+    page.check('choice: every part holds its words and stands clear, at any size', await troublesAtEverySize(page, 'choice', SIZES), {})
 }

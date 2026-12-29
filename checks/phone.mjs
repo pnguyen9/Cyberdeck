@@ -69,7 +69,14 @@ export async function chooseSizes(page, interfaceSize, textSize) {
     await pause(500)
 }
 
-/** The words reaching out of the box or the view that holds them by more than a pixel, and the signs and buttons whose own words do not fit. */
+/** The elements whose words must fit in them. */
+const FITTING = ['.walk-caption', '.textbox .text', '.option', '.street-sign', '.walk-button', '.quick-button']
+    .map(selector => `.viewport ${selector}`).join(', ')
+
+/**
+ * The words reaching out of the box or the view that holds them by more than a pixel, and the words too wide or too high for
+ * their own element, a place's name apart, which ends in an ellipsis.
+ */
 function overflows(page) {
     return page.evaluate(`(() => {
     const holders = [
@@ -84,7 +91,7 @@ function overflows(page) {
         return inner.left < outer.left - 1 || inner.right > outer.right + 1 || inner.top < outer.top - 1 || inner.bottom > outer.bottom + 1
       }).map(element => element.classList[0] + ' out of ' + holder)
     }))
-    const cut = [...document.querySelectorAll('.viewport .option, .viewport .street-sign, .viewport .walk-button, .viewport .quick-button')]
+    const cut = [...document.querySelectorAll(${JSON.stringify(FITTING)})]
       .filter(element => element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1)
       .map(element => element.className + ' cut')
     return [...new Set([...found, ...cut])]
@@ -92,12 +99,14 @@ function overflows(page) {
 }
 
 const PERCENTS = ['100%', '125%', '150%']
+/** Every interface size with every text size. */
+const EVERY_SIZE = PERCENTS.flatMap(interfaceSize => PERCENTS.map(textSize => [interfaceSize, textSize]))
 
-/** At each interface and text size, the words reaching out of their box and the parts standing over one another, sizes without either left out. */
-export async function troublesAtEverySize(page, name) {
+/** At each interface and text size given, the words reaching out of their box and the parts standing over one another, sizes without either left out. */
+export async function troublesAtEverySize(page, name, sizes = EVERY_SIZE) {
     const found = {}
 
-    for (const [interfaceSize, textSize] of PERCENTS.flatMap(interfaceSize => PERCENTS.map(textSize => [interfaceSize, textSize]))) {
+    for (const [interfaceSize, textSize] of sizes) {
         await chooseSizes(page, interfaceSize, textSize)
         const troubles = [...await overflows(page), ...await clashes(page)]
 

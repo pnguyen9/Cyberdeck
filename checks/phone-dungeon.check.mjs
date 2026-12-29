@@ -1,10 +1,10 @@
 // The Candlewick Undercroft sample on a phone held sideways, a party of four beside the dungeon's view, with the
 // interface at 100%, 125% and 150%, then the text alone at 125% and 150%: while walking, on a page read and at a fight's
 // choice, the gauges, the corner map, the party's cards,
-// the view, the menu's buttons, the movement buttons and the options stand clear of one another, all inside the screen.
+// the view, the message box, the menu's buttons, the movement buttons and the options stand clear of one another, all inside the screen.
 import { addSample, createProfile, pause } from './harness.mjs'
 import { BACK_TO_ROOM, CANDLEWICK, COCOON_ROUTE, enterUndercroft, startAtStreet, walk } from './candlewickGame.mjs'
-import { chooseSizes, clashes, drawnParts, emulatePhone } from './phone.mjs'
+import { drawnParts, emulatePhone, troublesAtEverySize } from './phone.mjs'
 
 export const app = 'datajack'
 
@@ -12,21 +12,17 @@ const PHONES = [[900, 412], [740, 360]]
 /** The interface's size and the text's. */
 const SIZES = [['100%', '100%'], ['125%', '100%'], ['150%', '100%'], ['100%', '125%'], ['100%', '150%']]
 
-/** On each phone, at each interface and text size, what stands over something else. */
+/** On each phone, at each interface and text size, what stands over something else or does not hold its words. */
 async function clashesAtEverySize(page, name) {
     const found = {}
 
     for (const phone of PHONES) {
         await emulatePhone(page, 'landscape', phone)
 
-        for (const [interfaceSize, textSize] of SIZES) {
-            await chooseSizes(page, interfaceSize, textSize)
-            const places = await clashes(page)
+        const troubles = await troublesAtEverySize(page, `${name}-${String(phone[0])}`, SIZES)
 
-            if (places.length > 0) {
-                found[`${phone.join(' × ')} at ${interfaceSize}, text ${textSize}`] = places
-            }
-            await page.screenshot(`${name}-${String(phone[0])}-${interfaceSize.slice(0, -1)}-text-${textSize.slice(0, -1)}`)
+        for (const [size, places] of Object.entries(troubles)) {
+            found[`${phone.join(' × ')} at ${size}`] = places
         }
     }
     return found

@@ -41,7 +41,7 @@ function usePlayerLessMotion(settings: PlayerOptions['settings']) {
 
 /**
  * Where the player's parts stand on the stage, from the settings, what shows and the measured sizes
- * of the text box and the menu, and how much the stage is scaled.
+ * of the text box (or a framed view's message box) and the menu, and how much the stage is scaled.
  */
 function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: PlayerControls, places: RowPlaces) {
     const { settings, parts } = options

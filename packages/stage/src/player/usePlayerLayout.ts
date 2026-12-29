@@ -9,7 +9,7 @@ import type { FoesPlace, PartyPlace } from './partyCards'
 import type { FilledStage } from './stageWindow'
 
 /**
- * The menu stays above the text box, which grows when the player chooses larger text. Without a text
+ * The menu stays above the text box, or the message box under a framed view, which grow when the player chooses larger text. Without a
  * box, the menu keeps its place on the stage whatever the interface's size. The exception is a
  * choice drawn below: it takes the text box's place, and the menu stays above it, however tall its options, up to 310.
  */
@@ -147,7 +147,8 @@ function partyRoomAt(place: PartyPlace | null, rowHeight: number, foesPlace: Foe
 
 /** Where the player's text box, menu, gauges and grid stand on the stage, from what they measure. */
 export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerLayout {
-    const textBoxTop = ref<number | null>(null)
+    /** Where the menu stands over the text box, or over the message box under a framed view. */
+    const boxTop = ref<number | null>(null)
     const choiceHeight = ref(0)
     const quickMenuHeight = ref(0)
     const gaugeStackSizes = ref<GaugeStackSizes>({})
@@ -165,7 +166,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
     const quickMenuBottom = computed(() => partyRoom.value.below + Math.max(
         QUICK_MENU_BOTTOM / interfaceScale.value,
         choiceBelowTop.value,
-        textBoxTop.value ?? 0,
+        boxTop.value ?? 0,
     ))
     const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
     const quickMenuTopLeft = computed(() => dependencies.isMenuFolded() ? quickMenuBottom.value : quickMenuTop.value)
@@ -259,7 +260,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             padButton: padButtonSize(dependencies.isTouchScreen(), dependencies.stageFit().scale * interfaceScale.value),
         })),
         measureTextBox: height => {
-            textBoxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu
+            boxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu
         },
         measureChoice: height => {
             choiceHeight.value = height ?? 0

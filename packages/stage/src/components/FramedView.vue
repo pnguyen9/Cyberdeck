@@ -250,7 +250,7 @@ defineExpose({
   right: max(var(--pad-room), (100% - var(--box-width)) / 2);
   min-height: var(--message-height, 236px);
   box-sizing: border-box;
-  padding: 24px 72px 40px;
+  padding: 24px 72px 36px;
   font: calc(44px * var(--text-scale, 1))/1.5 Gelasio, Georgia, serif;
 }
 
@@ -263,7 +263,7 @@ defineExpose({
   color: #f2f4f8;
 }
 
-/* A line is kept while there is nothing to say, so that the box and the view keep their size from move to move. */
+/* A line is kept while there is nothing to say, so that the box and the view keep their size as a move says a line. */
 .walk-caption {
   min-height: 1.5em;
   margin: 0;
