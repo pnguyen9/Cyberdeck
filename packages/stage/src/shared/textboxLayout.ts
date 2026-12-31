@@ -9,6 +9,8 @@ export const STAGE_HEIGHT = 1080
 
 export const TEXTBOX_TEXT_WIDTH = 1520
 export const TEXTBOX_FONT_SIZE = 44
+/** The width pages are cut to. A small margin absorbs rounding differences between canvas measurement and text layout. */
+export const TEXTBOX_LINE_WIDTH = TEXTBOX_TEXT_WIDTH - TEXTBOX_FONT_SIZE / 2
 export const TEXTBOX_LINE_HEIGHT = 1.5
 /** Gelasio, bundled (`fonts/textFonts.css`), draws as wide as Georgia: the systems' fonts only stand in should it fail to load. */
 export const TEXTBOX_FONT_FAMILY = 'Gelasio, Georgia, "Times New Roman", serif'
@@ -32,8 +34,7 @@ export type TextMeasurer = (text: string) => number
 /** The text box's measures, its text measured by `measureText` in its font, so that pagination agrees with what it shows. */
 export function createTextboxLayout(measureText: TextMeasurer): PageLayout {
     return {
-        // A small margin absorbs rounding differences between canvas measurement and text layout.
-        lineWidth: TEXTBOX_TEXT_WIDTH - TEXTBOX_FONT_SIZE / 2,
+        lineWidth: TEXTBOX_LINE_WIDTH,
         maxLines: TEXTBOX_MAX_LINES,
         walkLineWidth: WALK_LINE_WIDTH,
         measureText,

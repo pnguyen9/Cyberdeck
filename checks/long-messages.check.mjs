@@ -4,7 +4,7 @@
 import { createProjectWithStory, pause } from './harness.mjs'
 import { previewUntilWalking } from './cellarGame.mjs'
 import { chooseSizes, clashes } from './phone.mjs'
-import { isWalking } from './walking.mjs'
+import { isWalking, viewHeight, walkCaption } from './walking.mjs'
 
 export const app = 'cyberdeck'
 
@@ -32,9 +32,7 @@ You go down.
 > ${TALLY}
 `
 
-const viewHeight = page => page.evaluate(`Math.round(document.querySelector('.viewport .walk-frame')?.getBoundingClientRect().height ?? 0)`)
 const pageText = page => page.evaluate(`document.querySelector('.viewport .text')?.textContent.trim() ?? null`)
-const caption = page => page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim() ?? null`)
 const isGridShown = page => page.evaluate(`!!document.querySelector('.viewport .grid-menu')`)
 
 /** Reads pages until something else shows, each with the height of the view above it and what stands over something else. */
@@ -73,9 +71,9 @@ export default async function check(page, { url }) {
 
     page.check('it is read over several pages', line.texts.length > 0, true)
     page.check('the view keeps its size, nothing over anything else', [line.heights, line.troubles], [[height], []])
-    page.check('the walk comes back saying the last of it', TALLY.endsWith(await caption(page)), true)
+    page.check('the walk comes back saying the last of it', TALLY.endsWith(await walkCaption(page)), true)
     page.check('the view is still as large', [await viewHeight(page), await clashes(page)], [height, []])
-    page.check('nothing of it is lost', [...line.texts, await caption(page)].join(' '), TALLY)
+    page.check('nothing of it is lost', [...line.texts, await walkCaption(page)].join(' '), TALLY)
     await page.screenshot('last-page')
 
     await page.press('e')

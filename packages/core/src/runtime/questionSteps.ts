@@ -10,10 +10,8 @@ import {
     type StoredGrid,
     type StoredNode,
 } from '../format/storyFormat'
-import { textPages } from '../format/textPages'
 import { withValues, type ValueOf } from '../format/textValues'
-import { required } from '../shared/required'
-import { pagesSaying, type TextAhead } from './observedPages'
+import { textBefore, type TextAhead } from './observedPages'
 import type { PlayerStep } from './playerSnapshot'
 import type { PlaythroughHeld, PlaythroughValues } from './playthroughValues'
 import type { CardOffered } from './foeCards'
@@ -107,11 +105,7 @@ function gridStep(values: PlaythroughValues, held: PlaythroughHeld, valueOf: () 
 
 /** The pages of a grid's caption too long for one, which the grid follows, keeping the last. Null for one page or none. */
 export function captionPages(grid: StoredGrid): TextAhead | null {
-    const texts = grid.caption === undefined ? [] : textPages(grid.caption)
-
-    return texts.length < 2
-        ? null
-        : { pages: pagesSaying(texts.slice(0, -1), grid.id), closing: { type: 'grid', grid: { ...grid, caption: required(texts.at(-1)) } } }
+    return textBefore(grid.caption, grid.id, caption => ({ type: 'grid', grid: { ...grid, caption } }))
 }
 
 /** A number kept within bounds. A highest bound below the lowest gives the lowest. */

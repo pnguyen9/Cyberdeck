@@ -11,8 +11,8 @@ import type { FilledStage } from './stageWindow'
 
 /**
  * The menu stays above the text box, or the message box under a framed view, which grow when the player chooses larger text. Without a
- * box, the menu keeps its place on the stage whatever the interface's size. The exception is a
- * choice drawn below: it takes the text box's place, and the menu stays above it, however tall its options, up to 310.
+ * box, the menu keeps its place on the stage whatever the interface's size; under a framed view, it stands over the height
+ * every box there keeps. The exception is a choice drawn below: it takes the text box's place, and the menu stays above it, however tall its options, up to 310.
  */
 const QUICK_MENU_BOTTOM = 310
 /** The menu's gap above a choice drawn below, which stands as far from the stage's bottom edge as the text box. */
@@ -154,8 +154,8 @@ function partyRoomAt(place: PartyPlace | null, rowHeight: number, foesPlace: Foe
 
 /** Where the player's text box, menu, gauges and grid stand on the stage, from what they measure. */
 export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerLayout {
-    /** Where the menu stands over the text box, or over the message box under a framed view. */
-    const boxTop = ref<number | null>(null)
+    /** The height of the text box, or of the message box under a framed view. Null while neither is shown. */
+    const boxHeight = ref<number | null>(null)
     const choiceHeight = ref(0)
     const quickMenuHeight = ref(0)
     const gaugeStackSizes = ref<GaugeStackSizes>({})
@@ -170,24 +170,24 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
     const boxSpacing = computed(() =>
         dependencies.isViewUnderWay() && drawnTextScale(dependencies.settings()) > 1 ? TIGHT_SPACING : USUAL_SPACING)
     /** Where the menu stands over a box of that height, from the stage's bottom edge. */
-    const menuOver = (boxHeight: number) => boxSpacing.value.bottom + boxHeight + TEXT_BOX_ABOVE_MARGIN
+    const menuOver = (height: number) => boxSpacing.value.bottom + height + TEXT_BOX_ABOVE_MARGIN
     const choiceBelowTop = computed(() => dependencies.isChoiceBelow() && choiceHeight.value > 0
         ? Math.min(QUICK_MENU_BOTTOM, boxSpacing.value.bottom + choiceHeight.value + CHOICE_ABOVE_MARGIN)
         : 0)
     const textScale = computed(() => drawnTextScale(dependencies.settings()) / interfaceScale.value)
     const messageHeight = computed(() => framedBoxHeight(boxWidth.value, textScale.value, boxSpacing.value))
-    /** The highest menu a box taller than foreseen asked for since the view came: kept, so that the view moves once at most. */
-    const tallestFramedTop = ref(0)
+    /** The height of the tallest box since the view came, one taller than foreseen: kept, so that the view moves once at most. */
+    const tallestFramedHeight = ref(0)
 
     watch([dependencies.isViewUnderWay, interfaceScale, textScale], () => {
-        tallestFramedTop.value = 0
+        tallestFramedHeight.value = 0
     }, { flush: 'sync' })
 
     const quickMenuBottom = computed(() => partyRoom.value.below + Math.max(
-        dependencies.isViewUnderWay() ? menuOver(messageHeight.value) : QUICK_MENU_BOTTOM / interfaceScale.value,
-        tallestFramedTop.value,
+        dependencies.isViewUnderWay()
+            ? menuOver(Math.max(messageHeight.value, tallestFramedHeight.value, boxHeight.value ?? 0))
+            : Math.max(QUICK_MENU_BOTTOM / interfaceScale.value, boxHeight.value === null ? 0 : menuOver(boxHeight.value)),
         choiceBelowTop.value,
-        boxTop.value ?? 0,
     ))
     const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
     const quickMenuTopLeft = computed(() => dependencies.isMenuFolded() ? quickMenuBottom.value : quickMenuTop.value)
@@ -283,10 +283,10 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             padButton: padButtonSize(dependencies.isTouchScreen(), dependencies.stageFit().scale * interfaceScale.value),
         })),
         measureTextBox: height => {
-            boxTop.value = height === null ? null : menuOver(height)
+            boxHeight.value = height
 
             if (dependencies.isViewUnderWay()) {
-                tallestFramedTop.value = Math.max(tallestFramedTop.value, boxTop.value ?? 0)
+                tallestFramedHeight.value = Math.max(tallestFramedHeight.value, height ?? 0)
             }
         },
         measureChoice: height => {

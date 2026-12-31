@@ -1,4 +1,5 @@
 import type { StoredGrid, StoredPage, StoredWalk } from '../format/storyFormat'
+import { textPages } from '../format/textPages'
 
 /** What shows the last page of a text once the others are read: the grid it is the sentence of, or the walk whose box says it. */
 export type TextClosing =
@@ -28,6 +29,14 @@ export function pagesSaying(texts: readonly string[], id: string): StoredPage[] 
         commandsBefore: [],
         inlineCommands: [],
     }))
+}
+
+/** A text longer than a page, `closingWith` giving what shows the last of it. Null for a text of one page or none. */
+export function textBefore(text: string | undefined, id: string, closingWith: (last: string) => TextClosing): TextAhead | null {
+    const texts = text === undefined ? [] : textPages(text)
+    const last = texts.pop()
+
+    return last === undefined || texts.length === 0 ? null : { pages: pagesSaying(texts, id), closing: closingWith(last) }
 }
 
 /**

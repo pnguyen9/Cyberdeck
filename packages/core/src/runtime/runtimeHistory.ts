@@ -106,19 +106,15 @@ export class RuntimeHistory {
      * was reached, `current`, returns the current stop instead, forgetting nothing.
      */
     back(current?: PlayerSnapshot): Stop | undefined {
-        const currentStop = this.stops.at(-1)
-
-        if (current !== undefined && currentStop !== undefined && this.hasWalkedSince(current)) {
-            return { ...currentStop, frames: copyFrames(currentStop.frames) }
+        if (current !== undefined && this.hasWalkedSince(current)) {
+            return this.current()
         }
 
         if (!this.canGoBack) {
             return undefined
         }
         this.stops.pop()
-        const previousStop = this.stops.at(-1)
-
-        return previousStop === undefined ? undefined : { ...previousStop, frames: copyFrames(previousStop.frames) }
+        return this.current()
     }
 
     /** The current stop, with frames of its own to play on from. Undefined before any. */
@@ -136,10 +132,9 @@ export class RuntimeHistory {
         return this.stops.flatMap((stop, stopIndex): BacklogEntry[] => {
             const step = stop.snapshot.step
             const lastPage = lastPageSaid(this.stops[stopIndex - 1]?.snapshot.step, step)
-            const isStillShown = stopIndex === this.stops.length - 1
-                && !(lastPage !== undefined && current?.step.type === 'walk' && current.step.line !== lastPage.text)
+            const isLinePassed = lastPage !== undefined && current?.step.type === 'walk' && current.step.line !== lastPage.text
 
-            if (isStillShown) {
+            if (stopIndex === this.currentStopIndex && !isLinePassed) {
                 return []
             }
 
@@ -191,7 +186,7 @@ export class RuntimeHistory {
 
 /**
  * The last page of a text begun on pages of its own, when a walk or a grid shows it: the end of what the pages before it
- * say, under the last one's identifier. Undefined for any other stop.
+ * say, under an identifier made from the last one's. Undefined for any other stop.
  */
 function lastPageSaid(before: PlayerStep | undefined, step: PlayerStep): StoredPage | undefined {
     const text = step.type === 'walk' ? step.line : step.type === 'grid' ? step.grid.caption : undefined

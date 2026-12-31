@@ -15,7 +15,7 @@
 // the room's entrance names it from there on.
 import { openCellarProject, playCellar, previewUntilWalking } from './cellarGame.mjs'
 import { isEnded, leaveGame, openGame, pause, playProfile, shownStep } from './harness.mjs'
-import { isWalking, placeParty, untilWalking, viewLayers } from './walking.mjs'
+import { isWalking, placeParty, untilWalking, viewLayers, walkCaption } from './walking.mjs'
 
 export const app = 'datajack'
 
@@ -30,7 +30,6 @@ const arrowOf = (page, selector) => page.evaluate(`(() => {
   return arrow === null ? null : arrow.dataset.square + ' ' + arrow.dataset.facing
 })()`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
-const caption = page => page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim() ?? ''`)
 /** The place panel over the message box: the name, the compass letter faced and the needle's turn. */
 const placePanel = page => page.evaluate(`(() => {
   const panel = document.querySelector('.viewport .walk-place')
@@ -135,10 +134,10 @@ async function walkToTheKey(page) {
         'You step forward. Facing east. A door just ahead. A wall on the left, a wall on the right.',
     ])
     await walk(page, 'ArrowUp')
-    page.check('a step into the closed door opens it', await caption(page), 'The door opens.')
+    page.check('a step into the closed door opens it', await walkCaption(page), 'The door opens.')
     await page.screenshot('walk-door-opened')
     await walk(page, 'ArrowUp', 'ArrowUp')
-    page.check('the square’s line counts the steps taken', await caption(page), `${GNAWED} 4 steps from the stairs.`)
+    page.check('the square’s line counts the steps taken', await walkCaption(page), `${GNAWED} 4 steps from the stairs.`)
     await walk(page, 'ArrowRight')
     page.check('a quarter turn right swings the needle south', await placePanel(page), [CELLAR_NAME, 'S', 'rotate(180deg)'])
     page.check(
@@ -166,7 +165,7 @@ async function walkToTheKey(page) {
     )
     await page.screenshot('walk-barrel')
     await walk(page, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp')
-    page.check('a step into the wall bumps', await caption(page), 'You bump into the wall.')
+    page.check('a step into the wall bumps', await walkCaption(page), 'You bump into the wall.')
 }
 
 /** The dungeon map from the Map key at the walk's start: the squares seen from the first square only, the arrow, the words. */
@@ -281,7 +280,7 @@ async function continueAndLeave(page) {
     page.check('before the iron door, the author’s view of it', await drawnView(page), true)
     await page.screenshot('walk-iron-door')
     await walk(page, 'ArrowUp')
-    page.check('the key opens the iron door', await caption(page), 'The door opens.')
+    page.check('the key opens the iron door', await walkCaption(page), 'The door opens.')
     await walk(page, 'ArrowUp')
     page.check(
         'the way out, shown on the map, shows its letter on the corner map once seen',

@@ -9,9 +9,8 @@ import type {
     StoredPage,
     StoredWalk,
 } from '../format/storyFormat'
-import { nodeIdOfPage } from './observedPages'
+import { nodeIdOfPage, type TextAhead } from './observedPages'
 import type { DungeonStates } from './dungeonWalk'
-import type { TextAhead } from './observedPages'
 import type { StageState } from './stageState'
 
 export type PlayerStep =

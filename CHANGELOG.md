@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.22.0 — 2026-12-31
 
 ### Datajack
 - **The view stays still in a dungeon and along a street**: the picture and the menu keep one place and one size through steps,

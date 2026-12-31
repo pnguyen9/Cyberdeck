@@ -13,12 +13,11 @@ import type {
     StoredWalk,
     WalkFacing,
 } from '../format/storyFormat'
-import { linePageId, pagesSaying, type TextAhead } from './observedPages'
-import { textPages } from '../format/textPages'
+import { linePageId, pagesSaying, textBefore, type TextAhead } from './observedPages'
+import { isOverPages, textPages } from '../format/textPages'
 import type { PlaythroughValues } from './playthroughValues'
 import { playValueNodes } from './valueNodes'
 import { omit } from '../shared/omit'
-import { required } from '../shared/required'
 import {
     arrivalAt,
     everyStepArrival,
@@ -93,8 +92,10 @@ export class WalkPlay {
         const madeOut = this.madeOutIn(dungeon)
 
         // Resuming on a page of a longer line: it was not read to its end, so the line kept with the party is said again.
-        if (isResumed && this.host.resumes() && previous.said !== undefined && textPages(previous.said).length > 1) {
-            this.host.showText(walkText(walk, dungeon, previous.square, previous.said, this.host.project))
+        const unread = isResumed && this.host.resumes() ? walkText(walk, dungeon, previous.square, previous.said, this.host.project) : null
+
+        if (unread !== null) {
+            this.host.showText(unread)
             return true
         }
         const party = isResumed ? withSightSeen(dungeon, omit(previous, 'said'), madeOut) : startingState(dungeon, walk, previous, madeOut)
@@ -346,7 +347,7 @@ export class WalkPlay {
 
     /** Whether what a square plays takes over from the walk: all but a line of one page, which the walk's own box says. */
     private stopsWalk(arrival: Arrival): boolean {
-        return arrival.type !== 'line' || textPages(wordsIn(arrival.line, this.host.project) ?? '').length > 1
+        return arrival.type !== 'line' || isOverPages(wordsIn(arrival.line, this.host.project))
     }
 
     /**
@@ -358,9 +359,10 @@ export class WalkPlay {
         { walk, dungeon, party }: { walk: StoredWalk; dungeon: StoredDungeon; party: DungeonWalkState },
     ) {
         const line = wordsIn(arrival.line, this.host.project)
+        const text = walkText(walk, dungeon, arrival.square, line, this.host.project)
         const played = arrival.once ? withPlayed(party, arrival.square) : party
 
-        if (line === undefined || textPages(line).length < 2) {
+        if (line === undefined || text === null) {
             this.withParty(dungeon, played)
             this.say(line === undefined ? undefined : this.host.withValues(line))
             return
@@ -368,7 +370,7 @@ export class WalkPlay {
         this.host.stopAt(this.host.snapshot().step, 'mark')
         // Kept until its last page is reached: a playthrough saved before says the line again.
         this.withParty(dungeon, { ...played, said: line })
-        this.host.showText(walkText(walk, dungeon, arrival.square, line, this.host.project))
+        this.host.showText(text)
     }
 
     /** The walk shown seeing as far as its dungeon's sight reaches now: a candle its every step burns narrows the view at once. */
@@ -448,13 +450,10 @@ function observedPages(node: StoredObserve, dungeon: StoredDungeon, square: Squa
  * A line longer than a page said during a walk, the walk's box saying the last of it. Its pages' identifier holds the
  * walk, the square, and the letter of the mark saying it or `step` for every step: each line is read on its own.
  */
-function walkText(walk: StoredWalk, dungeon: StoredDungeon, square: SquarePlace, line: string, project: ProjectDocument): TextAhead {
+function walkText(walk: StoredWalk, dungeon: StoredDungeon, square: SquarePlace, line: string | undefined, project: ProjectDocument): TextAhead | null {
     const mark = dungeonSquare(dungeon, square).mark
     const saidBy = mark?.line !== undefined && wordsIn(mark.line, project) === line ? mark.letter : 'step'
-    const texts = textPages(line)
+    const id = linePageId(walk.id, `${dungeon.id}:${squarePlaceText(square)}:${saidBy}`)
 
-    return {
-        pages: pagesSaying(texts.slice(0, -1), linePageId(walk.id, `${dungeon.id}:${squarePlaceText(square)}:${saidBy}`)),
-        closing: { type: 'walk', walk, line: required(texts.at(-1)) },
-    }
+    return textBefore(line, id, last => ({ type: 'walk', walk, line: last }))
 }

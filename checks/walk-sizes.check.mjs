@@ -4,16 +4,15 @@
 import { addSample, createProfile, pause } from './harness.mjs'
 import { CANDLEWICK, enterUndercroft, startAtStreet } from './candlewickGame.mjs'
 import { chooseSizes, emulatePhone, troublesAtEverySize } from './phone.mjs'
+import { viewHeight, walkCaption } from './walking.mjs'
 
 export const app = 'datajack'
 
-const caption = page => page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim() ?? null`)
 const TWO_LINES = 'Something has been gnawing the apple crates here. Two steps from the stairs, and no light.'
 const captionLines = page => page.evaluate(`(() => {
   const words = document.querySelector('.viewport .walk-caption')
   return Math.round(words.offsetHeight / parseFloat(getComputedStyle(words).lineHeight))
 })()`)
-const viewHeight = page => page.evaluate(`Math.round(document.querySelector('.viewport .walk-frame').getBoundingClientRect().height)`)
 
 export default async function check(page, { url }) {
     await createProfile(page, url, 'Pascal')
@@ -28,14 +27,14 @@ export default async function check(page, { url }) {
     page.check('two lines fit the message box at the usual size, the view as large', [await captionLines(page), await viewHeight(page)], [2, usualHeight])
     await page.evaluate(`document.querySelector('.viewport .walk-caption').textContent = ''`)
     await chooseSizes(page, '150%', '100%')
-    page.check('nothing is said on the way in', await caption(page), '')
+    page.check('nothing is said on the way in', await walkCaption(page), '')
     const silentHeight = await viewHeight(page)
 
     for (const key of ['ArrowUp', 'ArrowLeft', 'ArrowUp']) {
         await page.press(key)
         await pause(700)
     }
-    page.check('the bump into the wall is told', await caption(page), 'You bump into the wall.')
+    page.check('the bump into the wall is told', await walkCaption(page), 'You bump into the wall.')
     page.check('the view keeps its size as the words come', await viewHeight(page), silentHeight)
     page.check('while walking, everything holds its words and stands clear, at any size', await troublesAtEverySize(page, 'walk'), {})
     await emulatePhone(page, 'landscape')

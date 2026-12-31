@@ -2,16 +2,13 @@
 // the way in, as a move is told, on the pages of a scene, at a fight's choice and back to the walk, at the usual interface size, at the largest and
 // with the largest text.
 import { addSample, createProfile, pause } from './harness.mjs'
-import { CANDLEWICK, enterUndercroft, hasOptions, startAtStreet } from './candlewickGame.mjs'
+import { CANDLEWICK, enterUndercroft, hasOptions, startAtStreet, UNDERCROFT_ROUTE } from './candlewickGame.mjs'
 import { chooseSizes } from './phone.mjs'
 import { isWalking } from './walking.mjs'
 
 export const app = 'datajack'
 
 const SIZES = [['100%', '100%'], ['150%', '100%'], ['100%', '150%']]
-/** From the stairs up the corridor and through the room's door, to its moth. */
-const TO_MOTH = ['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowRight',
-    'ArrowUp', 'ArrowUp', 'ArrowUp']
 
 /** Where the view and the menu stand: the view's top, left, width and height, and the menu's bottom edge. */
 const places = page => page.evaluate(`(() => {
@@ -42,7 +39,7 @@ export default async function check(page, { url }) {
     await pause(700)
     page.check('a move told moves nothing', await placesAtEverySize(page), atStart)
 
-    for (const key of TO_MOTH.slice(1)) {
+    for (const key of UNDERCROFT_ROUTE.slice(1)) {
         if (!await isWalking(page)) {
             break
         }

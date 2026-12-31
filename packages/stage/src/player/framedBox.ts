@@ -1,4 +1,4 @@
-import { TEXTBOX_FONT_SIZE, TEXTBOX_LINE_HEIGHT, TEXTBOX_MAX_LINES, TEXTBOX_PADDING, TEXTBOX_TEXT_WIDTH } from '../shared/textboxLayout'
+import { TEXTBOX_FONT_SIZE, TEXTBOX_LINE_HEIGHT, TEXTBOX_LINE_WIDTH, TEXTBOX_MAX_LINES, TEXTBOX_PADDING } from '../shared/textboxLayout'
 
 /** The room the text box, or the message box in its place, leaves around its lines and under itself. */
 export interface BoxSpacing {
@@ -31,7 +31,7 @@ export function contentHeight(boxHeight: number, spacing: BoxSpacing): number {
  * it was cut into when the text is drawn larger or the box is narrower.
  */
 export function framedBoxHeight(boxWidth: number, textScale: number, spacing: BoxSpacing): number {
-    const fullLines = TEXTBOX_MAX_LINES * (TEXTBOX_TEXT_WIDTH - TEXTBOX_FONT_SIZE / 2) * textScale
+    const fullLines = TEXTBOX_MAX_LINES * TEXTBOX_LINE_WIDTH * textScale
     const lines = Math.max(TEXTBOX_MAX_LINES, Math.ceil(fullLines / (boxWidth - 2 * TEXTBOX_PADDING)))
     const linesHeight = lines * TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT * spacing.leading
 
