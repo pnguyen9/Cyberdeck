@@ -1,4 +1,3 @@
-import { scaleOf } from '../format/counterNumbers'
 import { normalizeName } from '../format/names'
 import {
     MAXIMUM_GRID,
@@ -14,8 +13,8 @@ import {
 import { textPages } from '../format/textPages'
 import { withValues, type ValueOf } from '../format/textValues'
 import { required } from '../shared/required'
-import { pagesSaying } from './observedPages'
-import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
+import { pagesSaying, type TextAhead } from './observedPages'
+import type { PlayerStep } from './playerSnapshot'
 import type { PlaythroughHeld, PlaythroughValues } from './playthroughValues'
 import type { CardOffered } from './foeCards'
 
@@ -106,33 +105,13 @@ function gridStep(values: PlaythroughValues, held: PlaythroughHeld, valueOf: () 
     return { type: 'grid', grid, items: Array.from({ length: grid.columns * grid.rows }, (_, index) => items[index] ?? '') }
 }
 
-/** A question's step, after the pages of a grid's caption too long for one: the grid keeps the last. */
-export function captionPages(step: PlayerStep): PlayerStep[] {
-    const texts = step.type === 'grid' && step.grid.caption !== undefined ? textPages(step.grid.caption) : []
+/** The pages of a grid's caption too long for one, which the grid follows, keeping the last. Null for one page or none. */
+export function captionPages(grid: StoredGrid): TextAhead | null {
+    const texts = grid.caption === undefined ? [] : textPages(grid.caption)
 
-    if (step.type !== 'grid' || texts.length < 2) {
-        return [step]
-    }
-    const pages = pagesSaying(texts.slice(0, -1), step.grid.id).map(page => ({ type: 'page', page }) as const)
-
-    return [...pages, { ...step, grid: { ...step.grid, caption: required(texts.at(-1)) } }]
-}
-
-/**
- * A place of a grid picked, from 1: the grid's counter takes its number and the marking counter 0, or, for a place
- * marked, the other way round.
- */
-export function withCellPicked(values: PlaythroughValues, snapshot: PlayerSnapshot, grid: StoredGrid, number: number, isMark: boolean): PlayerSnapshot {
-    const units = (counterId: string, wanted: boolean) => (wanted ? number : 0) * scaleOf(values.counterOf(counterId))
-
-    return {
-        ...snapshot,
-        counters: {
-            ...snapshot.counters,
-            [grid.counterId]: units(grid.counterId, !isMark),
-            ...(grid.markCounterId === undefined ? {} : { [grid.markCounterId]: units(grid.markCounterId, isMark) }),
-        },
-    }
+    return texts.length < 2
+        ? null
+        : { pages: pagesSaying(texts.slice(0, -1), grid.id), closing: { type: 'grid', grid: { ...grid, caption: required(texts.at(-1)) } } }
 }
 
 /** A number kept within bounds. A highest bound below the lowest gives the lowest. */

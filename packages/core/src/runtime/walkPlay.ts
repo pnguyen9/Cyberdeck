@@ -13,7 +13,7 @@ import type {
     StoredWalk,
     WalkFacing,
 } from '../format/storyFormat'
-import { linePageId, pagesSaying } from './observedPages'
+import { linePageId, pagesSaying, type TextAhead } from './observedPages'
 import { textPages } from '../format/textPages'
 import type { PlaythroughValues } from './playthroughValues'
 import { playValueNodes } from './valueNodes'
@@ -59,8 +59,8 @@ export interface WalkHost {
     walkPlaying(passes: boolean): string | null
     /** Plays a scene `[observe]` found, as `[play]` would, the scene it is in going on once it is over. */
     playObservedScene(sceneId: string, observeId: string): void
-    /** Stops at the first of pages, as the story's own are shown, their values filled in, the others then `last` following it. */
-    showPages(pages: readonly StoredPage[], last?: PlayerStep): void
+    /** Stops at the first page of a text, as the story's own are shown, the others then its closing following it. */
+    showText(text: TextAhead): void
     /** Whether a saved playthrough is resuming: the stop it was saved at plays again. */
     resumes(): boolean
     /** The player acted: what follows plays its cues. */
@@ -78,9 +78,9 @@ export class WalkPlay {
 
     /**
      * Stops at a walk: where it starts, or, coming back to it from a mark's scene, where the party stands. A
-     * walk whose dungeon is gone is passed: false.
+     * walk whose dungeon is gone is passed: false. `line`: what its box says as it is reached, the last page of a longer line.
      */
-    enter(walk: StoredWalk): boolean {
+    enter(walk: StoredWalk, line?: string): boolean {
         const dungeon = dungeonsOf(this.host.project).find(candidate => candidate.id === walk.dungeonId)
 
         if (dungeon === undefined) {
@@ -91,12 +91,19 @@ export class WalkPlay {
         const { squares: sight, fraction: sightFraction } = this.sightIn(dungeon)
         // Coming back from a scene, the party sees as far as its sight reaches now: a candle lit in the scene shows more at once.
         const madeOut = this.madeOutIn(dungeon)
+
+        // Resuming on a page of a longer line: it was not read to its end, so the line kept with the party is said again.
+        if (isResumed && this.host.resumes() && previous.said !== undefined && textPages(previous.said).length > 1) {
+            this.host.showText(walkText(walk, dungeon, previous.square, previous.said, this.host.project))
+            return true
+        }
         const party = isResumed ? withSightSeen(dungeon, omit(previous, 'said'), madeOut) : startingState(dungeon, walk, previous, madeOut)
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.holds(condition))
+        const said = line === undefined ? {} : { line: this.host.withValues(line) }
 
-        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight, sightFraction }, isResumed ? undefined : 'enter')
+        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight, sightFraction, ...said }, isResumed ? undefined : 'enter')
         return true
     }
 
@@ -218,7 +225,7 @@ export class WalkPlay {
 
         // Resuming on the line's page: a once mark was played as its line was said, so the line kept with the party is said again.
         if (this.host.resumes() && party.said !== undefined) {
-            this.host.showPages(linePages(node.id, dungeon, party.square, textPages(party.said)))
+            this.host.showText({ pages: observedPages(node, dungeon, party.square, party.said) })
             return true
         }
         const played = observedAt(dungeon, party, condition => this.holds(condition))
@@ -232,7 +239,7 @@ export class WalkPlay {
         }
 
         if (line !== undefined) {
-            this.host.showPages(linePages(node.id, dungeon, party.square, textPages(line)))
+            this.host.showText({ pages: observedPages(node, dungeon, party.square, line) })
         }
         return line !== undefined
     }
@@ -351,20 +358,17 @@ export class WalkPlay {
         { walk, dungeon, party }: { walk: StoredWalk; dungeon: StoredDungeon; party: DungeonWalkState },
     ) {
         const line = wordsIn(arrival.line, this.host.project)
-        const texts = line === undefined ? [] : textPages(this.host.withValues(line))
-        const step = this.host.snapshot().step
-        const isLong = texts.length > 1 && step.type === 'walk'
+        const played = arrival.once ? withPlayed(party, arrival.square) : party
 
-        if (isLong) {
-            this.host.stopAt(step, 'mark')
+        if (line === undefined || textPages(line).length < 2) {
+            this.withParty(dungeon, played)
+            this.say(line === undefined ? undefined : this.host.withValues(line))
+            return
         }
-        this.withParty(dungeon, arrival.once ? withPlayed(party, arrival.square) : party)
-
-        if (isLong) {
-            this.host.showPages(linePages(walk.id, dungeon, arrival.square, texts.slice(0, -1)), { ...step, line: required(texts.at(-1)) })
-        } else {
-            this.say(texts[0])
-        }
+        this.host.stopAt(this.host.snapshot().step, 'mark')
+        // Kept until its last page is reached: a playthrough saved before says the line again.
+        this.withParty(dungeon, { ...played, said: line })
+        this.host.showText(walkText(walk, dungeon, arrival.square, line, this.host.project))
     }
 
     /** The walk shown seeing as far as its dungeon's sight reaches now: a candle its every step burns narrows the view at once. */
@@ -433,9 +437,24 @@ export class WalkPlay {
 }
 
 /**
- * The pages a line is said on: narrations, under an identifier of the observation or the walk, the dungeon and the
+ * The pages an observation says a line on: narrations, under an identifier of the observation, the dungeon and the
  * square, so that the line of each square is read, and kept on a screen, on its own.
  */
-function linePages(nodeId: string, dungeon: StoredDungeon, square: SquarePlace, texts: readonly string[]): StoredPage[] {
-    return pagesSaying(texts, linePageId(nodeId, `${dungeon.id}:${squarePlaceText(square)}`))
+function observedPages(node: StoredObserve, dungeon: StoredDungeon, square: SquarePlace, line: string): StoredPage[] {
+    return pagesSaying(textPages(line), linePageId(node.id, `${dungeon.id}:${squarePlaceText(square)}`))
+}
+
+/**
+ * A line longer than a page said during a walk, the walk's box saying the last of it. Its pages' identifier holds the
+ * walk, the square, and the letter of the mark saying it or `step` for every step: each line is read on its own.
+ */
+function walkText(walk: StoredWalk, dungeon: StoredDungeon, square: SquarePlace, line: string, project: ProjectDocument): TextAhead {
+    const mark = dungeonSquare(dungeon, square).mark
+    const saidBy = mark?.line !== undefined && wordsIn(mark.line, project) === line ? mark.letter : 'step'
+    const texts = textPages(line)
+
+    return {
+        pages: pagesSaying(texts.slice(0, -1), linePageId(walk.id, `${dungeon.id}:${squarePlaceText(square)}:${saidBy}`)),
+        closing: { type: 'walk', walk, line: required(texts.at(-1)) },
+    }
 }

@@ -169,6 +169,8 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                     : dependencies.messages().player.storyLocked
     })
 
+    /** The backlog without what a grid or a walk said over pages of its own: no question of the story is about it. */
+    const storyEntries = () => runtime.backlog().filter(entry => entry.type !== 'page' || entry.isAside !== true)
     /**
      * What the stop shown asks about: the backlog's last entry before a code; before a choice on cards, the last but
      * options backing out and cards picked, so that a card picked earlier is never taken for the move.
@@ -181,10 +183,10 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         }
 
         if (step.type === 'askCode') {
-            return runtime.backlog().at(-1)
+            return storyEntries().at(-1)
         }
         return step.type === 'choice' && step.choice.onCards !== undefined
-            ? runtime.backlog().findLast(entry => entry.type !== 'choice' || (!entry.isCancel && entry.choice.onCards === undefined))
+            ? storyEntries().findLast(entry => entry.type !== 'choice' || (!entry.isCancel && entry.choice.onCards === undefined))
             : undefined
     })
     const keptPage = computed(() => askedAbout.value?.type === 'page' ? askedAbout.value.page : null)

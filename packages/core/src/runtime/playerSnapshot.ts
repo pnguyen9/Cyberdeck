@@ -11,11 +11,12 @@ import type {
 } from '../format/storyFormat'
 import { nodeIdOfPage } from './observedPages'
 import type { DungeonStates } from './dungeonWalk'
+import type { TextAhead } from './observedPages'
 import type { StageState } from './stageState'
 
 export type PlayerStep =
-    /** `then`: the steps that follow before the story goes on, for a text said over several pages, such as a grid's caption: its other pages, the grid. */
-    | { type: 'page'; page: StoredPage; then?: readonly PlayerStep[] }
+    /** `then`: what is left of a text said over several pages, such as a grid's caption, before the story goes on. */
+    | { type: 'page'; page: StoredPage; then?: TextAhead }
     /** The choice as offered: only the options whose condition holds. */
     | { type: 'choice'; choice: StoredChoice }
     /** The player is asked for a name. */

@@ -24,7 +24,8 @@ export type WalkEvent = 'enter' | 'mark' | 'leave'
  * whether it was right, never what was typed.
  */
 export type BacklogEntry =
-    | { type: 'page'; page: StoredPage; stopIndex: number }
+    /** `isAside`: said over a grid or a walk, no page the story asks a question about. */
+    | { type: 'page'; page: StoredPage; isAside?: true; stopIndex: number }
     /** `isCancel`: the option picked backs out, `[cancel]`. */
     | { type: 'choice'; choice: StoredChoice; optionText: string; isCancel: boolean; stopIndex: number }
     | { type: 'code'; ask: StoredAskCode; isRight: boolean; stopIndex: number }
@@ -120,18 +121,34 @@ export class RuntimeHistory {
         return previousStop === undefined ? undefined : { ...previousStop, frames: copyFrames(previousStop.frames) }
     }
 
-    /** Past stops, oldest first, with the option picked at each choice and whether each code was right. */
-    backlog(): BacklogEntry[] {
-        return this.stops.slice(0, -1).flatMap((stop, stopIndex): BacklogEntry[] => {
+    /** The current stop, with frames of its own to play on from. Undefined before any. */
+    current(): Stop | undefined {
+        const stop = this.stops.at(-1)
+
+        return stop === undefined ? undefined : { ...stop, frames: copyFrames(stop.frames) }
+    }
+
+    /**
+     * Past stops, oldest first, with the option picked at each choice and whether each code was right. The current stop
+     * is told once it is a walk no longer saying, in `current`, the line it was reached with.
+     */
+    backlog(current?: PlayerSnapshot): BacklogEntry[] {
+        return this.stops.flatMap((stop, stopIndex): BacklogEntry[] => {
             const step = stop.snapshot.step
+            const lastPage = lastPageSaid(this.stops[stopIndex - 1]?.snapshot.step, step)
+            const isStillShown = stopIndex === this.stops.length - 1
+                && !(lastPage !== undefined && current?.step.type === 'walk' && current.step.line !== lastPage.text)
+
+            if (isStillShown) {
+                return []
+            }
 
             if (step.type === 'page') {
-                return [{ type: 'page', page: step.page, stopIndex }]
+                return [{ type: 'page', page: step.page, ...(step.then?.closing === undefined ? {} : { isAside: true }), stopIndex }]
             }
-            const lastPage = lastPageSaid(this.stops[stopIndex - 1]?.snapshot.step, step)
 
             if (lastPage !== undefined) {
-                return [{ type: 'page', page: lastPage, stopIndex }]
+                return [{ type: 'page', page: lastPage, isAside: true, stopIndex }]
             }
 
             if (step.type === 'choice') {
@@ -179,7 +196,7 @@ export class RuntimeHistory {
 function lastPageSaid(before: PlayerStep | undefined, step: PlayerStep): StoredPage | undefined {
     const text = step.type === 'walk' ? step.line : step.type === 'grid' ? step.grid.caption : undefined
 
-    return text === undefined || before?.type !== 'page' || before.then === undefined
+    return text === undefined || before?.type !== 'page' || before.then?.closing === undefined
         ? undefined
         : pagesSaying([text], `${before.page.id}:end`)[0]
 }

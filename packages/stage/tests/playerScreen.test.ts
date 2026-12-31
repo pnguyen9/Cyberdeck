@@ -161,7 +161,9 @@ describe('the player\'s screen', () => {
         french.move(() => french.runtime.answerCode('swordfish'))
         expect(french.screen.logLines()[0]?.text).toBe('Vault door\u00a0: bonne réponse')
     })
+})
 
+describe('the page the text box keeps under a question', () => {
     it('keeps the page before a code asked in the text box, with its speaker, while the player types the answer', () => {
         const lines = ['— Marie: What has keys, but opens no lock?', '[ask code: Keys riddle = piano]', 'Indeed.']
         const { screen, runtime, move } = screenOver(lines)
@@ -173,6 +175,25 @@ describe('the player\'s screen', () => {
         move(() => runtime.answerCode('piano'))
         expect(screen.keptPage.value).toBeNull()
         expect(screen.speakerName.value).toBeNull()
+    })
+
+    it('keeps no page of a long line said during a walk before a code its menu asks, though the log tells it', () => {
+        const line = 'Someone has scratched a long tally into the wall. '.repeat(12).trim()
+        const { screen, runtime, move } = screenOver([
+            '[dungeon: Hall]', '# # # #', '# S L #', '# # # #', '[end]', `[at L: "${line}"]`,
+            '# Down', '[walk: Hall from S facing east, menu Vault]', '# Scene: Vault', '[ask code: Door = 1234]', 'Open.',
+        ])
+
+        move(() => runtime.walk('forward'))
+        expect(runtime.snapshot.step.type).toBe('page')
+
+        while (runtime.snapshot.step.type === 'page') {
+            move(() => runtime.next())
+        }
+        move(() => runtime.openWalkMenu())
+        expect(runtime.snapshot.step.type).toBe('askCode')
+        expect(screen.keptPage.value).toBeNull()
+        expect(screen.logLines().map(entry => entry.text).join(' ')).toContain(line)
     })
 
     it('at a choice on cards, keeps the page asking it in the text box, past options backing out, else names the move picked before', () => {

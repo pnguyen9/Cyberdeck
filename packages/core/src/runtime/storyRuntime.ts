@@ -2,7 +2,6 @@ import type { CardRow, ChapterDocument, ProjectDocument, StageCommand, StoredCon
 import { dungeonsOf } from '../format/dungeons'
 import { pageWithValues, withValues, type ValueOf } from '../format/textValues'
 import { withValueChosen } from '../format/valueTags'
-import { isRightCode } from '../format/codes'
 import { valuesReader, type HeldValues } from './storyValues'
 import { chaptersInOrder, leadsOutOfGame, scenesOf, type PlayableStory } from './playableStory'
 import {
@@ -21,20 +20,22 @@ import { holdsStagingBack, nothingHeld, StagingRecorder, stayingChoiceAfter } fr
 import { passWalkPlaying, playObservedScene, playWalkScene, walkPlaying, type Frame } from './frames'
 import { cardsOffered, countersAsFoesEnter, gaugeWithCardChosen, withCardsChosen } from './foeCards'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
-import { RuntimeHistory, type BacklogEntry, type WalkEvent } from './runtimeHistory'
+import { RuntimeHistory, type BacklogEntry, type Stop, type WalkEvent } from './runtimeHistory'
 import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
 import { ProfileValues, type LastingValues, type ProfileMemory } from './profileValues'
 import { ClockCounters, type PlayerClock } from './clockCounters'
-import { PlaythroughValues, withNameGiven } from './playthroughValues'
+import { PlaythroughValues } from './playthroughValues'
 import { isValueNode, playValueNode } from './valueNodes'
 import { followFlowNode, isFlowNode, type FlowContext } from './flowNodes'
-import { captionPages, isQuestionNode, questionStep, withCellPicked, within } from './questionSteps'
+import { withCellPicked, withCodeTyped, withNameTyped, withNumberGiven } from './answers'
+import { captionPages, isQuestionNode, questionStep, type QuestionNode } from './questionSteps'
 import { gaugesShown, type ShownGauge } from './shownGauges'
 import type { WalkCommand, WalkOutcome } from './dungeonWalk'
 import { WalkPlay } from './walkPlay'
 import { inPartyOrder } from './partyOrder'
 import { pagesById, screenfulPagesOf } from './screenfulPages'
 import { RuntimeError } from './runtimeError'
+import { withoutTextOf, type TextAhead } from './observedPages'
 
 export { RuntimeError } from './runtimeError'
 export type { Cue } from './cues'
@@ -120,7 +121,7 @@ export class StoryRuntime {
             withValues: text => this.withValues(text),
             walkPlaying: passes => (passes ? passWalkPlaying : walkPlaying)(this.frames, this.currentSnapshot.dungeons),
             playObservedScene: (sceneId, observeId) => { playObservedScene(this.frames, this.scenes.get(sceneId), observeId) },
-            showPages: (pages, last) => { this.showSteps([...pages.map(page => ({ type: 'page', page }) as const), ...last === undefined ? [] : [last]]) },
+            showText: text => { this.showText(text) },
             resumes: () => this.isReplaying,
             moveOn: () => { this.isReplaying = false },
             playUntilStop: () => { this.playUntilStop() },
@@ -260,11 +261,18 @@ export class StoryRuntime {
 
     /** Past stops, oldest first, with the option picked at each choice. */
     backlog(): BacklogEntry[] {
-        return this.history.backlog()
+        return this.history.backlog(this.currentSnapshot)
     }
 
-    /** Goes back to a past stop of the backlog in one move. */
+    /** Goes back to a stop of the backlog in one move: a past one, or the walk shown as it was reached, its last line said again. */
     backTo(stopIndex: number) {
+        const current = stopIndex === this.history.currentStopIndex ? this.history.current() : undefined
+
+        if (current !== undefined) {
+            this.moveElsewhere(true)
+            this.returnTo(current)
+        }
+
         while (this.history.currentStopIndex > stopIndex && this.canGoBack) {
             this.back()
         }
@@ -283,15 +291,19 @@ export class StoryRuntime {
         const previousStop = this.history.back(this.currentSnapshot)
 
         if (previousStop !== undefined) {
-            // The order the player set the party in is theirs, not the story's: going back keeps it.
-            this.currentSnapshot = inPartyOrder(previousStop.snapshot, this.currentSnapshot.stage.partyOrder)
-            this.pageStartStage = this.currentSnapshot.stage
-            this.chapterIndex = previousStop.chapterIndex
-            this.frames = previousStop.frames
-            this.appliedInlineCommandCount = 0
-            this.pendingCommandsBefore =
-                previousStop.snapshot.step.type === 'page' ? splitAtFirstWait(previousStop.snapshot.step.page.commandsBefore).afterWait : []
+            this.returnTo(previousStop)
         }
+    }
+
+    /** Shows a stop as it was reached. */
+    private returnTo({ snapshot, chapterIndex, frames }: Stop) {
+        // The order the player set the party in is theirs, not the story's: going back keeps it.
+        this.currentSnapshot = inPartyOrder(snapshot, this.currentSnapshot.stage.partyOrder)
+        this.pageStartStage = this.currentSnapshot.stage
+        this.chapterIndex = chapterIndex
+        this.frames = frames
+        this.appliedInlineCommandCount = 0
+        this.pendingCommandsBefore = snapshot.step.type === 'page' ? splitAtFirstWait(snapshot.step.page.commandsBefore).afterWait : []
     }
 
     /**
@@ -380,14 +392,7 @@ export class StoryRuntime {
 
     /** Gives the name asked for, cut to the longest allowed. When nothing is typed, the default stays. */
     answer(typed: string) {
-        const step = this.currentSnapshot.step
-
-        if (step.type !== 'ask') {
-            return
-        }
-        this.isReplaying = false
-        this.currentSnapshot = { ...this.currentSnapshot, names: withNameGiven(this.currentSnapshot.names, step.ask.askedNameId, typed) }
-        this.playUntilStop()
+        this.goOnFrom(withNameTyped(this.currentSnapshot, typed))
     }
 
     /**
@@ -395,54 +400,31 @@ export class StoryRuntime {
      * number proposed.
      */
     answerNumber(units: number | null) {
-        const step = this.currentSnapshot.step
-
-        if (step.type !== 'askNumber') {
-            return
-        }
-        this.isReplaying = false
-        const given = within(units ?? step.proposed, step.minimum, step.maximum)
-
-        this.currentSnapshot = this.values.withCount(this.currentSnapshot, step.ask.counterId, given)
-        this.playUntilStop()
+        this.goOnFrom(withNumberGiven(this.values, this.currentSnapshot, units))
     }
 
-    /**
-     * Gives the code typed: its decision holds `right` when it is one of the answers, `wrong`
-     * otherwise, never both. What was typed is kept nowhere.
-     */
+    /** Gives the code typed: its decision holds `right` when it is one of the answers, `wrong` otherwise. */
     answerCode(typed: string) {
-        const step = this.currentSnapshot.step
+        const answered = withCodeTyped(this.values, this.currentSnapshot, typed)
 
-        if (step.type !== 'askCode') {
-            return
+        if (answered !== null) {
+            this.history.answerCode(answered.isRight)
+            this.goOnFrom(answered.snapshot)
         }
-        this.isReplaying = false
-        const { decisionId, rightValueId, wrongValueId } = step.ask
-        const isRight = isRightCode(typed, step.ask)
-
-        this.history.answerCode(isRight)
-        const cleared = this.values.undecide(this.currentSnapshot, decisionId, isRight ? wrongValueId : rightValueId)
-
-        this.currentSnapshot = this.values.decide(cleared, decisionId, isRight ? rightValueId : wrongValueId)
-        this.playUntilStop()
     }
 
     /** Picks a place of the grid shown, from 1: its counter takes that number. */
     pickCell(number: number, isMark = false) {
-        const step = this.currentSnapshot.step
+        this.goOnFrom(withCellPicked(this.values, this.currentSnapshot, number, isMark))
+    }
 
-        if (
-            step.type !== 'grid'
-            || number < 1
-            || number > step.grid.columns * step.grid.rows
-            || (isMark && step.grid.markCounterId === undefined)
-        ) {
-            return
+    /** Plays on once the player answered. Nothing happens for null, an answer the stop shown does not ask for. */
+    private goOnFrom(answered: PlayerSnapshot | null) {
+        if (answered !== null) {
+            this.isReplaying = false
+            this.currentSnapshot = answered
+            this.playUntilStop()
         }
-        this.isReplaying = false
-        this.currentSnapshot = withCellPicked(this.values, this.currentSnapshot, step.grid, number, isMark)
-        this.playUntilStop()
     }
 
     /** Leaves the current page. Inline commands not reached yet still apply. */
@@ -458,7 +440,7 @@ export class StoryRuntime {
         if (step.then === undefined) {
             this.playUntilStop()
         } else {
-            this.showSteps(step.then)
+            this.showText(step.then)
         }
     }
 
@@ -618,13 +600,13 @@ export class StoryRuntime {
         }
 
         if (isQuestionNode(node)) {
-            const cards = (row: CardRow) => cardsOffered(this.currentSnapshot.stage, row, this.project)
-            const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node, cards)
+            const caption = node.type === 'grid' ? captionPages(node) : null
 
-            if (step !== null) {
-                this.showSteps(captionPages(step))
+            if (caption === null) {
+                return this.ask(node)
             }
-            return step !== null
+            this.showText(caption)
+            return true
         }
 
         switch (node.type) {
@@ -655,16 +637,39 @@ export class StoryRuntime {
         }
     }
 
-    /** Stops at the first of steps that follow one another, a page leading to those after it. */
-    private showSteps([step, ...then]: readonly PlayerStep[]) {
-        if (step?.type === 'page') {
-            this.showPageNode(step.page, then)
-        } else if (step !== undefined) {
+    /** Asks a question, worked out from the values held now. Whether there is one to ask. */
+    private ask(node: QuestionNode): boolean {
+        const cards = (row: CardRow) => cardsOffered(this.currentSnapshot.stage, row, this.project)
+        const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node, cards)
+
+        if (step !== null) {
             this.setStep(step)
+        }
+        return step !== null
+    }
+
+    /** Stops at the next page of a text said over several, or, all of them read, at the grid or the walk showing its last. */
+    private showText({ pages: [page, ...pages], closing }: TextAhead) {
+        if (page !== undefined) {
+            this.showPageNode(page, closing !== undefined ? { pages, closing } : pages.length > 0 ? { pages } : undefined)
+            return
+        }
+
+        if (closing === undefined) {
+            return
+        }
+        const node = closing.type === 'grid' ? closing.grid : closing.walk
+
+        this.currentSnapshot = { ...this.currentSnapshot, stage: withoutTextOf(node.id, this.currentSnapshot.stage) }
+
+        if (closing.type === 'grid') {
+            this.ask(closing.grid)
+        } else {
+            this.walks.enter(closing.walk, closing.line)
         }
     }
 
-    private showPageNode(node: StoredPage, then: readonly PlayerStep[] = []) {
+    private showPageNode(node: StoredPage, then?: TextAhead) {
         // A `[wait]` holds back the tags written after it: they play as the text begins.
         const { untilWait, afterWait } = splitAtFirstWait(node.commandsBefore)
 
@@ -673,7 +678,7 @@ export class StoryRuntime {
         this.currentSnapshot = { ...this.currentSnapshot, stage: showPage(this.currentSnapshot.stage, node.id) }
         this.appliedInlineCommandCount = 0
         this.pendingCommandsBefore = afterWait
-        this.setStep({ type: 'page', page: pageWithValues(node, this.valueOf()), ...(then.length === 0 ? {} : { then }) })
+        this.setStep({ type: 'page', page: pageWithValues(node, this.valueOf()), ...(then === undefined ? {} : { then }) })
     }
 
     /** What `{…}` shows, from the values held now. */

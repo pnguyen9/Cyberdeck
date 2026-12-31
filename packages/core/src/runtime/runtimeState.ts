@@ -1,7 +1,7 @@
 import type { ChapterDocument, StoredDungeon } from '../format/storyFormat'
 import type { DungeonStates } from './dungeonWalk'
 import { framesAlong, type Frame } from './frames'
-import { nodeIdOfPage } from './observedPages'
+import { withoutTextOf } from './observedPages'
 import {
     nodeIdOf,
     type ChoiceRecord,
@@ -101,12 +101,10 @@ export function resumedSnapshot(state: RuntimeState, point: ResumePoint): Player
     // A page of full-screen text joins its screen as it is shown: played again here, it must not be there twice.
     const resumed = point.frames.at(-1)?.nodes[point.frames.at(-1)?.index ?? 0]
     const stage = point.outcome === 'storyStart' ? EMPTY_STAGE : state.stage
-    const isResumedPage = (pageId: string) => nodeIdOfPage(pageId) === resumed?.id
-    const keptPageIds = stage.screenfulPageIds.slice(0, stage.screenfulPageIds.findLastIndex(pageId => !isResumedPage(pageId)) + 1)
 
     return {
         step: { type: 'end', endingId: null },
-        stage: point.outcome === 'exact' && keptPageIds.length < stage.screenfulPageIds.length ? { ...stage, screenfulPageIds: keptPageIds } : stage,
+        stage: point.outcome === 'exact' ? withoutTextOf(resumed?.id, stage) : stage,
         decisions: state.decisions,
         counters: state.counters,
         names: state.names,
