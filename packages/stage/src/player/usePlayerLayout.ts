@@ -10,9 +10,10 @@ import type { FoesPlace, PartyPlace } from './partyCards'
 import type { FilledStage } from './stageWindow'
 
 /**
- * The menu stays above the text box, or the message box under a framed view, which grow when the player chooses larger text. Without a
- * box, the menu keeps its place on the stage whatever the interface's size; under a framed view, it stands over the height
- * every box there keeps. The exception is a choice drawn below: it takes the text box's place, and the menu stays above it, however tall its options, up to 310.
+ * The menu stays above the text box, or the message box under a framed view, which grow when the player chooses larger
+ * text. Without a box, the menu keeps its place on the stage whatever the interface's size; under a framed view, it
+ * stands over the height every box there keeps. The exception is a choice drawn below: it takes the text box's place, and
+ * the menu stays above it, however tall its options, up to 310.
  */
 const QUICK_MENU_BOTTOM = 310
 /** The menu's gap above a choice drawn below, which stands as far from the stage's bottom edge as the text box. */
