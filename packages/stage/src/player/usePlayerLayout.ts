@@ -1,8 +1,9 @@
-import { computed, ref, type ComputedRef } from 'vue'
+import { computed, ref, watch, type ComputedRef } from 'vue'
 import type { GaugePlace } from '@cyberdeck/core'
 import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
+import { contentHeight, framedBoxHeight, TIGHT_SPACING, USUAL_SPACING, type BoxSpacing } from './framedBox'
 import { framedLayout, LEAVE_BUTTON_GAP, padButtonSize, type CornerMapShape, type FramedLayout } from './framedLayout'
 import { gridTileSize, type GridShape } from './gridLayout'
 import type { FoesPlace, PartyPlace } from './partyCards'
@@ -14,13 +15,13 @@ import type { FilledStage } from './stageWindow'
  * choice drawn below: it takes the text box's place, and the menu stays above it, however tall its options, up to 310.
  */
 const QUICK_MENU_BOTTOM = 310
-/** The distance of a choice drawn below from the stage's bottom edge, and the menu's gap above it. */
-const CHOICE_BELOW_MARGIN = { bottom: 48, aboveMenu: 16 }
+/** The menu's gap above a choice drawn below, which stands as far from the stage's bottom edge as the text box. */
+const CHOICE_ABOVE_MARGIN = 16
 
 /** The highest a choice drawn below grows, scrolling past it: what keeps the menu under its highest place. */
-export const CHOICE_BELOW_HEIGHT = QUICK_MENU_BOTTOM - CHOICE_BELOW_MARGIN.bottom - CHOICE_BELOW_MARGIN.aboveMenu
-/** The text box's distance from the stage's bottom edge, and the menu's gap above it. */
-const TEXT_BOX_MARGIN = { bottom: 48, aboveMenu: 26 }
+export const CHOICE_BELOW_HEIGHT = QUICK_MENU_BOTTOM - USUAL_SPACING.bottom - CHOICE_ABOVE_MARGIN
+/** The menu's gap above the text box. */
+const TEXT_BOX_ABOVE_MARGIN = 26
 /** Between a grid and what stands around it: the stage's top edge, the gauges, the menu. */
 const GRID_MARGIN = { top: 40, around: 24 }
 /** The least height a grid is given, however crowded the stage. */
@@ -35,6 +36,8 @@ export interface PlayerLayoutDependencies {
     settings: () => Pick<PlayerSettings, 'interfaceScale' | 'textScale'>
     /** A choice is drawn below, in the text box's place. */
     isChoiceBelow: () => boolean
+    /** A walk or a street is under way, its scenes and an open panel included: the menu and the view keep their places. */
+    isViewUnderWay: () => boolean
     isMenuFolded: () => boolean
     hasGauges: () => boolean
     /** The columns and rows of the grid shown, and whether its tiles touch. Null when no grid is. */
@@ -104,8 +107,12 @@ export interface PlayerLayout {
     readonly quickMenuTop: ComputedRef<number>
     /** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
     readonly quickMenuTopLeft: ComputedRef<number>
-    /** The least height of the message box under a framed view: up to the menu's place without a text box. */
+    /** The room the text box, the message box and a choice drawn below leave around their words and under themselves. */
+    readonly boxSpacing: ComputedRef<BoxSpacing>
+    /** The least height of the message box under a framed view: the height every box there keeps. */
     readonly messageHeight: ComputedRef<number>
+    /** The least height of the text box's lines: under a framed view, what makes the box as high as the message box, else 0. */
+    readonly textBoxLinesHeight: ComputedRef<number>
     /**
      * The grid of a `[grid]` takes the stage above the menu, at most as wide as the text box, and stays
      * clear of the gauges. It fits either between their stacks or across the stage below and above
@@ -160,11 +167,25 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
     const interfaceScale = computed(() => dependencies.settings().interfaceScale)
     const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
     const boxWidth = computed(() => textboxWidth(interfaceStage.value.width))
+    const boxSpacing = computed(() =>
+        dependencies.isViewUnderWay() && drawnTextScale(dependencies.settings()) > 1 ? TIGHT_SPACING : USUAL_SPACING)
+    /** Where the menu stands over a box of that height, from the stage's bottom edge. */
+    const menuOver = (boxHeight: number) => boxSpacing.value.bottom + boxHeight + TEXT_BOX_ABOVE_MARGIN
     const choiceBelowTop = computed(() => dependencies.isChoiceBelow() && choiceHeight.value > 0
-        ? Math.min(QUICK_MENU_BOTTOM, CHOICE_BELOW_MARGIN.bottom + choiceHeight.value + CHOICE_BELOW_MARGIN.aboveMenu)
+        ? Math.min(QUICK_MENU_BOTTOM, boxSpacing.value.bottom + choiceHeight.value + CHOICE_ABOVE_MARGIN)
         : 0)
+    const textScale = computed(() => drawnTextScale(dependencies.settings()) / interfaceScale.value)
+    const messageHeight = computed(() => framedBoxHeight(boxWidth.value, textScale.value, boxSpacing.value))
+    /** The highest menu a box taller than foreseen asked for since the view came: kept, so that the view moves once at most. */
+    const tallestFramedTop = ref(0)
+
+    watch([dependencies.isViewUnderWay, interfaceScale, textScale], () => {
+        tallestFramedTop.value = 0
+    }, { flush: 'sync' })
+
     const quickMenuBottom = computed(() => partyRoom.value.below + Math.max(
-        QUICK_MENU_BOTTOM / interfaceScale.value,
+        dependencies.isViewUnderWay() ? menuOver(messageHeight.value) : QUICK_MENU_BOTTOM / interfaceScale.value,
+        tallestFramedTop.value,
         choiceBelowTop.value,
         boxTop.value ?? 0,
     ))
@@ -240,12 +261,14 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         interfaceStage,
         boxWidth,
         menuRight: computed(() => (interfaceStage.value.width - boxWidth.value) / 2 + TEXTBOX_PADDING),
-        textScale: computed(() => drawnTextScale(dependencies.settings()) / interfaceScale.value),
+        textScale,
         columnTextScale: computed(() => drawnTextScale(dependencies.settings())),
         quickMenuBottom,
         quickMenuTop,
         quickMenuTopLeft,
-        messageHeight: computed(() => QUICK_MENU_BOTTOM / interfaceScale.value - TEXT_BOX_MARGIN.bottom - TEXT_BOX_MARGIN.aboveMenu),
+        boxSpacing,
+        messageHeight,
+        textBoxLinesHeight: computed(() => dependencies.isViewUnderWay() ? contentHeight(messageHeight.value, boxSpacing.value) : 0),
         gridArea,
         partyRoom,
         leaveButtonClearance,
@@ -260,7 +283,11 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             padButton: padButtonSize(dependencies.isTouchScreen(), dependencies.stageFit().scale * interfaceScale.value),
         })),
         measureTextBox: height => {
-            boxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu
+            boxTop.value = height === null ? null : menuOver(height)
+
+            if (dependencies.isViewUnderWay()) {
+                tallestFramedTop.value = Math.max(tallestFramedTop.value, boxTop.value ?? 0)
+            }
         },
         measureChoice: height => {
             choiceHeight.value = height ?? 0

@@ -90,11 +90,13 @@ const lineHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT)}px`
   position: absolute;
   left: 50%;
   /* Above the party's row when it runs along the bottom edge. */
-  bottom: calc(48px + var(--party-below, 0px));
+  bottom: calc(var(--box-bottom, 48px) + var(--party-below, 0px));
   transform: translateX(-50%);
   box-sizing: content-box;
   width: v-bind(textWidth);
-  padding: 44px v-bind(padding) 40px;
+  /* Under a framed view, as high as the walk's message box: neither moves the view. */
+  min-height: var(--text-box-lines-height, 0);
+  padding: var(--box-padding-top, 44px) v-bind(padding) var(--box-padding-bottom, 40px);
 }
 
 /* How the box and the plate look, below anything a game's CSS says: `.text-box`, `.name-plate`, a character's class. */
@@ -132,11 +134,11 @@ const lineHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT)}px`
  */
 .text {
   contain: paint;
-  min-height: calc(v-bind(textHeight) * var(--text-scale, 1));
+  min-height: calc(v-bind(textHeight) * var(--text-scale, 1) * var(--box-leading, 1));
   margin: 0;
   font-family: v-bind(TEXTBOX_FONT_FAMILY);
   font-size: calc(v-bind(fontSize) * var(--text-scale, 1));
-  line-height: calc(v-bind(lineHeight) * var(--text-scale, 1));
+  line-height: calc(v-bind(lineHeight) * var(--text-scale, 1) * var(--box-leading, 1));
   overflow-wrap: normal;
 }
 

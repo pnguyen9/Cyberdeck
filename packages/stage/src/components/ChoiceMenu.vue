@@ -234,7 +234,7 @@ defineExpose({
  * place scroll from the first, none out of reach.
  */
 .choice-menu.below {
-  inset: auto 0 calc(48px + var(--party-below, 0px));
+  inset: auto 0 calc(var(--box-bottom, 48px) + var(--party-below, 0px));
   left: 50%;
   width: var(--box-width);
   transform: translateX(-50%);

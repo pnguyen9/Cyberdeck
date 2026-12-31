@@ -240,18 +240,18 @@ defineExpose({
 
 /*
  * Under the view and the menu buttons, where the text box stands, the message box, headed by the place when there is
- * one: from the text box's left edge to the movement buttons' room, its words as large. It reaches up to the menu's
- * lowest place, and grows upwards, the menu and the view making room, for words that need more.
+ * one: from the text box's left edge to the movement buttons' room, its words as large. It is as high as a full page's
+ * text box, so that the view keeps its size from one to the other, and grows upwards for words that need more.
  */
 .walk-message {
   position: absolute;
-  bottom: 48px;
+  bottom: var(--box-bottom, 48px);
   left: calc((100% - var(--box-width)) / 2);
   right: max(var(--pad-room), (100% - var(--box-width)) / 2);
-  min-height: var(--message-height, 236px);
+  min-height: var(--message-height, 240px);
   box-sizing: border-box;
-  padding: 24px 72px 36px;
-  font: calc(44px * var(--text-scale, 1))/1.5 Gelasio, Georgia, serif;
+  padding: calc(var(--box-padding-top, 44px) - 20px) 72px var(--box-padding-bottom, 40px);
+  font: calc(44px * var(--text-scale, 1))/calc(1.5 * var(--box-leading, 1)) Gelasio, Georgia, serif;
 }
 
 /* How the box looks, the text box's own look, below anything a game's CSS says of its text box. */
@@ -263,9 +263,7 @@ defineExpose({
   color: #f2f4f8;
 }
 
-/* A line is kept while there is nothing to say, so that the box and the view keep their size as a move says a line. */
 .walk-caption {
-  min-height: 1.5em;
   margin: 0;
 }
 

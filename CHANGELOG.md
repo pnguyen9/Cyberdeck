@@ -3,9 +3,11 @@
 ## Unreleased
 
 ### Datajack
-- **The message box along a street and during a walk holds its words at a larger interface or text size**: it grows upwards as the
-  text box does, the view making room, where its words ran out under it. A building's sign wider than the view goes on
-  several lines.
+- **The view stays still in a dungeon and along a street**: the picture and the menu keep one place and one size through steps,
+  pages of text and choices, where they shrank and grew each time words came or went, the more so at a larger interface or
+  text size. The boxes under the view all have the height of a full page, which leaves the view a little less room while walking.
+- **The message box along a street and during a walk holds its words at a larger interface or text size**, where they ran out
+  under it. A building's sign wider than the view goes on several lines.
 
 ## 3.21.0 — 2026-12-29
 

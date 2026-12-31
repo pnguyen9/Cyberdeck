@@ -51,6 +51,7 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
     const layout = usePlayerLayout({
         settings: () => settings.value,
         isChoiceBelow: () => isDrawnBelow(game.playback.choice.value, places.isViewFramed(), game.screen.keptPage.value),
+        isViewUnderWay: game.isViewUnderWay,
         isMenuFolded: () => controls.menuFolding.isMenuFolded.value,
         hasGauges: () => game.gauges.value.some(gauge => !gauge.onParty),
         grid: () => game.grid.value?.grid ?? null,

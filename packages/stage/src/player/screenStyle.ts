@@ -7,6 +7,7 @@ import type { PlayerLayout } from './usePlayerLayout'
  */
 export function screenStyle(layout: PlayerLayout, scale: number): Record<string, string | number> {
     const { width, height } = layout.interfaceStage.value
+    const { paddingTop, paddingBottom, bottom, leading } = layout.boxSpacing.value
     const { above, below } = layout.partyRoom.value
 
     return {
@@ -16,7 +17,12 @@ export function screenStyle(layout: PlayerLayout, scale: number): Record<string,
         '--text-scale': layout.textScale.value,
         '--quick-menu-top': `${String(layout.quickMenuTop.value)}px`,
         '--quick-menu-top-left': `${String(layout.quickMenuTopLeft.value)}px`,
+        '--box-padding-top': `${String(paddingTop)}px`,
+        '--box-padding-bottom': `${String(paddingBottom)}px`,
+        '--box-bottom': `${String(bottom)}px`,
+        '--box-leading': leading,
         '--message-height': `${String(layout.messageHeight.value)}px`,
+        '--text-box-lines-height': `${String(layout.textBoxLinesHeight.value)}px`,
         '--box-width': `${String(layout.boxWidth.value)}px`,
         '--party-above': `${String(above)}px`,
         '--party-below': `${String(below)}px`,

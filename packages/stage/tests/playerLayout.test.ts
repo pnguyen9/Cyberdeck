@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import type { FoesPlace, PartyPlace } from '../src/player/partyCards'
-import { usePlayerLayout } from '../src/player/usePlayerLayout'
+import { CHOICE_BELOW_HEIGHT, usePlayerLayout } from '../src/player/usePlayerLayout'
 import type { PlayerSettings } from '../src/settings/playerSettings'
 import { inScope, stopScopes } from './effectScopes'
 
@@ -11,17 +11,22 @@ afterEach(stopScopes)
 function layoutOver() {
     const shown = ref<Pick<PlayerSettings, 'interfaceScale' | 'textScale'> & {
         isChoiceBelow: boolean
+        isViewUnderWay: boolean
         isMenuFolded: boolean
         hasGauges: boolean
         grid: { columns: number; rows: number } | null
         partyPlace: PartyPlace | null
         foesPlace: FoesPlace | null
-    }>({ interfaceScale: 1, textScale: 1, isChoiceBelow: false, isMenuFolded: false, hasGauges: false, grid: null, partyPlace: null, foesPlace: null })
+    }>({
+        interfaceScale: 1, textScale: 1, isChoiceBelow: false, isViewUnderWay: false, isMenuFolded: false, hasGauges: false,
+        grid: null, partyPlace: null, foesPlace: null,
+    })
     /** The stage filling a 1280 × 720 window by default, the leave button not measured yet, a mouse its pointer. */
     const fit = ref({ scale: 2 / 3, width: 1920, height: 1080, leaveButtonHeight: 0, isTouchScreen: false })
     const layout = inScope(() => usePlayerLayout({
         settings: () => shown.value,
         isChoiceBelow: () => shown.value.isChoiceBelow,
+        isViewUnderWay: () => shown.value.isViewUnderWay,
         isMenuFolded: () => shown.value.isMenuFolded,
         hasGauges: () => shown.value.hasGauges,
         grid: () => shown.value.grid,
@@ -72,17 +77,36 @@ describe('the player\'s layout', () => {
         expect(layout.quickMenuBottom.value).toBe(310)
     })
 
-    it('gives the message box under a framed view the room up to the menu, which goes up with a box grown taller', () => {
+    it('keeps the menu at one place under a framed view, over a message, a page and a choice, at any size', () => {
         const { layout, shown } = layoutOver()
 
-        expect(layout.messageHeight.value).toBe(236)
-        layout.measureTextBox(layout.messageHeight.value)
+        for (const [interfaceScale, textScale, height, frame, margins] of [[1, 1, 240, 88, 74], [1.5, 1, 245, 52, 46], [1, 1.5, 349, 52, 46]] as const) {
+            shown.value = { ...shown.value, interfaceScale, textScale, isViewUnderWay: true, isChoiceBelow: false }
+            expect(layout.messageHeight.value).toBe(height)
+            expect(layout.textBoxLinesHeight.value).toBe(height - frame)
+            layout.measureTextBox(height)
+            expect(layout.quickMenuBottom.value).toBe(height + margins)
+            layout.measureTextBox(null)
+            shown.value = { ...shown.value, isChoiceBelow: true }
+            layout.measureChoice(CHOICE_BELOW_HEIGHT)
+            expect(layout.quickMenuBottom.value).toBe(height + margins)
+        }
+    })
+
+    it('keeps the room of a box taller than foreseen until the framed view goes or the sizes change', () => {
+        const { layout, shown } = layoutOver()
+
+        shown.value = { ...shown.value, isViewUnderWay: true }
+        layout.measureTextBox(300)
+        layout.measureTextBox(null)
+        expect(layout.quickMenuBottom.value).toBe(374)
+        shown.value = { ...shown.value, interfaceScale: 1.5 }
+        expect(layout.quickMenuBottom.value).toBe(291)
+        layout.measureTextBox(400)
+        layout.measureTextBox(null)
+        shown.value = { ...shown.value, interfaceScale: 1, isViewUnderWay: false }
         expect(layout.quickMenuBottom.value).toBe(310)
-        shown.value = { ...shown.value, interfaceScale: 1.25 }
-        expect(layout.messageHeight.value).toBe(174)
-        layout.measureTextBox(262)
-        expect(layout.messageHeight.value).toBe(174)
-        expect(layout.quickMenuBottom.value).toBe(336)
+        expect(layout.textBoxLinesHeight.value).toBe(0)
     })
 
     it('frees the stage\'s left down to the menu\'s row while it is folded', () => {
