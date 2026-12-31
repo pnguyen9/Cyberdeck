@@ -8,6 +8,14 @@
   text size. The boxes under the view all have the height of a full page, which leaves the view a little less room while walking.
 - **The message box along a street and during a walk holds its words at a larger interface or text size**, where they ran out
   under it. A building's sign wider than the view goes on several lines.
+- **A long message in a dungeon is read page by page**, like the rest of the story: what a square says, what looking around
+  finds, and the sentence under a grid. A walk's movement buttons come back with the last page, and the log tells the whole
+  message. A game made with an earlier Cyberdeck shows such a message whole
+  until its story is imported and exported again.
+
+### Cyberdeck
+- **The same messages are cut into pages when a story is imported**: `[at H: "…"]`, `when observed`, `[every step: "…"]`,
+  `[observe: otherwise "…"]` and the `> …` line under a grid can be as long as any sentence. Import a story again to cut its own.
 
 ## 3.21.0 — 2026-12-29
 

@@ -14,7 +14,8 @@ import type { DungeonStates } from './dungeonWalk'
 import type { StageState } from './stageState'
 
 export type PlayerStep =
-    | { type: 'page'; page: StoredPage }
+    /** `then`: the steps that follow before the story goes on, for a text said over several pages, such as a grid's caption: its other pages, the grid. */
+    | { type: 'page'; page: StoredPage; then?: readonly PlayerStep[] }
     /** The choice as offered: only the options whose condition holds. */
     | { type: 'choice'; choice: StoredChoice }
     /** The player is asked for a name. */

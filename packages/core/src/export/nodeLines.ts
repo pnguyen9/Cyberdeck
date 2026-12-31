@@ -1,3 +1,4 @@
+import { withoutPageBreaks } from '../format/textPages'
 import { nameOf } from '../format/names'
 import type { ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
 import { TAG_KEYWORDS, tagText } from '../format/tags'
@@ -80,7 +81,7 @@ const writeGrid: NodeLines<'grid'> = (node, { project, line }) => {
     line(`[${describeGrid(node, project)}]`)
 
     if (node.caption !== undefined) {
-        line(`> ${node.caption}`)
+        line(`> ${withoutPageBreaks(node.caption)}`)
     }
 }
 

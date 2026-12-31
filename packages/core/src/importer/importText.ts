@@ -24,6 +24,7 @@ import { parseLine, type ParsedLine } from './parseLine'
 import { stageDirectiveProblems } from './stageDirectiveChecks'
 import { normalizeName } from '../format/names'
 import { flattenNodes } from './storyNodes'
+import { withPageBreaks } from '../pagination/markPageBreaks'
 import { measuringValues } from '../pagination/measuringValues'
 import { argumentText, isControlDirective, readAssignment } from './readControl'
 import { choiceOptionProblems, optionsOfferedAtMost, readOptionLine } from './choiceOptions'
@@ -145,6 +146,7 @@ class TextImporter {
             awaitCaption: grid => {
                 this.gridAwaitingCaption = grid
             },
+            cutInPages: (text, box) => this.cutInPages(text, box),
             isValueKnown: name => this.valuesKnown.has(name),
             openBlock: block => {
                 this.flushPendingDirectives()
@@ -251,7 +253,7 @@ class TextImporter {
 
         if (line.startsWith('>') && this.gridAwaitingCaption !== null && this.openChoice === null) {
             // The line right under a grid is what the text box shows while it waits.
-            this.gridAwaitingCaption.caption = line.slice(1).trim()
+            this.gridAwaitingCaption.caption = this.cutInPages(line.slice(1).trim(), 'textBox')
             this.gridAwaitingCaption = null
             return
         }
@@ -400,6 +402,13 @@ class TextImporter {
             this.result.problems.push(problem)
         }
         this.openChoice.options.push(option)
+    }
+
+    private cutInPages(text: string, box: 'textBox' | 'walk'): string {
+        const { layout } = this.options
+        const lineWidth = box === 'walk' ? layout.walkLineWidth ?? layout.lineWidth : layout.lineWidth
+
+        return withPageBreaks(text, { ...layout, lineWidth, measureText: this.measureText }, this.locale)
     }
 
     private addPages(parsedLine: ParsedLine, lineNumber: number, styleSpans: readonly StyleSpan[] = []) {

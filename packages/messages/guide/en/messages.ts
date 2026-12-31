@@ -441,7 +441,7 @@ export const messages: Messages = {
         squares: {
             heading: "What a square holds",
             letterSentence: "An <code>[at]</code> sentence under the dungeon says what a lettered square does when the party steps on it:",
-            sceneComesBack: "<code>play</code> plays a scene, then the walk comes back; <code>once</code> plays it the first time only, and <code>only if</code> while a condition holds. A line between quotes is said in the message box, with no scene to write. <code>way out</code> ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.",
+            sceneComesBack: "<code>play</code> plays a scene, then the walk comes back; <code>once</code> plays it the first time only, and <code>only if</code> while a condition holds. A line between quotes is said in the message box, with no scene to write; one too long for the box is read page by page, as the story's own text. <code>way out</code> ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.",
         },
         camp: {
             heading: "A camp on the way",

@@ -949,7 +949,7 @@ An `[at]` sentence under the dungeon says what a lettered square does when the p
 [at X: way out = Ladder]
 ```
 
-`play` plays a scene, then the walk comes back; `once` plays it the first time only, and `only if` while a condition holds. A line between quotes is said in the message box, with no scene to write. `way out` ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.
+`play` plays a scene, then the walk comes back; `once` plays it the first time only, and `only if` while a condition holds. A line between quotes is said in the message box, with no scene to write; one too long for the box is read page by page, as the story's own text. `way out` ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.
 
 ### A camp on the way
 

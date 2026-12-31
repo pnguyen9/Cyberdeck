@@ -7,6 +7,8 @@ import { required } from '../shared/required'
 export interface PageLayout {
     lineWidth: number
     maxLines: number
+    /** The width of a line said during a walk, whose box stands beside the movement buttons. `lineWidth` when absent. */
+    walkLineWidth?: number
     measureText: MeasureText
 }
 

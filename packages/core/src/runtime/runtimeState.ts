@@ -101,15 +101,12 @@ export function resumedSnapshot(state: RuntimeState, point: ResumePoint): Player
     // A page of full-screen text joins its screen as it is shown: played again here, it must not be there twice.
     const resumed = point.frames.at(-1)?.nodes[point.frames.at(-1)?.index ?? 0]
     const stage = point.outcome === 'storyStart' ? EMPTY_STAGE : state.stage
-    const lastPageId = stage.screenfulPageIds.at(-1)
-    const isResumedPageLast = (resumed?.type === 'page' || resumed?.type === 'observe') && lastPageId !== undefined
-        && nodeIdOfPage(lastPageId) === resumed.id
+    const isResumedPage = (pageId: string) => nodeIdOfPage(pageId) === resumed?.id
+    const keptPageIds = stage.screenfulPageIds.slice(0, stage.screenfulPageIds.findLastIndex(pageId => !isResumedPage(pageId)) + 1)
 
     return {
         step: { type: 'end', endingId: null },
-        stage: point.outcome === 'exact' && isResumedPageLast
-            ? { ...stage, screenfulPageIds: stage.screenfulPageIds.slice(0, -1) }
-            : stage,
+        stage: point.outcome === 'exact' && keptPageIds.length < stage.screenfulPageIds.length ? { ...stage, screenfulPageIds: keptPageIds } : stage,
         decisions: state.decisions,
         counters: state.counters,
         names: state.names,

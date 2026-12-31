@@ -1,3 +1,4 @@
+import { withoutPageBreaks } from '../format/textPages'
 import { counterById, counterNameOf } from '../format/foeCounters'
 import { writtenAmount } from '../format/counterNumbers'
 import { listName, listPlaceText, listValueText } from '../format/lists'
@@ -186,7 +187,9 @@ export function describeObserve(node: StoredObserve): string {
 
 /** A line between quotation marks, as dungeon sentences write it: curly ones when it holds a straight one. */
 export function quotedLine(line: string): string {
-    return line.includes('"') ? `“${line}”` : `"${line}"`
+    const written = withoutPageBreaks(line)
+
+    return written.includes('"') ? `“${written}”` : `"${written}"`
 }
 
 /** `place party: Undercroft 6,2 facing west`, as the tag is written. */

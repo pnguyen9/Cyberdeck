@@ -40,6 +40,8 @@ export interface ControlContext {
     hasOpenChoice(): boolean
     /** A grid just read, which the `> …` line right under it may give a caption. */
     awaitCaption(grid: GridNode): void
+    /** A text said outside the story's pages, cut like them, its page breaks marked in it: in the text box, or during a walk. */
+    cutInPages(text: string, box: 'textBox' | 'walk'): string
     /** Whether the project or the text names this decision or counter. */
     isValueKnown(name: string): boolean
     /** Adds a condition or a loop below the stage directives above it, then opens it: what follows goes into it. */

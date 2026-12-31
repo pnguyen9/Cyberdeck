@@ -1,3 +1,4 @@
+import { scaleOf } from '../format/counterNumbers'
 import { normalizeName } from '../format/names'
 import {
     MAXIMUM_GRID,
@@ -10,8 +11,11 @@ import {
     type StoredGrid,
     type StoredNode,
 } from '../format/storyFormat'
+import { textPages } from '../format/textPages'
 import { withValues, type ValueOf } from '../format/textValues'
-import type { PlayerStep } from './playerSnapshot'
+import { required } from '../shared/required'
+import { pagesSaying } from './observedPages'
+import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
 import type { PlaythroughHeld, PlaythroughValues } from './playthroughValues'
 import type { CardOffered } from './foeCards'
 
@@ -100,6 +104,35 @@ function gridStep(values: PlaythroughValues, held: PlaythroughHeld, valueOf: () 
     const items = values.listOf(held, node.listId)
 
     return { type: 'grid', grid, items: Array.from({ length: grid.columns * grid.rows }, (_, index) => items[index] ?? '') }
+}
+
+/** A question's step, after the pages of a grid's caption too long for one: the grid keeps the last. */
+export function captionPages(step: PlayerStep): PlayerStep[] {
+    const texts = step.type === 'grid' && step.grid.caption !== undefined ? textPages(step.grid.caption) : []
+
+    if (step.type !== 'grid' || texts.length < 2) {
+        return [step]
+    }
+    const pages = pagesSaying(texts.slice(0, -1), step.grid.id).map(page => ({ type: 'page', page }) as const)
+
+    return [...pages, { ...step, grid: { ...step.grid, caption: required(texts.at(-1)) } }]
+}
+
+/**
+ * A place of a grid picked, from 1: the grid's counter takes its number and the marking counter 0, or, for a place
+ * marked, the other way round.
+ */
+export function withCellPicked(values: PlaythroughValues, snapshot: PlayerSnapshot, grid: StoredGrid, number: number, isMark: boolean): PlayerSnapshot {
+    const units = (counterId: string, wanted: boolean) => (wanted ? number : 0) * scaleOf(values.counterOf(counterId))
+
+    return {
+        ...snapshot,
+        counters: {
+            ...snapshot.counters,
+            [grid.counterId]: units(grid.counterId, !isMark),
+            ...(grid.markCounterId === undefined ? {} : { [grid.markCounterId]: units(grid.markCounterId, isMark) }),
+        },
+    }
 }
 
 /** A number kept within bounds. A highest bound below the lowest gives the lowest. */

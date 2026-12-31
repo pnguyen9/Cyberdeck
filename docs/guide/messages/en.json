@@ -689,7 +689,7 @@
     "@dungeons.squares.letterSentence": "Section 28, “Dungeons to walk”, under “What a square holds”: a paragraph leading into the example of story text below it, which stays in English.",
     "dungeons.squares.letterSentence": "An <code>[at]</code> sentence under the dungeon says what a lettered square does when the party steps on it:",
     "@dungeons.squares.sceneComesBack": "Section 28, “Dungeons to walk”, under “What a square holds”: a paragraph following an example of story text, which stays in English.",
-    "dungeons.squares.sceneComesBack": "<code>play</code> plays a scene, then the walk comes back; <code>once</code> plays it the first time only, and <code>only if</code> while a condition holds. A line between quotes is said in the message box, with no scene to write. <code>way out</code> ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.",
+    "dungeons.squares.sceneComesBack": "<code>play</code> plays a scene, then the walk comes back; <code>once</code> plays it the first time only, and <code>only if</code> while a condition holds. A line between quotes is said in the message box, with no scene to write; one too long for the box is read page by page, as the story's own text. <code>way out</code> ends the walk, its value given to the dungeon's decision: a dungeon can have several, a ladder up and a well down.",
     "@dungeons.camp": "The part of section 28, “Dungeons to walk”, headed “A camp on the way”.",
     "@dungeons.camp.heading": "The heading of this part of the section.",
     "dungeons.camp.heading": "A camp on the way",

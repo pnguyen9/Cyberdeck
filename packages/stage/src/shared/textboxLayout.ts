@@ -14,6 +14,8 @@ export const TEXTBOX_LINE_HEIGHT = 1.5
 export const TEXTBOX_FONT_FAMILY = 'Gelasio, Georgia, "Times New Roman", serif'
 export const TEXTBOX_MAX_LINES = 2
 export const TEXTBOX_PADDING = 72
+/** A line in a walk's message box, narrowed by the movement buttons and the compass: its pages fit the box at every interface and text size. */
+const WALK_LINE_WIDTH = 960
 const TEXTBOX_MARGIN = 48
 
 /**
@@ -33,6 +35,7 @@ export function createTextboxLayout(measureText: TextMeasurer): PageLayout {
         // A small margin absorbs rounding differences between canvas measurement and text layout.
         lineWidth: TEXTBOX_TEXT_WIDTH - TEXTBOX_FONT_SIZE / 2,
         maxLines: TEXTBOX_MAX_LINES,
+        walkLineWidth: WALK_LINE_WIDTH,
         measureText,
     }
 }

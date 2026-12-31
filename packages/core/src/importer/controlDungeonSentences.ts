@@ -1,7 +1,7 @@
 import { DUNGEON_SOUND_DIRECTIVES, DUNGEON_SOUND_KINDS, WALK_FACINGS, type DungeonSoundKind } from '../format/storyFormat'
 import { isOneOf } from '../shared/isOneOf'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
-import { playedPhrases, playsTogether, quotedLineIn, readPhrases, type SentencePhrase } from './controlDungeons'
+import { playedPhrases, lineInPages, playsTogether, quotedLineIn, readPhrases, type SentencePhrase } from './controlDungeons'
 import type { DungeonDeclaration, EveryStepSentence } from './importTypes'
 import { asInTags, readAddition, readAssignment } from './readControl'
 
@@ -81,7 +81,7 @@ function readEveryStep(written: WrittenControl, context: ControlContext) {
     }
     const changes = parts.changes.map(change => ({ ...change, sourceLine: written.line }))
 
-    dungeon.everyStep = { ...parts, sourceLine: written.line, changes }
+    dungeon.everyStep = { ...parts, ...lineInPages(parts, context), sourceLine: written.line, changes }
 }
 
 /** `[step sound: footstep]`: one of the project's sounds, played in place of the engine's own. */
@@ -122,7 +122,7 @@ function readObserve({ directive, text, line }: WrittenControl, context: Control
         context.addProblem('error', 'invalidObserve', line, subjectOf(written))
         return
     }
-    context.addNodeAfterStage({ type: 'observe', sourceLine: line, ...(said === null ? {} : { otherwise: said }) })
+    context.addNodeAfterStage({ type: 'observe', sourceLine: line, ...(said === null ? {} : { otherwise: context.cutInPages(said, 'textBox') }) })
 }
 
 /** `[place party: Undercroft 6,2 facing west]`: the dungeon, the square and, when given, the facing. */

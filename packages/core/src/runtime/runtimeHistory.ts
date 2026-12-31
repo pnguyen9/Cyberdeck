@@ -1,7 +1,8 @@
 import { dungeonSquare, type SquarePlace } from '../format/dungeons'
 import type { DungeonMark, StoredAskCode, StoredChoice, StoredDungeon, StoredPage, WalkFacing } from '../format/storyFormat'
 import { copyFrames, type Frame } from './frames'
-import type { PlayerSnapshot } from './playerSnapshot'
+import { pagesSaying } from './observedPages'
+import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
 import type { StageState } from './stageState'
 
 /** Everything needed to come back to a stop (page, choice or end) exactly as it was. */
@@ -127,6 +128,11 @@ export class RuntimeHistory {
             if (step.type === 'page') {
                 return [{ type: 'page', page: step.page, stopIndex }]
             }
+            const lastPage = lastPageSaid(this.stops[stopIndex - 1]?.snapshot.step, step)
+
+            if (lastPage !== undefined) {
+                return [{ type: 'page', page: lastPage, stopIndex }]
+            }
 
             if (step.type === 'choice') {
                 const picked = this.stops[stopIndex + 1]?.snapshot.choices.at(-1)
@@ -164,4 +170,16 @@ export class RuntimeHistory {
     get recordedStage(): StageState | undefined {
         return this.stops.at(-1)?.snapshot.stage
     }
+}
+
+/**
+ * The last page of a text begun on pages of its own, when a walk or a grid shows it: the end of what the pages before it
+ * say, under the last one's identifier. Undefined for any other stop.
+ */
+function lastPageSaid(before: PlayerStep | undefined, step: PlayerStep): StoredPage | undefined {
+    const text = step.type === 'walk' ? step.line : step.type === 'grid' ? step.grid.caption : undefined
+
+    return text === undefined || before?.type !== 'page' || before.then === undefined
+        ? undefined
+        : pagesSaying([text], `${before.page.id}:end`)[0]
 }

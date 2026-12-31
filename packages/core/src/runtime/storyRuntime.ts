@@ -2,7 +2,6 @@ import type { CardRow, ChapterDocument, ProjectDocument, StageCommand, StoredCon
 import { dungeonsOf } from '../format/dungeons'
 import { pageWithValues, withValues, type ValueOf } from '../format/textValues'
 import { withValueChosen } from '../format/valueTags'
-import { scaleOf } from '../format/counterNumbers'
 import { isRightCode } from '../format/codes'
 import { valuesReader, type HeldValues } from './storyValues'
 import { chaptersInOrder, leadsOutOfGame, scenesOf, type PlayableStory } from './playableStory'
@@ -29,13 +28,15 @@ import { ClockCounters, type PlayerClock } from './clockCounters'
 import { PlaythroughValues, withNameGiven } from './playthroughValues'
 import { isValueNode, playValueNode } from './valueNodes'
 import { followFlowNode, isFlowNode, type FlowContext } from './flowNodes'
-import { isQuestionNode, questionStep, within } from './questionSteps'
+import { captionPages, isQuestionNode, questionStep, withCellPicked, within } from './questionSteps'
 import { gaugesShown, type ShownGauge } from './shownGauges'
 import type { WalkCommand, WalkOutcome } from './dungeonWalk'
 import { WalkPlay } from './walkPlay'
 import { inPartyOrder } from './partyOrder'
 import { pagesById, screenfulPagesOf } from './screenfulPages'
+import { RuntimeError } from './runtimeError'
 
+export { RuntimeError } from './runtimeError'
 export type { Cue } from './cues'
 export type { HeldChange } from './heldChanges'
 export { splitAtFirstWait } from './cues'
@@ -57,17 +58,6 @@ const START_SNAPSHOT: PlayerSnapshot = {
  * fraction of a second.
  */
 const MAXIMUM_SILENT_NODES = 200_000
-
-/**
- * A story that cannot be played on: `storyLoops` when it loops without showing any page or choice. Its
- * message names the code, for code and tests; the player words the problem.
- */
-export class RuntimeError extends Error {
-    constructor(readonly code: 'storyLoops') {
-        super(`Story stopped: ${code}`)
-        this.name = 'RuntimeError'
-    }
-}
 
 /**
  * Plays a story: walks its nodes, evaluates conditions, records decisions and keeps the stage
@@ -130,7 +120,7 @@ export class StoryRuntime {
             withValues: text => this.withValues(text),
             walkPlaying: passes => (passes ? passWalkPlaying : walkPlaying)(this.frames, this.currentSnapshot.dungeons),
             playObservedScene: (sceneId, observeId) => { playObservedScene(this.frames, this.scenes.get(sceneId), observeId) },
-            showPage: page => { this.showPageNode(page) },
+            showPages: (pages, last) => { this.showSteps([...pages.map(page => ({ type: 'page', page }) as const), ...last === undefined ? [] : [last]]) },
             resumes: () => this.isReplaying,
             moveOn: () => { this.isReplaying = false },
             playUntilStop: () => { this.playUntilStop() },
@@ -451,30 +441,25 @@ export class StoryRuntime {
             return
         }
         this.isReplaying = false
-        // When a tile is picked, the grid's counter takes the number and the marking counter takes 0.
-        // When a tile is marked, it is the other way round.
-        const markCounterId = step.grid.markCounterId
-        const units = (counterId: string, wanted: boolean) => (wanted ? number : 0) * scaleOf(this.values.counterOf(counterId))
-
-        this.currentSnapshot = {
-            ...this.currentSnapshot,
-            counters: {
-                ...this.currentSnapshot.counters,
-                [step.grid.counterId]: units(step.grid.counterId, !isMark),
-                ...(markCounterId === undefined ? {} : { [markCounterId]: units(markCounterId, isMark) }),
-            },
-        }
+        this.currentSnapshot = withCellPicked(this.values, this.currentSnapshot, step.grid, number, isMark)
         this.playUntilStop()
     }
 
     /** Leaves the current page. Inline commands not reached yet still apply. */
     next() {
-        if (this.currentSnapshot.step.type !== 'page') {
+        const step = this.currentSnapshot.step
+
+        if (step.type !== 'page') {
             return
         }
         this.isReplaying = false
         this.reachOffset(Number.POSITIVE_INFINITY)
-        this.playUntilStop()
+
+        if (step.then === undefined) {
+            this.playUntilStop()
+        } else {
+            this.showSteps(step.then)
+        }
     }
 
     choose(optionId: string) {
@@ -637,7 +622,7 @@ export class StoryRuntime {
             const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node, cards)
 
             if (step !== null) {
-                this.setStep(step)
+                this.showSteps(captionPages(step))
             }
             return step !== null
         }
@@ -670,7 +655,16 @@ export class StoryRuntime {
         }
     }
 
-    private showPageNode(node: StoredPage) {
+    /** Stops at the first of steps that follow one another, a page leading to those after it. */
+    private showSteps([step, ...then]: readonly PlayerStep[]) {
+        if (step?.type === 'page') {
+            this.showPageNode(step.page, then)
+        } else if (step !== undefined) {
+            this.setStep(step)
+        }
+    }
+
+    private showPageNode(node: StoredPage, then: readonly PlayerStep[] = []) {
         // A `[wait]` holds back the tags written after it: they play as the text begins.
         const { untilWait, afterWait } = splitAtFirstWait(node.commandsBefore)
 
@@ -679,7 +673,7 @@ export class StoryRuntime {
         this.currentSnapshot = { ...this.currentSnapshot, stage: showPage(this.currentSnapshot.stage, node.id) }
         this.appliedInlineCommandCount = 0
         this.pendingCommandsBefore = afterWait
-        this.setStep({ type: 'page', page: pageWithValues(node, this.valueOf()) })
+        this.setStep({ type: 'page', page: pageWithValues(node, this.valueOf()), ...(then.length === 0 ? {} : { then }) })
     }
 
     /** What `{…}` shows, from the values held now. */

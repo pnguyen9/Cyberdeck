@@ -211,6 +211,11 @@ export function readPhrases<Parts>(sentence: string, readers: readonly SentenceP
     return parts
 }
 
+/** The line of a mark or of every step, cut into pages for the box of a walk. */
+export function lineInPages({ line }: PlayedParts, context: ControlContext): { line?: string } {
+    return line === undefined ? {} : { line: context.cutInPages(line, 'walk') }
+}
+
 /** Whether what plays goes together: a scene or a line, never both. */
 export function playsTogether(parts: PlayedParts): boolean {
     return parts.play === undefined || parts.line === undefined
@@ -261,7 +266,7 @@ function describeMark({ directive, line }: WrittenControl, context: ControlConte
     }
     warnOfLongPlaceName(parts.named, line, context)
     warnOfUnusedCondition(sentence, parts, line, context)
-    dungeon.marks.push({ sourceLine: line, letter: directive.mark, ...parts })
+    dungeon.marks.push({ sourceLine: line, letter: directive.mark, ...parts, ...lineInPages(parts, context) })
 }
 
 /**
